@@ -1,0 +1,43 @@
+package com.example.benefit.document.web;
+
+import com.example.benefit.document.MyDocumentService;
+import com.example.benefit.document.PolicyDocumentService;
+import com.example.benefit.document.dto.DocumentCheckRequest;
+import com.example.benefit.document.dto.DocumentCheckResponse;
+import com.example.benefit.document.dto.MyDocumentsResponse;
+import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.global.security.CurrentMemberId;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+public class MyDocumentController {
+
+    private final PolicyDocumentService policyDocumentService;
+    private final MyDocumentService myDocumentService;
+
+    /** API-043 서류 준비 체크 (회원) */
+    @PutMapping("/api/v1/me/policies/{policyId}/documents/{documentId}")
+    public ApiResponse<DocumentCheckResponse> checkDocument(
+            @CurrentMemberId Long memberId,
+            @PathVariable Long policyId,
+            @PathVariable Long documentId,
+            @Valid @RequestBody DocumentCheckRequest request) {
+        return ApiResponse.of(policyDocumentService.saveCheck(memberId, policyId, documentId, request.checked()));
+    }
+
+    /** API-044 서류 준비 현황 (정책 통합, 회원) */
+    @GetMapping("/api/v1/me/documents")
+    public ApiResponse<MyDocumentsResponse> getMyDocuments(
+            @CurrentMemberId Long memberId,
+            @RequestParam(required = false) String policyIds) {
+        return ApiResponse.of(myDocumentService.getMyDocuments(memberId, PolicyIdsParameter.parse(policyIds)));
+    }
+}
