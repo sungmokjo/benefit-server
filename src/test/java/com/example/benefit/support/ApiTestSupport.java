@@ -2,7 +2,7 @@ package com.example.benefit.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
-import com.example.benefit.profile.MemberProfileReader;
+import com.example.benefit.domain.profile.service.MemberProfileReader;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
