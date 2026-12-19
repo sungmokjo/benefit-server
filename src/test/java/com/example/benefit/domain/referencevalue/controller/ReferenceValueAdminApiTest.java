@@ -1,5 +1,6 @@
 package com.example.benefit.domain.referencevalue.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
@@ -80,6 +81,11 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.data.reJudgmentQueued.policies").value(0))
                 .andExpect(jsonPath("$.data.reJudgmentQueued.users").value(0));
+        assertThat(jdbcClient.sql("""
+                        SELECT actor FROM audit_logs
+                        WHERE action = 'REFERENCE_APPROVED' AND target_type = 'REFERENCE_VALUE' AND target_id = :id
+                        """)
+                .param("id", String.valueOf(referenceId)).query(String.class).list()).containsExactly("op_lee");
 
         mockMvc.perform(get("/api/v1/admin/reference-values").param("year", "2028").with(approver("op_lee")))
                 .andExpect(jsonPath("$.data.items[0].status").value("ACTIVE"))

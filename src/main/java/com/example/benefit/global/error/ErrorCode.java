@@ -21,6 +21,16 @@ public enum ErrorCode {
     EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "출처 등 근거 정보를 함께 넣어 주세요"),
     INCOME_NOT_ENTERED(HttpStatus.UNPROCESSABLE_CONTENT, "가구원 수와 소득을 먼저 입력해 주세요"),
     REFERENCE_VALUE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "소득 기준값을 준비하고 있어요. 잠시 후 다시 시도해 주세요"),
+    CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "필수 약관에 동의해야 서비스를 이용할 수 있어요"),
+    UPLOAD_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "서류 업로드 처리에 동의해야 서류를 검토할 수 있어요"),
+    SENSITIVE_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "건강 정보가 담긴 서류는 민감정보 처리에 동의해야 올릴 수 있어요"),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB까지 올릴 수 있어요"),
+    UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PDF·JPG·PNG 파일만 올릴 수 있어요"),
+    POLICY_SELECTION_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "비교할 정책을 2~4개 골라 주세요"),
+    NOT_IN_FAVORITES(HttpStatus.CONFLICT, "관심 정책으로 등록한 정책만 비교할 수 있어요"),
+    NOT_ENOUGH_POLICIES(HttpStatus.BAD_REQUEST, "중복 수혜를 확인하려면 정책이 2개 이상 필요해요"),
+    COLLECTION_RUNNING(HttpStatus.CONFLICT, "같은 원천의 수집이 이미 진행 중이에요"),
+    EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "원천 API를 호출하지 못했어요. 잠시 후 다시 시도해 주세요"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 후 다시 시도해 주세요");
 
     private final HttpStatus status;

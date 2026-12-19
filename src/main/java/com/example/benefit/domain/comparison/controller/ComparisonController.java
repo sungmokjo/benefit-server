@@ -1,0 +1,34 @@
+package com.example.benefit.domain.comparison.controller;
+
+import com.example.benefit.domain.comparison.dto.ComparisonResponse;
+import com.example.benefit.domain.comparison.dto.DuplicateAnalysisResponse;
+import com.example.benefit.domain.comparison.service.ComparisonService;
+import com.example.benefit.domain.comparison.service.DuplicateAnalysisService;
+import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.global.security.CurrentMemberId;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+public class ComparisonController {
+
+    private final ComparisonService comparisonService;
+    private final DuplicateAnalysisService duplicateAnalysisService;
+
+    /** API-057 관심 정책 비교표 (회원, 2~4개) */
+    @GetMapping("/api/v1/me/comparisons")
+    public ApiResponse<ComparisonResponse> compare(@CurrentMemberId Long memberId,
+                                                   @RequestParam(required = false) String policyIds) {
+        return ApiResponse.of(comparisonService.compare(memberId, policyIds));
+    }
+
+    /** API-058 중복 수혜 분석 (회원) */
+    @GetMapping("/api/v1/me/duplicate-analysis")
+    public ApiResponse<DuplicateAnalysisResponse> analyze(@CurrentMemberId Long memberId,
+                                                          @RequestParam(required = false) String policyIds) {
+        return ApiResponse.of(duplicateAnalysisService.analyze(memberId, policyIds));
+    }
+}

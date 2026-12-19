@@ -11,6 +11,8 @@ import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValue;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValueRow;
 import com.example.benefit.domain.referencevalue.repository.ReferenceValueRepository;
+import com.example.benefit.global.audit.AuditAction;
+import com.example.benefit.global.audit.AuditLogger;
 import com.example.benefit.global.error.BusinessException;
 import com.example.benefit.global.error.ErrorCode;
 import com.example.benefit.global.error.FieldErrorDetail;
@@ -37,6 +39,7 @@ public class ReferenceValueAdminService {
 
     private final ReferenceValueRepository referenceValueRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuditLogger auditLogger;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -106,6 +109,8 @@ public class ReferenceValueAdminService {
             throw new BusinessException(ErrorCode.REFERENCE_NOT_DRAFT);
         }
 
+        auditLogger.log(approver, AuditAction.REFERENCE_APPROVED, "REFERENCE_VALUE", referenceId.toString(),
+                "refType=" + refType + ", year=" + target.getYear() + ", createdBy=" + target.getCreatedBy());
         eventPublisher.publishEvent(new ReferenceValueActivatedEvent(referenceId, refType, target.getYear()));
         return new ReferenceValueApproveResponse(referenceId, ReferenceStatus.ACTIVE, new ReJudgmentQueued(0, 0));
     }
