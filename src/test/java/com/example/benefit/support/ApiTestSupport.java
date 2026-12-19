@@ -3,10 +3,16 @@ package com.example.benefit.support;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import com.example.benefit.domain.profile.service.MemberProfileReader;
+import com.example.benefit.global.time.KoreanTime;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -23,7 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@Import(ApiTestSupport.FixedClockConfig.class)
 public abstract class ApiTestSupport {
+
+    /** 명세 예시와 같은 날(2026-12-17 한국 시간)을 오늘로 둔다. */
+    public static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 17, 10, 0);
 
     @Autowired
     protected MockMvc mockMvc;
@@ -40,8 +50,20 @@ public abstract class ApiTestSupport {
     }
 
     protected static RequestPostProcessor editor() {
-        return authentication(new UsernamePasswordAuthenticationToken("operator-1", null,
-                List.of(new SimpleGrantedAuthority("ROLE_ADMIN_EDITOR"))));
+        return editor("operator-1");
+    }
+
+    protected static RequestPostProcessor editor(String operatorId) {
+        return operator(operatorId, "ROLE_ADMIN_EDITOR");
+    }
+
+    protected static RequestPostProcessor approver(String operatorId) {
+        return operator(operatorId, "ROLE_ADMIN_APPROVER");
+    }
+
+    private static RequestPostProcessor operator(String operatorId, String role) {
+        return authentication(new UsernamePasswordAuthenticationToken(operatorId, null,
+                List.of(new SimpleGrantedAuthority(role))));
     }
 
     protected long insertPolicy(String name) {
@@ -61,5 +83,15 @@ public abstract class ApiTestSupport {
                 .param("sourceUrl", "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/0001")
                 .update(keyHolder, "id");
         return keyHolder.getKey().longValue();
+    }
+
+    @TestConfiguration
+    static class FixedClockConfig {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW.atZone(KoreanTime.ZONE).toInstant(), KoreanTime.ZONE);
+        }
     }
 }

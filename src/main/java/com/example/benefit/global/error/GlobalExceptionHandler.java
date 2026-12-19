@@ -73,7 +73,12 @@ public class GlobalExceptionHandler {
 
     private static ResponseEntity<ErrorResponse> respond(ErrorCode errorCode, List<FieldErrorDetail> fieldErrors) {
         String traceId = TraceIds.next();
-        log.info("Request failed code={} traceId={}", errorCode, traceId);
+        if (errorCode.getStatus().is5xxServerError()) {
+            // 기준값 미등록 같은 운영 데이터 문제는 경보 대상이라 error로 남긴다.
+            log.error("Request failed code={} traceId={}", errorCode, traceId);
+        } else {
+            log.info("Request failed code={} traceId={}", errorCode, traceId);
+        }
         return ResponseEntity.status(errorCode.getStatus())
                 .body(ErrorResponse.of(errorCode, fieldErrors, traceId));
     }
