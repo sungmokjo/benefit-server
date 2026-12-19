@@ -2,6 +2,7 @@ package com.example.benefit.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
+import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
@@ -44,6 +45,10 @@ public abstract class ApiTestSupport {
 
     @MockitoBean
     protected MemberProfileReader memberProfileReader;
+
+    /** 관심 정책·신청 이력(기본: 빈 목록). */
+    @MockitoBean
+    protected MemberPolicyListReader memberPolicyListReader;
 
     /** 실제 Claude API는 부르지 않는다(기본: available()=false). */
     @MockitoBean
