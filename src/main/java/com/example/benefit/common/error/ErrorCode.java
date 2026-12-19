@@ -37,6 +37,12 @@ public enum ErrorCode {
     NOT_IN_FAVORITES(HttpStatus.CONFLICT, "관심 정책으로 등록한 정책만 비교할 수 있어요"),
     NOT_ENOUGH_POLICIES(HttpStatus.BAD_REQUEST, "중복 수혜를 확인하려면 정책이 2개 이상 필요해요"),
 
+    // 서류 검토
+    UPLOAD_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "서류 업로드 처리에 동의해야 서류를 검토할 수 있어요"),
+    SENSITIVE_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "건강 정보가 담긴 서류는 민감정보 처리에 동의해야 올릴 수 있어요"),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB까지 올릴 수 있어요"),
+    UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PDF·JPG·PNG 파일만 올릴 수 있어요"),
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
 
     private final HttpStatus status;

@@ -13,14 +13,14 @@ import java.util.regex.Pattern;
 /**
  * 원문 발급 유효기간 문구 비교. 문구에서 '3개월', '30일' 같은 기간만 읽고, 읽을 수 없는 문구는 비교하지 않는다(추정 금지).
  */
-final class ValidityPeriods {
+public final class ValidityPeriods {
 
     private static final Pattern PERIOD = Pattern.compile("(\\d+)\\s*(일|주|개월|달|년)");
 
     private ValidityPeriods() {
     }
 
-    static OptionalInt toDays(String text) {
+    public static OptionalInt toDays(String text) {
         if (text == null) {
             return OptionalInt.empty();
         }

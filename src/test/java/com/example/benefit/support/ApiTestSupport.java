@@ -110,6 +110,23 @@ public abstract class ApiTestSupport {
         return policyId;
     }
 
+    protected long documentId(String name) {
+        return jdbcClient.sql("SELECT id FROM document_masters WHERE name = :name").param("name", name).query(Long.class).single();
+    }
+
+    protected void agree(long memberId, String... consentTypes) {
+        for (String type : consentTypes) {
+            jdbcClient.sql("""
+                            INSERT INTO consents (member_id, consent_type, version, agreed, created_at)
+                            VALUES (:memberId, :type, DATE '2026-12-01', TRUE, :now)
+                            """)
+                    .param("memberId", memberId)
+                    .param("type", type)
+                    .param("now", NOW)
+                    .update();
+        }
+    }
+
     @TestConfiguration
     static class FixedClockConfig {
 
