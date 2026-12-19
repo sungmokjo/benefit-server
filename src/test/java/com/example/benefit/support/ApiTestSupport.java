@@ -57,6 +57,10 @@ public abstract class ApiTestSupport {
         return operator(operatorId, "ROLE_ADMIN_EDITOR");
     }
 
+    protected static RequestPostProcessor approver(String operatorId) {
+        return operator(operatorId, "ROLE_ADMIN_APPROVER");
+    }
+
     private static RequestPostProcessor operator(String operatorId, String role) {
         return authentication(new UsernamePasswordAuthenticationToken(operatorId, null,
                 List.of(new SimpleGrantedAuthority(role))));

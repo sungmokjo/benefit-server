@@ -2,6 +2,7 @@ package com.example.benefit.common.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     public static final String ADMIN_EDITOR_ROLE = "ADMIN_EDITOR";
+    public static final String ADMIN_APPROVER_ROLE = "ADMIN_APPROVER";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, SecurityErrorResponder errorResponder) throws Exception {
@@ -32,7 +34,11 @@ public class SecurityConfig {
                                 "/api/v1/onboarding/questions",
                                 "/api/v1/codes/**"
                         ).permitAll()
-                        // 운영 API
+                        // 운영 API. 2인 검수: 승인은 승인 권한만, 승인할 초안을 찾는 목록은 검수·승인 권한 모두
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/reference-values/*/approve")
+                        .hasRole(ADMIN_APPROVER_ROLE)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/reference-values")
+                        .hasAnyRole(ADMIN_EDITOR_ROLE, ADMIN_APPROVER_ROLE)
                         .requestMatchers("/api/v1/admin/**").hasRole(ADMIN_EDITOR_ROLE)
                         // 회원 API
                         .requestMatchers("/api/v1/me/**").hasRole(MemberAuthentication.ROLE)
