@@ -1,4 +1,4 @@
-package com.example.benefit.global.time;
+package com.example.benefit.common.time;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;

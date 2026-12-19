@@ -1,4 +1,4 @@
-package com.example.benefit.global.config;
+package com.example.benefit.common.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;

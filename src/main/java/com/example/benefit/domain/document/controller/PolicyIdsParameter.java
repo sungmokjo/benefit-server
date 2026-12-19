@@ -1,7 +1,7 @@
 package com.example.benefit.domain.document.controller;
 
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.FieldErrorDetail;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.FieldErrorReason;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,12 +38,12 @@ final class PolicyIdsParameter {
             }
         }
         if (ids.size() > MAX_POLICIES) {
-            throw BusinessException.invalidField(NAME, FieldErrorDetail.RANGE, "정책은 한 번에 " + MAX_POLICIES + "개까지 볼 수 있어요");
+            throw ApiException.invalidField(NAME, FieldErrorReason.RANGE, "정책은 한 번에 " + MAX_POLICIES + "개까지 볼 수 있어요");
         }
         return ids.isEmpty() ? null : ids;
     }
 
-    private static BusinessException invalidFormat() {
-        return BusinessException.invalidField(NAME, FieldErrorDetail.FORMAT, "정책 ID를 쉼표로 구분해 넣어 주세요");
+    private static ApiException invalidFormat() {
+        return ApiException.invalidField(NAME, FieldErrorReason.FORMAT, "정책 ID를 쉼표로 구분해 넣어 주세요");
     }
 }

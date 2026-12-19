@@ -1,8 +1,8 @@
-package com.example.benefit.global.security;
+package com.example.benefit.common.security;
 
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.ErrorResponse;
-import com.example.benefit.global.error.TraceIds;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.ErrorResponse;
+import com.example.benefit.common.error.TraceIds;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -36,9 +36,9 @@ public class SecurityErrorResponder implements AuthenticationEntryPoint, AccessD
     }
 
     private void write(HttpServletResponse response, ErrorCode errorCode) throws IOException {
-        response.setStatus(errorCode.getStatus().value());
+        response.setStatus(errorCode.status().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        jsonMapper.writeValue(response.getOutputStream(), ErrorResponse.of(errorCode, List.of(), TraceIds.next()));
+        jsonMapper.writeValue(response.getOutputStream(), ErrorResponse.of(errorCode, errorCode.userMessage(), List.of(), TraceIds.next()));
     }
 }

@@ -1,8 +1,8 @@
 package com.example.benefit.domain.policy.repository;
 
 import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -17,12 +17,12 @@ public interface PolicyRepository extends Repository<Policy, Long> {
     List<Policy> findByIdIn(Collection<Long> ids);
 
     default Policy getById(Long id) {
-        return findById(id).orElseThrow(() -> new BusinessException(ErrorCode.POLICY_NOT_FOUND));
+        return findById(id).orElseThrow(() -> new ApiException(ErrorCode.POLICY_NOT_FOUND));
     }
 
     default void verifyExists(Long id) {
         if (!existsById(id)) {
-            throw new BusinessException(ErrorCode.POLICY_NOT_FOUND);
+            throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
     }
 }

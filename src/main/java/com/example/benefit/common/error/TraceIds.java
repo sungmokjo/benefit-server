@@ -1,4 +1,4 @@
-package com.example.benefit.global.error;
+package com.example.benefit.common.error;
 
 import java.util.UUID;
 

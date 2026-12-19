@@ -1,4 +1,4 @@
-package com.example.benefit.global.security;
+package com.example.benefit.common.security;
 
 import java.util.List;
 import org.springframework.context.annotation.Configuration;

@@ -3,7 +3,7 @@ package com.example.benefit.domain.document.controller;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsSaveResponse;
 import com.example.benefit.domain.document.service.PolicyDocumentAdminService;
-import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PathVariable;

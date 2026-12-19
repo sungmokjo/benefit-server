@@ -1,7 +1,7 @@
-package com.example.benefit.global.security;
+package com.example.benefit.common.security;
 
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -23,7 +23,7 @@ public class CurrentMemberIdArgumentResolver implements HandlerMethodArgumentRes
         Long memberId = MemberAuthentication.memberIdOf(SecurityContextHolder.getContext().getAuthentication());
         CurrentMemberId annotation = parameter.getParameterAnnotation(CurrentMemberId.class);
         if (memberId == null && annotation != null && annotation.required()) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED);
+            throw new ApiException(ErrorCode.UNAUTHORIZED);
         }
         return memberId;
     }

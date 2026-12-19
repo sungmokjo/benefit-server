@@ -3,7 +3,7 @@ package com.example.benefit.domain.applicationguide.controller;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsSaveResponse;
 import com.example.benefit.domain.applicationguide.service.ApplicationStepAdminService;
-import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PathVariable;
