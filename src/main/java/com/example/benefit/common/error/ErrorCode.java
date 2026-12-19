@@ -1,0 +1,34 @@
+package com.example.benefit.common.error;
+
+import org.springframework.http.HttpStatus;
+
+/**
+ * 오류 코드 (명세 3장·12장). {@code userMessage}는 화면에 그대로 노출 가능한 문구.
+ */
+public enum ErrorCode {
+
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값을 다시 확인해 주세요"),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요"),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "로그인이 만료됐어요. 다시 시도해 주세요"),
+    CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "필수 약관 동의가 필요해요"),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "접근 권한이 없어요"),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 정보를 찾을 수 없어요"),
+    RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 많아요. 잠시 후 다시 시도해 주세요"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
+
+    private final HttpStatus status;
+    private final String userMessage;
+
+    ErrorCode(HttpStatus status, String userMessage) {
+        this.status = status;
+        this.userMessage = userMessage;
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String userMessage() {
+        return userMessage;
+    }
+}
