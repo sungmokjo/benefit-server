@@ -3,6 +3,7 @@ package com.example.benefit.support;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import com.example.benefit.domain.profile.service.MemberProfileReader;
+import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -44,6 +45,10 @@ public abstract class ApiTestSupport {
     @MockitoBean
     protected MemberProfileReader memberProfileReader;
 
+    /** 실제 Claude API는 부르지 않는다(기본: available()=false). */
+    @MockitoBean
+    protected StructuredAiClient aiClient;
+
     protected static RequestPostProcessor member(long memberId) {
         return authentication(new UsernamePasswordAuthenticationToken(String.valueOf(memberId), null,
                 List.of(new SimpleGrantedAuthority("ROLE_MEMBER"))));
@@ -83,6 +88,21 @@ public abstract class ApiTestSupport {
                 .param("sourceUrl", "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/0001")
                 .update(keyHolder, "id");
         return keyHolder.getKey().longValue();
+    }
+
+    /** 원문 필드가 있는 정책(비교·AI 설명용). */
+    protected long insertPolicyWithTexts(String name, String target, String supportContent, String amountText) {
+        long policyId = insertPolicy(name);
+        jdbcClient.sql("""
+                        UPDATE policies SET target_text = :target, support_content = :support, amount_text = :amount
+                        WHERE id = :id
+                        """)
+                .param("target", target)
+                .param("support", supportContent)
+                .param("amount", amountText)
+                .param("id", policyId)
+                .update();
+        return policyId;
     }
 
     @TestConfiguration
