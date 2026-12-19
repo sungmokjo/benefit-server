@@ -12,11 +12,11 @@ import com.example.benefit.domain.comparison.repository.PolicyRelation;
 import com.example.benefit.domain.comparison.repository.RelationType;
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.text.Josa;
-import com.example.benefit.global.time.KoreanTime;
-import com.example.benefit.global.web.IdListParameter;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.text.Josa;
+import com.example.benefit.common.time.KoreanTime;
+import com.example.benefit.common.web.IdListParameter;
 import java.text.DecimalFormat;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -59,10 +59,10 @@ public class ComparisonService {
     public ComparisonResponse compare(Long memberId, String rawPolicyIds) {
         List<Long> policyIds = IdListParameter.parse(rawPolicyIds, "policyIds", 100);
         if (policyIds.size() < MIN_POLICIES || policyIds.size() > MAX_POLICIES) {
-            throw new BusinessException(ErrorCode.POLICY_SELECTION_OUT_OF_RANGE);
+            throw new ApiException(ErrorCode.POLICY_SELECTION_OUT_OF_RANGE);
         }
         if (!new HashSet<>(memberPolicyListReader.favoritePolicyIds(memberId)).containsAll(policyIds)) {
-            throw new BusinessException(ErrorCode.NOT_IN_FAVORITES);
+            throw new ApiException(ErrorCode.NOT_IN_FAVORITES);
         }
         List<Policy> policies = policyLoader.loadInOrder(policyIds);
         LocalDateTime now = LocalDateTime.now(clock);

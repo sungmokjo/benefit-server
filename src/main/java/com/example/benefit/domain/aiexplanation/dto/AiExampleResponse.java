@@ -1,6 +1,6 @@
 package com.example.benefit.domain.aiexplanation.dto;
 
-import com.example.benefit.global.ai.AiFallbackReason;
+import com.example.benefit.common.ai.AiFallbackReason;
 import java.time.OffsetDateTime;
 import java.util.List;
 

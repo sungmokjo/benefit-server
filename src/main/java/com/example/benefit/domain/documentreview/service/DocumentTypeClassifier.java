@@ -1,9 +1,9 @@
 package com.example.benefit.domain.documentreview.service;
 
-import com.example.benefit.global.ai.AiEffort;
-import com.example.benefit.global.ai.AiPrompt;
-import com.example.benefit.global.ai.AiUnavailableException;
-import com.example.benefit.global.ai.StructuredAiClient;
+import com.example.benefit.common.ai.AiEffort;
+import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.AiUnavailableException;
+import com.example.benefit.common.ai.StructuredAiClient;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

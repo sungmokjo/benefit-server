@@ -1,10 +1,14 @@
 package com.example.benefit.domain.consent.service;
 
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.consent.dto.ConsentState;
 import com.example.benefit.domain.consent.dto.ConsentUpdateRequest;
-import com.example.benefit.domain.consent.dto.ConsentUpdateResponse;
 import com.example.benefit.domain.consent.dto.ConsentUpdateResponse.Effects;
 import com.example.benefit.domain.consent.dto.ConsentUpdateResponse.ReJudgment;
+import com.example.benefit.domain.consent.dto.ConsentUpdateResponse;
 import com.example.benefit.domain.consent.dto.MyConsentsResponse;
 import com.example.benefit.domain.consent.dto.TermsResponse;
 import com.example.benefit.domain.consent.entity.Consent;
@@ -12,10 +16,6 @@ import com.example.benefit.domain.consent.entity.ConsentTerm;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.repository.ConsentRepository;
 import com.example.benefit.domain.consent.repository.ConsentTermRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
-import com.example.benefit.global.time.KoreanTime;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -128,11 +128,11 @@ public class ConsentService {
         for (int i = 0; i < items.size(); i++) {
             ConsentUpdateRequest.Item item = items.get(i);
             if (!seen.add(item.type())) {
-                throw BusinessException.invalidField("consents[" + i + "].type", FieldErrorDetail.DUPLICATE, "같은 항목이 두 번 들어 있어요");
+                throw ApiException.invalidField("consents[" + i + "].type", FieldErrorReason.DUPLICATE, "같은 항목이 두 번 들어 있어요");
             }
             ConsentTerm term = current.get(item.type());
             if (term == null || !term.version().equals(item.version())) {
-                throw BusinessException.invalidField("consents[" + i + "].version", FieldErrorDetail.OUTDATED,
+                throw ApiException.invalidField("consents[" + i + "].version", FieldErrorReason.OUTDATED,
                         "현재 약관 버전이 아니에요. 최신 약관을 다시 확인해 주세요");
             }
         }
@@ -153,7 +153,7 @@ public class ConsentService {
                         return consent != null && consent.agreed() && consent.version().equals(term.version());
                     });
             if (!agreedAfter) {
-                throw new BusinessException(ErrorCode.CONSENT_REQUIRED);
+                throw new ApiException(ErrorCode.CONSENT_REQUIRED);
             }
         }
     }

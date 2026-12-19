@@ -2,8 +2,8 @@ package com.example.benefit.domain.income.controller;
 
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse;
 import com.example.benefit.domain.income.service.PolicyIncomeComparisonService;
-import com.example.benefit.global.response.ApiResponse;
-import com.example.benefit.global.security.CurrentMemberId;
+import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.security.CurrentMemberId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;

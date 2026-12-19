@@ -1,9 +1,9 @@
 package com.example.benefit.domain.income.service;
 
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,12 +25,12 @@ record IncomeAmount(boolean exact, long min, long max) {
                 long min = nonNegative(required(answer.min(), "min"), "min");
                 long max = nonNegative(required(answer.max(), "max"), "max");
                 if (min > max) {
-                    throw BusinessException.invalidField(FIELD + ".max", FieldErrorDetail.RANGE,
+                    throw ApiException.invalidField(FIELD + ".max", FieldErrorReason.RANGE,
                             "구간의 최댓값은 최솟값보다 작을 수 없어요");
                 }
                 yield new IncomeAmount(false, min, max);
             }
-            case UNKNOWN, DECLINED -> throw BusinessException.invalidField(FIELD + ".mode", FieldErrorDetail.FORMAT,
+            case UNKNOWN, DECLINED -> throw ApiException.invalidField(FIELD + ".mode", FieldErrorReason.FORMAT,
                     "소득을 금액이나 구간으로 입력해 주세요");
         };
     }
@@ -53,15 +53,15 @@ record IncomeAmount(boolean exact, long min, long max) {
 
     private static long required(Long value, String name) {
         if (value == null) {
-            throw BusinessException.invalidField(FIELD + "." + name, FieldErrorDetail.REQUIRED, "필수 입력값이에요");
+            throw ApiException.invalidField(FIELD + "." + name, FieldErrorReason.REQUIRED, "필수 입력값이에요");
         }
         return value;
     }
 
     private static long nonNegative(long value, String name) {
         if (value < 0) {
-            throw new BusinessException(ErrorCode.NEGATIVE_INCOME, List.of(new FieldErrorDetail(
-                    FIELD + "." + name, FieldErrorDetail.RANGE, ErrorCode.NEGATIVE_INCOME.getUserMessage())));
+            throw new ApiException(ErrorCode.NEGATIVE_INCOME, List.of(new ApiException.FieldError(
+                    FIELD + "." + name, FieldErrorReason.RANGE, ErrorCode.NEGATIVE_INCOME.userMessage())));
         }
         return value;
     }

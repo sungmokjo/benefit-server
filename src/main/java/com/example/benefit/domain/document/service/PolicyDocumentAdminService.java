@@ -1,8 +1,11 @@
 package com.example.benefit.domain.document.service;
 
-import com.example.benefit.domain.document.dto.PolicyDocumentsRequest;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest.ConditionRuleRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest.DocumentRequest;
+import com.example.benefit.domain.document.dto.PolicyDocumentsRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsSaveResponse;
 import com.example.benefit.domain.document.entity.ConditionOperator;
 import com.example.benefit.domain.document.entity.DocumentMaster;
@@ -11,9 +14,6 @@ import com.example.benefit.domain.document.entity.PolicyDocument;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -71,18 +71,18 @@ public class PolicyDocumentAdminService {
             DocumentRequest document = documents.get(i);
             String path = "documents[" + i + "]";
             if (!seen.add(document.documentId())) {
-                throw BusinessException.invalidField(path + ".documentId", FieldErrorDetail.DUPLICATE, "같은 서류가 두 번 들어 있어요");
+                throw ApiException.invalidField(path + ".documentId", FieldErrorReason.DUPLICATE, "같은 서류가 두 번 들어 있어요");
             }
             ConditionRuleRequest rule = document.conditionRule();
             if (rule == null) {
                 continue;
             }
             if (document.requirement() != DocumentRequirement.CONDITIONAL) {
-                throw BusinessException.invalidField(path + ".conditionRule", FieldErrorDetail.FORMAT,
+                throw ApiException.invalidField(path + ".conditionRule", FieldErrorReason.FORMAT,
                         "조건 규칙은 조건부 서류에만 넣을 수 있어요");
             }
             if (!isValueValidFor(rule.operator(), rule.value())) {
-                throw BusinessException.invalidField(path + ".conditionRule.value", FieldErrorDetail.FORMAT,
+                throw ApiException.invalidField(path + ".conditionRule.value", FieldErrorReason.FORMAT,
                         "연산자에 맞는 값을 넣어 주세요");
             }
         }
@@ -106,14 +106,14 @@ public class PolicyDocumentAdminService {
         Set<Long> found = documentMasterRepository.findByIdIn(ids).stream()
                 .map(DocumentMaster::id)
                 .collect(Collectors.toSet());
-        List<FieldErrorDetail> missing = new ArrayList<>();
+        List<ApiException.FieldError> missing = new ArrayList<>();
         for (int i = 0; i < ids.size(); i++) {
             if (!found.contains(ids.get(i))) {
-                missing.add(new FieldErrorDetail("documents[" + i + "].documentId", "NOT_FOUND", "없는 서류예요"));
+                missing.add(new ApiException.FieldError("documents[" + i + "].documentId", "NOT_FOUND", "없는 서류예요"));
             }
         }
         if (!missing.isEmpty()) {
-            throw new BusinessException(ErrorCode.NOT_FOUND, missing);
+            throw new ApiException(ErrorCode.NOT_FOUND, missing);
         }
     }
 

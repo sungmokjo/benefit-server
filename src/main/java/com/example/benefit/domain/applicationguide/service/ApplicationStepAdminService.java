@@ -1,16 +1,16 @@
 package com.example.benefit.domain.applicationguide.service;
 
-import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest.StepRequest;
+import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsSaveResponse;
 import com.example.benefit.domain.applicationguide.entity.AfterApplyStep;
 import com.example.benefit.domain.applicationguide.entity.ApplicationGuide;
 import com.example.benefit.domain.applicationguide.entity.ApplicationStep;
 import com.example.benefit.domain.applicationguide.repository.ApplicationGuideRepository;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -52,26 +52,26 @@ public class ApplicationStepAdminService {
     private static List<StepRequest> validateAndOrder(ApplicationStepsRequest request) {
         List<StepRequest> steps = request.steps();
         if (request.verified() && steps.isEmpty()) {
-            throw BusinessException.invalidField("steps", FieldErrorDetail.REQUIRED, "게시하려면 단계를 하나 이상 넣어 주세요");
+            throw ApiException.invalidField("steps", FieldErrorReason.REQUIRED, "게시하려면 단계를 하나 이상 넣어 주세요");
         }
 
         Set<Integer> seen = new HashSet<>();
         for (int i = 0; i < steps.size(); i++) {
             if (!seen.add(steps.get(i).no())) {
-                throw BusinessException.invalidField("steps[" + i + "].no", FieldErrorDetail.DUPLICATE, "단계 번호가 겹쳐요");
+                throw ApiException.invalidField("steps[" + i + "].no", FieldErrorReason.DUPLICATE, "단계 번호가 겹쳐요");
             }
         }
 
-        List<FieldErrorDetail> missingEvidence = new ArrayList<>();
+        List<ApiException.FieldError> missingEvidence = new ArrayList<>();
         for (int i = 0; i < steps.size(); i++) {
             String sourceUrl = steps.get(i).sourceUrl();
             if (sourceUrl == null || sourceUrl.isBlank()) {
-                missingEvidence.add(new FieldErrorDetail("steps[" + i + "].sourceUrl", FieldErrorDetail.REQUIRED,
+                missingEvidence.add(new ApiException.FieldError("steps[" + i + "].sourceUrl", FieldErrorReason.REQUIRED,
                         "단계 출처를 넣어 주세요"));
             }
         }
         if (!missingEvidence.isEmpty()) {
-            throw new BusinessException(ErrorCode.EVIDENCE_REQUIRED, missingEvidence);
+            throw new ApiException(ErrorCode.EVIDENCE_REQUIRED, missingEvidence);
         }
 
         return steps.stream().sorted(Comparator.comparing(StepRequest::no)).toList();

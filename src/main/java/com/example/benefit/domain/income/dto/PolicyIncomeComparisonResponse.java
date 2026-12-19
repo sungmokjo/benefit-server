@@ -1,5 +1,6 @@
 package com.example.benefit.domain.income.dto;
 
+import com.example.benefit.common.enums.UnknownReason;
 import java.util.List;
 
 /** API-033 정책별 소득 기준 대조. */

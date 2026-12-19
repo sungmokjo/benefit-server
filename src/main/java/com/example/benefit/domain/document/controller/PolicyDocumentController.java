@@ -2,8 +2,8 @@ package com.example.benefit.domain.document.controller;
 
 import com.example.benefit.domain.document.dto.PolicyDocumentChecklistResponse;
 import com.example.benefit.domain.document.service.PolicyDocumentService;
-import com.example.benefit.global.response.ApiResponse;
-import com.example.benefit.global.security.CurrentMemberId;
+import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.security.CurrentMemberId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

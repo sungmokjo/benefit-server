@@ -1,7 +1,7 @@
 package com.example.benefit.domain.referencevalue.controller;
 
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.FieldErrorDetail;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.FieldErrorReason;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,12 +28,12 @@ final class YearsParameter {
                 continue;
             }
             if (!trimmed.matches("\\d{4}")) {
-                throw BusinessException.invalidField(NAME, FieldErrorDetail.FORMAT, "연도를 쉼표로 구분해 넣어 주세요(예: 2026,2027)");
+                throw ApiException.invalidField(NAME, FieldErrorReason.FORMAT, "연도를 쉼표로 구분해 넣어 주세요(예: 2026,2027)");
             }
             years.add(Integer.parseInt(trimmed));
         }
         if (years.size() > MAX_YEARS) {
-            throw BusinessException.invalidField(NAME, FieldErrorDetail.RANGE, "연도는 한 번에 " + MAX_YEARS + "개까지 볼 수 있어요");
+            throw ApiException.invalidField(NAME, FieldErrorReason.RANGE, "연도는 한 번에 " + MAX_YEARS + "개까지 볼 수 있어요");
         }
         return years.isEmpty() ? null : years;
     }

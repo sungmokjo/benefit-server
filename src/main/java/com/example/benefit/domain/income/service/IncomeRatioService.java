@@ -1,17 +1,17 @@
 package com.example.benefit.domain.income.service;
 
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.income.dto.IncomeRatioRequest;
-import com.example.benefit.domain.income.dto.IncomeRatioResponse;
 import com.example.benefit.domain.income.dto.IncomeRatioResponse.Result;
+import com.example.benefit.domain.income.dto.IncomeRatioResponse;
 import com.example.benefit.domain.income.dto.JaIncomeBracket;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
 import com.example.benefit.domain.referencevalue.dto.ReferenceSource;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -39,7 +39,7 @@ public class IncomeRatioService {
     public IncomeRatioResponse calculate(IncomeRatioRequest request) {
         int householdSize = request.householdSize();
         if (householdSize < MIN_HOUSEHOLD_SIZE || householdSize > MAX_HOUSEHOLD_SIZE) {
-            throw BusinessException.invalidField("householdSize", FieldErrorDetail.RANGE, "가구원 수는 1~10명으로 입력해 주세요");
+            throw ApiException.invalidField("householdSize", FieldErrorReason.RANGE, "가구원 수는 1~10명으로 입력해 주세요");
         }
         return calculate(householdSize, IncomeAmount.fromRequest(request.monthlyIncome()), request.year());
     }
@@ -89,7 +89,7 @@ public class IncomeRatioService {
                 .divide(BigDecimal.valueOf(medianIncome), 1, RoundingMode.HALF_UP);
     }
 
-    private static BusinessException notEntered() {
-        return new BusinessException(ErrorCode.INCOME_NOT_ENTERED);
+    private static ApiException notEntered() {
+        return new ApiException(ErrorCode.INCOME_NOT_ENTERED);
     }
 }

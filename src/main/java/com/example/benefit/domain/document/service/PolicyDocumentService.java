@@ -8,8 +8,8 @@ import com.example.benefit.domain.document.entity.PolicyDocument;
 import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,7 +43,7 @@ public class PolicyDocumentService {
      */
     public DocumentCheckResponse saveCheck(Long memberId, Long policyId, Long documentId, boolean checked) {
         policyDocumentRepository.findByPolicyIdAndDocumentId(policyId, documentId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
 
         LocalDateTime now = LocalDateTime.now(clock);
         if (checkRepository.updateChecked(memberId, policyId, documentId, checked, now) == 0) {

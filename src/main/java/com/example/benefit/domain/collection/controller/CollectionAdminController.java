@@ -3,7 +3,7 @@ package com.example.benefit.domain.collection.controller;
 import com.example.benefit.domain.collection.dto.CollectionRunRequest;
 import com.example.benefit.domain.collection.dto.CollectionRunResponse;
 import com.example.benefit.domain.collection.service.CollectionRunService;
-import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;

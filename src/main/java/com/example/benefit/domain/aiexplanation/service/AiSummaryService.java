@@ -7,9 +7,9 @@ import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryReposi
 import com.example.benefit.domain.aiexplanation.repository.SummaryStatus;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
-import com.example.benefit.global.ai.AiFallbackReason;
-import com.example.benefit.global.ai.StructuredAiClient;
-import com.example.benefit.global.time.KoreanTime;
+import com.example.benefit.common.ai.AiFallbackReason;
+import com.example.benefit.common.ai.StructuredAiClient;
+import com.example.benefit.common.time.KoreanTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;

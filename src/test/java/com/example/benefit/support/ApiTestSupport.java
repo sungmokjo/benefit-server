@@ -4,8 +4,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
-import com.example.benefit.global.ai.StructuredAiClient;
-import com.example.benefit.global.time.KoreanTime;
+import com.example.benefit.common.ai.StructuredAiClient;
+import com.example.benefit.common.time.KoreanTime;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;

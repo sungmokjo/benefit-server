@@ -13,9 +13,9 @@ import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.web.IdListParameter;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.web.IdListParameter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,7 +50,7 @@ public class DuplicateAnalysisService {
             policyIds = origins.keySet().stream().limit(MAX_TARGETS).toList();
         }
         if (policyIds.size() <= 1) {
-            throw new BusinessException(ErrorCode.NOT_ENOUGH_POLICIES);
+            throw new ApiException(ErrorCode.NOT_ENOUGH_POLICIES);
         }
         List<Policy> policies = policyLoader.loadInOrder(policyIds);
         Map<String, PolicyRelation> relations = queryRepository.findVisibleRelations(policyIds).stream()

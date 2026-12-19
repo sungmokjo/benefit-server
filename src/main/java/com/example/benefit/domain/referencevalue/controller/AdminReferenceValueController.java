@@ -7,7 +7,7 @@ import com.example.benefit.domain.referencevalue.dto.ReferenceValueListResponse;
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.service.ReferenceValueAdminService;
-import com.example.benefit.global.response.ApiResponse;
+import com.example.benefit.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;

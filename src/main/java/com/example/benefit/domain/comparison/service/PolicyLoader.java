@@ -2,8 +2,8 @@ package com.example.benefit.domain.comparison.service;
 
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -22,7 +22,7 @@ class PolicyLoader {
         Map<Long, Policy> byId = policyRepository.findByIdIn(policyIds).stream()
                 .collect(Collectors.toMap(Policy::id, Function.identity()));
         if (byId.size() != policyIds.size()) {
-            throw new BusinessException(ErrorCode.POLICY_NOT_FOUND);
+            throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
         return policyIds.stream().map(byId::get).toList();
     }

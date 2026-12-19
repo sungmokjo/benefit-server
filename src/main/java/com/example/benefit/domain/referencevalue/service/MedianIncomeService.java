@@ -9,8 +9,8 @@ import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValue;
 import com.example.benefit.domain.referencevalue.repository.ReferenceValueRepository;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -128,7 +128,7 @@ public class MedianIncomeService {
         return new YearTable(value.getYear(), value.getEffectiveFrom(), rows);
     }
 
-    private static BusinessException notFound() {
-        return new BusinessException(ErrorCode.REFERENCE_VALUE_NOT_FOUND);
+    private static ApiException notFound() {
+        return new ApiException(ErrorCode.REFERENCE_VALUE_NOT_FOUND);
     }
 }

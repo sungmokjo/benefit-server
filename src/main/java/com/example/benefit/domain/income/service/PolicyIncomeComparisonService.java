@@ -5,7 +5,7 @@ import com.example.benefit.domain.income.dto.IncomeCheckResult;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.Item;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.MyValue;
-import com.example.benefit.domain.income.dto.UnknownReason;
+import com.example.benefit.common.enums.UnknownReason;
 import com.example.benefit.domain.income.repository.PolicyIncomeRule;
 import com.example.benefit.domain.income.repository.PolicyIncomeRuleRepository;
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
@@ -16,9 +16,9 @@ import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
 import com.example.benefit.domain.referencevalue.entity.KosafBracket;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.web.IdListParameter;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.web.IdListParameter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -64,7 +64,7 @@ public class PolicyIncomeComparisonService {
         Map<Long, Policy> policies = policyRepository.findByIdIn(policyIds).stream()
                 .collect(Collectors.toMap(Policy::id, Function.identity()));
         if (policies.size() != policyIds.size()) {
-            throw new BusinessException(ErrorCode.POLICY_NOT_FOUND);
+            throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
         Map<Long, List<PolicyIncomeRule>> rules = ruleRepository.findByPolicyIds(policyIds).stream()
                 .collect(Collectors.groupingBy(PolicyIncomeRule::policyId));

@@ -3,7 +3,7 @@ package com.example.benefit.domain.collection.service;
 import com.example.benefit.domain.collection.dto.CollectionRunRequest;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
-import com.example.benefit.global.error.BusinessException;
+import com.example.benefit.common.error.ApiException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -26,8 +26,8 @@ class CollectionScheduler {
         for (CollectionSource source : collectionRunService.configuredSources()) {
             try {
                 collectionRunService.start(source.name(), new CollectionRunRequest(RunMode.INCREMENTAL, null), ACTOR);
-            } catch (BusinessException e) {
-                log.warn("Scheduled collection of {} skipped: {}", source, e.getErrorCode());
+            } catch (ApiException e) {
+                log.warn("Scheduled collection of {} skipped: {}", source, e.errorCode());
             }
         }
     }

@@ -1,9 +1,14 @@
 package com.example.benefit.domain.referencevalue.service;
 
-import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse;
+import com.example.benefit.common.audit.AuditAction;
+import com.example.benefit.common.audit.AuditLogger;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse.ReJudgmentQueued;
-import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest;
+import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest.RowRequest;
+import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueListResponse;
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
@@ -11,11 +16,6 @@ import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValue;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValueRow;
 import com.example.benefit.domain.referencevalue.repository.ReferenceValueRepository;
-import com.example.benefit.global.audit.AuditAction;
-import com.example.benefit.global.audit.AuditLogger;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Clock;
@@ -60,11 +60,11 @@ public class ReferenceValueAdminService {
     public ReferenceValueCreateResponse create(ReferenceValueCreateRequest request, String operator) {
         requireEvidence(request);
         if (request.effectiveFrom().isAfter(request.effectiveTo())) {
-            throw BusinessException.invalidField("effectiveTo", FieldErrorDetail.RANGE, "적용 종료일은 시작일보다 빠를 수 없어요");
+            throw ApiException.invalidField("effectiveTo", FieldErrorReason.RANGE, "적용 종료일은 시작일보다 빠를 수 없어요");
         }
         String sourceUrl = request.sourceUrl().strip();
         if (!isWebUrl(sourceUrl)) {
-            throw BusinessException.invalidField("sourceUrl", FieldErrorDetail.FORMAT, "출처 URL은 http 또는 https 주소로 넣어 주세요");
+            throw ApiException.invalidField("sourceUrl", FieldErrorReason.FORMAT, "출처 URL은 http 또는 https 주소로 넣어 주세요");
         }
         List<ReferenceValueRow> rows = toRows(request.refType(), request.rows());
 
@@ -72,7 +72,7 @@ public class ReferenceValueAdminService {
                 .findByRefTypeAndStatus(request.refType(), ReferenceStatus.ACTIVE).stream()
                 .anyMatch(active -> active.overlaps(request.effectiveFrom(), request.effectiveTo()));
         if (overlapsActive) {
-            throw new BusinessException(ErrorCode.REFERENCE_PERIOD_OVERLAP);
+            throw new ApiException(ErrorCode.REFERENCE_PERIOD_OVERLAP);
         }
 
         ReferenceValue saved = referenceValueRepository.save(ReferenceValue.draft(
@@ -85,28 +85,28 @@ public class ReferenceValueAdminService {
     public ReferenceValueApproveResponse approve(Long referenceId, String approver) {
         ReferenceType refType = referenceValueRepository.findById(referenceId)
                 .map(ReferenceValue::getRefType)
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         // 같은 유형을 잠근 뒤의 최신 상태로 판단해야 겹치는 초안 두 개가 동시에 승인되지 않는다.
         List<ReferenceValue> sameType = referenceValueRepository.lockAllByRefType(refType.name());
         ReferenceValue target = sameType.stream()
                 .filter(value -> value.getId().equals(referenceId))
                 .findFirst()
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
 
         if (target.getCreatedBy().equals(approver)) {
-            throw new BusinessException(ErrorCode.SAME_REVIEWER_NOT_ALLOWED);
+            throw new ApiException(ErrorCode.SAME_REVIEWER_NOT_ALLOWED);
         }
         if (target.getStatus() != ReferenceStatus.DRAFT) {
-            throw new BusinessException(ErrorCode.REFERENCE_NOT_DRAFT);
+            throw new ApiException(ErrorCode.REFERENCE_NOT_DRAFT);
         }
         boolean overlapsActive = sameType.stream()
                 .filter(ReferenceValue::isActive)
                 .anyMatch(active -> active.overlaps(target.getEffectiveFrom(), target.getEffectiveTo()));
         if (overlapsActive) {
-            throw new BusinessException(ErrorCode.REFERENCE_PERIOD_OVERLAP);
+            throw new ApiException(ErrorCode.REFERENCE_PERIOD_OVERLAP);
         }
         if (referenceValueRepository.activate(referenceId, approver, LocalDateTime.now(clock)) == 0) {
-            throw new BusinessException(ErrorCode.REFERENCE_NOT_DRAFT);
+            throw new ApiException(ErrorCode.REFERENCE_NOT_DRAFT);
         }
 
         auditLogger.log(approver, AuditAction.REFERENCE_APPROVED, "REFERENCE_VALUE", referenceId.toString(),
@@ -116,7 +116,7 @@ public class ReferenceValueAdminService {
     }
 
     private static void requireEvidence(ReferenceValueCreateRequest request) {
-        List<FieldErrorDetail> missing = new ArrayList<>();
+        List<ApiException.FieldError> missing = new ArrayList<>();
         if (request.sourceUrl() == null || request.sourceUrl().isBlank()) {
             missing.add(required("sourceUrl", "출처 URL을 넣어 주세요"));
         }
@@ -130,7 +130,7 @@ public class ReferenceValueAdminService {
             missing.add(required("effectiveTo", "적용 종료일을 넣어 주세요"));
         }
         if (!missing.isEmpty()) {
-            throw new BusinessException(ErrorCode.EVIDENCE_REQUIRED, missing);
+            throw new ApiException(ErrorCode.EVIDENCE_REQUIRED, missing);
         }
     }
 
@@ -142,15 +142,15 @@ public class ReferenceValueAdminService {
             RowRequest row = requests.get(i);
             String field = "rows[" + i + "]";
             if (bracketed && row.bracket() == null) {
-                throw BusinessException.invalidField(field + ".bracket", FieldErrorDetail.REQUIRED,
+                throw ApiException.invalidField(field + ".bracket", FieldErrorReason.REQUIRED,
                         "학자금 지원구간 경곗값은 구간을 넣어 주세요");
             }
             if (!bracketed && row.bracket() != null) {
-                throw BusinessException.invalidField(field + ".bracket", FieldErrorDetail.FORMAT,
+                throw ApiException.invalidField(field + ".bracket", FieldErrorReason.FORMAT,
                         "기준중위소득에는 구간을 넣지 않아요");
             }
             if (!seen.add(row.bracket() + ":" + row.householdSize())) {
-                throw BusinessException.invalidField(field + ".householdSize", FieldErrorDetail.DUPLICATE,
+                throw ApiException.invalidField(field + ".householdSize", FieldErrorReason.DUPLICATE,
                         "같은 가구원 수가 두 번 들어 있어요");
             }
             rows.add(new ReferenceValueRow(row.householdSize(), row.bracket(), row.amount()));
@@ -170,7 +170,7 @@ public class ReferenceValueAdminService {
         }
     }
 
-    private static FieldErrorDetail required(String field, String message) {
-        return new FieldErrorDetail(field, FieldErrorDetail.REQUIRED, message);
+    private static ApiException.FieldError required(String field, String message) {
+        return new ApiException.FieldError(field, FieldErrorReason.REQUIRED, message);
     }
 }

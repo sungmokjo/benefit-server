@@ -1,6 +1,6 @@
 package com.example.benefit.domain.referencevalue.dto;
 
-import static com.example.benefit.global.time.KoreanTime.toOffset;
+import static com.example.benefit.common.time.KoreanTime.toOffset;
 
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;

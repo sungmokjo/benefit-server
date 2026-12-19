@@ -1,18 +1,18 @@
 package com.example.benefit.domain.collection.service;
 
+import com.example.benefit.common.audit.AuditAction;
+import com.example.benefit.common.audit.AuditLogger;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.collection.dto.CollectionRunRequest;
 import com.example.benefit.domain.collection.dto.CollectionRunResponse;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.entity.RunStatus;
 import com.example.benefit.domain.collection.entity.SourceStatus;
-import com.example.benefit.domain.collection.repository.CollectionRepository;
 import com.example.benefit.domain.collection.repository.CollectionRepository.SourceState;
-import com.example.benefit.global.audit.AuditAction;
-import com.example.benefit.global.audit.AuditLogger;
-import com.example.benefit.global.error.BusinessException;
-import com.example.benefit.global.error.ErrorCode;
-import com.example.benefit.global.error.FieldErrorDetail;
+import com.example.benefit.domain.collection.repository.CollectionRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -63,24 +63,24 @@ public class CollectionRunService {
     public CollectionRunResponse start(String rawSource, CollectionRunRequest request, String actor) {
         CollectionSource source = parseSource(rawSource);
         if (request.since() != null && request.since().isAfter(LocalDate.now(clock))) {
-            throw BusinessException.invalidField("since", FieldErrorDetail.RANGE, "미래 날짜부터는 수집할 수 없어요");
+            throw ApiException.invalidField("since", FieldErrorReason.RANGE, "미래 날짜부터는 수집할 수 없어요");
         }
         SourceState state = collectionRepository.findSource(source)
-                .orElseThrow(() -> BusinessException.invalidField("source", FieldErrorDetail.FORMAT, "수집할 수 없는 원천이에요"));
+                .orElseThrow(() -> ApiException.invalidField("source", FieldErrorReason.FORMAT, "수집할 수 없는 원천이에요"));
         if (state.sourceStatus() == SourceStatus.STOPPED) {
-            throw BusinessException.invalidField("source", FieldErrorDetail.FORMAT, "운영자가 중지한 원천이에요");
+            throw ApiException.invalidField("source", FieldErrorReason.FORMAT, "운영자가 중지한 원천이에요");
         }
         if (isLockHeld(state)) {
-            throw new BusinessException(ErrorCode.COLLECTION_RUNNING);
+            throw new ApiException(ErrorCode.COLLECTION_RUNNING);
         }
         PolicySourceAdapter adapter = adapters.get(source);
         if (adapter == null) {
             log.warn("No collection adapter is configured for {}", source);
-            throw new BusinessException(ErrorCode.EXTERNAL_API_FAILED);
+            throw new ApiException(ErrorCode.EXTERNAL_API_FAILED);
         }
         if (!healthy(adapter)) {
             collectionRepository.markStale(source);
-            throw new BusinessException(ErrorCode.EXTERNAL_API_FAILED);
+            throw new ApiException(ErrorCode.EXTERNAL_API_FAILED);
         }
 
         RunMode mode = request.mode();
@@ -95,7 +95,7 @@ public class CollectionRunService {
     private String lockAndRecord(CollectionSource source, RunMode mode, LocalDate since, String actor) {
         SourceState locked = collectionRepository.findSourceForUpdate(source).orElseThrow();
         if (isLockHeld(locked)) {
-            throw new BusinessException(ErrorCode.COLLECTION_RUNNING);
+            throw new ApiException(ErrorCode.COLLECTION_RUNNING);
         }
         LocalDateTime now = LocalDateTime.now(clock);
         if (locked.runningRunId() != null) {
@@ -157,7 +157,7 @@ public class CollectionRunService {
         } catch (IllegalArgumentException e) {
             // 아래에서 400
         }
-        throw BusinessException.invalidField("source", FieldErrorDetail.FORMAT, "수집할 수 없는 원천이에요");
+        throw ApiException.invalidField("source", FieldErrorReason.FORMAT, "수집할 수 없는 원천이에요");
     }
 
     /** 바깥 트랜잭션 안에서 불렸으면 그 커밋 뒤에 돌린다(잠금·실행 기록이 보인 뒤 수집이 시작되도록). */
