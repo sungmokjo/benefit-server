@@ -3,6 +3,7 @@ package com.example.benefit.common.security;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -22,7 +23,8 @@ import java.util.UUID;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper,
+                                           ObjectProvider<DevMemberAuthFilter> devMemberAuthFilter) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -35,10 +37,15 @@ public class SecurityConfig {
                         // 회원 API
                         .requestMatchers("/api/v1/me/**").authenticated()
                         .anyRequest().permitAll())
-                .addFilterBefore(new DevMemberAuthFilter(), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> write(res, objectMapper, ErrorCode.UNAUTHORIZED))
                         .accessDeniedHandler((req, res, ex) -> write(res, objectMapper, ErrorCode.FORBIDDEN)));
+
+        // dev 프로필에서만 등록되는 임시 헤더 인증 필터. 운영(비-dev)에는 빈이 없어 추가되지 않는다.
+        DevMemberAuthFilter devFilter = devMemberAuthFilter.getIfAvailable();
+        if (devFilter != null) {
+            http.addFilterBefore(devFilter, UsernamePasswordAuthenticationFilter.class);
+        }
         return http.build();
     }
 
