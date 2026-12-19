@@ -1,5 +1,7 @@
 package com.example.benefit.domain.referencevalue.service;
 
+import com.example.benefit.common.audit.AuditAction;
+import com.example.benefit.common.audit.AuditLogger;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
@@ -37,6 +39,7 @@ public class ReferenceValueAdminService {
 
     private final ReferenceValueRepository referenceValueRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuditLogger auditLogger;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -106,6 +109,8 @@ public class ReferenceValueAdminService {
             throw new ApiException(ErrorCode.REFERENCE_NOT_DRAFT);
         }
 
+        auditLogger.log(approver, AuditAction.REFERENCE_APPROVED, "REFERENCE_VALUE", referenceId.toString(),
+                "refType=" + refType + ", year=" + target.getYear() + ", createdBy=" + target.getCreatedBy());
         eventPublisher.publishEvent(new ReferenceValueActivatedEvent(referenceId, refType, target.getYear()));
         return new ReferenceValueApproveResponse(referenceId, ReferenceStatus.ACTIVE, new ReJudgmentQueued(0, 0));
     }

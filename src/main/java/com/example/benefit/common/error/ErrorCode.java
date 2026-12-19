@@ -28,6 +28,10 @@ public enum ErrorCode {
     REFERENCE_PERIOD_OVERLAP(HttpStatus.CONFLICT, "같은 유형의 활성 기준과 적용 기간이 겹쳐요"),
     REFERENCE_NOT_DRAFT(HttpStatus.CONFLICT, "승인 대기 중인 기준값만 승인할 수 있어요"),
 
+    // 수집
+    COLLECTION_RUNNING(HttpStatus.CONFLICT, "같은 원천의 수집이 이미 진행 중이에요"),
+    EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "원천 API를 호출하지 못했어요. 잠시 후 다시 시도해 주세요"),
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
 
     private final HttpStatus status;
