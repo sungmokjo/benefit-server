@@ -1,0 +1,33 @@
+package com.example.benefit.domain.eligibility.dto;
+
+import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.domain.eligibility.entity.EligibilityJob;
+import com.example.benefit.domain.eligibility.entity.JobStatus;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * API-028 판정 요약·진행 상태 (ELG-01·02, BEN-01).
+ *
+ * @param counts            MatchStatus별 정책 수(NOT_ELIGIBLE 제외, 0도 포함)
+ * @param deadlineSoon      마감 7일 이내 정책 수
+ * @param followUpQuestions 보완 질문 수(ONB-04) — '추가 정보 확인 필요'를 만든 프로필 필드 수
+ * @param judgedAt          마지막 판정 시각. 판정 결과가 없으면 null
+ * @param staleSources      수집이 밀린 원천. 있으면 "일부 기관 정보가 최신이 아닐 수 있어요" 배너
+ */
+public record EligibilitySummaryResponse(Job job, Map<MatchStatus, Integer> counts, int deadlineSoon,
+                                         int followUpQuestions, OffsetDateTime judgedAt,
+                                         List<StaleSource> staleSources, String disclaimer) {
+
+    public record Job(String jobId, JobStatus status, int progress) {
+
+        public static Job of(EligibilityJob job) {
+            return new Job(job.jobId(), job.status(), job.progress());
+        }
+    }
+
+    public record StaleSource(String source, OffsetDateTime lastSuccessAt) {
+    }
+}

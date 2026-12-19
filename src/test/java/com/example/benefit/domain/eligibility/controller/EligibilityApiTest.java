@@ -1,0 +1,403 @@
+package com.example.benefit.domain.eligibility.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.benefit.domain.eligibility.entity.EligibilityJob;
+import com.example.benefit.domain.eligibility.service.EligibilityJobRunner;
+import com.example.benefit.domain.eligibility.service.EligibilityJobService;
+import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
+import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
+import com.example.benefit.domain.profile.dto.AmountAnswer;
+import com.example.benefit.domain.profile.dto.MemberProfile;
+import com.example.benefit.support.ApiTestSupport;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+
+class EligibilityApiTest extends ApiTestSupport {
+
+    private static final LocalDateTime OPEN_START = LocalDateTime.of(2026, 11, 24, 9, 0);
+    private static final LocalDateTime OPEN_END = LocalDateTime.of(2027, 1, 7, 18, 0);
+    private static final String KOSAF_URL = "https://www.kosaf.go.kr";
+
+    @Autowired
+    EligibilityJobService jobService;
+
+    @Autowired
+    EligibilityJobRunner jobRunner;
+
+    // ---- API-029 정책별 조건 판정·근거 ----
+
+    @Test
+    void 검수된_규칙이_없으면_판정하지_않고_공식_공고_확인을_안내한다() throws Exception {
+        long policyId = openPolicy("규칙 없는 정책");
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policyId").value(policyId))
+                .andExpect(jsonPath("$.data.status").value("NOT_JUDGED"))
+                .andExpect(jsonPath("$.data.statusLabel").value("공식 공고 확인 필요"))
+                .andExpect(jsonPath("$.data.reasons", empty()))
+                .andExpect(jsonPath("$.data.missingFields", empty()))
+                .andExpect(jsonPath("$.data.ruleVersion").value(nullValue()))
+                .andExpect(jsonPath("$.data.ruleRecheck").value(false))
+                .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"))
+                .andExpect(jsonPath("$.data.disclaimer").value("최종 지원 여부는 담당 기관 심사로 결정됩니다"));
+    }
+
+    @Test
+    void 모든_조건을_충족하고_신청_기간이면_신청_가능성_높음이고_결과를_남긴다() throws Exception {
+        long policyId = openPolicy("청년 월세 지원");
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "BETWEEN", "19,34", null, "만 19~34세", "APPROVED", 2, false);
+        insertRule(policyId, 1, "AND", "거주 지역", "CORE", "sigunguCode", "IN", "11", null, "서울 거주", "APPROVED", 1, false);
+        insertRule(policyId, 2, "AND", "소득", "EXTRA", "householdMonthlyIncome", "LTE", "100", "MEDIAN_PERCENT",
+                "기준중위소득 100% 이하", "APPROVED", 3, false);
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.statusLabel").value("신청 가능성 높음"))
+                .andExpect(jsonPath("$.data.reasons", hasSize(4)))
+                .andExpect(jsonPath("$.data.reasons[0].conditionName").value("나이"))
+                .andExpect(jsonPath("$.data.reasons[0].conditionType").value("CORE"))
+                .andExpect(jsonPath("$.data.reasons[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.reasons[0].unknownReason").value(nullValue()))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("만 22세"))
+                .andExpect(jsonPath("$.data.reasons[0].sentence").value("[충족] 나이: 만 22세 — 기준 '만 19~34세'"))
+                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("입력한 거주지(11440)"))
+                .andExpect(jsonPath("$.data.reasons[2].myValueSummary").value("기준중위소득 약 46%"))
+                .andExpect(jsonPath("$.data.reasons[3].conditionName").value("신청 기간"))
+                .andExpect(jsonPath("$.data.reasons[3].sentence")
+                        .value("[충족] 신청 기간: 오늘(2026-12-17) — 기준 '2026-11-24 ~ 2027-01-07'"))
+                .andExpect(jsonPath("$.data.missingFields", empty()))
+                .andExpect(jsonPath("$.data.ruleVersion").value(3))
+                .andExpect(jsonPath("$.data.policyDataUpdatedAt").value(notNullValue()));
+
+        assertThat(jdbcClient.sql("SELECT status FROM user_policy_match WHERE member_id = 1 AND policy_id = :policyId")
+                .param("policyId", policyId).query(String.class).single()).isEqualTo("LIKELY");
+    }
+
+    @Test
+    void 학자금_지원구간을_모르면_추가_정보_확인_필요와_보완_필드를_준다() throws Exception {
+        long policyId = openPolicy("국가장학금 (2027학년도 1학기 1차)");
+        insertRule(policyId, 1, "AND", "재학 상태", "CORE", "enrollmentStatus", "IN", "ENROLLED,ON_LEAVE", null,
+                "국내 대학 재학생", "APPROVED", 1, false);
+        insertRule(policyId, 2, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null,
+                "학자금 지원구간에 따라 지원 금액 차등", "APPROVED", 1, false);
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.statusLabel").value("추가 정보 확인 필요"))
+                .andExpect(jsonPath("$.data.reasons[0].sentence").value("[충족] 재학 상태: 재학 — 기준 '국내 대학 재학생'"))
+                .andExpect(jsonPath("$.data.reasons[0].sourceExcerpt").value("국내 대학 재학생"))
+                .andExpect(jsonPath("$.data.reasons[0].sourceUrl").value(KOSAF_URL))
+                .andExpect(jsonPath("$.data.reasons[1].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.reasons[1].unknownReason").value("U1_NO_USER_VALUE"))
+                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("모름"))
+                .andExpect(jsonPath("$.data.reasons[1].sentence").value("[확인 필요] 학자금 지원구간: 학자금 지원구간은 "
+                        + "한국장학재단이 소득인정액으로 산정해요. 통지받은 구간이 없다면 신청 후 확인할 수 있어요."))
+                .andExpect(jsonPath("$.data.missingFields", contains("kosafBracket")));
+    }
+
+    @Test
+    void 핵심_조건을_못_맞추면_모집_예정이어도_대상_아님이다() throws Exception {
+        long policyId = insertPolicy("중장년 재취업 지원", "고용노동부",
+                LocalDateTime.of(2027, 1, 10, 9, 0), LocalDateTime.of(2027, 2, 10, 18, 0));
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "BETWEEN", "35,39", null, "만 35~39세", "APPROVED", 1, false);
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"))
+                .andExpect(jsonPath("$.data.statusLabel").value("대상 아님"))
+                .andExpect(jsonPath("$.data.reasons", hasSize(1)))
+                .andExpect(jsonPath("$.data.reasons[0].sentence").value("[미충족] 나이: 만 22세 — 기준 '만 35~39세'"));
+    }
+
+    @Test
+    void 부가_조건만_못_맞추면_일부_조건_미충족이다() throws Exception {
+        long policyId = openPolicy("저소득 청년 지원");
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        insertRule(policyId, 2, "AND", "소득", "EXTRA", "householdMonthlyIncome", "LTE", "30", "MEDIAN_PERCENT",
+                "기준중위소득 30% 이하", "APPROVED", 1, false);
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("PARTIAL"))
+                .andExpect(jsonPath("$.data.reasons[1].result").value("FAIL"))
+                .andExpect(jsonPath("$.data.reasons[1].sentence")
+                        .value("[미충족] 소득: 기준중위소득 약 46% — 기준 '기준중위소득 30% 이하'"));
+    }
+
+    @Test
+    void 신청_시작_전이면_모집_예정이고_마감이_지났으면_신청_기간_종료다() throws Exception {
+        long upcoming = insertPolicy("모집 예정 정책", null, LocalDateTime.of(2027, 1, 2, 9, 0), LocalDateTime.of(2027, 1, 30, 18, 0));
+        long closed = insertPolicy("마감된 정책", null, LocalDateTime.of(2026, 11, 1, 9, 0), LocalDateTime.of(2026, 12, 1, 18, 0));
+        for (long policyId : List.of(upcoming, closed)) {
+            insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        }
+        student(1L);
+
+        eligibility(1L, upcoming).andExpect(jsonPath("$.data.status").value("UPCOMING"))
+                .andExpect(jsonPath("$.data.statusLabel").value("모집 예정"));
+        eligibility(1L, closed).andExpect(jsonPath("$.data.status").value("CLOSED"))
+                .andExpect(jsonPath("$.data.reasons", hasSize(1)));
+    }
+
+    @Test
+    void OR_그룹은_하나만_충족해도_충족이고_나머지_빈_값은_보완_필드로_묻지_않는다() throws Exception {
+        long policyId = openPolicy("청년 활동 지원");
+        insertRule(policyId, 1, "OR", "재학 여부", "CORE", "enrollmentStatus", "EQ", "ENROLLED", null, "대학 재학생", "APPROVED", 1, false);
+        insertRule(policyId, 1, "OR", "구직 여부", "CORE", "employmentStatus", "EQ", "SEEKING", null, "구직 중인 청년", "APPROVED", 1, false);
+        student(1L);
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.reasons[1].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("입력 안 함"))
+                .andExpect(jsonPath("$.data.missingFields", empty()));
+    }
+
+    @Test
+    void 소득_구간이_기준선에_걸치거나_기준_종류가_다르거나_기준값이_없으면_판단_불가다() throws Exception {
+        long policyId = openPolicy("소득 기준 정책");
+        insertRule(policyId, 1, "AND", "가구 소득", "EXTRA", "householdMonthlyIncome", "LTE", "50", "MEDIAN_PERCENT",
+                "기준중위소득 50% 이하", "APPROVED", 1, false);
+        insertRule(policyId, 2, "AND", "소득인정액", "EXTRA", "recognizedIncome", "LTE", "50", "MEDIAN_PERCENT",
+                "소득인정액 기준중위소득 50% 이하", "APPROVED", 1, false);
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440", Map.of(), 4,
+                AmountAnswer.range(3_000_000L, 4_000_000L))));
+        given(memberProfileReader.read(2L)).willReturn(Optional.of(new MemberProfile("11440", Map.of(), 8,
+                AmountAnswer.exact(3_000_000L))));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.reasons[0].unknownReason").value("U2_RANGE_BOUNDARY"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("기준중위소득 약 46~62%"))
+                .andExpect(jsonPath("$.data.reasons[1].unknownReason").value("U4_BASIS_MISMATCH"))
+                .andExpect(jsonPath("$.data.reasons[1].sentence").value(startsWith("[확인 필요] 소득인정액: 이 정책은 소득인정액 기준이라")))
+                .andExpect(jsonPath("$.data.missingFields", contains("householdMonthlyIncome", "recognizedIncome")));
+
+        eligibility(2L, policyId)
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.reasons[0].unknownReason").value("U5_REFERENCE_MISSING"))
+                .andExpect(jsonPath("$.data.missingFields", contains("recognizedIncome")));
+    }
+
+    @Test
+    void 검수_전_규칙은_쓰지_않고_재검수_중인_규칙으로_판정하면_배지를_준다() throws Exception {
+        long draftOnly = openPolicy("검수 전 정책");
+        insertRule(draftOnly, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "DRAFT", 1, false);
+        long recheck = openPolicy("원문 바뀐 정책");
+        insertRule(recheck, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 4, true);
+        student(1L);
+
+        eligibility(1L, draftOnly).andExpect(jsonPath("$.data.status").value("NOT_JUDGED"));
+        eligibility(1L, recheck)
+                .andExpect(jsonPath("$.data.status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.ruleVersion").value(4))
+                .andExpect(jsonPath("$.data.ruleRecheck").value(true));
+    }
+
+    @Test
+    void 수령_중인_정책과_중복_수혜_제한_관계면_중복_수혜_확인이다() throws Exception {
+        long policyId = openPolicy("청년 월세 특별지원");
+        long receiving = openPolicy("주거급여");
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        jdbcClient.sql("""
+                        INSERT INTO policy_relations (policy_a_id, policy_b_id, relation_type, relation_status, message)
+                        VALUES (:a, :b, 'NOT_ALLOWED', 'ACTIVE', '주거급여 수급자는 중복 지원 불가')
+                        """)
+                .param("a", Math.min(policyId, receiving))
+                .param("b", Math.max(policyId, receiving))
+                .update();
+        student(1L);
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("DUPLICATE_CHECK"))
+                .andExpect(jsonPath("$.data.statusLabel").value("중복 수혜 제한 확인 필요"));
+    }
+
+    @Test
+    void 신청_기간이_날짜로_정리되지_않았으면_확인_필요이고_상시면_충족이다() throws Exception {
+        long unstructured = insertPolicy("예산 소진형 정책");
+        jdbcClient.sql("UPDATE policies SET apply_period_text = '예산 소진 시까지' WHERE id = :id").param("id", unstructured).update();
+        long always = insertPolicy("상시 신청 정책");
+        jdbcClient.sql("UPDATE policies SET apply_always_open = TRUE WHERE id = :id").param("id", always).update();
+        for (long policyId : List.of(unstructured, always)) {
+            insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        }
+        student(1L);
+
+        eligibility(1L, unstructured)
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.reasons[1].conditionName").value("신청 기간"))
+                .andExpect(jsonPath("$.data.reasons[1].unknownReason").value("U3_UNSTRUCTURED_RULE"))
+                .andExpect(jsonPath("$.data.reasons[1].criterionText").value("예산 소진 시까지"))
+                .andExpect(jsonPath("$.data.missingFields", empty()));
+        eligibility(1L, always)
+                .andExpect(jsonPath("$.data.status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.reasons[1].criterionText").value("상시 신청"));
+    }
+
+    @Test
+    void 없는_정책이면_404다() throws Exception {
+        eligibility(1L, 999_999L)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("POLICY_NOT_FOUND"));
+    }
+
+    // ---- API-028 판정 요약·진행 상태 ----
+
+    @Test
+    void 처음_조회하면_판정_작업을_시작하고_다시_조회해도_같은_작업을_준다() throws Exception {
+        String jobId = summary(1L)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.job.jobId").value(startsWith("jdg_20261217_")))
+                .andExpect(jsonPath("$.data.job.status").value("QUEUED"))
+                .andExpect(jsonPath("$.data.job.progress").value(0))
+                .andExpect(jsonPath("$.data.counts.LIKELY").value(0))
+                .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(0))
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").doesNotExist())
+                .andExpect(jsonPath("$.data.deadlineSoon").value(0))
+                .andExpect(jsonPath("$.data.followUpQuestions").value(0))
+                .andExpect(jsonPath("$.data.judgedAt").value(nullValue()))
+                .andExpect(jsonPath("$.data.staleSources", empty()))
+                .andExpect(jsonPath("$.data.disclaimer").value("최종 지원 여부는 담당 기관 심사로 결정됩니다"))
+                .andReturn().getResponse().getContentAsString().replaceAll(".*\"jobId\":\"([^\"]+)\".*", "$1");
+
+        summary(1L).andExpect(jsonPath("$.data.job.jobId").value(jobId));
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM eligibility_jobs WHERE member_id = 1").query(Long.class).single()).isOne();
+    }
+
+    @Test
+    void 판정_작업이_끝나면_상태별_정책_수와_마감_임박_보완_질문_수를_준다() throws Exception {
+        long likelySoon = insertPolicy("곧 마감 정책", null, OPEN_START, LocalDateTime.of(2026, 12, 20, 18, 0));
+        insertRule(likelySoon, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        long needsInfo = openPolicy("국가장학금");
+        insertRule(needsInfo, 1, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등", "APPROVED", 1, false);
+        long notEligibleSoon = insertPolicy("대상 아닌 곧 마감 정책", null, OPEN_START, LocalDateTime.of(2026, 12, 19, 18, 0));
+        insertRule(notEligibleSoon, 1, "AND", "나이", "CORE", "age", "GTE", "40", null, "만 40세 이상", "APPROVED", 1, false);
+        openPolicy("규칙 없는 정책");
+        student(1L);
+
+        EligibilityJob job = jobService.start(1L, "ONBOARDING_COMPLETED");
+        jobRunner.run(job.jobId());
+
+        summary(1L)
+                .andExpect(jsonPath("$.data.job.jobId").value(job.jobId()))
+                .andExpect(jsonPath("$.data.job.status").value("DONE"))
+                .andExpect(jsonPath("$.data.job.progress").value(100))
+                .andExpect(jsonPath("$.data.counts.LIKELY").value(1))
+                .andExpect(jsonPath("$.data.counts.NEEDS_INFO").value(1))
+                .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(1))
+                .andExpect(jsonPath("$.data.counts.PARTIAL").value(0))
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").doesNotExist())
+                .andExpect(jsonPath("$.data.deadlineSoon").value(1))
+                .andExpect(jsonPath("$.data.followUpQuestions").value(1))
+                .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
+
+        assertThat(jdbcClient.sql("SELECT processed_count FROM eligibility_jobs WHERE job_id = :jobId")
+                .param("jobId", job.jobId()).query(Integer.class).single()).isEqualTo(4);
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isEqualTo(4);
+    }
+
+    @Test
+    void 수집이_밀린_원천이_있으면_알려준다() throws Exception {
+        jdbcClient.sql("""
+                UPDATE collection_sources SET source_status = 'STALE', last_success_at = TIMESTAMP '2026-12-15 03:00:00'
+                WHERE source = 'GOV24'
+                """).update();
+
+        summary(1L)
+                .andExpect(jsonPath("$.data.staleSources", hasSize(1)))
+                .andExpect(jsonPath("$.data.staleSources[0].source").value("GOV24"))
+                .andExpect(jsonPath("$.data.staleSources[0].lastSuccessAt").value("2026-12-15T03:00:00+09:00"));
+    }
+
+    @Test
+    void 민감정보_동의를_철회하면_재판정_작업을_만든다() throws Exception {
+        agree(1L, "TERMS", "PRIVACY_REQUIRED", "SENSITIVE");
+
+        mockMvc.perform(put("/api/v1/me/consents").with(member(1L)).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"consents": [{"type": "SENSITIVE", "version": "2026-12-01", "agreed": false}]}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.effects.reJudgment.jobId").value(startsWith("jdg_20261217_")))
+                .andExpect(jsonPath("$.data.effects.reJudgment.status").value("QUEUED"));
+
+        assertThat(jdbcClient.sql("SELECT trigger_reason FROM eligibility_jobs WHERE member_id = 1").query(String.class).single())
+                .isEqualTo("SENSITIVE_CONSENT_WITHDRAWN");
+    }
+
+    @Test
+    void 로그인하지_않으면_401이다() throws Exception {
+        mockMvc.perform(get("/api/v1/me/eligibility/summary")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/me/policies/1/eligibility")).andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions eligibility(long memberId, long policyId) throws Exception {
+        return mockMvc.perform(get("/api/v1/me/policies/{policyId}/eligibility", policyId).with(member(memberId)));
+    }
+
+    private ResultActions summary(long memberId) throws Exception {
+        return mockMvc.perform(get("/api/v1/me/eligibility/summary").with(member(memberId)));
+    }
+
+    /** 2026-12-17 기준 신청 기간 중인 정책. */
+    private long openPolicy(String name) {
+        return insertPolicy(name, null, OPEN_START, OPEN_END);
+    }
+
+    /** 만 22세, 서울 마포구, 4년제 재학, 4인 가구 월 300만 원, 학자금 지원구간 모름. */
+    private void student(long memberId) {
+        given(memberProfileReader.read(memberId)).willReturn(Optional.of(new MemberProfile("11440",
+                Map.of("birthYearMonth", "2004-03", "enrollmentStatus", "ENROLLED", "schoolType", "UNIVERSITY",
+                        "kosafBracket", "UNKNOWN"),
+                4, AmountAnswer.exact(3_000_000L))));
+    }
+
+    private void insertRule(long policyId, int groupNo, String logic, String name, String type, String field, String operator,
+                            String value, String unit, String criterion, String ruleStatus, int version, boolean recheck) {
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,
+                            profile_field, rule_operator, rule_value, unit, criterion_text, source_excerpt, source_url,
+                            rule_status, rule_version, recheck_required)
+                        VALUES (:policyId, :groupNo, :logic, :name, :type, :field, :operator, :value, :unit, :criterion,
+                            :criterion, :sourceUrl, :ruleStatus, :version, :recheck)
+                        """)
+                .param("policyId", policyId)
+                .param("groupNo", groupNo)
+                .param("logic", logic)
+                .param("name", name)
+                .param("type", type)
+                .param("field", field)
+                .param("operator", operator)
+                .param("value", value)
+                .param("unit", unit)
+                .param("criterion", criterion)
+                .param("sourceUrl", KOSAF_URL)
+                .param("ruleStatus", ruleStatus)
+                .param("version", version)
+                .param("recheck", recheck)
+                .update();
+    }
+}

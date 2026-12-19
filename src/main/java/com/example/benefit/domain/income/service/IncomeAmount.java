@@ -10,7 +10,7 @@ import java.util.Optional;
 /**
  * 비율 계산에 쓰는 가구 월소득. 정확한 금액이면 exact이고 min == max다.
  */
-record IncomeAmount(boolean exact, long min, long max) {
+public record IncomeAmount(boolean exact, long min, long max) {
 
     private static final String FIELD = "monthlyIncome";
 
@@ -36,7 +36,7 @@ record IncomeAmount(boolean exact, long min, long max) {
     }
 
     /** 저장된 프로필 값. 모름·응답 안 함이거나 계산할 수 없는 값이면 비어 있다. */
-    static Optional<IncomeAmount> fromProfile(AmountAnswer answer) {
+    public static Optional<IncomeAmount> fromProfile(AmountAnswer answer) {
         if (answer == null || answer.mode() == null) {
             return Optional.empty();
         }
