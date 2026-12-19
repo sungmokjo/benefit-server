@@ -1,6 +1,7 @@
 package com.example.benefit.benefit;
 
 import com.example.benefit.benefit.dto.PolicyDetailResponse;
+import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Segment;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,16 @@ public class PolicyService {
     }
 
     public long countBySegment(Segment segment) {
+        return 0;
+    }
+
+    /** API-036: 전체 정책 검색(공개). 로그인 상태면 내 판정·관심 여부 포함. */
+    public List<PolicyCard> search(PolicySearchQuery query, Long memberId, int page, int size) {
+        // TODO: 키워드·필터 조건으로 정책 검색(BEN-03)
+        return List.of();
+    }
+
+    public long countSearch(PolicySearchQuery query) {
         return 0;
     }
 }
