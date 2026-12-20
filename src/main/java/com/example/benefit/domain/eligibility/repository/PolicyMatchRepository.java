@@ -7,7 +7,9 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 회원별 정책 판정 결과(user_policy_match). 판정할 때마다 덮어쓴다. */
 @Repository
@@ -52,6 +54,17 @@ public class PolicyMatchRepository {
                         rs.getObject("judged_at", LocalDateTime.class),
                         rs.getObject("apply_end_at", LocalDateTime.class)))
                 .list();
+    }
+
+    /** 정책별 지금 판정 상태(다시 판정할 때 바뀐 것만 이력에 남기려고). */
+    public Map<Long, MatchStatus> findStatuses(Long memberId) {
+        Map<Long, MatchStatus> statuses = new HashMap<>();
+        jdbcClient.sql("SELECT policy_id, status FROM user_policy_match WHERE member_id = :memberId")
+                .param("memberId", memberId)
+                .query((rs, rowNum) -> Map.entry(rs.getLong("policy_id"), MatchStatus.valueOf(rs.getString("status"))))
+                .list()
+                .forEach(entry -> statuses.put(entry.getKey(), entry.getValue()));
+        return statuses;
     }
 
     /** 판정 결과가 있는 회원(매일 재판정 대상). */

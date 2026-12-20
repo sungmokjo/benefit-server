@@ -20,6 +20,7 @@ import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
+import com.example.benefit.domain.referencevalue.entity.KosafBracket;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -274,9 +275,10 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.job.jobId").value(startsWith("jdg_20261217_")))
                 .andExpect(jsonPath("$.data.job.status").value("QUEUED"))
                 .andExpect(jsonPath("$.data.job.progress").value(0))
+                .andExpect(jsonPath("$.data.checkedPolicies").value(0))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(0))
                 .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(0))
-                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").doesNotExist())
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(0))
                 .andExpect(jsonPath("$.data.deadlineSoon").value(0))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(0))
                 .andExpect(jsonPath("$.data.judgedAt").value(nullValue()))
@@ -306,11 +308,12 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.job.jobId").value(job.jobId()))
                 .andExpect(jsonPath("$.data.job.status").value("DONE"))
                 .andExpect(jsonPath("$.data.job.progress").value(100))
+                .andExpect(jsonPath("$.data.checkedPolicies").value(4))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(1))
                 .andExpect(jsonPath("$.data.counts.NEEDS_INFO").value(1))
                 .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(1))
                 .andExpect(jsonPath("$.data.counts.PARTIAL").value(0))
-                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").doesNotExist())
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(1))
                 .andExpect(jsonPath("$.data.deadlineSoon").value(1))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(1))
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
@@ -335,7 +338,7 @@ class EligibilityApiTest extends ApiTestSupport {
 
     @Test
     void 민감정보_동의를_철회하면_재판정_작업을_만든다() throws Exception {
-        agree(1L, "TERMS", "PRIVACY_REQUIRED", "SENSITIVE");
+        agree(1L, "TERMS", "PRIVACY_REQUIRED", "AGE_14_OR_OLDER", "SENSITIVE");
 
         mockMvc.perform(put("/api/v1/me/consents").with(member(1L)).contentType(MediaType.APPLICATION_JSON).content("""
                         {"consents": [{"type": "SENSITIVE", "version": "2026-12-01", "agreed": false}]}
@@ -348,14 +351,80 @@ class EligibilityApiTest extends ApiTestSupport {
                 .isEqualTo("SENSITIVE_CONSENT_WITHDRAWN");
     }
 
+    // ---- 판정 변경 이력 ----
+
+    @Test
+    void 다시_판정해_상태가_바뀐_정책만_이력에_남긴다() throws Exception {
+        long housing = openPolicy("청년 전세보증금 반환보증 보증료 지원");
+        insertRule(housing, 1, "AND", "나이", "CORE", "age", "LTE", "25", null, "만 25세 이하", "APPROVED", 1, false);
+        long scholarship = openPolicy("국가장학금");
+        insertRule(scholarship, 1, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등",
+                "APPROVED", 1, false);
+        openPolicy("규칙 없는 정책");
+        student(1L);
+        jobRunner.run(jobService.start(1L, "ONBOARDING_COMPLETED").jobId());
+
+        // 첫 판정은 바뀐 게 아니라 남기지 않는다
+        changes(1L).andExpect(status().isOk()).andExpect(jsonPath("$.data.items", empty()));
+
+        // 만 30세가 되고 학자금 지원구간을 입력했다
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
+                Map.of("birthYearMonth", "1996-03", "enrollmentStatus", "ENROLLED", "schoolType", "UNIVERSITY"),
+                4, AmountAnswer.exact(3_000_000L), null, KosafBracket.NA)));
+        jobRunner.run(jobService.start(1L, "PROFILE_UPDATED").jobId());
+
+        changes(1L)
+                .andExpect(jsonPath("$.data.items", hasSize(2)))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].direction").value(contains("NO_LONGER_MATCHED")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].policyName")
+                        .value(contains("청년 전세보증금 반환보증 보증료 지원")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].fromStatus").value(contains("LIKELY")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].toStatusLabel").value(contains("대상 아님")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].reason")
+                        .value(contains("[미충족] 나이: 만 30세 — 기준 '만 25세 이하'")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].trigger").value(contains("PROFILE_UPDATED")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].changedAt")
+                        .value(contains("2026-12-17T10:00:00+09:00")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + scholarship + ")].direction").value(contains("NEWLY_MATCHED")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + scholarship + ")].fromStatus").value(contains("NEEDS_INFO")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + scholarship + ")].reason").value(contains(nullValue())));
+
+        // 바뀐 게 없으면 더 남기지 않고, 다른 회원 이력은 보이지 않는다
+        jobRunner.run(jobService.start(1L, "DAILY_REFRESH").jobId());
+        changes(1L).andExpect(jsonPath("$.data.items", hasSize(2)));
+        changes(2L).andExpect(jsonPath("$.data.items", empty()));
+    }
+
+    @Test
+    void 상세_조회로_다시_판정해_바뀌어도_이력에_남긴다() throws Exception {
+        long policyId = openPolicy("청년 월세 지원");
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "25", null, "만 25세 이하", "APPROVED", 1, false);
+        student(1L);
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("LIKELY"));
+
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
+                Map.of("birthYearMonth", "1996-03"), 4, AmountAnswer.exact(3_000_000L))));
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"));
+
+        changes(1L)
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[0].direction").value("NO_LONGER_MATCHED"))
+                .andExpect(jsonPath("$.data.items[0].trigger").value("POLICY_VIEW"));
+    }
+
     @Test
     void 로그인하지_않으면_401이다() throws Exception {
+        mockMvc.perform(get("/api/v1/me/eligibility/changes")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/me/eligibility/summary")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/me/policies/1/eligibility")).andExpect(status().isUnauthorized());
     }
 
     private ResultActions eligibility(long memberId, long policyId) throws Exception {
         return mockMvc.perform(get("/api/v1/me/policies/{policyId}/eligibility", policyId).with(member(memberId)));
+    }
+
+    private ResultActions changes(long memberId) throws Exception {
+        return mockMvc.perform(get("/api/v1/me/eligibility/changes").with(member(memberId)));
     }
 
     private ResultActions summary(long memberId) throws Exception {

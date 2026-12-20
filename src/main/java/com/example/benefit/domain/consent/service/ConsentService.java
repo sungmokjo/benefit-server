@@ -64,11 +64,15 @@ public class ConsentService {
         List<ConsentState> states = current.values().stream()
                 .map(term -> stateOf(term, latest.get(term.consentType())))
                 .toList();
+        // 예전 버전에 동의한 필수 항목이 있거나, 이미 가입한 회원에게 새 필수 항목(예: 만 14세 이상 확인)이 생겼으면 재동의
         boolean reconsentRequired = current.values().stream()
                 .filter(ConsentTerm::mandatory)
                 .anyMatch(term -> {
                     Consent consent = latest.get(term.consentType());
-                    return consent != null && consent.agreed() && consent.version().isBefore(term.version());
+                    if (consent == null) {
+                        return !latest.isEmpty();
+                    }
+                    return consent.agreed() && consent.version().isBefore(term.version());
                 });
         return new MyConsentsResponse(states, reconsentRequired, disabledFields(latest.get(ConsentType.SENSITIVE)));
     }

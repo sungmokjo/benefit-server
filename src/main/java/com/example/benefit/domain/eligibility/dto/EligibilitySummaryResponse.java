@@ -11,13 +11,14 @@ import java.util.Map;
 /**
  * API-028 판정 요약·진행 상태 (ELG-01·02, BEN-01).
  *
- * @param counts            MatchStatus별 정책 수(NOT_ELIGIBLE 제외, 0도 포함)
+ * @param checkedPolicies   판정한 정책 수(대상 아님 포함) — "정책 N개를 확인했어요"
+ * @param counts            MatchStatus별 정책 수(0도 포함). 대상 아님(NOT_ELIGIBLE)은 맨 뒤
  * @param deadlineSoon      마감 7일 이내 정책 수
  * @param followUpQuestions 보완 질문 수(ONB-04) — '추가 정보 확인 필요'를 만든 프로필 필드 수
  * @param judgedAt          마지막 판정 시각. 판정 결과가 없으면 null
  * @param staleSources      수집이 밀린 원천. 있으면 "일부 기관 정보가 최신이 아닐 수 있어요" 배너
  */
-public record EligibilitySummaryResponse(Job job, Map<MatchStatus, Integer> counts, int deadlineSoon,
+public record EligibilitySummaryResponse(Job job, int checkedPolicies, Map<MatchStatus, Integer> counts, int deadlineSoon,
                                          int followUpQuestions, OffsetDateTime judgedAt,
                                          List<StaleSource> staleSources, String disclaimer) {
 

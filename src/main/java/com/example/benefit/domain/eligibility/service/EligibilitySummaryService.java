@@ -32,9 +32,12 @@ public class EligibilitySummaryService {
 
     static final String FIRST_JUDGMENT = "FIRST_SUMMARY_VIEW";
     static final int DEADLINE_SOON_DAYS = 7;
-    /** 요약에 세는 상태(대상 아님 제외), 화면 표시 순서. */
+    /**
+     * 요약에 세는 상태, 화면 표시 순서. 대상 아님은 맨 뒤에 둔다
+     * (맞춤 혜택 화면의 '조건이 맞지 않는 정책 N개'용).
+     */
     static final List<MatchStatus> COUNTED = List.of(MatchStatus.LIKELY, MatchStatus.DUPLICATE_CHECK, MatchStatus.NEEDS_INFO,
-            MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_JUDGED);
+            MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_JUDGED, MatchStatus.NOT_ELIGIBLE);
 
     private final EligibilityJobRepository jobRepository;
     private final EligibilityJobService jobService;
@@ -52,7 +55,7 @@ public class EligibilitySummaryService {
         COUNTED.forEach(status -> counts.put(status, 0));
         rows.stream().filter(row -> counts.containsKey(row.status())).forEach(row -> counts.merge(row.status(), 1, Integer::sum));
 
-        return new EligibilitySummaryResponse(Job.of(job), counts, deadlineSoon(rows, now), followUpQuestions(rows),
+        return new EligibilitySummaryResponse(Job.of(job), rows.size(), counts, deadlineSoon(rows, now), followUpQuestions(rows),
                 rows.stream().map(MatchRow::judgedAt).filter(Objects::nonNull).max(Comparator.naturalOrder())
                         .map(KoreanTime::toOffset).orElse(null),
                 queryRepository.findStaleSources().stream()

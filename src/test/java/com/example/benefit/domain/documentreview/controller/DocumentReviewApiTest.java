@@ -20,6 +20,7 @@ import com.example.benefit.domain.documentreview.service.OcrEngine;
 import com.example.benefit.domain.documentreview.service.OcrResult;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.support.ApiTestSupport;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -276,7 +277,7 @@ class DocumentReviewApiTest extends ApiTestSupport {
 
     @Test
     void 서류_업로드_동의를_철회하면_검토본을_바로_지운다() throws Exception {
-        agree(1L, "TERMS", "PRIVACY_REQUIRED", "DOCUMENT_UPLOAD");
+        agree(1L, "TERMS", "PRIVACY_REQUIRED", "AGE_14_OR_OLDER", "DOCUMENT_UPLOAD");
         long policyId = insertPolicy("청년 월세 지원");
         jdbcClient.sql("""
                         INSERT INTO document_reviews (member_id, policy_id, status, masked, retention_days, created_at, expires_at)
@@ -296,6 +297,72 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.effects.purgedFields", contains("documentReviews")));
 
         assertThat(jdbcClient.sql("SELECT COUNT(*) FROM document_reviews WHERE member_id = 1").query(Long.class).single()).isZero();
+    }
+
+    // ---- 내 검토 목록 ----
+
+    @Test
+    void 올린_파일_이름은_경로를_떼고_주민등록번호를_가려_목록에_보여준다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        agree(1L, "DOCUMENT_UPLOAD");
+
+        mockMvc.perform(multipart("/api/v1/me/document-reviews")
+                        .file(new MockMultipartFile("file", "C:\\fakepath\\900101-1234567_주민등록등본.pdf",
+                                "application/pdf", PDF))
+                        .param("policyId", String.valueOf(policyId))
+                        .with(member(1L)))
+                .andExpect(status().isAccepted());
+
+        list(1L, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[0].policyId").value(policyId))
+                .andExpect(jsonPath("$.data.items[0].fileName").value("900101-1******_주민등록등본.pdf"))
+                .andExpect(jsonPath("$.data.items[0].status").value("PROCESSING"))
+                .andExpect(jsonPath("$.data.items[0].uploadedAt").value("2026-12-17T10:00:00+09:00"))
+                .andExpect(jsonPath("$.data.items[0].expiresAt").value("2027-01-16T10:00:00+09:00"));
+    }
+
+    @Test
+    void 내_검토_목록은_보관_기간이_남은_것만_최근_순으로_주고_정책으로_거른다() throws Exception {
+        long rent = insertPolicy("청년 월세 지원");
+        long scholarship = insertPolicy("국가장학금");
+        long older = insertReview(1L, rent, NOW.minusDays(2), NOW.plusDays(28));
+        long newer = insertReview(1L, scholarship, NOW.minusHours(1), NOW.plusDays(30));
+        insertReview(1L, rent, NOW.minusDays(40), NOW.minusDays(10));
+        insertReview(2L, rent, NOW, NOW.plusDays(30));
+
+        list(1L, null)
+                .andExpect(jsonPath("$.data.items", hasSize(2)))
+                .andExpect(jsonPath("$.data.items[0].reviewId").value(newer))
+                .andExpect(jsonPath("$.data.items[0].fileName").value(nullValue()))
+                .andExpect(jsonPath("$.data.items[1].reviewId").value(older))
+                .andExpect(jsonPath("$.data.items[1].uploadedAt").value("2026-12-15T10:00:00+09:00"));
+        list(1L, rent)
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[0].reviewId").value(older));
+        mockMvc.perform(get("/api/v1/me/document-reviews")).andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions list(long memberId, Long policyId) throws Exception {
+        var builder = get("/api/v1/me/document-reviews").with(member(memberId));
+        if (policyId != null) {
+            builder.param("policyId", String.valueOf(policyId));
+        }
+        return mockMvc.perform(builder);
+    }
+
+    private long insertReview(long memberId, long policyId, LocalDateTime createdAt, LocalDateTime expiresAt) {
+        jdbcClient.sql("""
+                        INSERT INTO document_reviews (member_id, policy_id, status, masked, retention_days, created_at, expires_at)
+                        VALUES (:memberId, :policyId, 'DONE', TRUE, 30, :created, :expires)
+                        """)
+                .param("memberId", memberId)
+                .param("policyId", policyId)
+                .param("created", createdAt)
+                .param("expires", expiresAt)
+                .update();
+        return jdbcClient.sql("SELECT MAX(id) FROM document_reviews").query(Long.class).single();
     }
 
     private long pendingReview(long memberId, long policyId, Long hint) {

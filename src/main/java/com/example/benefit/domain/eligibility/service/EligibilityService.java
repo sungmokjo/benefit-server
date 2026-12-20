@@ -19,6 +19,9 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class EligibilityService {
 
+    /** 상세 조회 때 다시 판정해 상태가 바뀌면 변경 이력에 남기는 계기. */
+    static final String POLICY_VIEW = "POLICY_VIEW";
+
     private final PolicyRepository policyRepository;
     private final EligibilityRuleRepository ruleRepository;
     private final EligibilityQueryRepository queryRepository;
@@ -29,7 +32,8 @@ public class EligibilityService {
     public PolicyEligibilityResponse policyEligibility(Long memberId, Long policyId) {
         Policy policy = policyRepository.getById(policyId);
         LocalDateTime now = LocalDateTime.now(clock);
-        Judgment judgment = judge.judgeAndSave(judge.context(memberId), policy, ruleRepository.findApproved(policyId), now);
+        Judgment judgment = judge.judgeAndSave(judge.context(memberId), policy, ruleRepository.findApproved(policyId), now,
+                POLICY_VIEW);
         return new PolicyEligibilityResponse(policyId, judgment.status(), judgment.status().label(), judgment.reasons(),
                 judgment.missingFields(), judgment.ruleVersion(), judgment.ruleRecheck(), KoreanTime.toOffset(now),
                 queryRepository.findPolicyUpdatedAt(policyId).orElse(null), PolicyEligibilityResponse.DISCLAIMER);

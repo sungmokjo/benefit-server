@@ -24,6 +24,8 @@ public class DocumentReview {
     private Long memberId;
     private Long policyId;
     private Long documentIdHint;
+    /** 목록에 보여줄 파일 이름(경로를 떼고 고유식별정보를 가린 값). 없으면 null. */
+    private String fileName;
     private ReviewStatus status;
     private Long documentId;
     private BigDecimal documentConfidence;
@@ -38,12 +40,13 @@ public class DocumentReview {
     @MappedCollection(idColumn = "review_id", keyColumn = "finding_order")
     private List<DocumentReviewFinding> findings = new ArrayList<>();
 
-    public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, int retentionDays,
-                                        LocalDateTime now) {
+    public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, String fileName,
+                                        int retentionDays, LocalDateTime now) {
         DocumentReview review = new DocumentReview();
         review.memberId = memberId;
         review.policyId = policyId;
         review.documentIdHint = documentIdHint;
+        review.fileName = fileName;
         review.status = ReviewStatus.PROCESSING;
         review.retentionDays = retentionDays;
         review.createdAt = now;

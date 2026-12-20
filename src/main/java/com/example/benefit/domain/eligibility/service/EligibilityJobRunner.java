@@ -47,7 +47,8 @@ public class EligibilityJobRunner {
             MemberContext context = judge.context(job.get().memberId());
             LocalDateTime judgedAt = LocalDateTime.now(clock);
             for (Policy policy : policies) {
-                judge.judgeAndSave(context, policy, rules.getOrDefault(policy.id(), List.of()), judgedAt);
+                judge.judgeAndSave(context, policy, rules.getOrDefault(policy.id(), List.of()), judgedAt,
+                        job.get().triggerReason());
                 processed++;
                 if (processed % PROGRESS_INTERVAL == 0) {
                     jobRepository.updateProgress(jobId, processed);

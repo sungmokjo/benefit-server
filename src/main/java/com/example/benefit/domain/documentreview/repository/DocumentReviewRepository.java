@@ -2,6 +2,7 @@ package com.example.benefit.domain.documentreview.repository;
 
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
@@ -12,6 +13,12 @@ import org.springframework.data.repository.query.Param;
 public interface DocumentReviewRepository extends CrudRepository<DocumentReview, Long> {
 
     Optional<DocumentReview> findByIdAndMemberId(Long id, Long memberId);
+
+    /** 보관 기간이 남은 내 검토, 최근에 올린 순. */
+    List<DocumentReview> findByMemberIdAndExpiresAtAfterOrderByCreatedAtDescIdDesc(Long memberId, LocalDateTime now);
+
+    List<DocumentReview> findByMemberIdAndPolicyIdAndExpiresAtAfterOrderByCreatedAtDescIdDesc(Long memberId, Long policyId,
+                                                                                            LocalDateTime now);
 
     @Modifying
     @Query("DELETE FROM document_reviews WHERE id = :id AND member_id = :memberId")
