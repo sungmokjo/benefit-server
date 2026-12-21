@@ -1,39 +1,64 @@
 package com.example.benefit.profile;
 
-import com.example.benefit.common.enums.OnboardingStatus;
+import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.profile.dto.ProfileResponse;
 import com.example.benefit.profile.dto.ProfileUpdateRequest;
 import com.example.benefit.profile.dto.ProfileUpdateResponse;
 import org.springframework.stereotype.Service;
 
-import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * 내 정보(프로필) 서비스 (PRF-01). 현재 스텁.
+ * 내 정보(프로필) 서비스 (PRF-01). 상황 입력 저장소({@link OnboardingStore})를 읽고 수정한다.
+ * 세그먼트 재분류(SEG-01)·재판정(ELG-01)은 미구현이라 세그먼트는 DEFAULT, 판정 job id는 자리표시자다.
  */
 @Service
 public class ProfileService {
 
-    /** API-018: 내 정보 조회. */
-    public ProfileResponse getProfile(Long memberId) {
-        // TODO: 회원 상황 입력 값 조회
-        return new ProfileResponse(
-                memberId,
-                Segment.DEFAULT,
-                Segment.DEFAULT.label(),
-                OnboardingStatus.NOT_STARTED,
-                Map.of(),
-                null);
+    private final OnboardingStore store;
+
+    public ProfileService(OnboardingStore store) {
+        this.store = store;
     }
 
-    /** API-019: 내 정보 수정 → 세그먼트 재분류 + 재판정(비동기). */
+    /** API-018: 내 정보 조회. 저장된 단계 응답을 단계명 → (질문 key → 값)으로 돌려준다. */
+    public ProfileResponse getProfile(Long memberId) {
+        Header header = store.header(memberId);
+
+        Map<String, Map<String, Object>> answers = new LinkedHashMap<>();
+        store.allAnswers(memberId).forEach((step, values) -> answers.put(step.name(), values));
+
+        return new ProfileResponse(
+                memberId,
+                header.segment(),
+                header.segment().label(),
+                header.status(),
+                answers,
+                header.updatedAt());
+    }
+
+    /** API-019: 내 정보 수정. 전달된 단계만 통째로 교체 저장한다. */
     public ProfileUpdateResponse updateProfile(Long memberId, ProfileUpdateRequest request) {
-        // TODO: 값 저장 후 세그먼트 재분류(SEG-01) + 판정 재요청(ELG-01)
+        request.answers().forEach((stepName, values) -> store.saveStep(memberId, parseStep(stepName), values));
+
+        // TODO(SEG-01/ELG-01): 값 변경 후 세그먼트 재분류 + 판정 재요청. 현재는 자리표시자.
         String jobId = "elg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        Segment segment = Segment.DEFAULT;
+        Segment segment = store.header(memberId).segment();
         return new ProfileUpdateResponse(jobId, segment, segment.label());
+    }
+
+    private OnboardingStep parseStep(String stepName) {
+        try {
+            return OnboardingStep.valueOf(stepName);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.INVALID_INPUT, "알 수 없는 상황 입력 단계예요: " + stepName);
+        }
     }
 }

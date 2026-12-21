@@ -51,7 +51,7 @@ class WithdrawalTest {
                 SocialProvider.NAVER, "naver-1", null, null, YearMonth.of(2000, 1), Instant.now()));
         inquiryService.create(other.getId(), new InquiryCreateRequest("ETC", "남의 문의", "내용"));
 
-        withdrawalService.withdraw(memberId, jwtProvider.createReauthToken(memberId));
+        withdrawalService.withdraw(memberId, jwtProvider.createReauthToken(memberId), null);
 
         assertThat(memberRepository.findById(memberId)).isEmpty();
         assertThat(refreshTokenRepository.findAll()).noneMatch(t -> t.getMemberId().equals(memberId));
@@ -65,10 +65,10 @@ class WithdrawalTest {
         Member member = memberRepository.save(Member.socialSignup(
                 SocialProvider.KAKAO, "kakao-9", null, null, YearMonth.of(2000, 1), Instant.now()));
 
-        assertThatThrownBy(() -> withdrawalService.withdraw(member.getId(), null))
+        assertThatThrownBy(() -> withdrawalService.withdraw(member.getId(), null, null))
                 .isInstanceOf(ApiException.class)
                 .satisfies(e -> assertThat(((ApiException) e).errorCode()).isEqualTo(ErrorCode.REAUTH_REQUIRED));
-        assertThatThrownBy(() -> withdrawalService.withdraw(member.getId(), jwtProvider.createReauthToken(999L)))
+        assertThatThrownBy(() -> withdrawalService.withdraw(member.getId(), jwtProvider.createReauthToken(999L), null))
                 .isInstanceOf(ApiException.class);
         assertThat(memberRepository.findById(member.getId())).isPresent();
     }
