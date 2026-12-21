@@ -90,7 +90,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private static NotificationItem toItem(NotificationEntity e) {
-        return new NotificationItem(e.getId(), e.getType(), e.getTitle(), e.getBody(), e.getPolicyId(),
+        return new NotificationItem(e.getId(), e.getType(), NotificationCategory.of(e.getType()), e.getTitle(), e.getBody(), e.getPolicyId(),
                 KstTime.of(e.getCreatedAt()), KstTime.of(e.getReadAt()), e.getDelivery());
     }
 }

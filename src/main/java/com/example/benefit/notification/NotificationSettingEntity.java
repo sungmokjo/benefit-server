@@ -54,6 +54,22 @@ public class NotificationSettingEntity {
     @Column(name = "new_policy_digest", nullable = false, length = 20)
     private NewPolicyDigest newPolicyDigest;
 
+    // 화면 알림 분류별 켜기·끄기 (NotificationCategory)
+    @Column(name = "category_application_schedule", nullable = false)
+    private boolean applicationSchedule;
+
+    @Column(name = "category_extra_deadline", nullable = false)
+    private boolean extraDeadline;
+
+    @Column(name = "category_new_match", nullable = false)
+    private boolean newMatch;
+
+    @Column(name = "category_policy_changed", nullable = false)
+    private boolean policyChanged;
+
+    @Column(name = "category_inquiry_answered", nullable = false)
+    private boolean inquiryAnswered;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -75,6 +91,11 @@ public class NotificationSettingEntity {
         e.deadlineOffsets = "7,3,1";
         e.documentReminder = true;
         e.newPolicyDigest = NewPolicyDigest.DAILY;
+        e.applicationSchedule = true;
+        e.extraDeadline = true;
+        e.newMatch = true;
+        e.policyChanged = true;
+        e.inquiryAnswered = true;
         return e;
     }
 
@@ -94,7 +115,9 @@ public class NotificationSettingEntity {
     public void replace(boolean pushEnabled,
                         boolean quietHoursEnabled, LocalTime quietStart, LocalTime quietEnd,
                         boolean deadlineAlertsEnabled, List<Integer> deadlineOffsets,
-                        boolean documentReminder, NewPolicyDigest newPolicyDigest) {
+                        boolean documentReminder, NewPolicyDigest newPolicyDigest,
+                        boolean applicationSchedule, boolean extraDeadline, boolean newMatch,
+                        boolean policyChanged, boolean inquiryAnswered) {
         this.pushEnabled = pushEnabled;
         this.quietHoursEnabled = quietHoursEnabled;
         this.quietStart = quietStart;
@@ -103,6 +126,42 @@ public class NotificationSettingEntity {
         this.deadlineOffsets = deadlineOffsets.stream().map(String::valueOf).collect(Collectors.joining(","));
         this.documentReminder = documentReminder;
         this.newPolicyDigest = newPolicyDigest;
+        this.applicationSchedule = applicationSchedule;
+        this.extraDeadline = extraDeadline;
+        this.newMatch = newMatch;
+        this.policyChanged = policyChanged;
+        this.inquiryAnswered = inquiryAnswered;
+    }
+
+    /** 이 분류의 알림을 받는지. */
+    public boolean isCategoryEnabled(NotificationCategory category) {
+        return switch (category) {
+            case APPLICATION_SCHEDULE -> applicationSchedule;
+            case EXTRA_DEADLINE -> extraDeadline;
+            case NEW_MATCH -> newMatch;
+            case POLICY_CHANGED -> policyChanged;
+            case INQUIRY_ANSWERED -> inquiryAnswered;
+        };
+    }
+
+    public boolean isApplicationSchedule() {
+        return applicationSchedule;
+    }
+
+    public boolean isExtraDeadline() {
+        return extraDeadline;
+    }
+
+    public boolean isNewMatch() {
+        return newMatch;
+    }
+
+    public boolean isPolicyChanged() {
+        return policyChanged;
+    }
+
+    public boolean isInquiryAnswered() {
+        return inquiryAnswered;
     }
 
     public Long getMemberId() {

@@ -13,8 +13,14 @@ public record NotificationSettings(
         DeadlineAlerts deadlineAlerts,
         boolean documentReminder,
         NewPolicyDigest newPolicyDigest,
+        Categories categories,
         boolean notificationConsent
 ) {
+
+    /** 화면 알림 분류별 켜기·끄기. 끈 분류는 알림함에도 쌓이지 않는다. */
+    public record Categories(boolean applicationSchedule, boolean extraDeadline, boolean newMatch,
+                             boolean policyChanged, boolean inquiryAnswered) {
+    }
 
     /** 알림 채널. 이메일 알림은 쓰지 않아 앱 푸시만 있다. */
     public record Channels(boolean push) {

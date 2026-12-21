@@ -44,12 +44,18 @@ class NotificationTest {
     @Autowired InquiryService inquiryService;
 
     private static NotificationSettingsUpdateRequest request(List<Integer> offsets, String quietStart) {
+        return request(offsets, quietStart, true);
+    }
+
+    private static NotificationSettingsUpdateRequest request(List<Integer> offsets, String quietStart,
+                                                             boolean inquiryAnswered) {
         return new NotificationSettingsUpdateRequest(
                 new NotificationSettingsUpdateRequest.Channels(true),
                 new NotificationSettingsUpdateRequest.QuietHours(true, quietStart, "08:00"),
                 new NotificationSettingsUpdateRequest.DeadlineAlerts(true, offsets),
                 false,
-                NewPolicyDigest.WEEKLY);
+                NewPolicyDigest.WEEKLY,
+                new NotificationSettingsUpdateRequest.Categories(true, true, true, false, inquiryAnswered));
     }
 
     @Test
@@ -64,6 +70,8 @@ class NotificationTest {
         assertThat(saved.deadlineAlerts().offsets()).containsExactly(7, 1);
         assertThat(saved.quietHours().start()).isEqualTo("22:30");
         assertThat(settingService.get(1L).newPolicyDigest()).isEqualTo(NewPolicyDigest.WEEKLY);
+        assertThat(defaults.categories().policyChanged()).isTrue();
+        assertThat(settingService.get(1L).categories().policyChanged()).isFalse();
     }
 
     @Test
@@ -125,5 +133,19 @@ class NotificationTest {
                 .satisfies(n -> assertThat(n.body()).isEqualTo("로그인이 안 돼요"));
         assertThat(inquiryService.adminList(InquiryStatus.ANSWERED, 0, 20).items())
                 .anySatisfy(i -> assertThat(i.answer()).isEqualTo("수정된 답변"));
+    }
+
+    @Test
+    void inbox_item_has_screen_category_and_turned_off_category_is_not_recorded() {
+        notificationService.addToInbox(30L, NotificationType.DOCUMENT_REMINDER, "서류", "b", 1L, NotificationDelivery.SENT);
+        assertThat(notificationService.inbox(30L, null, false, 0, 20).inbox().items())
+                .singleElement()
+                .satisfies(n -> assertThat(n.category()).isEqualTo(com.example.benefit.notification.NotificationCategory.EXTRA_DEADLINE));
+
+        settingService.update(30L, request(List.of(7), "21:00", false));
+        var inquiry = inquiryService.create(30L, new InquiryCreateRequest("ETC", "문의", "내용"));
+        inquiryService.answer(inquiry.inquiryId(), "답변");
+
+        assertThat(notificationService.inbox(30L, NotificationType.INQUIRY_ANSWERED, false, 0, 20).inbox().items()).isEmpty();
     }
 }
