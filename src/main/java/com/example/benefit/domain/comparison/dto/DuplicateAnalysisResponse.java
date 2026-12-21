@@ -1,7 +1,7 @@
 package com.example.benefit.domain.comparison.dto;
 
-import com.example.benefit.domain.comparison.repository.RelationStatus;
-import com.example.benefit.domain.comparison.repository.RelationType;
+import com.example.benefit.domain.comparison.entity.RelationStatus;
+import com.example.benefit.domain.comparison.entity.RelationType;
 import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import java.time.LocalDate;
 import java.util.List;
