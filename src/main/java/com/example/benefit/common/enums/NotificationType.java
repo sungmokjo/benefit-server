@@ -11,5 +11,6 @@ public enum NotificationType {
     NEW_MATCH,            // 신규 맞춤 정책
     POLICY_CHANGED,       // 관심 정책 내용 변경
     RESULT_ANNOUNCEMENT,  // 결과 발표
-    REAPPLY               // 재모집
+    REAPPLY,              // 재모집
+    INQUIRY_ANSWERED      // 1:1 문의 답변 등록 (명세 5장 외 추가, S11 알림함 "문의 답변")
 }
