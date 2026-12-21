@@ -1,10 +1,17 @@
 package com.example.benefit.domain.documentreview.service;
 
+import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
+import com.example.benefit.domain.document.entity.PolicyDocument;
+import com.example.benefit.domain.document.repository.DocumentMasterRepository;
+import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
+import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.document.service.ValidityPeriods;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewFinding;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewResult;
 import com.example.benefit.domain.documentreview.entity.ReviewCheck;
+import com.example.benefit.domain.documentreview.entity.ReviewStatus;
+import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,6 +19,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -20,7 +28,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,7 +46,10 @@ class DocumentReviewChecker {
     private static final int TRAILER_LENGTH = 300;
     private static final Pattern NAME = Pattern.compile("성\\s*명\\s*[:：]?\\s*([가-힣]{2,5})");
 
-    private final JdbcClient jdbcClient;
+    private final PolicyDocumentRepository policyDocumentRepository;
+    private final DocumentMasterRepository documentMasterRepository;
+    private final MemberDocumentCheckRepository checkRepository;
+    private final DocumentReviewRepository reviewRepository;
 
     List<DocumentReviewFinding> check(Subject subject) {
         List<PolicyDocumentLine> policyDocuments = policyDocuments(subject.policyId());
@@ -172,39 +182,25 @@ class DocumentReviewChecker {
     }
 
     private List<PolicyDocumentLine> policyDocuments(Long policyId) {
-        return jdbcClient.sql("""
-                        SELECT pd.document_id, dm.name, pd.requirement, pd.validity_text
-                        FROM policy_documents pd JOIN document_masters dm ON dm.id = pd.document_id
-                        WHERE pd.policy_id = :policyId ORDER BY pd.sort_order
-                        """)
-                .param("policyId", policyId)
-                .query(PolicyDocumentLine.class)
-                .list();
+        List<PolicyDocument> documents = policyDocumentRepository.findByPolicyIdOrderBySortOrderAsc(policyId);
+        Map<Long, String> names = documentMasterRepository
+                .findByIdIn(documents.stream().map(PolicyDocument::getDocumentId).toList()).stream()
+                .collect(Collectors.toMap(DocumentMaster::getId, DocumentMaster::getName));
+        return documents.stream()
+                .map(document -> new PolicyDocumentLine(document.getDocumentId(), names.get(document.getDocumentId()),
+                        document.getRequirement(), document.getValidityText()))
+                .toList();
     }
 
     private List<Long> checkedDocuments(Long memberId, Long policyId) {
-        return jdbcClient.sql("""
-                        SELECT document_id FROM member_document_checks
-                        WHERE member_id = :memberId AND policy_id = :policyId AND checked = TRUE
-                        """)
-                .param("memberId", memberId)
-                .param("policyId", policyId)
-                .query(Long.class)
-                .list();
+        return checkRepository.findCheckedDocumentIds(memberId, policyId);
     }
 
     private List<OtherReview> otherReviews(Subject subject) {
-        return jdbcClient.sql("""
-                        SELECT document_id, masked_text FROM document_reviews
-                        WHERE member_id = :memberId AND policy_id = :policyId AND id <> :reviewId
-                          AND status = 'DONE' AND expires_at > :now
-                        """)
-                .param("memberId", subject.memberId())
-                .param("policyId", subject.policyId())
-                .param("reviewId", subject.reviewId())
-                .param("now", subject.now())
-                .query(OtherReview.class)
-                .list();
+        return reviewRepository.findByMemberIdAndPolicyIdAndIdNotAndStatusAndExpiresAtAfter(subject.memberId(),
+                        subject.policyId(), subject.reviewId(), ReviewStatus.DONE, subject.now()).stream()
+                .map(review -> new OtherReview(review.getDocumentId(), review.getMaskedText()))
+                .toList();
     }
 
     private static DocumentReviewFinding finding(ReviewCheck check, DocumentReviewResult result, String message) {

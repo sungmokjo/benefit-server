@@ -22,4 +22,7 @@ public class DocumentMaster {
     private String issuer;
 
     private String issueUrl;
+
+    /** 진단서처럼 건강 정보가 담긴 서류. 민감정보 동의를 철회하면 이 서류의 검토 결과를 지운다. */
+    private boolean healthRelated;
 }
