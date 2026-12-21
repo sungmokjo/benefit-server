@@ -14,7 +14,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -40,6 +40,7 @@ public class PolicyDocumentService {
 
     /**
      * 같은 요청을 반복해도 결과가 같다(PUT). 동시에 처음 저장하는 경우는 유니크 키 충돌 후 갱신으로 처리한다.
+     * 트랜잭션 밖에서 돌아, 충돌한 저장만 롤백되고 이어서 갱신한다.
      */
     public DocumentCheckResponse saveCheck(Long memberId, Long policyId, Long documentId, boolean checked) {
         policyDocumentRepository.findByPolicyIdAndDocumentId(policyId, documentId)
@@ -49,7 +50,7 @@ public class PolicyDocumentService {
         if (checkRepository.updateChecked(memberId, policyId, documentId, checked, now) == 0) {
             try {
                 checkRepository.save(MemberDocumentCheck.create(memberId, policyId, documentId, checked, now));
-            } catch (DuplicateKeyException e) {
+            } catch (DataIntegrityViolationException e) {
                 checkRepository.updateChecked(memberId, policyId, documentId, checked, now);
             }
         }

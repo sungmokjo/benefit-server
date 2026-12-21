@@ -3,7 +3,9 @@ package com.example.benefit.domain.collection.service;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.entity.RunStatus;
-import com.example.benefit.domain.collection.repository.CollectionRepository;
+import com.example.benefit.domain.collection.repository.CollectionRunRepository;
+import com.example.benefit.domain.collection.repository.CollectionSourceStateRepository;
+import com.example.benefit.domain.collection.repository.PolicyRawRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -25,7 +27,9 @@ public class CollectionRunExecutor {
 
     private static final int MAX_ERROR_LENGTH = 1000;
 
-    private final CollectionRepository collectionRepository;
+    private final CollectionSourceStateRepository sourceStateRepository;
+    private final CollectionRunRepository runRepository;
+    private final PolicyRawRepository rawRepository;
     private final Clock clock;
 
     @Async
@@ -41,21 +45,21 @@ public class CollectionRunExecutor {
             LocalDateTime collectedAt = LocalDateTime.now(clock);
             int stored = 0;
             for (RawPolicy raw : fetched) {
-                if (collectionRepository.insertRawIfNew(source, raw.sourceId(), runId, SourceHash.of(raw.payload()),
+                if (rawRepository.insertIfNew(source, raw.sourceId(), runId, SourceHash.of(raw.payload()),
                         raw.payload(), collectedAt)) {
                     stored++;
                 }
             }
             LocalDateTime now = LocalDateTime.now(clock);
-            collectionRepository.finishRun(runId, RunStatus.SUCCEEDED, fetched.size(), stored, null, now);
-            collectionRepository.release(source, runId, true, now);
+            runRepository.finish(runId, RunStatus.SUCCEEDED, fetched.size(), stored, null, now);
+            sourceStateRepository.release(source, runId, true, now);
             log.info("Collection {} succeeded: fetched={}, stored={}", runId, fetched.size(), stored);
         } catch (RuntimeException e) {
             LocalDateTime now = LocalDateTime.now(clock);
             String error = e.getClass().getSimpleName() + ": " + e.getMessage();
-            collectionRepository.finishRun(runId, RunStatus.FAILED, null, null,
+            runRepository.finish(runId, RunStatus.FAILED, null, null,
                     error.length() > MAX_ERROR_LENGTH ? error.substring(0, MAX_ERROR_LENGTH) : error, now);
-            collectionRepository.release(source, runId, false, now);
+            sourceStateRepository.release(source, runId, false, now);
             log.error("Collection {} failed", runId, e);
         }
     }
