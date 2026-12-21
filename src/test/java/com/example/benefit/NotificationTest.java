@@ -5,6 +5,9 @@ import com.example.benefit.common.enums.NotificationType;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.domain.auth.event.MemberLoggedOutEvent;
 import com.example.benefit.domain.member.event.MemberWithdrawnEvent;
+import com.example.benefit.inquiry.InquiryService;
+import com.example.benefit.inquiry.InquiryStatus;
+import com.example.benefit.inquiry.dto.InquiryCreateRequest;
 import com.example.benefit.notification.NotificationDelivery;
 import com.example.benefit.notification.NotificationRepository;
 import com.example.benefit.notification.NotificationService;
@@ -38,6 +41,7 @@ class NotificationTest {
     @Autowired NotificationRepository notificationRepository;
     @Autowired PushDeviceRepository pushDeviceRepository;
     @Autowired ApplicationEventPublisher eventPublisher;
+    @Autowired InquiryService inquiryService;
 
     private static NotificationSettingsUpdateRequest request(List<Integer> offsets, String quietStart) {
         return new NotificationSettingsUpdateRequest(
@@ -106,5 +110,20 @@ class NotificationTest {
         eventPublisher.publishEvent(new MemberWithdrawnEvent(10L));
         assertThat(pushDeviceRepository.findByMemberId(10L)).isEmpty();
         assertThat(notificationRepository.countByMemberIdAndReadAtIsNull(10L)).isZero();
+    }
+
+    @Test
+    void first_inquiry_answer_adds_inbox_notification_once() {
+        var inquiry = inquiryService.create(20L, new InquiryCreateRequest("ETC", "로그인이 안 돼요", "내용"));
+
+        var answered = inquiryService.answer(inquiry.inquiryId(), "확인해 볼게요");
+        inquiryService.answer(inquiry.inquiryId(), "수정된 답변");
+
+        assertThat(answered.status()).isEqualTo(InquiryStatus.ANSWERED);
+        assertThat(notificationService.inbox(20L, NotificationType.INQUIRY_ANSWERED, false, 0, 20).inbox().items())
+                .singleElement()
+                .satisfies(n -> assertThat(n.body()).isEqualTo("로그인이 안 돼요"));
+        assertThat(inquiryService.adminList(InquiryStatus.ANSWERED, 0, 20).items())
+                .anySatisfy(i -> assertThat(i.answer()).isEqualTo("수정된 답변"));
     }
 }
