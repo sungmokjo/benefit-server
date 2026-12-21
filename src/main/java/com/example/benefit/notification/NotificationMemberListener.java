@@ -13,18 +13,22 @@ public class NotificationMemberListener {
 
     private final NotificationRepository notificationRepository;
     private final NotificationSettingRepository settingRepository;
+    private final NotificationDispatchRepository dispatchRepository;
 
     public NotificationMemberListener(NotificationRepository notificationRepository,
-                                      NotificationSettingRepository settingRepository) {
+                                      NotificationSettingRepository settingRepository,
+                                      NotificationDispatchRepository dispatchRepository) {
         this.notificationRepository = notificationRepository;
         this.settingRepository = settingRepository;
+        this.dispatchRepository = dispatchRepository;
     }
 
-    /** 탈퇴: 알림함·알림 설정을 모두 지운다. */
+    /** 탈퇴: 알림함·알림 설정·알림 기록을 모두 지운다. */
     @EventListener
     @Transactional
     public void on(MemberWithdrawnEvent event) {
         notificationRepository.deleteAllByMemberId(event.memberId());
         settingRepository.deleteById(event.memberId());
+        dispatchRepository.deleteAllByMemberId(event.memberId());
     }
 }
