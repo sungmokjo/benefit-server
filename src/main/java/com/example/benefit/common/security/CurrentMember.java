@@ -26,4 +26,19 @@ public final class CurrentMember {
             throw new ApiException(ErrorCode.UNAUTHORIZED);
         }
     }
+
+    /**
+     * 공개 API에서 선택적 로그인 식별용. 로그인 상태가 아니면 null(오류를 던지지 않음).
+     */
+    public static Long idOrNull() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(auth.getName());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 }
