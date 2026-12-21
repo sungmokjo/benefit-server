@@ -31,13 +31,13 @@ public class OnboardingAnswersCodec {
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
-    private final ObjectMapper objectMapper;
+    // 암호화된 내부 블록 전용 JSON 매퍼. 웹 계층과 무관하므로 자체 인스턴스를 쓴다
+    // (Spring Boot 4는 Jackson 3를 자동 구성해 Jackson 2 ObjectMapper 빈이 없다).
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final SecretKeySpec key;
     private final SecureRandom random = new SecureRandom();
 
-    public OnboardingAnswersCodec(ObjectMapper objectMapper,
-                                  @Value("${benefit.onboarding.encryption.key}") String base64Key) {
-        this.objectMapper = objectMapper;
+    public OnboardingAnswersCodec(@Value("${benefit.onboarding.encryption.key}") String base64Key) {
         byte[] keyBytes;
         try {
             keyBytes = Base64.getDecoder().decode(base64Key);

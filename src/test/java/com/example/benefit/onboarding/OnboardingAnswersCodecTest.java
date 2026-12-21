@@ -1,7 +1,6 @@
 package com.example.benefit.onboarding;
 
 import com.example.benefit.common.error.ApiException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -23,7 +22,7 @@ class OnboardingAnswersCodecTest {
     private static final String SHORT_KEY = Base64.getEncoder()
             .encodeToString("short".getBytes(StandardCharsets.UTF_8)); // 5바이트
 
-    private final OnboardingAnswersCodec codec = new OnboardingAnswersCodec(new ObjectMapper(), KEY);
+    private final OnboardingAnswersCodec codec = new OnboardingAnswersCodec(KEY);
 
     @Test
     void round_trip_preserves_values() {
@@ -55,13 +54,13 @@ class OnboardingAnswersCodecTest {
     @Test
     void wrong_key_fails() {
         String enc = codec.encrypt(Map.of("regionCode", "11110"));
-        OnboardingAnswersCodec other = new OnboardingAnswersCodec(new ObjectMapper(), OTHER_KEY);
+        OnboardingAnswersCodec other = new OnboardingAnswersCodec(OTHER_KEY);
         assertThatThrownBy(() -> other.decrypt(enc)).isInstanceOf(ApiException.class);
     }
 
     @Test
     void invalid_key_length_rejected_at_construction() {
-        assertThatThrownBy(() -> new OnboardingAnswersCodec(new ObjectMapper(), SHORT_KEY))
+        assertThatThrownBy(() -> new OnboardingAnswersCodec(SHORT_KEY))
                 .isInstanceOf(IllegalStateException.class);
     }
 }
