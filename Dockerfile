@@ -1,16 +1,14 @@
-FROM eclipse-temurin:17-jdk AS build
-WORKDIR /app
+FROM gradle:9.4-jdk21 AS builder
 
+WORKDIR /app
 COPY . .
+RUN gradle bootJar --no-daemon
 
-RUN chmod +x ./gradlew
-RUN ./gradlew bootJar --no-daemon
-
-FROM eclipse-temurin:17-jre
-
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-COPY --from=build /app/build/libs/*.jar app.jar
+COPY --from=builder /app/build/libs/*.jar app.jar
 
-EXPOSE 10000
+EXPOSE 8080
+
 ENTRYPOINT ["java", "-jar", "app.jar"]
