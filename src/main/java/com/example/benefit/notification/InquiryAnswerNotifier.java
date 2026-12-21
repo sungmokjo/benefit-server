@@ -13,13 +13,19 @@ import org.springframework.stereotype.Component;
 public class InquiryAnswerNotifier {
 
     private final NotificationService notificationService;
+    private final NotificationSettingService settingService;
 
-    public InquiryAnswerNotifier(NotificationService notificationService) {
+    public InquiryAnswerNotifier(NotificationService notificationService, NotificationSettingService settingService) {
         this.notificationService = notificationService;
+        this.settingService = settingService;
     }
 
+    /** 회원이 "문의 답변" 알림을 꺼 두었으면 남기지 않는다. */
     @EventListener
     public void on(InquiryAnsweredEvent event) {
+        if (!settingService.isEnabled(event.memberId(), NotificationType.INQUIRY_ANSWERED)) {
+            return;
+        }
         notificationService.addToInbox(event.memberId(), NotificationType.INQUIRY_ANSWERED,
                 "문의에 답변이 등록됐어요", event.inquiryTitle(), null, NotificationDelivery.SENT);
     }

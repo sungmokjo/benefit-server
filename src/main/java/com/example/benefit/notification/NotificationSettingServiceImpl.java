@@ -1,5 +1,6 @@
 package com.example.benefit.notification;
 
+import com.example.benefit.common.enums.NotificationType;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.notification.dto.NotificationSettings;
@@ -62,8 +63,19 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
                 request.channels().push(),
                 request.quietHours().enabled(), quietStart, quietEnd,
                 request.deadlineAlerts().enabled(), offsets,
-                request.documentReminder(), request.newPolicyDigest());
+                request.documentReminder(), request.newPolicyDigest(),
+                request.categories().applicationSchedule(), request.categories().extraDeadline(),
+                request.categories().newMatch(), request.categories().policyChanged(),
+                request.categories().inquiryAnswered());
         return toDto(repository.save(e), consent);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isEnabled(Long memberId, NotificationType type) {
+        return repository.findById(memberId)
+                .orElseGet(() -> NotificationSettingEntity.defaults(memberId))
+                .isCategoryEnabled(NotificationCategory.of(type));
     }
 
     /** 7·3·1 중에서만, 중복 없이, 큰 순서로. 마감 알림을 켰으면 하나 이상. */
@@ -91,6 +103,8 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
                 new NotificationSettings.DeadlineAlerts(e.isDeadlineAlertsEnabled(), e.getDeadlineOffsets()),
                 e.isDocumentReminder(),
                 e.getNewPolicyDigest(),
+                new NotificationSettings.Categories(e.isApplicationSchedule(), e.isExtraDeadline(), e.isNewMatch(),
+                        e.isPolicyChanged(), e.isInquiryAnswered()),
                 consent);
     }
 

@@ -209,9 +209,11 @@
     "deadlineAlerts": { "enabled": true, "offsets": [7, 3, 1] },
     "documentReminder": true,
     "newPolicyDigest": "DAILY",
+    "categories": { "applicationSchedule": true, "extraDeadline": true, "newMatch": true,
+                    "policyChanged": true, "inquiryAnswered": true },
     "notificationConsent": true } }
 ```
-저장한 적 없으면 위 기본값. `newPolicyDigest`: `INSTANT` / `DAILY` / `WEEKLY` / `OFF`
+저장한 적 없으면 위 기본값. `categories`는 화면 알림 분류 5개별 켜기·끄기 (아래 매핑표). 끈 분류는 알림함에도 쌓이지 않음. `newPolicyDigest`: `INSTANT` / `DAILY` / `WEEKLY` / `OFF`
 
 ### API-053 알림 설정 변경 `PUT /me/notification-settings` · 회원
 통째로 저장. 모든 필드 필수(`notificationConsent` 제외).
@@ -220,8 +222,11 @@
   "quietHours": { "enabled": true, "start": "21:00", "end": "08:00" },
   "deadlineAlerts": { "enabled": true, "offsets": [7, 3, 1] },
   "documentReminder": true,
-  "newPolicyDigest": "WEEKLY" }
+  "newPolicyDigest": "WEEKLY",
+  "categories": { "applicationSchedule": true, "extraDeadline": true, "newMatch": true,
+                  "policyChanged": false, "inquiryAnswered": true } }
 ```
+- `categories` 5개 모두 필수
 - `offsets`: 7·3·1 중에서만, 알림 켰으면 1개 이상
 - 시각은 `HH:mm`, 시작=끝이면 400
 - 응답 200: 052와 같은 구조
@@ -229,11 +234,11 @@
 ### API-054 알림함 `GET /me/notifications?type=&unreadOnly=false&page=0&size=20` · 회원
 ```json
 { "data": { "unreadCount": 2,
-            "items": [ { "notificationId": 9031, "type": "DEADLINE", "title": "...", "body": "...",
+            "items": [ { "notificationId": 9031, "type": "DEADLINE", "category": "APPLICATION_SCHEDULE", "title": "...", "body": "...",
                          "policyId": 3107, "createdAt": "...", "readAt": null, "delivery": "SENT" } ] },
   "meta": { ... } }
 ```
-- `type`: 아래 알림 종류
+- `type`: 아래 알림 종류(세분화), `category`: 화면 분류(서버가 type에서 계산 → 프론트 매핑 불필요)
 - `policyId`: 묶음 알림·문의 답변이면 null
 - `delivery`: `SENT` / `FAILED_INBOX_ONLY`(발송 실패, 알림함에만)
 
@@ -255,20 +260,16 @@
 
 응답 201 `{ "data": { "deviceId": 318 } }` — 같은 토큰을 다시 보내면 갱신(같은 deviceId)
 
-### 알림 종류 (NotificationType)
-| 값 | 의미 |
-|---|---|
-| APPLY_START | 신청 시작 |
-| DEADLINE | 마감 D-7·3·1 |
-| EXTRA_DEADLINE | 정책별 추가 마감 (예: 가구원 동의 마감) |
-| DOCUMENT_REMINDER | 서류 준비 (체크리스트 미완료 + 마감 D-5) |
-| NEW_MATCH | 신규 맞춤 정책 |
-| POLICY_CHANGED | 관심 정책 내용 변경 |
-| RESULT_ANNOUNCEMENT | 결과 발표 |
-| REAPPLY | 재모집 |
-| INQUIRY_ANSWERED | 1:1 문의 답변 |
+### 알림 분류(category) ↔ 알림 종류(type)
+| 화면 분류 `category` | 설정 필드 `categories.*` | 서버 `type` |
+|---|---|---|
+| APPLICATION_SCHEDULE (신청 일정) | applicationSchedule | APPLY_START, DEADLINE, RESULT_ANNOUNCEMENT, REAPPLY |
+| EXTRA_DEADLINE (정책별 추가 마감) | extraDeadline | EXTRA_DEADLINE, DOCUMENT_REMINDER |
+| NEW_MATCH (새 맞춤 정책) | newMatch | NEW_MATCH |
+| POLICY_CHANGED (정책 내용 변경) | policyChanged | POLICY_CHANGED |
+| INQUIRY_ANSWERED (문의 답변) | inquiryAnswered | INQUIRY_ANSWERED |
 
-화면(5개 분류) 매핑은 화면 기준 분류 확정 후 추가 예정.
+type 의미: APPLY_START 신청 시작 / DEADLINE 마감 D-7·3·1 / EXTRA_DEADLINE 정책별 추가 마감(예: 가구원 동의 마감) / DOCUMENT_REMINDER 서류 준비(체크리스트 미완료 + 마감 D-5) / NEW_MATCH 신규 맞춤 정책 / POLICY_CHANGED 관심 정책 내용 변경 / RESULT_ANNOUNCEMENT 결과 발표 / REAPPLY 재모집 / INQUIRY_ANSWERED 1:1 문의 답변
 
 ---
 

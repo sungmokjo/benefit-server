@@ -16,8 +16,15 @@ public record NotificationSettingsUpdateRequest(
         @NotNull @Valid QuietHours quietHours,
         @NotNull @Valid DeadlineAlerts deadlineAlerts,
         @NotNull Boolean documentReminder,
-        @NotNull NewPolicyDigest newPolicyDigest
+        @NotNull NewPolicyDigest newPolicyDigest,
+        @NotNull @Valid Categories categories
 ) {
+
+    /** 화면 알림 분류별 켜기·끄기. 5개 모두 필수. */
+    public record Categories(@NotNull Boolean applicationSchedule, @NotNull Boolean extraDeadline,
+                             @NotNull Boolean newMatch, @NotNull Boolean policyChanged,
+                             @NotNull Boolean inquiryAnswered) {
+    }
 
     /** 알림 채널. 이메일 알림은 쓰지 않아 앱 푸시만 있다. */
     public record Channels(@NotNull Boolean push) {
