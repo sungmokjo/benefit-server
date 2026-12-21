@@ -27,6 +27,7 @@ public enum ErrorCode {
     SAME_REVIEWER_NOT_ALLOWED(HttpStatus.FORBIDDEN, "직접 등록한 기준값은 다른 운영자가 승인해야 해요"),
     REFERENCE_PERIOD_OVERLAP(HttpStatus.CONFLICT, "같은 유형의 활성 기준과 적용 기간이 겹쳐요"),
     REFERENCE_NOT_DRAFT(HttpStatus.CONFLICT, "승인 대기 중인 기준값만 승인할 수 있어요"),
+
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),
@@ -36,6 +37,10 @@ public enum ErrorCode {
     LEGAL_DOCUMENT_VERSION_EXISTS(HttpStatus.CONFLICT, "이미 등록된 문서 버전이에요"),
     // 알림 (API-053)
     NOTIFICATION_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "알림 수신에 동의해야 알림을 켤 수 있어요"),
+    // 개인정보 처리 정지 요청 (PRF-02)
+    SUSPENSION_REQUEST_IN_PROGRESS(HttpStatus.CONFLICT, "처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청해 주세요"),
+    SUSPENSION_REQUEST_ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 요청이에요"),
+    EXPORT_EXPIRED(HttpStatus.GONE, "다운로드 기간(24시간)이 지났어요. 내보내기를 다시 요청해 주세요"),
     EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "외부 서비스 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요"),
 
     // 수집
