@@ -39,7 +39,7 @@ public class MyDocumentService {
 
         Map<Long, Policy> policies = policyIds.isEmpty() ? Map.of()
                 : policyRepository.findByIdIn(policyIds).stream()
-                .collect(Collectors.toMap(Policy::id, Function.identity()));
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
         List<Long> existingIds = policyIds.stream().filter(policies::containsKey).toList();
 
         List<DocumentLine> lines = documentLineLoader.load(existingIds, memberId).stream()
@@ -83,7 +83,7 @@ public class MyDocumentService {
         PolicyDocument document = line.document();
         return new PolicyEntry(
                 document.getPolicyId(),
-                policy.name(),
+                policy.getName(),
                 document.getRequirement(),
                 line.myNeed(),
                 document.isGovCheck(),
