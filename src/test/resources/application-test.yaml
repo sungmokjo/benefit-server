@@ -1,20 +1,54 @@
+# test 프로필(우리 API 테스트용). 스키마와 기초 데이터(서류 마스터·약관 등)는 Flyway 마이그레이션으로 만든다.
+# src/test/resources/application.yaml이 본 설정을 가리므로 본 설정의 benefit.* 값을 여기에도 둔다.
+# DB 이름을 따로 써서 프로필 없는 테스트(H2 create-drop)와 같은 인메모리 DB를 쓰지 않는다.
 spring:
   datasource:
-    url: jdbc:h2:mem:benefit;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:benefit_flyway;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
     username: sa
-    password:
-
+    password: ''
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+  flyway:
+    enabled: true
 benefit:
   auth:
-    secure-cookie: false
     jwt:
       secret: test-only-jwt-secret-0123456789-abcdefghij
+      access-token-ttl: 15m
+      signup-token-ttl: 10m
+      reauth-token-ttl: 5m
+    refresh-token-ttl: 14d
+    secure-cookie: false
+    dev-header-enabled: ${AUTH_DEV_HEADER_ENABLED:false}
+    social:
+      kakao:
+        client-id: ${KAKAO_CLIENT_ID:}
+        client-secret: ${KAKAO_CLIENT_SECRET:}
+      naver:
+        client-id: ${NAVER_CLIENT_ID:}
+        client-secret: ${NAVER_CLIENT_SECRET:}
   application-guide:
+    allowed-domains:
+    - go.kr
+    - or.kr
     link-health-check:
       enabled: false
+      cron: 0 0 4 * * MON
+      timeout: 5s
+  ai:
+    enabled: ${BENEFIT_AI_ENABLED:false}
+    model: claude-opus-5-5
+    timeout: 60s
   collection:
     schedule:
       enabled: false
+      cron: 0 0 3 * * *
     retry:
+      max-attempts: 3
       initial-backoff: 0s
