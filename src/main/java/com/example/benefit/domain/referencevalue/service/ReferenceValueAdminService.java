@@ -80,11 +80,10 @@ public class ReferenceValueAdminService {
 
     @Transactional
     public ReferenceValueApproveResponse approve(Long referenceId, String approver) {
-        ReferenceType refType = referenceValueRepository.findById(referenceId)
-                .map(ReferenceValue::getRefType)
+        ReferenceType refType = referenceValueRepository.findRefTypeById(referenceId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         // 같은 유형을 잠근 뒤의 최신 상태로 판단해야 겹치는 초안 두 개가 동시에 승인되지 않는다.
-        List<ReferenceValue> sameType = referenceValueRepository.lockAllByRefType(refType.name());
+        List<ReferenceValue> sameType = referenceValueRepository.lockAllByRefType(refType);
         ReferenceValue target = sameType.stream()
                 .filter(value -> value.getId().equals(referenceId))
                 .findFirst()

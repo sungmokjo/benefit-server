@@ -20,14 +20,14 @@ record DocumentLine(PolicyDocument document, DocumentMaster master, Boolean myNe
     }
 
     String name() {
-        return master == null ? null : master.name();
+        return master == null ? null : master.getName();
     }
 
     String issuer() {
-        return master == null ? null : master.issuer();
+        return master == null ? null : master.getIssuer();
     }
 
     String issueUrl() {
-        return master == null ? null : master.issueUrl();
+        return master == null ? null : master.getIssueUrl();
     }
 }
