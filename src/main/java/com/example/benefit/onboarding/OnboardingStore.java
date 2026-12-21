@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -69,6 +70,31 @@ public class OnboardingStore {
             out.put(e.getStep(), codec.decrypt(e.getAnswersEnc()));
         }
         return out;
+    }
+
+    /**
+     * API-025: 질문 key 하나를 모든 단계 응답에서 지운다(단계 행은 남겨 '응답함' 상태 유지). 지웠으면 true.
+     */
+    @Transactional
+    public boolean removeAnswer(Long memberId, String key) {
+        boolean removed = false;
+        for (MemberOnboardingAnswerEntity e : answerRepo.findByMemberId(memberId)) {
+            Map<String, Object> answers = new LinkedHashMap<>(codec.decrypt(e.getAnswersEnc()));
+            if (answers.containsKey(key)) {
+                answers.remove(key);
+                e.replaceAnswers(codec.encrypt(answers));
+                answerRepo.save(e);
+                removed = true;
+            }
+        }
+        return removed;
+    }
+
+    /** API-026 탈퇴: 회원의 응답·진행 상태를 모두 지운다. */
+    @Transactional
+    public void deleteAll(Long memberId) {
+        answerRepo.deleteAll(answerRepo.findByMemberId(memberId));
+        headerRepo.findById(memberId).ifPresent(headerRepo::delete);
     }
 
     /** 응답 행이 있는 단계 집합(행 존재 = 응답됨). */
