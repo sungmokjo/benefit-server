@@ -3,7 +3,10 @@ package com.example.benefit;
 import com.example.benefit.common.enums.NewPolicyDigest;
 import com.example.benefit.common.enums.NotificationType;
 import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.domain.auth.event.MemberLoggedOutEvent;
+import com.example.benefit.domain.consent.entity.ConsentType;
+import com.example.benefit.domain.consent.repository.ConsentRepository;
 import com.example.benefit.domain.member.event.MemberWithdrawnEvent;
 import com.example.benefit.notification.NotificationDelivery;
 import com.example.benefit.notification.NotificationRepository;
@@ -15,12 +18,15 @@ import com.example.benefit.notification.dto.NotificationReadRequest;
 import com.example.benefit.notification.dto.NotificationSettings;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest;
 import com.example.benefit.notification.dto.PushDeviceRequest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +44,13 @@ class NotificationTest {
     @Autowired NotificationRepository notificationRepository;
     @Autowired PushDeviceRepository pushDeviceRepository;
     @Autowired ApplicationEventPublisher eventPublisher;
+    @Autowired ConsentRepository consentRepository;
+
+    /** 알림을 켜려면 알림 수신 동의(ONB-02)가 있어야 해서, 회원 1은 동의한 상태로 둔다. */
+    @BeforeEach
+    void agreeToNotifications() {
+        consentRepository.append(1L, ConsentType.NOTIFICATION, LocalDate.of(2026, 12, 1), true, LocalDateTime.now());
+    }
 
     private static NotificationSettingsUpdateRequest request(List<Integer> offsets, String quietStart) {
         return new NotificationSettingsUpdateRequest(
@@ -60,6 +73,14 @@ class NotificationTest {
         assertThat(saved.deadlineAlerts().offsets()).containsExactly(7, 1);
         assertThat(saved.quietHours().start()).isEqualTo("22:30");
         assertThat(settingService.get(1L).newPolicyDigest()).isEqualTo(NewPolicyDigest.WEEKLY);
+    }
+
+    @Test
+    void settings_cannot_turn_on_without_notification_consent() {
+        assertThat(settingService.get(2L).notificationConsent()).isFalse();
+        assertThatThrownBy(() -> settingService.update(2L, request(List.of(7), "22:00")))
+                .isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.NOTIFICATION_CONSENT_REQUIRED));
     }
 
     @Test
