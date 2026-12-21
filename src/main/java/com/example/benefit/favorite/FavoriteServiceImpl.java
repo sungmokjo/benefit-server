@@ -110,6 +110,12 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Long> policyIds(Long memberId) {
+        return favoriteRepository.findAllPolicyIds(memberId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public long count(Long memberId) {
         return favoriteRepository.countByMemberId(memberId);
     }
