@@ -7,9 +7,12 @@ import com.example.benefit.domain.auth.repository.RefreshTokenRepository;
 import com.example.benefit.domain.auth.service.ReauthService;
 import com.example.benefit.domain.auth.support.SecureTokens;
 import com.example.benefit.domain.member.entity.Member;
+import com.example.benefit.domain.member.dto.WithdrawalRequest;
+import com.example.benefit.domain.member.entity.WithdrawalFeedback;
 import com.example.benefit.domain.member.entity.WithdrawalLog;
 import com.example.benefit.domain.member.event.MemberWithdrawnEvent;
 import com.example.benefit.domain.member.repository.MemberRepository;
+import com.example.benefit.domain.member.repository.WithdrawalFeedbackRepository;
 import com.example.benefit.domain.member.repository.WithdrawalLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,11 +41,12 @@ public class WithdrawalService {
     private final MemberRepository memberRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
+    private final WithdrawalFeedbackRepository withdrawalFeedbackRepository;
     private final ReauthService reauthService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public void withdraw(Long memberId, String reauthToken) {
+    public void withdraw(Long memberId, String reauthToken, WithdrawalRequest request) {
         reauthService.requireValidToken(reauthToken, memberId);
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));
@@ -52,6 +56,12 @@ public class WithdrawalService {
         refreshTokenRepository.deleteAllByMemberId(memberId);
         memberRepository.delete(member);
         withdrawalLogRepository.save(new WithdrawalLog(memberHash, KstTime.now(), SCOPE));
+        // 탈퇴 이유(선택)는 회원과 연결하지 않고 통계로만 남긴다
+        if (request != null && request.reason() != null) {
+            String detail = request.reasonDetail() == null || request.reasonDetail().isBlank()
+                    ? null : request.reasonDetail().trim();
+            withdrawalFeedbackRepository.save(new WithdrawalFeedback(request.reason(), detail, KstTime.now()));
+        }
         log.info("회원 탈퇴 처리 완료 memberHash={}", memberHash.substring(0, 12));
     }
 }

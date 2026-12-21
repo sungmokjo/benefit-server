@@ -19,4 +19,7 @@ public interface ApplicationRepository extends JpaRepository<ApplicationEntity, 
 
     /** 소유 검증용 단건 조회. */
     Optional<ApplicationEntity> findByIdAndMemberId(Long id, Long memberId);
+
+    /** 탈퇴 시 회원 소유 신청 이력 전체 삭제 (API-026). */
+    void deleteAllByMemberId(Long memberId);
 }
