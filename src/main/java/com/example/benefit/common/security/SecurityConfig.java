@@ -2,7 +2,10 @@ package com.example.benefit.common.security;
 
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.ErrorResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.benefit.domain.auth.config.AuthProperties;
+import com.example.benefit.domain.auth.jwt.JwtAuthenticationFilter;
+import com.example.benefit.domain.auth.jwt.JwtProvider;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -16,13 +19,16 @@ import java.util.UUID;
 
 /**
  * 보안 설정 (명세 2장).
- * 공개 API는 토큰 없이, 회원 API(/api/v1/me/**)는 인증 필수.
+ * 공개 API는 토큰 없이, 회원 API(/api/v1/me/**, 로그아웃·재인증)는 인증 필수.
+ * Authorization: Bearer 토큰은 {@link JwtAuthenticationFilter}가 검증한다.
+ * 개발 중 X-Member-Id 헤더 인증({@link DevMemberAuthFilter})은 benefit.auth.dev-header-enabled=true일 때만 켜진다.
  */
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JsonMapper jsonMapper,
+                                           JwtProvider jwtProvider, AuthProperties authProperties) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -33,16 +39,26 @@ public class SecurityConfig {
                                 "/api/v1/codes/**"
                         ).permitAll()
                         // 회원 API
+                        .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/reauthenticate").authenticated()
                         .requestMatchers("/api/v1/me/**").authenticated()
                         .anyRequest().permitAll())
-                .addFilterBefore(new DevMemberAuthFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint((req, res, ex) -> write(res, objectMapper, ErrorCode.UNAUTHORIZED))
-                        .accessDeniedHandler((req, res, ex) -> write(res, objectMapper, ErrorCode.FORBIDDEN)));
+                        .authenticationEntryPoint((req, res, ex) -> write(res, jsonMapper, authErrorOf(req)))
+                        .accessDeniedHandler((req, res, ex) -> write(res, jsonMapper, ErrorCode.FORBIDDEN)));
+        if (authProperties.devHeaderEnabled()) {
+            http.addFilterAfter(new DevMemberAuthFilter(), JwtAuthenticationFilter.class);
+        }
         return http.build();
     }
 
-    private void write(jakarta.servlet.http.HttpServletResponse res, ObjectMapper mapper, ErrorCode code)
+    /** 토큰이 만료됐으면 TOKEN_EXPIRED(클라이언트가 API-007로 재발급), 그 밖에는 UNAUTHORIZED. */
+    private static ErrorCode authErrorOf(jakarta.servlet.http.HttpServletRequest request) {
+        Object error = request.getAttribute(JwtAuthenticationFilter.AUTH_ERROR_ATTRIBUTE);
+        return error instanceof ErrorCode code ? code : ErrorCode.UNAUTHORIZED;
+    }
+
+    private void write(jakarta.servlet.http.HttpServletResponse res, JsonMapper mapper, ErrorCode code)
             throws java.io.IOException {
         res.setStatus(code.status().value());
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);
