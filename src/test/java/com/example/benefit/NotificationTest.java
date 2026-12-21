@@ -41,7 +41,7 @@ class NotificationTest {
 
     private static NotificationSettingsUpdateRequest request(List<Integer> offsets, String quietStart) {
         return new NotificationSettingsUpdateRequest(
-                new NotificationSettingsUpdateRequest.Channels(true, false),
+                new NotificationSettingsUpdateRequest.Channels(true),
                 new NotificationSettingsUpdateRequest.QuietHours(true, quietStart, "08:00"),
                 new NotificationSettingsUpdateRequest.DeadlineAlerts(true, offsets),
                 false,
