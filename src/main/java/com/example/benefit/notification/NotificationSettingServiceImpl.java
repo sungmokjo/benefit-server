@@ -45,7 +45,7 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
     @Override
     public NotificationSettings update(Long memberId, NotificationSettingsUpdateRequest request) {
         boolean consent = consent(memberId);
-        boolean channelOn = request.channels().push() || request.channels().email();
+        boolean channelOn = request.channels().push();
         if (!consent && channelOn) {
             throw new ApiException(ErrorCode.NOTIFICATION_CONSENT_REQUIRED);
         }
@@ -59,7 +59,7 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
         NotificationSettingEntity e = repository.findById(memberId)
                 .orElseGet(() -> NotificationSettingEntity.defaults(memberId));
         e.replace(
-                request.channels().push(), request.channels().email(),
+                request.channels().push(),
                 request.quietHours().enabled(), quietStart, quietEnd,
                 request.deadlineAlerts().enabled(), offsets,
                 request.documentReminder(), request.newPolicyDigest());
@@ -85,7 +85,7 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
 
     private static NotificationSettings toDto(NotificationSettingEntity e, boolean consent) {
         return new NotificationSettings(
-                new NotificationSettings.Channels(e.isPushEnabled(), e.isEmailEnabled()),
+                new NotificationSettings.Channels(e.isPushEnabled()),
                 new NotificationSettings.QuietHours(e.isQuietHoursEnabled(),
                         e.getQuietStart().format(HH_MM), e.getQuietEnd().format(HH_MM)),
                 new NotificationSettings.DeadlineAlerts(e.isDeadlineAlertsEnabled(), e.getDeadlineOffsets()),
