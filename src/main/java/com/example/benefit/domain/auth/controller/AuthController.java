@@ -9,6 +9,7 @@ import com.example.benefit.domain.auth.dto.SocialLoginResponse;
 import com.example.benefit.domain.auth.dto.SocialSignupRequest;
 import com.example.benefit.domain.auth.dto.SocialSignupResponse;
 import com.example.benefit.domain.auth.dto.TokenResponse;
+import com.example.benefit.domain.auth.event.MemberLoggedOutEvent;
 import com.example.benefit.domain.auth.service.AuthResult;
 import com.example.benefit.domain.auth.service.AuthTokenService;
 import com.example.benefit.domain.auth.service.ReauthService;
@@ -16,6 +17,7 @@ import com.example.benefit.domain.auth.service.SocialAuthService;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,6 +41,7 @@ public class AuthController {
     private final AuthTokenService tokenService;
     private final ReauthService reauthService;
     private final RefreshTokenCookies cookies;
+    private final ApplicationEventPublisher eventPublisher;
 
     /** API-006 소셜 회원가입 완료 (경로가 /social/{provider}보다 구체적이라 먼저 매칭된다) */
     @PostMapping("/social/signup")
@@ -67,11 +71,17 @@ public class AuthController {
                 .body(ApiResponse.of(TokenResponse.of(tokens.accessToken(), tokens.expiresIn())));
     }
 
-    /** API-008 로그아웃 — 현재 기기의 Refresh 토큰을 폐기하고 쿠키를 지운다. */
+    /**
+     * API-008 로그아웃 — 현재 기기의 Refresh 토큰을 폐기하고 쿠키를 지운다.
+     * 앱은 X-Push-Token 헤더로 이 기기의 푸시 토큰을 보내면 그 토큰도 지운다(API-056 처리 규칙).
+     */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
-            @CookieValue(name = RefreshTokenCookies.NAME, required = false) String refreshToken) {
-        tokenService.revoke(refreshToken, CurrentMember.id());
+            @CookieValue(name = RefreshTokenCookies.NAME, required = false) String refreshToken,
+            @RequestHeader(name = "X-Push-Token", required = false) String pushToken) {
+        Long memberId = CurrentMember.id();
+        tokenService.revoke(refreshToken, memberId);
+        eventPublisher.publishEvent(new MemberLoggedOutEvent(memberId, pushToken));
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookies.clear())
                 .build();
