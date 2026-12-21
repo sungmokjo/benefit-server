@@ -6,9 +6,9 @@ import com.example.benefit.domain.comparison.dto.DuplicateAnalysisResponse.Polic
 import com.example.benefit.domain.comparison.dto.DuplicateAnalysisResponse.Target;
 import com.example.benefit.domain.comparison.dto.DuplicateAnalysisResponse.Warning;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository;
-import com.example.benefit.domain.comparison.repository.PolicyRelation;
-import com.example.benefit.domain.comparison.repository.RelationStatus;
-import com.example.benefit.domain.comparison.repository.RelationType;
+import com.example.benefit.domain.comparison.entity.PolicyRelation;
+import com.example.benefit.domain.comparison.entity.RelationStatus;
+import com.example.benefit.domain.comparison.entity.RelationType;
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
@@ -54,9 +54,9 @@ public class DuplicateAnalysisService {
         }
         List<Policy> policies = policyLoader.loadInOrder(policyIds);
         Map<String, PolicyRelation> relations = queryRepository.findVisibleRelations(policyIds).stream()
-                .collect(Collectors.toMap(relation -> key(relation.policyAId(), relation.policyBId()), Function.identity()));
+                .collect(Collectors.toMap(relation -> key(relation.getPolicyAId(), relation.getPolicyBId()), Function.identity()));
 
-        List<Target> targets = policies.stream().map(policy -> new Target(policy.id(), policy.name(), origins.get(policy.id()))).toList();
+        List<Target> targets = policies.stream().map(policy -> new Target(policy.getId(), policy.getName(), origins.get(policy.getId()))).toList();
         List<Pair> pairs = new ArrayList<>();
         List<Warning> warnings = new ArrayList<>();
         for (int i = 0; i < policies.size(); i++) {
@@ -68,10 +68,10 @@ public class DuplicateAnalysisService {
                     pairs.add(new Pair(a, b, null, null, NO_RELATION_MESSAGE, null, null, null, null));
                     continue;
                 }
-                pairs.add(new Pair(a, b, relation.relationType(), relation.relationStatus(),
-                        relation.message() != null ? relation.message() : ComparisonService.relationLabel(relation.relationType()),
-                        relation.conditionText(), relation.evidenceExcerpt(), relation.evidenceUrl(), relation.evidenceDate()));
-                if (relation.relationType() == RelationType.NOT_ALLOWED && relation.relationStatus() == RelationStatus.ACTIVE) {
+                pairs.add(new Pair(a, b, relation.getRelationType(), relation.getRelationStatus(),
+                        relation.getMessage() != null ? relation.getMessage() : ComparisonService.relationLabel(relation.getRelationType()),
+                        relation.getConditionText(), relation.getEvidenceExcerpt(), relation.getEvidenceUrl(), relation.getEvidenceDate()));
+                if (relation.getRelationType() == RelationType.NOT_ALLOWED && relation.getRelationStatus() == RelationStatus.ACTIVE) {
                     warnings.add(new Warning(a, b, NOT_ALLOWED_WARNING,
                             "/api/v1/me/comparisons?policyIds=" + a.policyId() + "," + b.policyId()));
                 }
@@ -94,7 +94,7 @@ public class DuplicateAnalysisService {
     }
 
     private static PolicyRef ref(Policy policy) {
-        return new PolicyRef(policy.id(), policy.name());
+        return new PolicyRef(policy.getId(), policy.getName());
     }
 
     private static String key(Long first, Long second) {

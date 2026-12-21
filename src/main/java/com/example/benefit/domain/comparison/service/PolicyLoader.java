@@ -20,7 +20,7 @@ class PolicyLoader {
     /** 요청 순서대로. 하나라도 없으면 404. */
     List<Policy> loadInOrder(List<Long> policyIds) {
         Map<Long, Policy> byId = policyRepository.findByIdIn(policyIds).stream()
-                .collect(Collectors.toMap(Policy::id, Function.identity()));
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
         if (byId.size() != policyIds.size()) {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }

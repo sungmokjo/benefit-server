@@ -2,94 +2,73 @@ package com.example.benefit.domain.eligibility.repository;
 
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
 import com.example.benefit.domain.eligibility.entity.JobStatus;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@Repository
-@RequiredArgsConstructor
-public class EligibilityJobRepository {
+public interface EligibilityJobRepository extends Repository<EligibilityJob, String> {
 
-    private static final String COLUMNS = """
-            SELECT job_id, member_id, status, trigger_reason, total_count, processed_count, requested_at, finished_at
-            FROM eligibility_jobs
-            """;
+    /** 아직 끝나지 않은 작업 상태. */
+    List<JobStatus> ACTIVE_STATUSES = List.of(JobStatus.QUEUED, JobStatus.RUNNING);
 
-    private final JdbcClient jdbcClient;
+    EligibilityJob save(EligibilityJob job);
 
-    public void insert(EligibilityJob job) {
-        jdbcClient.sql("""
-                        INSERT INTO eligibility_jobs (job_id, member_id, status, trigger_reason, requested_at)
-                        VALUES (:jobId, :memberId, :status, :triggerReason, :requestedAt)
-                        """)
-                .param("jobId", job.jobId())
-                .param("memberId", job.memberId())
-                .param("status", job.status().name())
-                .param("triggerReason", job.triggerReason())
-                .param("requestedAt", job.requestedAt())
-                .update();
-    }
+    Optional<EligibilityJob> findById(String jobId);
 
-    public Optional<EligibilityJob> find(String jobId) {
-        return jdbcClient.sql(COLUMNS + " WHERE job_id = :jobId")
-                .param("jobId", jobId)
-                .query(EligibilityJob.class)
-                .optional();
-    }
+    Optional<EligibilityJob> findFirstByMemberIdAndStatusInOrderByRequestedAtDesc(Long memberId,
+                                                                                Collection<JobStatus> statuses);
+
+    @Query("""
+            SELECT j FROM EligibilityJob j
+             WHERE j.memberId = :memberId
+             ORDER BY CASE WHEN j.status IN :active THEN 0 ELSE 1 END, j.requestedAt DESC
+            """)
+    List<EligibilityJob> findActiveFirst(@Param("memberId") Long memberId, @Param("active") Collection<JobStatus> active,
+                                         Pageable pageable);
+
+    /** 대기 중인 작업만 실행 중으로 바꾼다. 바뀐 행 수(0이면 다른 실행이 먼저 가져감). */
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE EligibilityJob j SET j.status = :running, j.totalCount = :total
+             WHERE j.jobId = :jobId AND j.status = :queued
+            """)
+    int changeStatus(@Param("jobId") String jobId, @Param("total") int totalCount, @Param("queued") JobStatus queued,
+                     @Param("running") JobStatus running);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE EligibilityJob j SET j.processedCount = :processed WHERE j.jobId = :jobId")
+    void updateProgress(@Param("jobId") String jobId, @Param("processed") int processedCount);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE EligibilityJob j SET j.status = :status, j.processedCount = :processed, j.finishedAt = :finishedAt
+             WHERE j.jobId = :jobId
+            """)
+    void finish(@Param("jobId") String jobId, @Param("status") JobStatus status, @Param("processed") int processedCount,
+                @Param("finishedAt") LocalDateTime finishedAt);
 
     /** 최근 작업. 진행 중인 작업이 있으면 그것. */
-    public Optional<EligibilityJob> findLatest(Long memberId) {
-        return jdbcClient.sql(COLUMNS + """
-                         WHERE member_id = :memberId
-                        ORDER BY CASE WHEN status IN ('QUEUED', 'RUNNING') THEN 0 ELSE 1 END, requested_at DESC
-                        LIMIT 1
-                        """)
-                .param("memberId", memberId)
-                .query(EligibilityJob.class)
-                .optional();
+    default Optional<EligibilityJob> findLatest(Long memberId) {
+        return findActiveFirst(memberId, ACTIVE_STATUSES, PageRequest.of(0, 1)).stream().findFirst();
     }
 
-    public Optional<EligibilityJob> findActive(Long memberId) {
-        return jdbcClient.sql(COLUMNS + """
-                         WHERE member_id = :memberId AND status IN ('QUEUED', 'RUNNING')
-                        ORDER BY requested_at DESC
-                        LIMIT 1
-                        """)
-                .param("memberId", memberId)
-                .query(EligibilityJob.class)
-                .optional();
+    default Optional<EligibilityJob> findActive(Long memberId) {
+        return findFirstByMemberIdAndStatusInOrderByRequestedAtDesc(memberId, ACTIVE_STATUSES);
     }
 
     /** 대기 중인 작업을 실행 중으로 바꾼다. 다른 실행이 먼저 가져갔으면 false. */
-    public boolean markRunning(String jobId, int totalCount) {
-        return jdbcClient.sql("""
-                        UPDATE eligibility_jobs SET status = 'RUNNING', total_count = :total
-                        WHERE job_id = :jobId AND status = 'QUEUED'
-                        """)
-                .param("total", totalCount)
-                .param("jobId", jobId)
-                .update() == 1;
-    }
-
-    public void updateProgress(String jobId, int processedCount) {
-        jdbcClient.sql("UPDATE eligibility_jobs SET processed_count = :processed WHERE job_id = :jobId")
-                .param("processed", processedCount)
-                .param("jobId", jobId)
-                .update();
-    }
-
-    public void finish(String jobId, JobStatus status, int processedCount, LocalDateTime finishedAt) {
-        jdbcClient.sql("""
-                        UPDATE eligibility_jobs SET status = :status, processed_count = :processed, finished_at = :finishedAt
-                        WHERE job_id = :jobId
-                        """)
-                .param("status", status.name())
-                .param("processed", processedCount)
-                .param("finishedAt", finishedAt)
-                .param("jobId", jobId)
-                .update();
+    default boolean markRunning(String jobId, int totalCount) {
+        return changeStatus(jobId, totalCount, JobStatus.QUEUED, JobStatus.RUNNING) == 1;
     }
 }

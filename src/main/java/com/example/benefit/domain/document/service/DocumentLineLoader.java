@@ -40,7 +40,7 @@ class DocumentLineLoader {
         Map<Long, DocumentMaster> masters = documentMasterRepository
                 .findByIdIn(documents.stream().map(PolicyDocument::getDocumentId).distinct().toList())
                 .stream()
-                .collect(Collectors.toMap(DocumentMaster::id, Function.identity()));
+                .collect(Collectors.toMap(DocumentMaster::getId, Function.identity()));
 
         if (memberId == null) {
             return documents.stream()

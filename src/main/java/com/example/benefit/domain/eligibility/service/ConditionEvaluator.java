@@ -51,8 +51,8 @@ public class ConditionEvaluator {
     private final MedianIncomeService medianIncomeService;
 
     public Evaluation evaluate(EligibilityRule rule, MemberProfile profile, LocalDate today) {
-        String field = rule.profileField();
-        if (rule.ruleOperator() == RuleOperator.UNSTRUCTURED) {
+        String field = rule.getProfileField();
+        if (rule.getRuleOperator() == RuleOperator.UNSTRUCTURED) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, null, inputField(field));
         }
         ProfileAttributes attributes = new ProfileAttributes(profile.attributes());
@@ -93,7 +93,7 @@ public class ConditionEvaluator {
         String myValue = "입력한 거주지(" + sigunguCode + ")";
         List<String> codes = values(rule);
         boolean matched = codes.stream().anyMatch(sigunguCode::startsWith);
-        return switch (rule.ruleOperator()) {
+        return switch (rule.getRuleOperator()) {
             case EQ, IN -> codes.isEmpty() ? unstructured(myValue) : Evaluation.of(matched, myValue);
             case NE, NOT_IN -> codes.isEmpty() ? unstructured(myValue) : Evaluation.of(!matched, myValue);
             default -> unstructured(myValue);
@@ -104,7 +104,7 @@ public class ConditionEvaluator {
     private Evaluation income(EligibilityRule rule, MemberProfile profile, boolean recognized) {
         String field = recognized ? RECOGNIZED_INCOME : MONTHLY_INCOME;
         Optional<BigDecimal> ratio = values(rule).stream().findFirst().flatMap(ProfileAttributes::toNumber);
-        if (!MEDIAN_PERCENT.equals(rule.unit()) || rule.ruleOperator() != RuleOperator.LTE || ratio.isEmpty()) {
+        if (!MEDIAN_PERCENT.equals(rule.getUnit()) || rule.getRuleOperator() != RuleOperator.LTE || ratio.isEmpty()) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, null, null);
         }
         Optional<IncomeAmount> monthly = IncomeAmount.fromProfile(profile.monthlyIncome());
@@ -123,7 +123,7 @@ public class ConditionEvaluator {
         }
         Optional<MedianIncome> median = medianIncomeService.findCurrent(householdSize);
         if (median.isEmpty()) {
-            log.warn("[ops-alert] 기준중위소득이 등록되지 않아 판정을 보류했어요: householdSize={}, ruleId={}", householdSize, rule.id());
+            log.warn("[ops-alert] 기준중위소득이 등록되지 않아 판정을 보류했어요: householdSize={}, ruleId={}", householdSize, rule.getId());
             return Evaluation.unknown(UnknownReason.U5_REFERENCE_MISSING, null, null, null);
         }
         long medianAmount = median.get().amount();
@@ -156,7 +156,7 @@ public class ConditionEvaluator {
         }
         int my = mine.ordinal();
         int first = brackets.getFirst().ordinal();
-        return switch (rule.ruleOperator()) {
+        return switch (rule.getRuleOperator()) {
             case EQ, IN -> Evaluation.of(brackets.contains(mine), myValue);
             case NE, NOT_IN -> Evaluation.of(!brackets.contains(mine), myValue);
             case LTE -> Evaluation.of(my <= first, myValue);
@@ -170,7 +170,7 @@ public class ConditionEvaluator {
 
     /** 그 밖의 프로필 항목(재학 상태, 취업 상태, 혼인 상태, 무주택 여부 등). 다중 선택 값은 하나라도 맞으면 일치. */
     private static Evaluation generic(EligibilityRule rule, ProfileAttributes attributes) {
-        String field = rule.profileField();
+        String field = rule.getProfileField();
         Optional<Object> actual = attributes.value(field);
         if (actual.isEmpty()) {
             return Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, attributes.unansweredLabel(field), null, field);
@@ -199,10 +199,10 @@ public class ConditionEvaluator {
             return Optional.empty();
         }
         boolean anyEqual = actualValues.stream().anyMatch(actual -> expected.stream().anyMatch(value -> same.test(actual, value)));
-        return switch (rule.ruleOperator()) {
+        return switch (rule.getRuleOperator()) {
             case EQ, IN -> Optional.of(anyEqual);
             case NE, NOT_IN -> Optional.of(!anyEqual);
-            case GTE, LTE, BETWEEN -> compareNumbers(rule.ruleOperator(), actualValues, expected);
+            case GTE, LTE, BETWEEN -> compareNumbers(rule.getRuleOperator(), actualValues, expected);
             case UNSTRUCTURED -> Optional.empty();
         };
     }
@@ -247,10 +247,10 @@ public class ConditionEvaluator {
     }
 
     private static List<String> values(EligibilityRule rule) {
-        if (rule.ruleValue() == null || rule.ruleValue().isBlank()) {
+        if (rule.getRuleValue() == null || rule.getRuleValue().isBlank()) {
             return List.of();
         }
-        return Arrays.stream(rule.ruleValue().split(",")).map(String::strip).filter(value -> !value.isEmpty()).toList();
+        return Arrays.stream(rule.getRuleValue().split(",")).map(String::strip).filter(value -> !value.isEmpty()).toList();
     }
 
     private static Evaluation unstructured(String myValue) {
