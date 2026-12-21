@@ -2,8 +2,11 @@ spring:
   application:
     name: benefit
   datasource:
+    # MySQL 접속 주소. 예: jdbc:mysql://{호스트}:3306/benefit?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     url: ${DB_URL:jdbc:mysql://localhost:3306/benefit?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    # MySQL 계정 아이디
     username: ${DB_USERNAME:benefit}
+    # MySQL 계정 비밀번호
     password: ${DB_PASSWORD:}
   jpa:
     open-in-view: false
@@ -11,20 +14,25 @@ spring:
 benefit:
   auth:
     jwt:
-      # 운영에서는 반드시 JWT_SECRET 환경변수로 32바이트 이상 임의 값을 넣는다
+      # JWT 서명 키. 32자 이상 아무 랜덤 문자열(팀이 같은 값을 공유). 운영에서는 반드시 새로 만들어 넣는다.
+      # 만드는 법 예: openssl rand -base64 48
       secret: ${JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
       access-token-ttl: 15m
       signup-token-ttl: 10m
       reauth-token-ttl: 5m
     refresh-token-ttl: 14d
-    # 로컬 http에서 쿠키를 쓰려면 false
+    # Refresh 쿠키 Secure 여부. 운영(https)은 true, 로컬(http://localhost)에서 테스트할 때는 false
     secure-cookie: ${AUTH_SECURE_COOKIE:true}
-    # true면 X-Member-Id 헤더로도 로그인 처리(개발용). 운영에서는 false
+    # true면 X-Member-Id 헤더로도 로그인 처리(개발·테스트용). 운영에서는 false
     dev-header-enabled: ${AUTH_DEV_HEADER_ENABLED:false}
     social:
       kakao:
+        # 카카오 디벨로퍼스 > 내 애플리케이션 > 앱 키 > "REST API 키"
         client-id: ${KAKAO_CLIENT_ID:}
+        # 카카오 디벨로퍼스 > 제품 설정 > 카카오 로그인 > 보안 > "Client Secret" (사용 안 함이면 비워둔다)
         client-secret: ${KAKAO_CLIENT_SECRET:}
       naver:
+        # 네이버 개발자센터 > 내 애플리케이션 > "Client ID"
         client-id: ${NAVER_CLIENT_ID:}
+        # 네이버 개발자센터 > 내 애플리케이션 > "Client Secret" (필수)
         client-secret: ${NAVER_CLIENT_SECRET:}

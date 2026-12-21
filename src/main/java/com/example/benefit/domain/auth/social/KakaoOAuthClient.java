@@ -60,6 +60,7 @@ public class KakaoOAuthClient extends AbstractSocialOAuthClient {
         if (Boolean.TRUE.equals(account.get("is_email_valid")) && Boolean.TRUE.equals(account.get("is_email_verified"))) {
             email = (String) account.get("email");
         }
-        return new SocialUserInfo(SocialProvider.KAKAO, id, email);
+        String name = (String) asMap(account.get("profile")).get("nickname");
+        return new SocialUserInfo(SocialProvider.KAKAO, id, email, name);
     }
 }

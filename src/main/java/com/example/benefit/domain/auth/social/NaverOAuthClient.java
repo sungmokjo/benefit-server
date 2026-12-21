@@ -57,6 +57,7 @@ public class NaverOAuthClient extends AbstractSocialOAuthClient {
 
         String id = requireText(user.get("id"));
         String email = (String) user.get("email");
-        return new SocialUserInfo(SocialProvider.NAVER, id, email);
+        String name = user.get("name") != null ? (String) user.get("name") : (String) user.get("nickname");
+        return new SocialUserInfo(SocialProvider.NAVER, id, email, name);
     }
 }

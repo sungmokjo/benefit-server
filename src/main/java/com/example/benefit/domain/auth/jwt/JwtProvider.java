@@ -2,6 +2,7 @@ package com.example.benefit.domain.auth.jwt;
 
 import com.example.benefit.domain.auth.config.AuthProperties;
 import com.example.benefit.domain.member.entity.MemberRole;
+import com.example.benefit.domain.auth.social.SocialUserInfo;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
@@ -43,6 +44,7 @@ public class JwtProvider {
     private static final String PROVIDER = "provider";
     private static final String PROVIDER_USER_ID = "pid";
     private static final String EMAIL = "email";
+    private static final String NAME = "name";
 
     private final JwtEncoder encoder;
     private final NimbusJwtDecoder decoder;
@@ -88,17 +90,20 @@ public class JwtProvider {
         }
     }
 
-    public String createSignupToken(SocialProvider provider, String providerUserId, String email) {
+    public String createSignupToken(SocialUserInfo user, String email) {
         Instant now = Instant.now();
         JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(props.signupTokenTtl()))
                 .claim(TYP, TYP_SIGNUP)
-                .claim(PROVIDER, provider.name())
-                .claim(PROVIDER_USER_ID, providerUserId);
+                .claim(PROVIDER, user.provider().name())
+                .claim(PROVIDER_USER_ID, user.providerId());
         if (email != null) {
             builder.claim(EMAIL, email);
+        }
+        if (user.name() != null) {
+            builder.claim(NAME, user.name());
         }
         return encode(builder.build());
     }
@@ -109,7 +114,8 @@ public class JwtProvider {
             return new SignupClaims(
                     SocialProvider.valueOf(jwt.getClaimAsString(PROVIDER)),
                     jwt.getClaimAsString(PROVIDER_USER_ID),
-                    jwt.getClaimAsString(EMAIL));
+                    jwt.getClaimAsString(EMAIL),
+                    jwt.getClaimAsString(NAME));
         } catch (RuntimeException e) {
             throw new InvalidJwtException(false);
         }
@@ -169,7 +175,7 @@ public class JwtProvider {
     public record AccessClaims(Long memberId, MemberRole role) {
     }
 
-    public record SignupClaims(SocialProvider provider, String providerUserId, String email) {
+    public record SignupClaims(SocialProvider provider, String providerId, String email, String name) {
     }
 
     /** 위조·형식 오류(expired=false) 또는 만료(expired=true). */
