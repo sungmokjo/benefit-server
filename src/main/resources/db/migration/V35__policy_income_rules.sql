@@ -1,3 +1,4 @@
+-- INC-02 정책별 소득·재산 기준 대조에 쓰는 정책 소득 규칙 (API-033) (MySQL)
 -- INC-02 정책별 소득·재산 기준(운영자 정규화본). 원문이 어떤 소득인지 밝히지 않으면 UNSPECIFIED.
 CREATE TABLE policy_income_rules (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
