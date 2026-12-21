@@ -4,15 +4,14 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * 전역 예외 처리 (명세 12장). 스택 트레이스·개인정보는 응답에 넣지 않고 traceId만 준다.
@@ -67,6 +66,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         return build(ErrorCode.METHOD_NOT_ALLOWED, List.of());
+    }
+
+    /** 본문 JSON 형식 오류·없는 enum 값 등 → 500 대신 400. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
+        return build(ErrorCode.INVALID_INPUT, ErrorCode.INVALID_INPUT.userMessage(), List.of());
+    }
+
+    /** 쿼리·경로 파라미터 형식 오류(예: 없는 enum 값) → 400. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return build(ErrorCode.INVALID_INPUT, ErrorCode.INVALID_INPUT.userMessage(),
+                List.of(new ErrorResponse.FieldError(ex.getName(), "FORMAT", "형식이 올바르지 않아요")));
     }
 
     @ExceptionHandler(Exception.class)
