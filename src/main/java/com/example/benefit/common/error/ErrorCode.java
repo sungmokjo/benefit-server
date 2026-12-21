@@ -14,9 +14,11 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "접근 권한이 없어요"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 정보를 찾을 수 없어요"),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 많아요. 잠시 후 다시 시도해 주세요"),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청이에요"),
 
     // 정책·신청/서류
     POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
+    EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "출처 등 근거 정보를 함께 넣어 주세요"),
 
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),

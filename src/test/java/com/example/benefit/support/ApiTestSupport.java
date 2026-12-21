@@ -1,0 +1,131 @@
+package com.example.benefit.support;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+
+import com.example.benefit.domain.profile.service.MemberProfileReader;
+import com.example.benefit.common.time.KoreanTime;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+@Import(ApiTestSupport.FixedClockConfig.class)
+public abstract class ApiTestSupport {
+
+    /** 명세 예시와 같은 날(2026-12-17 한국 시간)을 오늘로 둔다. */
+    public static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 17, 10, 0);
+
+    @Autowired
+    protected MockMvc mockMvc;
+
+    @PersistenceContext
+    protected EntityManager entityManager;
+
+    @Autowired
+    private JdbcClient rawJdbcClient;
+
+    /**
+     * 테스트 데이터를 SQL로 넣고 확인한다. 실행할 때마다 JPA가 아직 DB에 쓰지 않은 변경을 먼저 반영하고(flush)
+     * 영속성 컨텍스트를 비워(clear), SQL로 확인하는 값과 SQL로 바꾼 뒤 서비스가 읽는 값이 실제 DB와 같게 한다.
+     */
+    protected final JdbcClient jdbcClient = sql -> {
+        flushAndClear();
+        return rawJdbcClient.sql(sql);
+    };
+
+    @MockitoBean
+    protected MemberProfileReader memberProfileReader;
+
+    protected static RequestPostProcessor member(long memberId) {
+        return authentication(new UsernamePasswordAuthenticationToken(String.valueOf(memberId), null,
+                List.of(new SimpleGrantedAuthority("ROLE_MEMBER"))));
+    }
+
+    protected static RequestPostProcessor editor() {
+        return editor("operator-1");
+    }
+
+    protected static RequestPostProcessor editor(String operatorId) {
+        return operator(operatorId, "ROLE_ADMIN_EDITOR");
+    }
+
+    private static RequestPostProcessor operator(String operatorId, String role) {
+        return authentication(new UsernamePasswordAuthenticationToken(operatorId, null,
+                List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    protected long insertPolicy(String name) {
+        return insertPolicy(name, null, null, null);
+    }
+
+    protected long insertPolicy(String name, String organization, LocalDateTime applyStart, LocalDateTime applyEnd) {
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcClient.sql("""
+                        INSERT INTO policies (name, organization, apply_start_at, apply_end_at, source_url)
+                        VALUES (:name, :organization, :applyStart, :applyEnd, :sourceUrl)
+                        """)
+                .param("name", name)
+                .param("organization", organization)
+                .param("applyStart", applyStart)
+                .param("applyEnd", applyEnd)
+                .param("sourceUrl", "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/0001")
+                .update(keyHolder, "id");
+        return keyHolder.getKey().longValue();
+    }
+
+    /** JPA 변경을 DB에 반영하고 영속성 컨텍스트를 비운다. 테스트 트랜잭션은 끝에 롤백되므로 커밋은 하지 않는다. */
+    protected void flushAndClear() {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            entityManager.flush();
+            entityManager.clear();
+        }
+    }
+
+    @TestConfiguration
+    static class FixedClockConfig {
+
+        /**
+         * 테스트는 요청들이 한 트랜잭션(한 영속성 컨텍스트)을 같이 쓴다. 운영처럼 요청마다 새로 읽도록
+         * 요청이 끝날 때마다 변경을 반영하고 영속성 컨텍스트를 비운다.
+         */
+        @Bean
+        MockMvcBuilderCustomizer clearPersistenceContextAfterEachRequest(EntityManager entityManager) {
+            return builder -> builder.alwaysDo(result -> {
+                if (TransactionSynchronizationManager.isActualTransactionActive()) {
+                    entityManager.flush();
+                    entityManager.clear();
+                }
+            });
+        }
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW.atZone(KoreanTime.ZONE).toInstant(), KoreanTime.ZONE);
+        }
+    }
+}
