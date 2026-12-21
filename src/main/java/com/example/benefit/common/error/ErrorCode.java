@@ -32,6 +32,8 @@ public enum ErrorCode {
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),
     REAUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "본인 확인을 다시 해 주세요"),
     REAUTH_FAILED(HttpStatus.UNAUTHORIZED, "로그인한 계정과 다른 소셜 계정이에요"),
+    // 약관·정책 문서 (API-126·127)
+    LEGAL_DOCUMENT_VERSION_EXISTS(HttpStatus.CONFLICT, "이미 등록된 문서 버전이에요"),
     EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "외부 서비스 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
