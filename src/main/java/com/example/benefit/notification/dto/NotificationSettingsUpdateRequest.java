@@ -19,7 +19,8 @@ public record NotificationSettingsUpdateRequest(
         @NotNull NewPolicyDigest newPolicyDigest
 ) {
 
-    public record Channels(@NotNull Boolean push, @NotNull Boolean email) {
+    /** 알림 채널. 이메일 알림은 쓰지 않아 앱 푸시만 있다. */
+    public record Channels(@NotNull Boolean push) {
     }
 
     public record QuietHours(
