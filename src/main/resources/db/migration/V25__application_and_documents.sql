@@ -1,17 +1,4 @@
--- 정책 기본 정보. 신청·서류 기능에 필요한 최소 컬럼만 두고, 정책 상세(BEN-02)·수집(DAT-01)에서 확장한다.
-CREATE TABLE policies (
-    id                BIGINT        NOT NULL AUTO_INCREMENT,
-    name              VARCHAR(300)  NOT NULL,
-    organization      VARCHAR(200),
-    apply_start_at    DATETIME(6),
-    apply_end_at      DATETIME(6),
-    apply_always_open BOOLEAN       NOT NULL DEFAULT FALSE,
-    apply_period_text VARCHAR(500),
-    source_url        VARCHAR(1000),
-    created_at        DATETIME(6)   NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-    updated_at        DATETIME(6)   NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-    PRIMARY KEY (id)
-);
+-- APL-01·DOC-01 신청 방법·일정과 필요 서류·서류 준비 체크. policies는 V24가 만든다 (API-041~044) (MySQL)
 
 -- APL-01 신청 방법. 채널·링크·기관은 수집본, 단계는 운영자 검수본(API-089).
 CREATE TABLE policy_application_guides (

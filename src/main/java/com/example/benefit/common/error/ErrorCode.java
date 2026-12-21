@@ -20,9 +20,6 @@ public enum ErrorCode {
     POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
     EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "출처 등 근거 정보를 함께 넣어 주세요"),
 
-    // 정책·신청/서류
-    POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
-
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),
