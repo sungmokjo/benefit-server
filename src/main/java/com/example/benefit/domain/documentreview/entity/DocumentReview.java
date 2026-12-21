@@ -1,5 +1,16 @@
 package com.example.benefit.domain.documentreview.entity;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -7,28 +18,29 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.MappedCollection;
-import org.springframework.data.relational.core.mapping.Table;
 
 /**
  * 서류 사전 검토(DOC-02). 원본 파일은 갖지 않고, 고유식별정보를 가린 텍스트와 결과만 expiresAt까지 보관한다.
  */
 @Getter
-@Table("document_reviews")
+@Entity
+@Table(name = "document_reviews")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DocumentReview {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long memberId;
     private Long policyId;
     private Long documentIdHint;
     /** 목록에 보여줄 파일 이름(경로를 떼고 고유식별정보를 가린 값). 없으면 null. */
     private String fileName;
+    @Enumerated(EnumType.STRING)
     private ReviewStatus status;
     private Long documentId;
     private BigDecimal documentConfidence;
+    @Enumerated(EnumType.STRING)
     private DocumentReviewResult reviewResult;
     private boolean masked;
     private String maskedText;
@@ -37,7 +49,9 @@ public class DocumentReview {
     private LocalDateTime completedAt;
     private LocalDateTime expiresAt;
 
-    @MappedCollection(idColumn = "review_id", keyColumn = "finding_order")
+    @ElementCollection
+    @CollectionTable(name = "document_review_findings", joinColumns = @JoinColumn(name = "review_id"))
+    @OrderColumn(name = "finding_order")
     private List<DocumentReviewFinding> findings = new ArrayList<>();
 
     public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, String fileName,
@@ -61,7 +75,8 @@ public class DocumentReview {
         this.documentConfidence = confidence;
         this.maskedText = maskedText;
         this.masked = true;
-        this.findings = new ArrayList<>(findings);
+        this.findings.clear();
+        this.findings.addAll(findings);
         this.reviewResult = DocumentReviewResult.worst(findings.stream().map(DocumentReviewFinding::reviewResult).toList());
         this.completedAt = now;
     }

@@ -302,10 +302,10 @@ class EligibilityApiTest extends ApiTestSupport {
         student(1L);
 
         EligibilityJob job = jobService.start(1L, "ONBOARDING_COMPLETED");
-        jobRunner.run(job.jobId());
+        jobRunner.run(job.getJobId());
 
         summary(1L)
-                .andExpect(jsonPath("$.data.job.jobId").value(job.jobId()))
+                .andExpect(jsonPath("$.data.job.jobId").value(job.getJobId()))
                 .andExpect(jsonPath("$.data.job.status").value("DONE"))
                 .andExpect(jsonPath("$.data.job.progress").value(100))
                 .andExpect(jsonPath("$.data.checkedPolicies").value(4))
@@ -319,7 +319,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
 
         assertThat(jdbcClient.sql("SELECT processed_count FROM eligibility_jobs WHERE job_id = :jobId")
-                .param("jobId", job.jobId()).query(Integer.class).single()).isEqualTo(4);
+                .param("jobId", job.getJobId()).query(Integer.class).single()).isEqualTo(4);
         assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isEqualTo(4);
     }
 
@@ -362,7 +362,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 "APPROVED", 1, false);
         openPolicy("규칙 없는 정책");
         student(1L);
-        jobRunner.run(jobService.start(1L, "ONBOARDING_COMPLETED").jobId());
+        jobRunner.run(jobService.start(1L, "ONBOARDING_COMPLETED").getJobId());
 
         // 첫 판정은 바뀐 게 아니라 남기지 않는다
         changes(1L).andExpect(status().isOk()).andExpect(jsonPath("$.data.items", empty()));
@@ -371,7 +371,7 @@ class EligibilityApiTest extends ApiTestSupport {
         given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
                 Map.of("birthYearMonth", "1996-03", "enrollmentStatus", "ENROLLED", "schoolType", "UNIVERSITY"),
                 4, AmountAnswer.exact(3_000_000L), null, KosafBracket.NA)));
-        jobRunner.run(jobService.start(1L, "PROFILE_UPDATED").jobId());
+        jobRunner.run(jobService.start(1L, "PROFILE_UPDATED").getJobId());
 
         changes(1L)
                 .andExpect(jsonPath("$.data.items", hasSize(2)))
@@ -390,7 +390,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[?(@.policyId == " + scholarship + ")].reason").value(contains(nullValue())));
 
         // 바뀐 게 없으면 더 남기지 않고, 다른 회원 이력은 보이지 않는다
-        jobRunner.run(jobService.start(1L, "DAILY_REFRESH").jobId());
+        jobRunner.run(jobService.start(1L, "DAILY_REFRESH").getJobId());
         changes(1L).andExpect(jsonPath("$.data.items", hasSize(2)));
         changes(2L).andExpect(jsonPath("$.data.items", empty()));
     }

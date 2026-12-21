@@ -49,9 +49,9 @@ public class ConsentService {
     /** API-010 현재 버전의 동의 항목. */
     public TermsResponse terms() {
         List<TermsResponse.Item> items = currentTerms().values().stream()
-                .map(term -> new TermsResponse.Item(term.consentType(), term.title(), term.mandatory(), term.version(),
-                        term.summary(), term.purpose(), term.collectedItemList(), term.retention(),
-                        "/terms/" + term.consentType() + "/" + term.version()))
+                .map(term -> new TermsResponse.Item(term.getConsentType(), term.getTitle(), term.isMandatory(), term.getVersion(),
+                        term.getSummary(), term.getPurpose(), term.collectedItemList(), term.getRetention(),
+                        "/terms/" + term.getConsentType() + "/" + term.getVersion()))
                 .toList();
         return new TermsResponse(items);
     }
@@ -62,17 +62,17 @@ public class ConsentService {
         Map<ConsentType, Consent> latest = consentRepository.findLatest(memberId);
 
         List<ConsentState> states = current.values().stream()
-                .map(term -> stateOf(term, latest.get(term.consentType())))
+                .map(term -> stateOf(term, latest.get(term.getConsentType())))
                 .toList();
         // 예전 버전에 동의한 필수 항목이 있거나, 이미 가입한 회원에게 새 필수 항목(예: 만 14세 이상 확인)이 생겼으면 재동의
         boolean reconsentRequired = current.values().stream()
-                .filter(ConsentTerm::mandatory)
+                .filter(ConsentTerm::isMandatory)
                 .anyMatch(term -> {
-                    Consent consent = latest.get(term.consentType());
+                    Consent consent = latest.get(term.getConsentType());
                     if (consent == null) {
                         return !latest.isEmpty();
                     }
-                    return consent.agreed() && consent.version().isBefore(term.version());
+                    return consent.isAgreed() && consent.getVersion().isBefore(term.getVersion());
                 });
         return new MyConsentsResponse(states, reconsentRequired, disabledFields(latest.get(ConsentType.SENSITIVE)));
     }
@@ -97,14 +97,14 @@ public class ConsentService {
 
         for (ConsentUpdateRequest.Item item : request.consents()) {
             Consent previous = latest.get(item.type());
-            boolean changed = previous == null || previous.agreed() != item.agreed() || !previous.version().equals(item.version());
+            boolean changed = previous == null || previous.isAgreed() != item.agreed() || !previous.getVersion().equals(item.version());
             if (changed) {
                 consentRepository.append(memberId, item.type(), item.version(), item.agreed(), now);
             }
-            LocalDateTime agreedAt = item.agreed() ? (changed ? now : previous.createdAt()) : null;
+            LocalDateTime agreedAt = item.agreed() ? (changed ? now : previous.getCreatedAt()) : null;
             states.add(new ConsentState(item.type(), item.agreed(), item.version(), KoreanTime.toOffset(agreedAt)));
 
-            if (previous != null && previous.agreed() && !item.agreed()) {
+            if (previous != null && previous.isAgreed() && !item.agreed()) {
                 withdrawn.add(item.type());
                 for (ConsentWithdrawalHandler handler : withdrawalHandlers) {
                     if (handler.supports(item.type())) {
@@ -124,7 +124,7 @@ public class ConsentService {
 
     /** 다른 기능이 쓰는 동의 확인. 가장 최근 이력이 동의면 true(버전 무관). */
     public boolean hasAgreed(Long memberId, ConsentType type) {
-        return consentRepository.findLatest(memberId, type).map(Consent::agreed).orElse(false);
+        return consentRepository.findLatest(memberId, type).map(Consent::isAgreed).orElse(false);
     }
 
     private void validateItems(List<ConsentUpdateRequest.Item> items, Map<ConsentType, ConsentTerm> current) {
@@ -135,7 +135,7 @@ public class ConsentService {
                 throw ApiException.invalidField("consents[" + i + "].type", FieldErrorReason.DUPLICATE, "같은 항목이 두 번 들어 있어요");
             }
             ConsentTerm term = current.get(item.type());
-            if (term == null || !term.version().equals(item.version())) {
+            if (term == null || !term.getVersion().equals(item.version())) {
                 throw ApiException.invalidField("consents[" + i + "].version", FieldErrorReason.OUTDATED,
                         "현재 약관 버전이 아니에요. 최신 약관을 다시 확인해 주세요");
             }
@@ -145,16 +145,16 @@ public class ConsentService {
     private static void requireMandatoryAgreed(List<ConsentUpdateRequest.Item> items, Map<ConsentType, ConsentTerm> current,
                                                Map<ConsentType, Consent> latest) {
         for (ConsentTerm term : current.values()) {
-            if (!term.mandatory()) {
+            if (!term.isMandatory()) {
                 continue;
             }
             boolean agreedAfter = items.stream()
-                    .filter(item -> item.type() == term.consentType())
+                    .filter(item -> item.type() == term.getConsentType())
                     .findFirst()
                     .map(ConsentUpdateRequest.Item::agreed)
                     .orElseGet(() -> {
-                        Consent consent = latest.get(term.consentType());
-                        return consent != null && consent.agreed() && consent.version().equals(term.version());
+                        Consent consent = latest.get(term.getConsentType());
+                        return consent != null && consent.isAgreed() && consent.getVersion().equals(term.getVersion());
                     });
             if (!agreedAfter) {
                 throw new ApiException(ErrorCode.CONSENT_REQUIRED);
@@ -164,14 +164,14 @@ public class ConsentService {
 
     private static ConsentState stateOf(ConsentTerm term, Consent consent) {
         if (consent == null) {
-            return new ConsentState(term.consentType(), false, term.version(), null);
+            return new ConsentState(term.getConsentType(), false, term.getVersion(), null);
         }
-        return new ConsentState(term.consentType(), consent.agreed(), consent.version(),
-                consent.agreed() ? KoreanTime.toOffset(consent.createdAt()) : null);
+        return new ConsentState(term.getConsentType(), consent.isAgreed(), consent.getVersion(),
+                consent.isAgreed() ? KoreanTime.toOffset(consent.getCreatedAt()) : null);
     }
 
     private static List<String> disabledFields(Consent sensitive) {
-        return sensitive != null && sensitive.agreed() ? List.of() : SENSITIVE_FIELDS;
+        return sensitive != null && sensitive.isAgreed() ? List.of() : SENSITIVE_FIELDS;
     }
 
     private Map<ConsentType, ConsentTerm> currentTerms() {

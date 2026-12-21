@@ -5,6 +5,16 @@ spring:
     url: ${DB_URL:jdbc:mysql://localhost:3306/benefit?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
     username: ${DB_USERNAME:benefit}
     password: ${DB_PASSWORD:}
+  jpa:
+    # 스키마는 Flyway 마이그레이션이 만든다. Hibernate는 스키마를 만들거나 고치지 않는다.
+    hibernate:
+      ddl-auto: none
+    # 트랜잭션은 서비스 계층에서 끝낸다. 응답을 만드는 동안 지연 로딩으로 쿼리가 나가지 않게 한다.
+    open-in-view: false
+    properties:
+      hibernate:
+        # 지연 로딩 컬렉션(신청 단계·검토 결과 등)을 목록에서 한 번에 모아 읽는다
+        default_batch_fetch_size: 100
   servlet:
     multipart:
       max-file-size: 10MB

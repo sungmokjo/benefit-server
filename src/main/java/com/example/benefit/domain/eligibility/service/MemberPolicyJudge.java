@@ -5,6 +5,7 @@ import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.ConditionType;
 import com.example.benefit.domain.eligibility.entity.EligibilityChange;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
+import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.repository.EligibilityChangeRepository;
 import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
@@ -15,10 +16,6 @@ import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +23,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 회원 정보를 모아 정책을 판정하고 결과를 user_policy_match에 남긴다(상세 조회·판정 작업 공용).
@@ -61,12 +61,13 @@ public class MemberPolicyJudge {
     public Judgment judgeAndSave(MemberContext context, Policy policy, List<EligibilityRule> rules, LocalDateTime now,
                                  String trigger) {
         Judgment judgment = engine.judge(policy, rules, context.profile(),
-                context.duplicateRestrictedPolicyIds().contains(policy.id()), now);
-        matchRepository.save(context.memberId(), policy.id(), judgment.status(), jsonMapper.writeValueAsString(judgment.reasons()),
-                judgment.missingFields(), judgment.ruleVersion(), judgment.ruleRecheck(), now);
-        MatchStatus previous = context.previousStatuses().get(policy.id());
+                context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
+        matchRepository.save(PolicyMatch.of(context.memberId(), policy.getId(), judgment.status(),
+                jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(), judgment.ruleVersion(),
+                judgment.ruleRecheck(), now));
+        MatchStatus previous = context.previousStatuses().get(policy.getId());
         if (previous != null && previous != judgment.status()) {
-            changeRepository.insert(new EligibilityChange(context.memberId(), policy.id(), previous, judgment.status(),
+            changeRepository.save(EligibilityChange.of(context.memberId(), policy.getId(), previous, judgment.status(),
                     changeReason(judgment), trigger, now));
         }
         return judgment;

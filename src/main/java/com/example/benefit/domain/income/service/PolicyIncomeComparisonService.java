@@ -6,7 +6,7 @@ import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.Item;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.MyValue;
 import com.example.benefit.common.enums.UnknownReason;
-import com.example.benefit.domain.income.repository.PolicyIncomeRule;
+import com.example.benefit.domain.income.entity.PolicyIncomeRule;
 import com.example.benefit.domain.income.repository.PolicyIncomeRuleRepository;
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.policy.entity.Policy;
@@ -62,12 +62,12 @@ public class PolicyIncomeComparisonService {
             return new PolicyIncomeComparisonResponse(List.of());
         }
         Map<Long, Policy> policies = policyRepository.findByIdIn(policyIds).stream()
-                .collect(Collectors.toMap(Policy::id, Function.identity()));
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
         if (policies.size() != policyIds.size()) {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
         Map<Long, List<PolicyIncomeRule>> rules = ruleRepository.findByPolicyIds(policyIds).stream()
-                .collect(Collectors.groupingBy(PolicyIncomeRule::policyId));
+                .collect(Collectors.groupingBy(PolicyIncomeRule::getPolicyId));
         Mine mine = mine(memberProfileReader.read(memberId));
 
         List<Item> items = new ArrayList<>();
@@ -75,9 +75,9 @@ public class PolicyIncomeComparisonService {
             Policy policy = policies.get(policyId);
             List<PolicyIncomeRule> policyRules = rules.getOrDefault(policyId, List.of());
             if (policyRules.isEmpty()) {
-                items.add(new Item(policyId, policy.name(), IncomeBasisType.UNSPECIFIED, IncomeBasisType.UNSPECIFIED.getLabel(),
+                items.add(new Item(policyId, policy.getName(), IncomeBasisType.UNSPECIFIED, IncomeBasisType.UNSPECIFIED.getLabel(),
                         "등록된 소득 기준 없음", null, IncomeCheckResult.UNKNOWN, UnknownReason.U3_UNSTRUCTURED_RULE,
-                        U3_SENTENCE, "공고 원문에서 소득 기준이 있는지 확인해 주세요", null, policy.sourceUrl()));
+                        U3_SENTENCE, "공고 원문에서 소득 기준이 있는지 확인해 주세요", null, policy.getSourceUrl()));
                 continue;
             }
             policyRules.forEach(rule -> items.add(evaluate(policy, rule, mine)));
@@ -86,7 +86,7 @@ public class PolicyIncomeComparisonService {
     }
 
     private Item evaluate(Policy policy, PolicyIncomeRule rule, Mine mine) {
-        Outcome outcome = switch (rule.basisType()) {
+        Outcome outcome = switch (rule.getBasisType()) {
             case HOUSEHOLD_MONTHLY -> byRatio(rule, mine, mine.monthlyIncome(), "월소득", false);
             case RECOGNIZED_INCOME -> mine.recognizedIncome().isEmpty() && mine.monthlyIncome().isPresent()
                     ? Outcome.unknown(UnknownReason.U4_BASIS_MISMATCH, null, U4_SENTENCE, U4_GUIDE)
@@ -95,17 +95,17 @@ public class PolicyIncomeComparisonService {
             case HEALTH_INSURANCE -> Outcome.unknown(UnknownReason.U5_REFERENCE_MISSING, null,
                     "건강보험료 기준표가 아직 등록되지 않아 판단할 수 없어요.", "공고 원문에서 기준 보험료를 확인해 주세요");
             case PERSONAL_ANNUAL, ASSET -> Outcome.unknown(UnknownReason.U1_NO_USER_VALUE, null,
-                    rule.basisType().getLabel() + " 정보가 없어 판단할 수 없어요.", "공고 원문에서 기준을 확인해 주세요");
+                    rule.getBasisType().getLabel() + " 정보가 없어 판단할 수 없어요.", "공고 원문에서 기준을 확인해 주세요");
             case UNSPECIFIED -> Outcome.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, U3_SENTENCE,
                     "공고 원문에서 어떤 소득 기준인지 확인해 주세요");
         };
-        return new Item(policy.id(), policy.name(), rule.basisType(), rule.basisType().getLabel(), rule.criterionText(),
+        return new Item(policy.getId(), policy.getName(), rule.getBasisType(), rule.getBasisType().getLabel(), rule.getCriterionText(),
                 outcome.myValue(), outcome.result(), outcome.unknownReason(), outcome.sentence(), outcome.guide(),
-                rule.sourceExcerpt(), rule.sourceUrl());
+                rule.getSourceExcerpt(), rule.getSourceUrl());
     }
 
     private Outcome byRatio(PolicyIncomeRule rule, Mine mine, Optional<IncomeAmount> income, String noun, boolean recognized) {
-        if (rule.maxRatioPercent() == null) {
+        if (rule.getMaxRatioPercent() == null) {
             return Outcome.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, U3_SENTENCE, "공고 원문에서 기준 금액을 확인해 주세요");
         }
         if (income.isEmpty()) {
@@ -123,8 +123,8 @@ public class PolicyIncomeComparisonService {
             return Outcome.unknown(UnknownReason.U5_REFERENCE_MISSING, myValue, "기준중위소득이 등록되지 않아 판단할 수 없어요.",
                     "공고 원문에서 기준 금액을 확인해 주세요");
         }
-        String criterion = "기준중위소득 " + Won.percent(rule.maxRatioPercent()) + "% 이하";
-        BigDecimal limit = BigDecimal.valueOf(median.get().amount()).multiply(rule.maxRatioPercent());
+        String criterion = "기준중위소득 " + Won.percent(rule.getMaxRatioPercent()) + "% 이하";
+        BigDecimal limit = BigDecimal.valueOf(median.get().amount()).multiply(rule.getMaxRatioPercent());
         boolean minWithin = BigDecimal.valueOf(income.get().min()).multiply(HUNDRED).compareTo(limit) <= 0;
         boolean maxWithin = BigDecimal.valueOf(income.get().max()).multiply(HUNDRED).compareTo(limit) <= 0;
         if (maxWithin) {
@@ -142,7 +142,7 @@ public class PolicyIncomeComparisonService {
     }
 
     private static Outcome byKosaf(PolicyIncomeRule rule, Optional<KosafBracket> mine) {
-        if (rule.maxKosafBracket() == null) {
+        if (rule.getMaxKosafBracket() == null) {
             return Outcome.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, U3_SENTENCE, "공고 원문에서 기준 구간을 확인해 주세요");
         }
         if (mine.isEmpty()) {
@@ -150,8 +150,8 @@ public class PolicyIncomeComparisonService {
                     "한국장학재단에서 학자금 지원구간을 확인해 보세요");
         }
         MyValue myValue = new MyValue(IncomeBasisType.KOSAF_BRACKET, "학자금 지원구간 " + kosafLabel(mine.get()));
-        String criterion = kosafLabel(rule.maxKosafBracket()) + " 이하";
-        return mine.get().ordinal() <= rule.maxKosafBracket().ordinal()
+        String criterion = kosafLabel(rule.getMaxKosafBracket()) + " 이하";
+        return mine.get().ordinal() <= rule.getMaxKosafBracket().ordinal()
                 ? new Outcome(IncomeCheckResult.PASS, null, myValue, "입력하신 지원구간이 이 정책 기준(" + criterion + ") 안에 있어요.",
                         "소득 외 다른 조건도 원문에서 확인해 주세요")
                 : new Outcome(IncomeCheckResult.FAIL, null, myValue, "입력하신 지원구간이 이 정책 기준(" + criterion + ")보다 높아요.",

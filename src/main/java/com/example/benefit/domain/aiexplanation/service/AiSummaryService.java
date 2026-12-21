@@ -2,9 +2,9 @@ package com.example.benefit.domain.aiexplanation.service;
 
 import com.example.benefit.domain.aiexplanation.dto.AiSummaryResponse;
 import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
-import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummary;
+import com.example.benefit.domain.aiexplanation.entity.PolicyAiSummary;
 import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryRepository;
-import com.example.benefit.domain.aiexplanation.repository.SummaryStatus;
+import com.example.benefit.domain.aiexplanation.entity.SummaryStatus;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
 import com.example.benefit.common.ai.AiFallbackReason;
@@ -47,13 +47,13 @@ public class AiSummaryService {
         }
         String hash = hashOf(source);
         Optional<PolicyAiSummary> cached = summaryRepository.findById(policyId)
-                .filter(summary -> summary.sourceHash().equals(hash));
+                .filter(summary -> summary.getSourceHash().equals(hash));
         if (cached.isPresent()) {
             PolicyAiSummary summary = cached.get();
-            switch (summary.status()) {
+            switch (summary.getStatus()) {
                 case READY -> {
-                    return AiSummaryResponse.of(jsonMapper.readValue(summary.contentJson(), SummaryContent.class),
-                            KoreanTime.toOffset(summary.generatedAt()));
+                    return AiSummaryResponse.of(jsonMapper.readValue(summary.getContentJson(), SummaryContent.class),
+                            KoreanTime.toOffset(summary.getGeneratedAt()));
                 }
                 case VALIDATION_FAILED -> {
                     return AiSummaryResponse.unavailable(AiFallbackReason.VALIDATION_FAILED);
@@ -71,7 +71,7 @@ public class AiSummaryService {
             eventPublisher.publishEvent(new AiSummaryRequestedEvent(policyId, hash));
             return AiSummaryResponse.unavailable(AiFallbackReason.GENERATING);
         }
-        return cached.filter(summary -> summary.status() == SummaryStatus.LLM_UNAVAILABLE)
+        return cached.filter(summary -> summary.getStatus() == SummaryStatus.LLM_UNAVAILABLE)
                 .map(summary -> AiSummaryResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE))
                 .orElseGet(() -> AiSummaryResponse.unavailable(AiFallbackReason.GENERATING));
     }

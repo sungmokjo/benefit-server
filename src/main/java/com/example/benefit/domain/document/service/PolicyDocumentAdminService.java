@@ -104,7 +104,7 @@ public class PolicyDocumentAdminService {
             return;
         }
         Set<Long> found = documentMasterRepository.findByIdIn(ids).stream()
-                .map(DocumentMaster::id)
+                .map(DocumentMaster::getId)
                 .collect(Collectors.toSet());
         List<ApiException.FieldError> missing = new ArrayList<>();
         for (int i = 0; i < ids.size(); i++) {

@@ -1,18 +1,23 @@
 package com.example.benefit.domain.document.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Table;
 
 @Getter
-@Table("member_document_checks")
+@Entity
+@Table(name = "member_document_checks")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class MemberDocumentCheck {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long memberId;
     private Long policyId;

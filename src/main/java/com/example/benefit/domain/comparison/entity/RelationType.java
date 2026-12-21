@@ -1,4 +1,4 @@
-package com.example.benefit.domain.comparison.repository;
+package com.example.benefit.domain.comparison.entity;
 
 /** 정책 간 중복 수혜 관계(DUP-02). */
 public enum RelationType {

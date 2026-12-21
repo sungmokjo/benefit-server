@@ -1,0 +1,55 @@
+package com.example.benefit.domain.aiexplanation.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.Table;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/** 회원·정책별 AI 예시 캐시. 입력(inputHash)이 같고 cachedUntil 전이면 다시 만들지 않는다. */
+@Getter
+@Entity
+@Table(name = "ai_example_cache")
+@IdClass(AiExampleCache.Key.class)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class AiExampleCache {
+
+    @Id
+    private Long memberId;
+
+    @Id
+    private Long policyId;
+
+    private String inputHash;
+
+    private String contentJson;
+
+    private LocalDateTime cachedUntil;
+
+    public static AiExampleCache of(Long memberId, Long policyId, String inputHash, String contentJson,
+                                    LocalDateTime cachedUntil) {
+        AiExampleCache cache = new AiExampleCache();
+        cache.memberId = memberId;
+        cache.policyId = policyId;
+        cache.inputHash = inputHash;
+        cache.contentJson = contentJson;
+        cache.cachedUntil = cachedUntil;
+        return cache;
+    }
+
+    @EqualsAndHashCode
+    @AllArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
+    public static class Key implements Serializable {
+
+        private Long memberId;
+
+        private Long policyId;
+    }
+}

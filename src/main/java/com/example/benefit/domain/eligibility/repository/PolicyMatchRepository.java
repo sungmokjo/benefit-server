@@ -1,83 +1,51 @@
 package com.example.benefit.domain.eligibility.repository;
 
 import com.example.benefit.common.enums.MatchStatus;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
-
+import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 /** 회원별 정책 판정 결과(user_policy_match). 판정할 때마다 덮어쓴다. */
-@Repository
-@RequiredArgsConstructor
-public class PolicyMatchRepository {
+public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMatch.Key> {
 
-    private final JdbcClient jdbcClient;
-
-    public void save(Long memberId, Long policyId, MatchStatus status, String reasonsJson, List<String> missingFields,
-                     Integer ruleVersion, boolean ruleRecheck, LocalDateTime judgedAt) {
-        jdbcClient.sql("DELETE FROM user_policy_match WHERE member_id = :memberId AND policy_id = :policyId")
-                .param("memberId", memberId)
-                .param("policyId", policyId)
-                .update();
-        jdbcClient.sql("""
-                        INSERT INTO user_policy_match
-                            (member_id, policy_id, status, reasons_json, missing_fields, rule_version, rule_recheck, judged_at)
-                        VALUES (:memberId, :policyId, :status, :reasonsJson, :missingFields, :ruleVersion, :ruleRecheck, :judgedAt)
-                        """)
-                .param("memberId", memberId)
-                .param("policyId", policyId)
-                .param("status", status.name())
-                .param("reasonsJson", reasonsJson)
-                .param("missingFields", missingFields.isEmpty() ? null : String.join(",", missingFields))
-                .param("ruleVersion", ruleVersion)
-                .param("ruleRecheck", ruleRecheck)
-                .param("judgedAt", judgedAt)
-                .update();
-    }
+    /** 같은 회원·정책 행이 있으면 덮어쓰고 없으면 넣는다(키를 직접 정하는 엔티티라 merge로 저장된다). */
+    PolicyMatch save(PolicyMatch match);
 
     /** 요약용: 판정 상태·빠진 필드·판정 시각과 정책 마감일. */
-    public List<MatchRow> findRows(Long memberId) {
-        return jdbcClient.sql("""
-                        SELECT m.status, m.missing_fields, m.judged_at, p.apply_end_at
-                        FROM user_policy_match m JOIN policies p ON p.id = m.policy_id
-                        WHERE m.member_id = :memberId
-                        """)
-                .param("memberId", memberId)
-                .query((rs, rowNum) -> new MatchRow(
-                        MatchStatus.valueOf(rs.getString("status")),
-                        splitFields(rs.getString("missing_fields")),
-                        rs.getObject("judged_at", LocalDateTime.class),
-                        rs.getObject("apply_end_at", LocalDateTime.class)))
-                .list();
-    }
+    @Query("""
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$MatchRow(
+                       m.status, m.missingFields, m.judgedAt, p.applyEndAt)
+              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId
+            """)
+    List<MatchRow> findRows(@Param("memberId") Long memberId);
+
+    @Query("SELECT m FROM PolicyMatch m WHERE m.memberId = :memberId")
+    List<PolicyMatch> findByMemberId(@Param("memberId") Long memberId);
+
+    /** 판정 결과가 있는 회원(매일 재판정 대상). */
+    @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
+    List<Long> findMemberIds();
 
     /** 정책별 지금 판정 상태(다시 판정할 때 바뀐 것만 이력에 남기려고). */
-    public Map<Long, MatchStatus> findStatuses(Long memberId) {
+    default Map<Long, MatchStatus> findStatuses(Long memberId) {
         Map<Long, MatchStatus> statuses = new HashMap<>();
-        jdbcClient.sql("SELECT policy_id, status FROM user_policy_match WHERE member_id = :memberId")
-                .param("memberId", memberId)
-                .query((rs, rowNum) -> Map.entry(rs.getLong("policy_id"), MatchStatus.valueOf(rs.getString("status"))))
-                .list()
-                .forEach(entry -> statuses.put(entry.getKey(), entry.getValue()));
+        findByMemberId(memberId).forEach(match -> statuses.put(match.getPolicyId(), match.getStatus()));
         return statuses;
     }
 
-    /** 판정 결과가 있는 회원(매일 재판정 대상). */
-    public List<Long> findMemberIds() {
-        return jdbcClient.sql("SELECT DISTINCT member_id FROM user_policy_match ORDER BY member_id")
-                .query(Long.class)
-                .list();
-    }
+    record MatchRow(MatchStatus status, List<String> missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
 
-    private static List<String> splitFields(String joined) {
-        return joined == null || joined.isBlank() ? List.of() : Arrays.asList(joined.split(","));
-    }
-
-    public record MatchRow(MatchStatus status, List<String> missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
+        /** 쿼리 결과용: 빠진 필드는 쉼표로 이어 저장돼 있다. */
+        public MatchRow(MatchStatus status, String missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
+            this(status, missingFields == null || missingFields.isBlank() ? List.of() : Arrays.asList(missingFields.split(",")),
+                    judgedAt, applyEndAt);
+        }
     }
 }

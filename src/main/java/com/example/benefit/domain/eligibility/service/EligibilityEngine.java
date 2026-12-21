@@ -55,7 +55,7 @@ public class EligibilityEngine {
         for (EligibilityRule rule : rules) {
             Evaluation evaluation = evaluator.evaluate(rule, profile, today);
             reasons.add(reason(rule, evaluation));
-            groups.computeIfAbsent(rule.groupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
+            groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
         }
         List<GroupOutcome> outcomes = new ArrayList<>();
         Set<String> missingFields = new LinkedHashSet<>();
@@ -74,13 +74,13 @@ public class EligibilityEngine {
                 classify(outcomes, period, duplicateRestricted),
                 List.copyOf(reasons),
                 List.copyOf(missingFields),
-                rules.stream().mapToInt(EligibilityRule::ruleVersion).max().getAsInt(),
-                rules.stream().anyMatch(EligibilityRule::recheckRequired));
+                rules.stream().mapToInt(EligibilityRule::getRuleVersion).max().getAsInt(),
+                rules.stream().anyMatch(EligibilityRule::isRecheckRequired));
     }
 
     static GroupOutcome compose(List<Evaluated> members) {
-        GroupLogic logic = members.getFirst().rule().groupLogic();
-        ConditionType type = members.stream().anyMatch(member -> member.rule().conditionType() == ConditionType.CORE)
+        GroupLogic logic = members.getFirst().rule().getGroupLogic();
+        ConditionType type = members.stream().anyMatch(member -> member.rule().getConditionType() == ConditionType.CORE)
                 ? ConditionType.CORE : ConditionType.EXTRA;
         Set<RuleResult> results = new LinkedHashSet<>();
         members.forEach(member -> results.add(member.evaluation().result()));
@@ -118,10 +118,10 @@ public class EligibilityEngine {
     }
 
     private static EligibilityReason reason(EligibilityRule rule, Evaluation evaluation) {
-        return new EligibilityReason(rule.conditionName(), rule.conditionType(), evaluation.result(),
-                evaluation.unknownReason(), evaluation.myValueSummary(), rule.criterionText(),
-                sentence(rule.conditionName(), rule.criterionText(), evaluation),
-                rule.sourceExcerpt(), rule.sourceUrl());
+        return new EligibilityReason(rule.getConditionName(), rule.getConditionType(), evaluation.result(),
+                evaluation.unknownReason(), evaluation.myValueSummary(), rule.getCriterionText(),
+                sentence(rule.getConditionName(), rule.getCriterionText(), evaluation),
+                rule.getSourceExcerpt(), rule.getSourceUrl());
     }
 
     /** 근거 문장. '받을 수 있어요', '대상입니다' 같은 확정 표현은 쓰지 않는다. */
@@ -158,7 +158,7 @@ public class EligibilityEngine {
                         "[충족] " + PERIOD_CONDITION + ": " + myValue + " — 기준 '" + criterion + "'"));
             }
             case UNSTRUCTURED -> Optional.of(periodReason(policy, RuleResult.UNKNOWN, UnknownReason.U3_UNSTRUCTURED_RULE, null,
-                    policy.applyPeriodText() != null ? policy.applyPeriodText() : "신청 기간 정보 없음",
+                    policy.getApplyPeriodText() != null ? policy.getApplyPeriodText() : "신청 기간 정보 없음",
                     "[확인 필요] " + PERIOD_CONDITION + ": 신청 기간이 날짜로 정리되지 않았어요. 공식 공고에서 확인해 주세요."));
             case UPCOMING, CLOSED -> Optional.empty();
         };
@@ -167,12 +167,12 @@ public class EligibilityEngine {
     private static EligibilityReason periodReason(Policy policy, RuleResult result, UnknownReason unknownReason,
                                                   String myValue, String criterion, String sentence) {
         return new EligibilityReason(PERIOD_CONDITION, ConditionType.EXTRA, result, unknownReason, myValue, criterion,
-                sentence, policy.applyPeriodText(), policy.sourceUrl());
+                sentence, policy.getApplyPeriodText(), policy.getSourceUrl());
     }
 
     private static String periodText(Policy policy) {
-        String start = policy.applyStartAt() == null ? "" : policy.applyStartAt().toLocalDate().toString();
-        String end = policy.applyEndAt() == null ? "" : policy.applyEndAt().toLocalDate().toString();
+        String start = policy.getApplyStartAt() == null ? "" : policy.getApplyStartAt().toLocalDate().toString();
+        String end = policy.getApplyEndAt() == null ? "" : policy.getApplyEndAt().toLocalDate().toString();
         return (start + " ~ " + end).strip();
     }
 
@@ -181,16 +181,16 @@ public class EligibilityEngine {
         OPEN, ALWAYS, UPCOMING, CLOSED, UNSTRUCTURED;
 
         static PeriodState of(Policy policy, LocalDateTime now) {
-            if (policy.applyAlwaysOpen()) {
+            if (policy.isApplyAlwaysOpen()) {
                 return ALWAYS;
             }
-            if (policy.applyStartAt() == null && policy.applyEndAt() == null) {
+            if (policy.getApplyStartAt() == null && policy.getApplyEndAt() == null) {
                 return UNSTRUCTURED;
             }
-            if (policy.applyStartAt() != null && policy.applyStartAt().isAfter(now)) {
+            if (policy.getApplyStartAt() != null && policy.getApplyStartAt().isAfter(now)) {
                 return UPCOMING;
             }
-            if (policy.applyEndAt() != null && policy.applyEndAt().isBefore(now)) {
+            if (policy.getApplyEndAt() != null && policy.getApplyEndAt().isBefore(now)) {
                 return CLOSED;
             }
             return OPEN;

@@ -3,7 +3,6 @@ package com.example.benefit.domain.eligibility.service;
 import com.example.benefit.domain.consent.dto.ConsentUpdateResponse.ReJudgment;
 import com.example.benefit.domain.consent.service.ReJudgmentRequester;
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
-import com.example.benefit.domain.eligibility.entity.JobStatus;
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -38,8 +37,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
         }
         LocalDateTime now = LocalDateTime.now(clock);
         String jobId = "jdg_" + now.format(JOB_DATE) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        EligibilityJob job = new EligibilityJob(jobId, memberId, JobStatus.QUEUED, triggerReason, 0, 0, now, null);
-        jobRepository.insert(job);
+        EligibilityJob job = jobRepository.save(EligibilityJob.queued(jobId, memberId, triggerReason, now));
         eventPublisher.publishEvent(new EligibilityJobRequestedEvent(jobId));
         return job;
     }
@@ -49,6 +47,6 @@ public class EligibilityJobService implements ReJudgmentRequester {
     @Transactional
     public Optional<ReJudgment> request(Long memberId, String reason) {
         EligibilityJob job = start(memberId, reason);
-        return Optional.of(new ReJudgment(job.jobId(), job.status().name()));
+        return Optional.of(new ReJudgment(job.getJobId(), job.getStatus().name()));
     }
 }

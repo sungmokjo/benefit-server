@@ -3,7 +3,6 @@ package com.example.benefit.common.audit;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,20 +13,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AuditLogger {
 
-    private final JdbcClient jdbcClient;
+    private final AuditLogRepository auditLogRepository;
     private final Clock clock;
 
     public void log(String actor, AuditAction action, String targetType, String targetId, String detail) {
-        jdbcClient.sql("""
-                        INSERT INTO audit_logs (actor, action, target_type, target_id, detail, created_at)
-                        VALUES (:actor, :action, :targetType, :targetId, :detail, :createdAt)
-                        """)
-                .param("actor", actor)
-                .param("action", action.name())
-                .param("targetType", targetType)
-                .param("targetId", targetId)
-                .param("detail", detail)
-                .param("createdAt", LocalDateTime.now(clock))
-                .update();
+        auditLogRepository.save(AuditLog.of(actor, action, targetType, targetId, detail, LocalDateTime.now(clock)));
     }
 }
