@@ -57,6 +57,24 @@ public class MedianIncomeService {
                 .orElseThrow(MedianIncomeService::notFound);
     }
 
+    /** 적용 중인 기준. 기준이나 그 가구원 수 값이 없으면 empty(예외 대신, 판단 불가 처리용). */
+    public Optional<MedianIncome> findCurrent(int householdSize) {
+        LocalDate today = LocalDate.now(clock);
+        return currentOf(activeMedianIncomes(), today).flatMap(value -> toMedianIncome(value, householdSize, today));
+    }
+
+    /** 적용 중·예고된 기준의 모든 금액(AI 출력 숫자 검증용). 없으면 빈 목록. */
+    public List<Long> publishedAmounts() {
+        LocalDate today = LocalDate.now(clock);
+        List<ReferenceValue> active = activeMedianIncomes();
+        return Stream.of(currentOf(active, today), nextOf(active, today))
+                .flatMap(Optional::stream)
+                .flatMap(value -> value.getRows().stream())
+                .map(row -> row.amount())
+                .distinct()
+                .toList();
+    }
+
     /** API-032 기준표. years가 없으면 적용 중인 연도와 고시된 다음 연도. 등록되지 않은 연도는 뺀다. */
     public MedianIncomeTableResponse table(List<Integer> years) {
         LocalDate today = LocalDate.now(clock);
