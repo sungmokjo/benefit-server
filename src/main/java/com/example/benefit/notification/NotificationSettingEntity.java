@@ -31,9 +31,6 @@ public class NotificationSettingEntity {
     @Column(name = "push_enabled", nullable = false)
     private boolean pushEnabled;
 
-    @Column(name = "email_enabled", nullable = false)
-    private boolean emailEnabled;
-
     @Column(name = "quiet_hours_enabled", nullable = false)
     private boolean quietHoursEnabled;
 
@@ -66,12 +63,11 @@ public class NotificationSettingEntity {
     protected NotificationSettingEntity() {
     }
 
-    /** 기본값: 푸시 켬, 이메일 끔, 야간(21~08시) 제한, 마감 D-7·3·1, 서류 알림 켬, 신규 정책 하루 한 번. */
+    /** 기본값: 푸시 켬, 야간(21~08시) 제한, 마감 D-7·3·1, 서류 알림 켬, 신규 정책 하루 한 번. */
     public static NotificationSettingEntity defaults(Long memberId) {
         NotificationSettingEntity e = new NotificationSettingEntity();
         e.memberId = memberId;
         e.pushEnabled = true;
-        e.emailEnabled = false;
         e.quietHoursEnabled = true;
         e.quietStart = LocalTime.of(21, 0);
         e.quietEnd = LocalTime.of(8, 0);
@@ -95,12 +91,11 @@ public class NotificationSettingEntity {
     }
 
     /** PUT: 설정을 통째로 바꾼다. */
-    public void replace(boolean pushEnabled, boolean emailEnabled,
+    public void replace(boolean pushEnabled,
                         boolean quietHoursEnabled, LocalTime quietStart, LocalTime quietEnd,
                         boolean deadlineAlertsEnabled, List<Integer> deadlineOffsets,
                         boolean documentReminder, NewPolicyDigest newPolicyDigest) {
         this.pushEnabled = pushEnabled;
-        this.emailEnabled = emailEnabled;
         this.quietHoursEnabled = quietHoursEnabled;
         this.quietStart = quietStart;
         this.quietEnd = quietEnd;
@@ -116,10 +111,6 @@ public class NotificationSettingEntity {
 
     public boolean isPushEnabled() {
         return pushEnabled;
-    }
-
-    public boolean isEmailEnabled() {
-        return emailEnabled;
     }
 
     public boolean isQuietHoursEnabled() {
