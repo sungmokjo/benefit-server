@@ -16,6 +16,8 @@ public interface PolicyRepository extends Repository<Policy, Long> {
 
     List<Policy> findByIdIn(Collection<Long> ids);
 
+    List<Policy> findAll();
+
     default Policy getById(Long id) {
         return findById(id).orElseThrow(() -> new ApiException(ErrorCode.POLICY_NOT_FOUND));
     }
