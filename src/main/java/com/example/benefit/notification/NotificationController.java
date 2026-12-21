@@ -8,14 +8,9 @@ import com.example.benefit.notification.dto.NotificationReadRequest;
 import com.example.benefit.notification.dto.NotificationReadResponse;
 import com.example.benefit.notification.dto.NotificationSettings;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest;
-import com.example.benefit.notification.dto.PushDeviceRequest;
-import com.example.benefit.notification.dto.PushDeviceResponse;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 알림 API (NTF-01~03, S10·S11, 회원) / 담당: 이다원.
  * API-052 GET·053 PUT /notification-settings, API-054 GET /notifications,
- * API-055 PATCH /notifications/read, API-056 POST /push-devices (모두 /api/v1/me 아래).
+ * API-055 PATCH /notifications/read (모두 /api/v1/me 아래). 웹 서비스 안의 알림만 쓴다.
  */
 @RestController
 @RequestMapping("/api/v1/me")
@@ -69,10 +64,4 @@ public class NotificationController {
         return ApiResponse.of(notificationService.markRead(CurrentMember.id(), request));
     }
 
-    /** API-056: 푸시 기기 등록(같은 토큰이면 갱신). */
-    @PostMapping("/push-devices")
-    public ResponseEntity<ApiResponse<PushDeviceResponse>> registerDevice(@Valid @RequestBody PushDeviceRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.of(notificationService.registerDevice(CurrentMember.id(), request)));
-    }
 }

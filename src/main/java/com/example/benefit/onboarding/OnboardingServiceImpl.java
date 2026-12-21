@@ -1,0 +1,98 @@
+package com.example.benefit.onboarding;
+
+import com.example.benefit.common.enums.OnboardingStep;
+import com.example.benefit.common.enums.Segment;
+import com.example.benefit.onboarding.OnboardingStore.Header;
+import com.example.benefit.onboarding.dto.OnboardingCompleteResponse;
+import com.example.benefit.onboarding.dto.OnboardingProgressResponse;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.InputType;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.Option;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.Question;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.StepQuestions;
+import com.example.benefit.onboarding.dto.StepAnswersRequest;
+import com.example.benefit.onboarding.dto.StepSaveResponse;
+import org.springframework.stereotype.Service;
+
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * 상황 입력(온보딩) 서비스 (ONB-03). 응답은 {@link OnboardingStore}에 암호화 저장한다.
+ * 세그먼트 분류(SEG-01)·판정 엔진(ELG-01)은 미구현이라 세그먼트는 DEFAULT, 판정 job id는 자리표시자다.
+ */
+@Service
+public class OnboardingServiceImpl implements OnboardingService {
+
+    private final OnboardingStore store;
+
+    public OnboardingServiceImpl(OnboardingStore store) {
+        this.store = store;
+    }
+
+    @Override
+    public OnboardingQuestionsResponse getQuestions() {
+        List<StepQuestions> steps = Arrays.stream(OnboardingStep.values())
+                .map(step -> new StepQuestions(step, step.label(), step.ordinal() + 1, questionsFor(step)))
+                .toList();
+        return new OnboardingQuestionsResponse(steps);
+    }
+
+    private List<Question> questionsFor(OnboardingStep step) {
+        if (step == OnboardingStep.BASIC) {
+            return List.of(
+                    new Question("Q_BIRTH", "birthYearMonth", "태어난 연월", InputType.YEAR_MONTH, true, null, null),
+                    new Question("Q_REGION", "regionCode", "거주 지역", InputType.SINGLE_SELECT, true,
+                            "지역 코드는 /api/v1/codes/regions 에서 조회", null),
+                    new Question("Q_GENDER", "gender", "성별", InputType.SINGLE_SELECT, false, null,
+                            List.of(new Option("MALE", "남성"), new Option("FEMALE", "여성"),
+                                    new Option("DECLINED", "응답 안 함")))
+            );
+        }
+        // 그 외 단계는 질문 상세(Notion 링크) 확정 후 채운다.
+        return List.of();
+    }
+
+    @Override
+    public OnboardingProgressResponse getProgress(Long memberId) {
+        Header header = store.header(memberId);
+        Set<OnboardingStep> answered = store.answeredSteps(memberId);
+
+        List<OnboardingProgressResponse.StepProgress> steps = Arrays.stream(OnboardingStep.values())
+                .map(step -> new OnboardingProgressResponse.StepProgress(
+                        step, step.label(), step.ordinal() + 1, answered.contains(step)))
+                .toList();
+
+        return new OnboardingProgressResponse(
+                header.status(), firstUnansweredStep(answered), steps, header.updatedAt());
+    }
+
+    /** enum 순서상 첫 미응답 단계. 모두 응답됐으면 마지막 단계. */
+    private OnboardingStep firstUnansweredStep(Set<OnboardingStep> answered) {
+        OnboardingStep[] all = OnboardingStep.values();
+        for (OnboardingStep step : all) {
+            if (!answered.contains(step)) {
+                return step;
+            }
+        }
+        return all[all.length - 1];
+    }
+
+    @Override
+    public StepSaveResponse saveStep(Long memberId, OnboardingStep step, StepAnswersRequest request) {
+        store.saveStep(memberId, step, request.answers());
+        return new StepSaveResponse(step, true, OffsetDateTime.now());
+    }
+
+    @Override
+    public OnboardingCompleteResponse complete(Long memberId, String idempotencyKey) {
+        store.complete(memberId);
+        // TODO(ELG-01/SEG-01): 실제 비동기 판정 job 생성·세그먼트 분류. 현재는 자리표시자.
+        String jobId = "elg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        Segment segment = store.header(memberId).segment();
+        return new OnboardingCompleteResponse(jobId, segment, segment.label());
+    }
+}

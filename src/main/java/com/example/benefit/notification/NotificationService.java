@@ -5,11 +5,9 @@ import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.notification.dto.NotificationInbox;
 import com.example.benefit.notification.dto.NotificationReadRequest;
 import com.example.benefit.notification.dto.NotificationReadResponse;
-import com.example.benefit.notification.dto.PushDeviceRequest;
-import com.example.benefit.notification.dto.PushDeviceResponse;
 
 /**
- * 알림함·푸시 기기 서비스 계약 (NTF-01~03).
+ * 알림함 서비스 계약 (NTF-01~03). 웹 서비스 안의 알림만 쓴다.
  */
 public interface NotificationService {
 
@@ -19,11 +17,8 @@ public interface NotificationService {
     /** API-055: 읽음 처리(개별 또는 전체). */
     NotificationReadResponse markRead(Long memberId, NotificationReadRequest request);
 
-    /** API-056: 푸시 기기 등록. 같은 토큰이면 갱신만 한다. */
-    PushDeviceResponse registerDevice(Long memberId, PushDeviceRequest request);
-
     /**
-     * 알림함에 기록한다(발송 담당 코드용, API 아님). 발송에 실패한 알림도 FAILED_INBOX_ONLY로 기록한다.
+     * 알림함에 기록한다(알림을 만드는 코드용, API 아님). 기록 전에 NotificationSettingService.isEnabled()로 확인한다.
      *
      * @return 알림 ID
      */
