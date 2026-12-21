@@ -41,6 +41,8 @@ public class SecurityConfig {
                         // 회원 API
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/reauthenticate").authenticated()
                         .requestMatchers("/api/v1/me/**").authenticated()
+                        // 운영 API: 로그인 응답 role=ADMIN인 회원만
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e
