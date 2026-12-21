@@ -30,6 +30,7 @@ public enum ErrorCode {
     // 개인정보 처리 정지 요청 (PRF-02)
     SUSPENSION_REQUEST_IN_PROGRESS(HttpStatus.CONFLICT, "처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청해 주세요"),
     SUSPENSION_REQUEST_ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 요청이에요"),
+    EXPORT_EXPIRED(HttpStatus.GONE, "다운로드 기간(24시간)이 지났어요. 내보내기를 다시 요청해 주세요"),
     EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "외부 서비스 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
