@@ -1,37 +1,65 @@
 package com.example.benefit.domain.policy.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * 정책 기본 정보와 원문 필드. 원문 필드는 수집(DAT-01) 정규화본이며 화면·AI 설명의 근거가 된다.
- *
- * @param amountValue 구조화한 금액(원). 금액이 정해지지 않았으면 null
- * @param amountExact 정액이면 true, '최대 OO원'이면 false
+ * 이 서비스에서는 읽기만 한다.
  */
-@Table("policies")
-public record Policy(
-        @Id Long id,
-        String name,
-        String organization,
-        LocalDateTime applyStartAt,
-        LocalDateTime applyEndAt,
-        boolean applyAlwaysOpen,
-        String applyPeriodText,
-        String sourceUrl,
-        PolicyType policyType,
-        String targetText,
-        String selectionCriteria,
-        String supportContent,
-        String amountText,
-        Long amountValue,
-        AmountCycle amountCycle,
-        boolean amountExact,
-        String supportPeriodText
-) {
+@Getter
+@Entity
+@Table(name = "policies")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Policy {
+
+    @Id
+    private Long id;
+
+    private String name;
+
+    private String organization;
+
+    private LocalDateTime applyStartAt;
+
+    private LocalDateTime applyEndAt;
+
+    private boolean applyAlwaysOpen;
+
+    private String applyPeriodText;
+
+    private String sourceUrl;
+
+    @Enumerated(EnumType.STRING)
+    private PolicyType policyType;
+
+    private String targetText;
+
+    private String selectionCriteria;
+
+    private String supportContent;
+
+    private String amountText;
+
+    /** 구조화한 금액(원). 금액이 정해지지 않았으면 null */
+    private Long amountValue;
+
+    @Enumerated(EnumType.STRING)
+    private AmountCycle amountCycle;
+
+    /** 정액이면 true, '최대 OO원'이면 false */
+    private boolean amountExact;
+
+    private String supportPeriodText;
 
     /** 원문 필드 키 → 내용(값이 있는 것만, 화면 순서). AI 인용·용어 위치의 field 값으로 쓴다. */
     public Map<String, String> sourceTexts() {

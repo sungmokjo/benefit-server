@@ -1,5 +1,17 @@
 package com.example.benefit.domain.referencevalue.entity;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -8,24 +20,24 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Column;
-import org.springframework.data.relational.core.mapping.MappedCollection;
-import org.springframework.data.relational.core.mapping.Table;
 
 /**
  * 판정 기준값(INC-03). 출처·고시일·적용 기간과 함께 등록하고, 등록자와 다른 운영자가 승인해야 쓴다.
  */
 @Getter
-@Table("reference_values")
+@Entity
+@Table(name = "reference_values")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ReferenceValue {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Enumerated(EnumType.STRING)
     private ReferenceType refType;
-    @Column("base_year")
+    @Column(name = "base_year")
     private int year;
+    @Enumerated(EnumType.STRING)
     private ReferenceStatus status;
     private LocalDate effectiveFrom;
     private LocalDate effectiveTo;
@@ -36,7 +48,9 @@ public class ReferenceValue {
     private String approvedBy;
     private LocalDateTime approvedAt;
 
-    @MappedCollection(idColumn = "reference_id", keyColumn = "row_order")
+    @ElementCollection
+    @CollectionTable(name = "reference_value_rows", joinColumns = @JoinColumn(name = "reference_id"))
+    @OrderColumn(name = "row_order")
     private List<ReferenceValueRow> rows = new ArrayList<>();
 
     public static ReferenceValue draft(ReferenceType refType, int year, List<ReferenceValueRow> rows,

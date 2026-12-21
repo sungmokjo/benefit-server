@@ -7,12 +7,14 @@ import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.collection.dto.CollectionRunRequest;
 import com.example.benefit.domain.collection.dto.CollectionRunResponse;
+import com.example.benefit.domain.collection.entity.CollectionRun;
 import com.example.benefit.domain.collection.entity.CollectionSource;
+import com.example.benefit.domain.collection.entity.CollectionSourceState;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.entity.RunStatus;
 import com.example.benefit.domain.collection.entity.SourceStatus;
-import com.example.benefit.domain.collection.repository.CollectionRepository.SourceState;
-import com.example.benefit.domain.collection.repository.CollectionRepository;
+import com.example.benefit.domain.collection.repository.CollectionRunRepository;
+import com.example.benefit.domain.collection.repository.CollectionSourceStateRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -41,18 +43,21 @@ public class CollectionRunService {
     private static final DateTimeFormatter RUN_ID_TIME = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
 
     private final Map<CollectionSource, PolicySourceAdapter> adapters;
-    private final CollectionRepository collectionRepository;
+    private final CollectionSourceStateRepository sourceStateRepository;
+    private final CollectionRunRepository runRepository;
     private final CollectionRunExecutor executor;
     private final AuditLogger auditLogger;
     private final CollectionProperties properties;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
-    public CollectionRunService(List<PolicySourceAdapter> adapters, CollectionRepository collectionRepository,
+    public CollectionRunService(List<PolicySourceAdapter> adapters, CollectionSourceStateRepository sourceStateRepository,
+                                CollectionRunRepository runRepository,
                                 CollectionRunExecutor executor, AuditLogger auditLogger, CollectionProperties properties,
                                 PlatformTransactionManager transactionManager, Clock clock) {
         this.adapters = adapters.stream().collect(Collectors.toMap(PolicySourceAdapter::source, Function.identity()));
-        this.collectionRepository = collectionRepository;
+        this.sourceStateRepository = sourceStateRepository;
+        this.runRepository = runRepository;
         this.executor = executor;
         this.auditLogger = auditLogger;
         this.properties = properties;
@@ -65,9 +70,9 @@ public class CollectionRunService {
         if (request.since() != null && request.since().isAfter(LocalDate.now(clock))) {
             throw ApiException.invalidField("since", FieldErrorReason.RANGE, "미래 날짜부터는 수집할 수 없어요");
         }
-        SourceState state = collectionRepository.findSource(source)
+        CollectionSourceState state = sourceStateRepository.findById(source)
                 .orElseThrow(() -> ApiException.invalidField("source", FieldErrorReason.FORMAT, "수집할 수 없는 원천이에요"));
-        if (state.sourceStatus() == SourceStatus.STOPPED) {
+        if (state.getSourceStatus() == SourceStatus.STOPPED) {
             throw ApiException.invalidField("source", FieldErrorReason.FORMAT, "운영자가 중지한 원천이에요");
         }
         if (isLockHeld(state)) {
@@ -79,43 +84,43 @@ public class CollectionRunService {
             throw new ApiException(ErrorCode.EXTERNAL_API_FAILED);
         }
         if (!healthy(adapter)) {
-            collectionRepository.markStale(source);
+            sourceStateRepository.markStale(source);
             throw new ApiException(ErrorCode.EXTERNAL_API_FAILED);
         }
 
         RunMode mode = request.mode();
         LocalDate since = mode == RunMode.FULL ? null
                 : request.since() != null ? request.since()
-                : Optional.ofNullable(state.lastSuccessAt()).map(LocalDateTime::toLocalDate).orElse(null);
+                : Optional.ofNullable(state.getLastSuccessAt()).map(LocalDateTime::toLocalDate).orElse(null);
         String runId = transactionTemplate.execute(status -> lockAndRecord(source, mode, since, actor));
         afterCommit(() -> executor.runAsync(adapter, runId, mode, since));
         return new CollectionRunResponse(runId, RunStatus.RUNNING);
     }
 
     private String lockAndRecord(CollectionSource source, RunMode mode, LocalDate since, String actor) {
-        SourceState locked = collectionRepository.findSourceForUpdate(source).orElseThrow();
+        CollectionSourceState locked = sourceStateRepository.findForUpdate(source).orElseThrow();
         if (isLockHeld(locked)) {
             throw new ApiException(ErrorCode.COLLECTION_RUNNING);
         }
         LocalDateTime now = LocalDateTime.now(clock);
-        if (locked.runningRunId() != null) {
+        if (locked.getRunningRunId() != null) {
             // 서버가 수집 중에 멈춰 풀리지 않은 잠금
-            collectionRepository.finishRun(locked.runningRunId(), RunStatus.FAILED, null, null, "중단된 수집(잠금 만료)", now);
+            runRepository.finish(locked.getRunningRunId(), RunStatus.FAILED, null, null, "중단된 수집(잠금 만료)", now);
         }
         String runId = newRunId(source, now);
-        collectionRepository.insertRun(runId, source, mode, since, actor, now);
-        collectionRepository.lock(source, runId);
+        runRepository.save(CollectionRun.start(runId, source, mode, since, actor, now));
+        sourceStateRepository.lock(source, runId);
         auditLogger.log(actor, AuditAction.COLLECTION_RUN, "COLLECTION_SOURCE", source.name(),
                 "runId=" + runId + ", mode=" + mode + ", since=" + since);
         return runId;
     }
 
-    private boolean isLockHeld(SourceState state) {
-        if (state.runningRunId() == null) {
+    private boolean isLockHeld(CollectionSourceState state) {
+        if (state.getRunningRunId() == null) {
             return false;
         }
         LocalDateTime staleBefore = LocalDateTime.now(clock).minus(properties.staleLockAfter());
-        return collectionRepository.findRunStartedAt(state.runningRunId())
+        return runRepository.findStartedAt(state.getRunningRunId())
                 .map(startedAt -> startedAt.isAfter(staleBefore))
                 .orElse(false);
     }
@@ -142,7 +147,7 @@ public class CollectionRunService {
     private String newRunId(CollectionSource source, LocalDateTime now) {
         String base = "run_" + source + "_" + now.format(RUN_ID_TIME);
         String runId = base;
-        for (int suffix = 2; collectionRepository.runExists(runId); suffix++) {
+        for (int suffix = 2; runRepository.existsById(runId); suffix++) {
             runId = base + "_" + suffix;
         }
         return runId;
