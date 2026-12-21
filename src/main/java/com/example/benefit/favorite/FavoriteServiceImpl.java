@@ -1,0 +1,182 @@
+package com.example.benefit.favorite;
+
+import com.example.benefit.common.dto.ApplyPeriod;
+import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.response.PageMeta;
+import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.policy.entity.Policy;
+import com.example.benefit.domain.policy.repository.PolicyRepository;
+import com.example.benefit.favorite.dto.FavoriteItem;
+import com.example.benefit.favorite.dto.FavoriteList;
+import com.example.benefit.favorite.dto.FavoriteSaveResponse;
+import com.example.benefit.notification.NotificationSettingService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * {@link FavoriteService} JPA 구현체.
+ * 한 회원의 관심 정책은 많지 않아 정책과 함께 읽은 뒤 메모리에서 정렬·페이지를 나눈다.
+ * TODO(판정 ELG·출처 DAT-02 구현 시): 카드의 category·status·statusLabel·primaryReason·source를 채운다.
+ * TODO(프로필 지역·정책 대상 지역이 생기면): outOfRegion을 계산한다.
+ * TODO(알림 예약 스케줄러 구현 시): save에서 예약을 저장하고 remove에서 취소한다.
+ */
+@Service
+@Transactional
+public class FavoriteServiceImpl implements FavoriteService {
+
+    static final int DEFAULT_SIZE = 20;
+    static final int MAX_SIZE = 50;
+    /** 마감 D-7부터 '마감 임박'. */
+    static final int DEADLINE_SOON_DAYS = 7;
+
+    private final FavoriteRepository favoriteRepository;
+    private final PolicyRepository policyRepository;
+    private final NotificationSettingService settingService;
+
+    public FavoriteServiceImpl(FavoriteRepository favoriteRepository, PolicyRepository policyRepository,
+                               NotificationSettingService settingService) {
+        this.favoriteRepository = favoriteRepository;
+        this.policyRepository = policyRepository;
+        this.settingService = settingService;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ListPage list(Long memberId, FavoriteSort sort, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+
+        List<FavoriteEntity> favorites = favoriteRepository.findByMemberId(memberId);
+        Map<Long, Policy> policies = policyRepository.findByIdIn(
+                        favorites.stream().map(FavoriteEntity::getPolicyId).toList()).stream()
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
+
+        Comparator<FavoriteEntity> bySavedAtDesc =
+                Comparator.comparing(FavoriteEntity::getSavedAt, Comparator.reverseOrder());
+        Comparator<FavoriteEntity> order = (sort == FavoriteSort.SAVED_AT)
+                ? bySavedAtDesc
+                : Comparator.<FavoriteEntity>comparingInt(f -> deadlineGroup(policies.get(f.getPolicyId()), now))
+                        .thenComparing(f -> deadlineKey(policies.get(f.getPolicyId()), now))
+                        .thenComparing(bySavedAtDesc);
+
+        List<FavoriteItem> items = favorites.stream()
+                .sorted(order)
+                .skip((long) safePage * safeSize)
+                .limit(safeSize)
+                .map(f -> toItem(f, policies.get(f.getPolicyId()), now.toLocalDate()))
+                .toList();
+        return new ListPage(new FavoriteList(items), PageMeta.of(safePage, safeSize, favorites.size()));
+    }
+
+    @Override
+    public FavoriteSaveResponse save(Long memberId, Long policyId) {
+        Policy policy = policyRepository.getById(policyId);
+        if (favoriteRepository.findByMemberIdAndPolicyId(memberId, policyId).isEmpty()) {
+            favoriteRepository.save(FavoriteEntity.create(memberId, policyId, policy.getName(), policy.getUpdatedAt()));
+        }
+        FavoriteAlertPlanner.Plan plan = FavoriteAlertPlanner.plan(
+                policy.getApplyStartAt(), policy.getApplyEndAt(), policy.isApplyAlwaysOpen(),
+                settingService.get(memberId), KstTime.now());
+        return new FavoriteSaveResponse(policyId, true, plan.alerts(), plan.skippedReason());
+    }
+
+    @Override
+    public void remove(Long memberId, Long policyId) {
+        favoriteRepository.deleteByMemberIdAndPolicyId(memberId, policyId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<Long> favoritePolicyIds(Long memberId, Collection<Long> policyIds) {
+        if (memberId == null || policyIds == null || policyIds.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(favoriteRepository.findPolicyIds(memberId, policyIds));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long count(Long memberId) {
+        return favoriteRepository.countByMemberId(memberId);
+    }
+
+    /** 0: 마감 전(마감일 있음), 1: 상시·마감일 없음, 2: 마감 지남, 3: 제공 중단(정책 없음). */
+    private static int deadlineGroup(Policy policy, LocalDateTime now) {
+        if (policy == null) {
+            return 3;
+        }
+        LocalDateTime end = policy.getApplyEndAt();
+        if (policy.isApplyAlwaysOpen() || end == null) {
+            return 1;
+        }
+        return end.isBefore(now) ? 2 : 0;
+    }
+
+    /** 같은 묶음 안 순서: 마감 전은 마감 빠른 순, 마감 지남은 최근 마감 순. 나머지는 저장순에 맡긴다. */
+    private static long deadlineKey(Policy policy, LocalDateTime now) {
+        int group = deadlineGroup(policy, now);
+        if (group == 0) {
+            return ChronoUnit.MINUTES.between(now, policy.getApplyEndAt());
+        }
+        if (group == 2) {
+            return ChronoUnit.MINUTES.between(policy.getApplyEndAt(), now);
+        }
+        return 0;
+    }
+
+    private static FavoriteItem toItem(FavoriteEntity favorite, Policy policy, LocalDate today) {
+        OffsetDateTime savedAt = KstTime.of(favorite.getSavedAt());
+        if (policy == null) {
+            PolicyCard card = new PolicyCard(favorite.getPolicyId(), favorite.getPolicyName(), null, null, null,
+                    null, null, null, null, false, null, null, null, true, false, null);
+            return new FavoriteItem(card, savedAt, false, false);
+        }
+        Integer dDay = dDay(policy, today);
+        PolicyCard card = new PolicyCard(
+                policy.getId(),
+                policy.getName(),
+                policy.getPolicyType(),
+                null,
+                policy.getOrganization(),
+                policy.getAmountText(),
+                policy.getSupportPeriodText(),
+                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(policy.getApplyEndAt()),
+                        policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
+                dDay,
+                dDay != null && dDay <= DEADLINE_SOON_DAYS,
+                null,
+                null,
+                null,
+                true,
+                favorite.isChangedSince(policy.getUpdatedAt()),
+                null);
+        return new FavoriteItem(card, savedAt, false, true);
+    }
+
+    /** 마감까지 남은 날(오늘 마감이면 0). 상시·마감일 없음·마감 지남이면 null. */
+    private static Integer dDay(Policy policy, LocalDate today) {
+        if (policy.isApplyAlwaysOpen() || policy.getApplyEndAt() == null) {
+            return null;
+        }
+        long days = ChronoUnit.DAYS.between(today, policy.getApplyEndAt().toLocalDate());
+        return days < 0 ? null : (int) days;
+    }
+
+    private static OffsetDateTime toKst(LocalDateTime kst) {
+        return kst == null ? null : kst.atZone(KstTime.ZONE).toOffsetDateTime();
+    }
+}
