@@ -165,9 +165,34 @@ class ConsentApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/consents")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void 알림_수신_동의와_철회가_알림_설정에_반영된다() throws Exception {
+        notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(false));
+
+        update(4L, """
+                {"consents": [
+                  {"type": "TERMS", "version": "2026-12-01", "agreed": true},
+                  {"type": "PRIVACY_REQUIRED", "version": "2026-12-01", "agreed": true},
+                  {"type": "AGE_14_OR_OLDER", "version": "2026-12-01", "agreed": true},
+                  {"type": "NOTIFICATION", "version": "2026-12-01", "agreed": true}
+                ]}
+                """).andExpect(status().isOk());
+        notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(true));
+
+        update(4L, """
+                {"consents": [{"type": "NOTIFICATION", "version": "2026-12-01", "agreed": false}]}
+                """).andExpect(status().isOk());
+        notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(false));
+    }
+
     private ResultActions update(long memberId, String body) throws Exception {
         return mockMvc.perform(put("/api/v1/me/consents").with(member(memberId))
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private ResultActions notificationSettings(long memberId) throws Exception {
+        return mockMvc.perform(get("/api/v1/me/notification-settings").with(member(memberId)))
+                .andExpect(status().isOk());
     }
 
     private long consentRows(long memberId) {

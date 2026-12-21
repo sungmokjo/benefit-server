@@ -9,8 +9,6 @@ import com.example.benefit.notification.dto.NotificationInbox;
 import com.example.benefit.notification.dto.NotificationItem;
 import com.example.benefit.notification.dto.NotificationReadRequest;
 import com.example.benefit.notification.dto.NotificationReadResponse;
-import com.example.benefit.notification.dto.PushDeviceRequest;
-import com.example.benefit.notification.dto.PushDeviceResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -30,12 +28,9 @@ public class NotificationServiceImpl implements NotificationService {
     private static final Sort ORDER = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
     private final NotificationRepository notificationRepository;
-    private final PushDeviceRepository pushDeviceRepository;
 
-    public NotificationServiceImpl(NotificationRepository notificationRepository,
-                                   PushDeviceRepository pushDeviceRepository) {
+    public NotificationServiceImpl(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
-        this.pushDeviceRepository = pushDeviceRepository;
     }
 
     @Override
@@ -70,19 +65,6 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public PushDeviceResponse registerDevice(Long memberId, PushDeviceRequest request) {
-        String token = request.pushToken().trim();
-        PushDeviceEntity device = pushDeviceRepository.findByPushToken(token)
-                .map(existing -> {
-                    existing.refresh(memberId, request.platform(), request.appVersion());
-                    return existing;
-                })
-                .orElseGet(() -> pushDeviceRepository.save(
-                        PushDeviceEntity.create(memberId, request.platform(), token, request.appVersion())));
-        return new PushDeviceResponse(device.getId());
-    }
-
-    @Override
     public Long addToInbox(Long memberId, NotificationType type, String title, String body, Long policyId,
                            NotificationDelivery delivery) {
         return notificationRepository.save(
@@ -90,7 +72,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private static NotificationItem toItem(NotificationEntity e) {
-        return new NotificationItem(e.getId(), e.getType(), e.getTitle(), e.getBody(), e.getPolicyId(),
+        return new NotificationItem(e.getId(), e.getType(), NotificationCategory.of(e.getType()), e.getTitle(), e.getBody(), e.getPolicyId(),
                 KstTime.of(e.getCreatedAt()), KstTime.of(e.getReadAt()), e.getDelivery());
     }
 }
