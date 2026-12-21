@@ -12,6 +12,9 @@ public interface InquiryRepository extends JpaRepository<InquiryEntity, Long> {
     /** 회원 소유 문의 목록(정렬은 Pageable). */
     Page<InquiryEntity> findByMemberId(Long memberId, Pageable pageable);
 
+    /** 운영자: 상태별 문의 목록(정렬은 Pageable). */
+    Page<InquiryEntity> findByStatus(InquiryStatus status, Pageable pageable);
+
     /** 회원 탈퇴(API-026) 시 문의 삭제. */
     void deleteAllByMemberId(Long memberId);
 }
