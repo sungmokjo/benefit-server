@@ -1,65 +1,48 @@
 package com.example.benefit.domain.aiexplanation.repository;
 
+import com.example.benefit.domain.aiexplanation.entity.AiExampleCache;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@Repository
-@RequiredArgsConstructor
-public class AiExampleCacheRepository {
+public interface AiExampleCacheRepository extends Repository<AiExampleCache, AiExampleCache.Key> {
 
-    private final JdbcClient jdbcClient;
+    AiExampleCache save(AiExampleCache cache);
+
+    Optional<AiExampleCache> findByMemberIdAndPolicyIdAndInputHashAndCachedUntilAfter(Long memberId, Long policyId,
+                                                                                    String inputHash, LocalDateTime now);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE AiExampleCache c SET c.inputHash = :hash, c.contentJson = :content, c.cachedUntil = :cachedUntil
+             WHERE c.memberId = :memberId AND c.policyId = :policyId
+            """)
+    int refresh(@Param("memberId") Long memberId, @Param("policyId") Long policyId, @Param("hash") String inputHash,
+                @Param("content") String contentJson, @Param("cachedUntil") LocalDateTime cachedUntil);
 
     /** 입력이 같고 아직 유효한 캐시. */
-    public Optional<CachedExample> findValid(Long memberId, Long policyId, String inputHash, LocalDateTime now) {
-        return jdbcClient.sql("""
-                        SELECT content_json, cached_until FROM ai_example_cache
-                        WHERE member_id = :memberId AND policy_id = :policyId AND input_hash = :hash AND cached_until > :now
-                        """)
-                .param("memberId", memberId)
-                .param("policyId", policyId)
-                .param("hash", inputHash)
-                .param("now", now)
-                .query(CachedExample.class)
-                .optional();
+    default Optional<AiExampleCache> findValid(Long memberId, Long policyId, String inputHash, LocalDateTime now) {
+        return findByMemberIdAndPolicyIdAndInputHashAndCachedUntilAfter(memberId, policyId, inputHash, now);
     }
 
-    public void save(Long memberId, Long policyId, String inputHash, String contentJson, LocalDateTime cachedUntil) {
-        if (update(memberId, policyId, inputHash, contentJson, cachedUntil) > 0) {
+    /**
+     * 있으면 덮어쓰고 없으면 넣는다. AI 예시 생성은 트랜잭션 밖에서 돌기 때문에, 동시에 처음 넣다 기본 키에 걸려도
+     * 그 저장만 롤백되고 다시 덮어쓴다.
+     */
+    default void upsert(Long memberId, Long policyId, String inputHash, String contentJson, LocalDateTime cachedUntil) {
+        if (refresh(memberId, policyId, inputHash, contentJson, cachedUntil) > 0) {
             return;
         }
         try {
-            jdbcClient.sql("""
-                            INSERT INTO ai_example_cache (member_id, policy_id, input_hash, content_json, cached_until)
-                            VALUES (:memberId, :policyId, :hash, :content, :cachedUntil)
-                            """)
-                    .param("memberId", memberId)
-                    .param("policyId", policyId)
-                    .param("hash", inputHash)
-                    .param("content", contentJson)
-                    .param("cachedUntil", cachedUntil)
-                    .update();
-        } catch (DuplicateKeyException e) {
-            update(memberId, policyId, inputHash, contentJson, cachedUntil);
+            save(AiExampleCache.of(memberId, policyId, inputHash, contentJson, cachedUntil));
+        } catch (DataIntegrityViolationException e) {
+            refresh(memberId, policyId, inputHash, contentJson, cachedUntil);
         }
-    }
-
-    private int update(Long memberId, Long policyId, String inputHash, String contentJson, LocalDateTime cachedUntil) {
-        return jdbcClient.sql("""
-                        UPDATE ai_example_cache SET input_hash = :hash, content_json = :content, cached_until = :cachedUntil
-                        WHERE member_id = :memberId AND policy_id = :policyId
-                        """)
-                .param("memberId", memberId)
-                .param("policyId", policyId)
-                .param("hash", inputHash)
-                .param("content", contentJson)
-                .param("cachedUntil", cachedUntil)
-                .update();
-    }
-
-    public record CachedExample(String contentJson, LocalDateTime cachedUntil) {
     }
 }

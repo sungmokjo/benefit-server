@@ -1,24 +1,15 @@
 package com.example.benefit.domain.income.repository;
 
+import com.example.benefit.domain.income.entity.PolicyIncomeRule;
 import java.util.Collection;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.Repository;
 
-@Repository
-@RequiredArgsConstructor
-public class PolicyIncomeRuleRepository {
+public interface PolicyIncomeRuleRepository extends Repository<PolicyIncomeRule, Long> {
 
-    private final JdbcClient jdbcClient;
+    List<PolicyIncomeRule> findByPolicyIdInOrderByPolicyIdAscSortOrderAscIdAsc(Collection<Long> policyIds);
 
-    public List<PolicyIncomeRule> findByPolicyIds(Collection<Long> policyIds) {
-        if (policyIds.isEmpty()) {
-            return List.of();
-        }
-        return jdbcClient.sql("SELECT * FROM policy_income_rules WHERE policy_id IN (:ids) ORDER BY policy_id, sort_order, id")
-                .param("ids", policyIds)
-                .query(PolicyIncomeRule.class)
-                .list();
+    default List<PolicyIncomeRule> findByPolicyIds(Collection<Long> policyIds) {
+        return policyIds.isEmpty() ? List.of() : findByPolicyIdInOrderByPolicyIdAscSortOrderAscIdAsc(policyIds);
     }
 }

@@ -1,25 +1,18 @@
 package com.example.benefit.domain.aiexplanation.repository;
 
+import com.example.benefit.domain.aiexplanation.entity.GlossaryTerm;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
-@Repository
-@RequiredArgsConstructor
-public class GlossaryTermRepository {
-
-    private final JdbcClient jdbcClient;
+public interface GlossaryTermRepository extends Repository<GlossaryTerm, Long> {
 
     /** 공통 풀이와 이 정책 전용 풀이 중 검수를 마친 것. */
-    public List<GlossaryTerm> findReviewedFor(Long policyId) {
-        return jdbcClient.sql("""
-                        SELECT id, term, definition, source_name, source_url, policy_id FROM glossary_terms
-                        WHERE reviewed = TRUE AND (policy_id IS NULL OR policy_id = :policyId)
-                        ORDER BY id
-                        """)
-                .param("policyId", policyId)
-                .query(GlossaryTerm.class)
-                .list();
-    }
+    @Query("""
+            SELECT g FROM GlossaryTerm g
+             WHERE g.reviewed = TRUE AND (g.policyId IS NULL OR g.policyId = :policyId)
+             ORDER BY g.id
+            """)
+    List<GlossaryTerm> findReviewedFor(@Param("policyId") Long policyId);
 }
