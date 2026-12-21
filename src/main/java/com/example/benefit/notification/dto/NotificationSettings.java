@@ -16,7 +16,8 @@ public record NotificationSettings(
         boolean notificationConsent
 ) {
 
-    public record Channels(boolean push, boolean email) {
+    /** 알림 채널. 이메일 알림은 쓰지 않아 앱 푸시만 있다. */
+    public record Channels(boolean push) {
     }
 
     public record QuietHours(boolean enabled, String start, String end) {
