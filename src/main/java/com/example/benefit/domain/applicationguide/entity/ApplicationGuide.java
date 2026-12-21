@@ -1,24 +1,32 @@
 package com.example.benefit.domain.applicationguide.entity;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.MappedCollection;
-import org.springframework.data.relational.core.mapping.Table;
 
 /**
  * 정책의 신청 방법(APL-01). 채널·링크·기관·원문은 수집본이고, 단계와 신청 후 과정은 운영자 검수본이다.
  */
 @Getter
-@Table("policy_application_guides")
+@Entity
+@Table(name = "policy_application_guides")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ApplicationGuide {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long policyId;
     private Boolean onlineAvailable;
@@ -35,10 +43,14 @@ public class ApplicationGuide {
     private boolean stepsVerified;
     private LocalDateTime stepsUpdatedAt;
 
-    @MappedCollection(idColumn = "guide_id", keyColumn = "step_order")
+    @ElementCollection
+    @CollectionTable(name = "policy_application_steps", joinColumns = @JoinColumn(name = "guide_id"))
+    @OrderColumn(name = "step_order")
     private List<ApplicationStep> steps = new ArrayList<>();
 
-    @MappedCollection(idColumn = "guide_id", keyColumn = "step_order")
+    @ElementCollection
+    @CollectionTable(name = "policy_after_apply_steps", joinColumns = @JoinColumn(name = "guide_id"))
+    @OrderColumn(name = "step_order")
     private List<AfterApplyStep> afterApplySteps = new ArrayList<>();
 
     public static ApplicationGuide forPolicy(Long policyId) {
@@ -49,8 +61,10 @@ public class ApplicationGuide {
 
     public void replaceSteps(List<ApplicationStep> steps, List<AfterApplyStep> afterApplySteps,
                              boolean verified, LocalDateTime now) {
-        this.steps = new ArrayList<>(steps);
-        this.afterApplySteps = new ArrayList<>(afterApplySteps);
+        this.steps.clear();
+        this.steps.addAll(steps);
+        this.afterApplySteps.clear();
+        this.afterApplySteps.addAll(afterApplySteps);
         this.stepsVerified = verified;
         this.stepsUpdatedAt = now;
     }

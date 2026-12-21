@@ -81,32 +81,32 @@ public class ApplicationGuideService {
                     .map(MemberProfile::sigunguCode)
                     .flatMap(code -> regionalAgencyRepository
                             .findByAgencyTypeAndSigunguCode(guide.getRegionalAgencyType(), code))
-                    .map(agency -> new Agency(agency.name(), agency.contact(), agency.address(), true));
+                    .map(agency -> new Agency(agency.getName(), agency.getContact(), agency.getAddress(), true));
             if (regional.isPresent()) {
                 return regional.get();
             }
         }
-        String name = guide != null && guide.getAgencyName() != null ? guide.getAgencyName() : policy.organization();
+        String name = guide != null && guide.getAgencyName() != null ? guide.getAgencyName() : policy.getOrganization();
         String contact = guide == null ? null : guide.getAgencyContact();
         return new Agency(name, contact, null, false);
     }
 
     private List<Schedule> schedules(Policy policy) {
-        List<PolicySchedule> rows = scheduleRepository.findByPolicyIdOrderBySortOrderAscIdAsc(policy.id());
+        List<PolicySchedule> rows = scheduleRepository.findByPolicyIdOrderBySortOrderAscIdAsc(policy.getId());
         if (!rows.isEmpty()) {
             return rows.stream()
-                    .map(row -> new Schedule(row.scheduleType(), row.label(), toOffset(row.startAt()),
-                            toOffset(row.endAt()), null, row.sourceUrl()))
+                    .map(row -> new Schedule(row.getScheduleType(), row.getLabel(), toOffset(row.getStartAt()),
+                            toOffset(row.getEndAt()), null, row.getSourceUrl()))
                     .toList();
         }
-        boolean hasPeriod = policy.applyStartAt() != null || policy.applyEndAt() != null
-                || policy.applyAlwaysOpen() || blankToNull(policy.applyPeriodText()) != null;
+        boolean hasPeriod = policy.getApplyStartAt() != null || policy.getApplyEndAt() != null
+                || policy.isApplyAlwaysOpen() || blankToNull(policy.getApplyPeriodText()) != null;
         if (!hasPeriod) {
             return List.of();
         }
-        String text = policy.applyAlwaysOpen() ? ALWAYS_OPEN_TEXT : blankToNull(policy.applyPeriodText());
-        return List.of(new Schedule("APPLY", "신청", toOffset(policy.applyStartAt()), toOffset(policy.applyEndAt()),
-                text, policy.sourceUrl()));
+        String text = policy.isApplyAlwaysOpen() ? ALWAYS_OPEN_TEXT : blankToNull(policy.getApplyPeriodText());
+        return List.of(new Schedule("APPLY", "신청", toOffset(policy.getApplyStartAt()), toOffset(policy.getApplyEndAt()),
+                text, policy.getSourceUrl()));
     }
 
     private static Steps steps(ApplicationGuide guide, boolean published) {
