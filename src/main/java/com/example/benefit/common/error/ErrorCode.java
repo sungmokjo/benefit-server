@@ -20,6 +20,14 @@ public enum ErrorCode {
     POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
     EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "출처 등 근거 정보를 함께 넣어 주세요"),
 
+    // 소득·기준값
+    NEGATIVE_INCOME(HttpStatus.BAD_REQUEST, "소득은 0원 이상으로 입력해 주세요"),
+    INCOME_NOT_ENTERED(HttpStatus.UNPROCESSABLE_CONTENT, "가구원 수와 소득을 먼저 입력해 주세요"),
+    REFERENCE_VALUE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "소득 기준값을 준비하고 있어요. 잠시 후 다시 시도해 주세요"),
+    SAME_REVIEWER_NOT_ALLOWED(HttpStatus.FORBIDDEN, "직접 등록한 기준값은 다른 운영자가 승인해야 해요"),
+    REFERENCE_PERIOD_OVERLAP(HttpStatus.CONFLICT, "같은 유형의 활성 기준과 적용 기간이 겹쳐요"),
+    REFERENCE_NOT_DRAFT(HttpStatus.CONFLICT, "승인 대기 중인 기준값만 승인할 수 있어요"),
+
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),
