@@ -300,10 +300,10 @@ class EligibilityApiTest extends ApiTestSupport {
         student(1L);
 
         EligibilityJob job = jobService.start(1L, "ONBOARDING_COMPLETED");
-        jobRunner.run(job.jobId());
+        jobRunner.run(job.getJobId());
 
         summary(1L)
-                .andExpect(jsonPath("$.data.job.jobId").value(job.jobId()))
+                .andExpect(jsonPath("$.data.job.jobId").value(job.getJobId()))
                 .andExpect(jsonPath("$.data.job.status").value("DONE"))
                 .andExpect(jsonPath("$.data.job.progress").value(100))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(1))
@@ -316,7 +316,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
 
         assertThat(jdbcClient.sql("SELECT processed_count FROM eligibility_jobs WHERE job_id = :jobId")
-                .param("jobId", job.jobId()).query(Integer.class).single()).isEqualTo(4);
+                .param("jobId", job.getJobId()).query(Integer.class).single()).isEqualTo(4);
         assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isEqualTo(4);
     }
 

@@ -24,7 +24,7 @@ public record EligibilitySummaryResponse(Job job, Map<MatchStatus, Integer> coun
     public record Job(String jobId, JobStatus status, int progress) {
 
         public static Job of(EligibilityJob job) {
-            return new Job(job.jobId(), job.status(), job.progress());
+            return new Job(job.getJobId(), job.getStatus(), job.progress());
         }
     }
 

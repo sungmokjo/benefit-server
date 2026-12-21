@@ -1,5 +1,6 @@
 package com.example.benefit.domain.policy.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -60,6 +61,10 @@ public class Policy {
     private boolean amountExact;
 
     private String supportPeriodText;
+
+    /** 원문이 마지막으로 바뀐 시각(수집이 갱신) */
+    @Column(insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
 
     /** 원문 필드 키 → 내용(값이 있는 것만, 화면 순서). AI 인용·용어 위치의 field 값으로 쓴다. */
     public Map<String, String> sourceTexts() {

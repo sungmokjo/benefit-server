@@ -33,8 +33,8 @@ public class EligibilityJobRunner {
     private final Clock clock;
 
     public void run(String jobId) {
-        Optional<EligibilityJob> job = jobRepository.find(jobId);
-        if (job.isEmpty() || job.get().status() != JobStatus.QUEUED) {
+        Optional<EligibilityJob> job = jobRepository.findById(jobId);
+        if (job.isEmpty() || job.get().getStatus() != JobStatus.QUEUED) {
             return;
         }
         List<Policy> policies = policyRepository.findAll();
@@ -44,10 +44,10 @@ public class EligibilityJobRunner {
         int processed = 0;
         try {
             Map<Long, List<EligibilityRule>> rules = ruleRepository.findAllApproved();
-            MemberContext context = judge.context(job.get().memberId());
+            MemberContext context = judge.context(job.get().getMemberId());
             LocalDateTime judgedAt = LocalDateTime.now(clock);
             for (Policy policy : policies) {
-                judge.judgeAndSave(context, policy, rules.getOrDefault(policy.id(), List.of()), judgedAt);
+                judge.judgeAndSave(context, policy, rules.getOrDefault(policy.getId(), List.of()), judgedAt);
                 processed++;
                 if (processed % PROGRESS_INTERVAL == 0) {
                     jobRepository.updateProgress(jobId, processed);
