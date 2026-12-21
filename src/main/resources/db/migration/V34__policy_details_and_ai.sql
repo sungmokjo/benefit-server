@@ -1,15 +1,4 @@
--- 비교(CMP-01)·AI 설명(AI-01~03)·용어 풀이(AI-02)에 필요한 정책 원문 필드. 수집(DAT-01) 정규화본이 채운다.
-ALTER TABLE policies ADD COLUMN policy_type VARCHAR(20);
-ALTER TABLE policies ADD COLUMN target_text VARCHAR(2000);
-ALTER TABLE policies ADD COLUMN selection_criteria VARCHAR(2000);
-ALTER TABLE policies ADD COLUMN support_content VARCHAR(2000);
-ALTER TABLE policies ADD COLUMN amount_text VARCHAR(300);
--- 구조화한 금액(원). '실비 지원'처럼 금액이 없으면 NULL
-ALTER TABLE policies ADD COLUMN amount_value BIGINT;
-ALTER TABLE policies ADD COLUMN amount_cycle VARCHAR(20);
--- 정액이면 TRUE, '최대 OO원'이면 FALSE(금액 비교 문장을 만들지 않는다)
-ALTER TABLE policies ADD COLUMN amount_exact BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE policies ADD COLUMN support_period_text VARCHAR(300);
+-- AI-01~03 AI 설명·용어 풀이·생활 예시. 정책 원문 필드(policy_type 등)는 V24__policies가 만든다 (API-038~040) (MySQL)
 
 -- AI-02 용어 사전. policy_id가 있으면 그 정책에서만 쓰는 덮어쓰기 풀이. 검수 전(reviewed=FALSE)은 노출하지 않는다.
 CREATE TABLE glossary_terms (

@@ -1,3 +1,4 @@
+-- DAT-01 정책 수집(원천 상태·수집 실행·원본)과 운영 감사 로그 (API-083) (MySQL)
 -- DAT-01 원천별 수집 상태. 같은 원천은 한 번에 하나만 수집한다(running_run_id로 잠금).
 CREATE TABLE collection_sources (
     source          VARCHAR(30)  NOT NULL,
