@@ -43,6 +43,10 @@ public enum ErrorCode {
     EXPORT_EXPIRED(HttpStatus.GONE, "다운로드 기간(24시간)이 지났어요. 내보내기를 다시 요청해 주세요"),
     EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "외부 서비스 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요"),
 
+    // 수집
+    COLLECTION_RUNNING(HttpStatus.CONFLICT, "같은 원천의 수집이 이미 진행 중이에요"),
+    // 원천 API 호출 실패는 인증·계정의 EXTERNAL_API_FAILED(503)를 같이 쓴다
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
 
     private final HttpStatus status;
