@@ -1,0 +1,88 @@
+package com.example.benefit.domain.eligibility.repository;
+
+import com.example.benefit.domain.collection.entity.CollectionSource;
+import com.example.benefit.domain.collection.entity.SourceStatus;
+import com.example.benefit.domain.comparison.entity.RelationStatus;
+import com.example.benefit.domain.comparison.entity.RelationType;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 판정에 필요한 다른 기능의 데이터(정책 관계·수집 상태·정책 수정일) 조회.
+ * 여러 기능의 엔티티를 가로질러 읽기만 하므로 Spring Data 리포지토리 대신 JPQL로 조회한다.
+ */
+@Repository
+@RequiredArgsConstructor
+public class EligibilityQueryRepository {
+
+    private static final List<RelationType> RESTRICTED_TYPES =
+            List.of(RelationType.NOT_ALLOWED, RelationType.AMOUNT_REDUCED, RelationType.CONDITIONAL, RelationType.NEEDS_CHECK);
+    private static final List<RelationStatus> VISIBLE_STATUSES = List.of(RelationStatus.ACTIVE, RelationStatus.RECHECK_REQUIRED);
+    private static final List<SourceStatus> NOT_FRESH_STATUSES = List.of(SourceStatus.STALE, SourceStatus.STOPPED);
+
+    private final EntityManager entityManager;
+
+    /**
+     * 주어진 정책들과 중복 수혜 제한 관계(불가·차감·조건부·확인 필요)로 묶인 상대 정책 ID.
+     * 사용자에게 보여도 되는(ACTIVE·RECHECK_REQUIRED) 관계만 본다(DUP-01).
+     */
+    public Set<Long> findRestrictedPartners(Collection<Long> policyIds) {
+        if (policyIds.isEmpty()) {
+            return Set.of();
+        }
+        Set<Long> partners = new HashSet<>();
+        entityManager.createQuery("""
+                        SELECT r.policyAId, r.policyBId FROM PolicyRelation r
+                         WHERE (r.policyAId IN :ids OR r.policyBId IN :ids)
+                           AND r.relationType IN :restricted AND r.relationStatus IN :visible
+                        """, Object[].class)
+                .setParameter("ids", policyIds)
+                .setParameter("restricted", RESTRICTED_TYPES)
+                .setParameter("visible", VISIBLE_STATUSES)
+                .getResultList()
+                .forEach(pair -> {
+                    Long a = (Long) pair[0];
+                    Long b = (Long) pair[1];
+                    if (policyIds.contains(a)) {
+                        partners.add(b);
+                    }
+                    if (policyIds.contains(b)) {
+                        partners.add(a);
+                    }
+                });
+        return partners;
+    }
+
+    /** 수집 실패(STALE)·중단(STOPPED)으로 정보가 최신이 아닐 수 있는 원천. */
+    public List<StaleSourceRow> findStaleSources() {
+        return entityManager.createQuery("""
+                        SELECT s.source, s.lastSuccessAt FROM CollectionSourceState s
+                         WHERE s.sourceStatus IN :statuses
+                         ORDER BY s.source
+                        """, Object[].class)
+                .setParameter("statuses", NOT_FRESH_STATUSES)
+                .getResultList()
+                .stream()
+                .map(row -> new StaleSourceRow(((CollectionSource) row[0]).name(), (LocalDateTime) row[1]))
+                .toList();
+    }
+
+    public Optional<LocalDate> findPolicyUpdatedAt(Long policyId) {
+        return entityManager.createQuery("SELECT p.updatedAt FROM Policy p WHERE p.id = :policyId", LocalDateTime.class)
+                .setParameter("policyId", policyId)
+                .getResultStream()
+                .findFirst()
+                .map(LocalDateTime::toLocalDate);
+    }
+
+    public record StaleSourceRow(String source, LocalDateTime lastSuccessAt) {
+    }
+}

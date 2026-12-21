@@ -1,0 +1,79 @@
+package com.example.benefit.domain.eligibility.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.domain.eligibility.entity.ConditionType;
+import com.example.benefit.domain.eligibility.entity.EligibilityRule;
+import com.example.benefit.domain.eligibility.entity.GroupLogic;
+import com.example.benefit.domain.eligibility.entity.RuleOperator;
+import com.example.benefit.domain.eligibility.entity.RuleResult;
+import com.example.benefit.domain.eligibility.service.ConditionEvaluator.Evaluation;
+import com.example.benefit.domain.eligibility.service.EligibilityEngine.Evaluated;
+import com.example.benefit.domain.eligibility.service.EligibilityEngine.GroupOutcome;
+import com.example.benefit.domain.eligibility.service.EligibilityEngine.PeriodState;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class EligibilityEngineTest {
+
+    private static final GroupOutcome CORE_PASS = new GroupOutcome(ConditionType.CORE, RuleResult.PASS);
+    private static final GroupOutcome CORE_UNKNOWN = new GroupOutcome(ConditionType.CORE, RuleResult.UNKNOWN);
+    private static final GroupOutcome EXTRA_FAIL = new GroupOutcome(ConditionType.EXTRA, RuleResult.FAIL);
+    private static final GroupOutcome EXTRA_UNKNOWN = new GroupOutcome(ConditionType.EXTRA, RuleResult.UNKNOWN);
+
+    @Test
+    void 상태는_ELG_02_순서대로_처음_해당하는_것이다() {
+        assertThat(EligibilityEngine.classify(List.of(new GroupOutcome(ConditionType.CORE, RuleResult.FAIL)), PeriodState.UPCOMING, true))
+                .isEqualTo(MatchStatus.NOT_ELIGIBLE);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.UPCOMING, false))
+                .isEqualTo(MatchStatus.UPCOMING);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.CLOSED, false))
+                .isEqualTo(MatchStatus.CLOSED);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.CLOSED, false))
+                .isEqualTo(MatchStatus.PARTIAL);
+        assertThat(EligibilityEngine.classify(List.of(CORE_UNKNOWN, EXTRA_FAIL), PeriodState.OPEN, false))
+                .isEqualTo(MatchStatus.PARTIAL);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, true))
+                .isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.UNSTRUCTURED, false))
+                .isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.ALWAYS, true))
+                .isEqualTo(MatchStatus.DUPLICATE_CHECK);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.OPEN, false))
+                .isEqualTo(MatchStatus.LIKELY);
+    }
+
+    @Test
+    void AND는_FAIL_우선_OR는_PASS_우선으로_합성한다() {
+        assertThat(EligibilityEngine.compose(List.of(of(GroupLogic.AND, RuleResult.UNKNOWN), of(GroupLogic.AND, RuleResult.FAIL))).result())
+                .isEqualTo(RuleResult.FAIL);
+        assertThat(EligibilityEngine.compose(List.of(of(GroupLogic.AND, RuleResult.PASS), of(GroupLogic.AND, RuleResult.UNKNOWN))).result())
+                .isEqualTo(RuleResult.UNKNOWN);
+        assertThat(EligibilityEngine.compose(List.of(of(GroupLogic.OR, RuleResult.FAIL), of(GroupLogic.OR, RuleResult.PASS))).result())
+                .isEqualTo(RuleResult.PASS);
+        assertThat(EligibilityEngine.compose(List.of(of(GroupLogic.OR, RuleResult.FAIL), of(GroupLogic.OR, RuleResult.UNKNOWN))).result())
+                .isEqualTo(RuleResult.UNKNOWN);
+        assertThat(EligibilityEngine.compose(List.of(of(GroupLogic.OR, RuleResult.FAIL), of(GroupLogic.OR, RuleResult.FAIL))).result())
+                .isEqualTo(RuleResult.FAIL);
+    }
+
+    @Test
+    void 근거_문장에_확정_표현을_쓰지_않는다() {
+        String pass = EligibilityEngine.sentence("나이", "만 19~34세", new Evaluation(RuleResult.PASS, null, "만 22세", null, null));
+        String unknown = EligibilityEngine.sentence("소득", "기준중위소득 60% 이하",
+                new Evaluation(RuleResult.UNKNOWN, UnknownReason.U5_REFERENCE_MISSING, null, null, null));
+
+        assertThat(pass).isEqualTo("[충족] 나이: 만 22세 — 기준 '만 19~34세'");
+        assertThat(unknown).startsWith("[확인 필요] 소득: ");
+        assertThat(List.of(pass, unknown)).noneMatch(text -> text.contains("받을 수 있어요") || text.contains("대상입니다"));
+    }
+
+    private static Evaluated of(GroupLogic logic, RuleResult result) {
+        EligibilityRule rule = new EligibilityRule(1L, 1L, 1, logic, 0, "조건", ConditionType.EXTRA, "field",
+                RuleOperator.EQ, "A", null, "기준", null, null, 1, false);
+        return new Evaluated(rule, new Evaluation(result, result == RuleResult.UNKNOWN ? UnknownReason.U1_NO_USER_VALUE : null,
+                null, null, null));
+    }
+}
