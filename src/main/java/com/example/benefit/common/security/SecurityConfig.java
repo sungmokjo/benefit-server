@@ -2,7 +2,7 @@ package com.example.benefit.common.security;
 
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.ErrorResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
