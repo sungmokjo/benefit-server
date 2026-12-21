@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** 수집한 원천 응답 원문. 같은 정책이라도 내용(해시)이 바뀔 때만 새로 쌓는다. */
 @Getter
@@ -30,6 +32,7 @@ public class PolicyRaw {
 
     private String runId;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     private String contentHash;
 
     private String payload;

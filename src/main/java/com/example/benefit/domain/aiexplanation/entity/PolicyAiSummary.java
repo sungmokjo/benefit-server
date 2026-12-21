@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * 정책별 AI 설명 캐시 한 행. sourceHash는 원문 + 프롬프트 버전의 해시.
@@ -23,6 +25,7 @@ public class PolicyAiSummary {
     @Id
     private Long policyId;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     private String sourceHash;
 
     @Enumerated(EnumType.STRING)

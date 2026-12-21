@@ -11,6 +11,8 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** 회원·정책별 AI 예시 캐시. 입력(inputHash)이 같고 cachedUntil 전이면 다시 만들지 않는다. */
 @Getter
@@ -26,6 +28,7 @@ public class AiExampleCache {
     @Id
     private Long policyId;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     private String inputHash;
 
     private String contentJson;
