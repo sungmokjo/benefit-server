@@ -9,8 +9,6 @@ import com.example.benefit.notification.dto.NotificationInbox;
 import com.example.benefit.notification.dto.NotificationItem;
 import com.example.benefit.notification.dto.NotificationReadRequest;
 import com.example.benefit.notification.dto.NotificationReadResponse;
-import com.example.benefit.notification.dto.PushDeviceRequest;
-import com.example.benefit.notification.dto.PushDeviceResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -30,12 +28,9 @@ public class NotificationServiceImpl implements NotificationService {
     private static final Sort ORDER = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
     private final NotificationRepository notificationRepository;
-    private final PushDeviceRepository pushDeviceRepository;
 
-    public NotificationServiceImpl(NotificationRepository notificationRepository,
-                                   PushDeviceRepository pushDeviceRepository) {
+    public NotificationServiceImpl(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
-        this.pushDeviceRepository = pushDeviceRepository;
     }
 
     @Override
@@ -67,19 +62,6 @@ public class NotificationServiceImpl implements NotificationService {
             updated = notificationRepository.markRead(memberId, ids, KstTime.now());
         }
         return new NotificationReadResponse(updated, notificationRepository.countByMemberIdAndReadAtIsNull(memberId));
-    }
-
-    @Override
-    public PushDeviceResponse registerDevice(Long memberId, PushDeviceRequest request) {
-        String token = request.pushToken().trim();
-        PushDeviceEntity device = pushDeviceRepository.findByPushToken(token)
-                .map(existing -> {
-                    existing.refresh(memberId, request.platform(), request.appVersion());
-                    return existing;
-                })
-                .orElseGet(() -> pushDeviceRepository.save(
-                        PushDeviceEntity.create(memberId, request.platform(), token, request.appVersion())));
-        return new PushDeviceResponse(device.getId());
     }
 
     @Override
