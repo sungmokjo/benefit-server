@@ -1,4 +1,4 @@
-package com.example.benefit.domain.aiexplanation.repository;
+package com.example.benefit.domain.aiexplanation.entity;
 
 public enum SummaryStatus {
     GENERATING,

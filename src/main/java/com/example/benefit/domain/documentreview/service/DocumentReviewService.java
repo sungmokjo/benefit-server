@@ -6,6 +6,8 @@ import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
+import com.example.benefit.domain.document.entity.DocumentMaster;
+import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.documentreview.dto.DocumentReviewResponse.DocumentType;
 import com.example.benefit.domain.documentreview.dto.DocumentReviewResponse.Finding;
 import com.example.benefit.domain.documentreview.dto.DocumentReviewResponse;
@@ -20,7 +22,6 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,7 +42,7 @@ public class DocumentReviewService {
     private final PolicyRepository policyRepository;
     private final ConsentService consentService;
     private final ApplicationEventPublisher eventPublisher;
-    private final JdbcClient jdbcClient;
+    private final DocumentMasterRepository documentMasterRepository;
     private final Clock clock;
 
     /** API-045 업로드. 검토는 커밋 뒤 비동기로 진행한다. */
@@ -100,18 +101,11 @@ public class DocumentReviewService {
     }
 
     private Optional<Boolean> healthRelated(Long documentId) {
-        return jdbcClient.sql("SELECT health_related FROM document_masters WHERE id = :id")
-                .param("id", documentId)
-                .query(Boolean.class)
-                .optional();
+        return documentMasterRepository.findById(documentId).map(DocumentMaster::isHealthRelated);
     }
 
     private String documentName(Long documentId) {
-        return jdbcClient.sql("SELECT name FROM document_masters WHERE id = :id")
-                .param("id", documentId)
-                .query(String.class)
-                .optional()
-                .orElse(null);
+        return documentMasterRepository.findById(documentId).map(DocumentMaster::getName).orElse(null);
     }
 
     private static byte[] bytesOf(MultipartFile file) {

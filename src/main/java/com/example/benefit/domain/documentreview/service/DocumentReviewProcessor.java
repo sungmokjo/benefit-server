@@ -2,6 +2,8 @@ package com.example.benefit.domain.documentreview.service;
 
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
+import com.example.benefit.domain.document.entity.DocumentMaster;
+import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewFinding;
 import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
@@ -15,10 +17,11 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 업로드한 서류 검토. 외부 호출(OCR·AI) 동안 DB 트랜잭션을 잡지 않도록 트랜잭션 없이 돌고, 저장만 짧게 한다.
@@ -40,7 +43,8 @@ public class DocumentReviewProcessor {
     private final DocumentReviewChecker checker;
     private final ConsentService consentService;
     private final MemberProfileReader memberProfileReader;
-    private final JdbcClient jdbcClient;
+    private final DocumentMasterRepository documentMasterRepository;
+    private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
     public void process(Long reviewId, byte[] content, DocumentFileType fileType) {
@@ -55,11 +59,11 @@ public class DocumentReviewProcessor {
             ocr = textReader.read(content, fileType);
         } catch (OcrUnavailableException e) {
             log.warn("Document review {} could not be read: {}", reviewId, e.getMessage());
-            saveIfPresent(review, () -> review.requireRetake(now()));
+            saveIfPresent(reviewId, current -> current.requireRetake(now()));
             return;
         }
         if (ocr.text() == null || ocr.text().isBlank() || ocr.confidence() < MIN_OCR_CONFIDENCE) {
-            saveIfPresent(review, () -> review.requireRetake(now()));
+            saveIfPresent(reviewId, current -> current.requireRetake(now()));
             return;
         }
 
@@ -69,7 +73,7 @@ public class DocumentReviewProcessor {
                 ? Optional.of(new Classification(review.getDocumentIdHint(), HINT_CONFIDENCE))
                 : classifier.classify(masked.text(), candidates);
         if (classification.isEmpty()) {
-            saveIfPresent(review, () -> review.requireTypeSelection(now()));
+            saveIfPresent(reviewId, current -> current.requireTypeSelection(now()));
             return;
         }
         Long documentId = classification.get().documentId();
@@ -90,30 +94,25 @@ public class DocumentReviewProcessor {
         LocalDateTime now = now();
         List<DocumentReviewFinding> findings = checker.check(new DocumentReviewChecker.Subject(reviewId, review.getMemberId(),
                 review.getPolicyId(), documentId, documentName, masked.text(), masked.identifierCount(), householdSize, now));
-        saveIfPresent(review, () -> review.complete(documentId, classification.get().confidence(), storedText, findings, now));
+        saveIfPresent(reviewId, current -> current.complete(documentId, classification.get().confidence(), storedText, findings, now));
     }
 
-    /** 처리하는 동안 회원이 삭제했으면 다시 만들지 않는다. */
-    private void saveIfPresent(DocumentReview review, Runnable change) {
-        if (!reviewRepository.existsById(review.getId())) {
-            return;
-        }
-        change.run();
-        reviewRepository.save(review);
+    /**
+     * 결과를 남긴다. 처리는 트랜잭션 밖에서 오래 걸리므로, 저장할 때 짧은 트랜잭션에서 검토를 다시 읽어 고친다.
+     * 처리하는 동안 회원이 삭제했으면 다시 만들지 않는다.
+     */
+    private void saveIfPresent(Long reviewId, Consumer<DocumentReview> change) {
+        transactionTemplate.executeWithoutResult(status -> reviewRepository.findById(reviewId).ifPresent(change));
     }
 
     private List<Candidate> candidates() {
-        return jdbcClient.sql("SELECT id AS document_id, name FROM document_masters ORDER BY id")
-                .query(Candidate.class)
-                .list();
+        return documentMasterRepository.findAllByOrderByIdAsc().stream()
+                .map(master -> new Candidate(master.getId(), master.getName()))
+                .toList();
     }
 
     private boolean isHealthRelated(Long documentId) {
-        return jdbcClient.sql("SELECT health_related FROM document_masters WHERE id = :id")
-                .param("id", documentId)
-                .query(Boolean.class)
-                .optional()
-                .orElse(false);
+        return documentMasterRepository.findById(documentId).map(DocumentMaster::isHealthRelated).orElse(false);
     }
 
     private LocalDateTime now() {

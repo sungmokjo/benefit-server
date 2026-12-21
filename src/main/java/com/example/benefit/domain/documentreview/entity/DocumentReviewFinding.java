@@ -1,7 +1,14 @@
 package com.example.benefit.domain.documentreview.entity;
 
-import org.springframework.data.relational.core.mapping.Table;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
-@Table("document_review_findings")
-public record DocumentReviewFinding(ReviewCheck checkType, DocumentReviewResult reviewResult, String message) {
+/** 검토 결과 한 줄. 순서는 검토 결과의 목록 순서(finding_order)다. */
+@Embeddable
+public record DocumentReviewFinding(
+        @Enumerated(EnumType.STRING) ReviewCheck checkType,
+        @Enumerated(EnumType.STRING) DocumentReviewResult reviewResult,
+        String message
+) {
 }

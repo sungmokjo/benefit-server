@@ -1,26 +1,35 @@
 package com.example.benefit.domain.document.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Table;
 
 /**
  * 정책별 서류(운영자 정규화본). 원문 문구를 서류 마스터에 연결하고 필수·선택·조건부를 정한다.
  */
 @Getter
-@Table("policy_documents")
+@Entity
+@Table(name = "policy_documents")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PolicyDocument {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long policyId;
     private Long documentId;
+    @Enumerated(EnumType.STRING)
     private DocumentRequirement requirement;
     private String conditionText;
     private String conditionField;
+    @Enumerated(EnumType.STRING)
     private ConditionOperator conditionOperator;
     /** 조건 값(JSON) */
     private String conditionValue;
