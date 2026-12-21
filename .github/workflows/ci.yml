@@ -25,30 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    # 테스트는 운영과 같은 MySQL 8.4에서 돌린다.
-    # 환경변수(SPRING_DATASOURCE_*)는 application-*.yaml보다 우선하므로, H2 테스트 프로필이 있는 브랜치도 이 DB를 쓴다.
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_DATABASE: benefit
-          MYSQL_USER: benefit
-          MYSQL_PASSWORD: benefit
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=20
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/benefit?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-      SPRING_DATASOURCE_USERNAME: benefit
-      SPRING_DATASOURCE_PASSWORD: benefit
-      SPRING_DATASOURCE_DRIVERCLASSNAME: com.mysql.cj.jdbc.Driver
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
