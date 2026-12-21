@@ -5,6 +5,7 @@ import com.example.benefit.favorite.dto.FavoriteList;
 import com.example.benefit.favorite.dto.FavoriteSaveResponse;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -24,6 +25,9 @@ public interface FavoriteService {
 
     /** 주어진 정책 중 회원이 저장한 정책 ID. */
     Set<Long> favoritePolicyIds(Long memberId, Collection<Long> policyIds);
+
+    /** 회원이 저장한 관심 정책 ID 전체(캘린더 API-051용). */
+    List<Long> policyIds(Long memberId);
 
     /** 회원이 저장한 관심 정책 수(대시보드용). */
     long count(Long memberId);
