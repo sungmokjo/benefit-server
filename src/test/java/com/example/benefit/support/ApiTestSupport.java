@@ -6,6 +6,8 @@ import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,6 +18,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -26,6 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,8 +44,20 @@ public abstract class ApiTestSupport {
     @Autowired
     protected MockMvc mockMvc;
 
+    @PersistenceContext
+    protected EntityManager entityManager;
+
     @Autowired
-    protected JdbcClient jdbcClient;
+    private JdbcClient rawJdbcClient;
+
+    /**
+     * 테스트 데이터를 SQL로 넣고 확인한다. 실행할 때마다 JPA가 아직 DB에 쓰지 않은 변경을 먼저 반영하고(flush)
+     * 영속성 컨텍스트를 비워(clear), SQL로 확인하는 값과 SQL로 바꾼 뒤 서비스가 읽는 값이 실제 DB와 같게 한다.
+     */
+    protected final JdbcClient jdbcClient = sql -> {
+        flushAndClear();
+        return rawJdbcClient.sql(sql);
+    };
 
     @MockitoBean
     protected MemberProfileReader memberProfileReader;
@@ -110,8 +126,30 @@ public abstract class ApiTestSupport {
         return policyId;
     }
 
+    /** JPA 변경을 DB에 반영하고 영속성 컨텍스트를 비운다. 테스트 트랜잭션은 끝에 롤백되므로 커밋은 하지 않는다. */
+    protected void flushAndClear() {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            entityManager.flush();
+            entityManager.clear();
+        }
+    }
+
     @TestConfiguration
     static class FixedClockConfig {
+
+        /**
+         * 테스트는 요청들이 한 트랜잭션(한 영속성 컨텍스트)을 같이 쓴다. 운영처럼 요청마다 새로 읽도록
+         * 요청이 끝날 때마다 변경을 반영하고 영속성 컨텍스트를 비운다.
+         */
+        @Bean
+        MockMvcBuilderCustomizer clearPersistenceContextAfterEachRequest(EntityManager entityManager) {
+            return builder -> builder.alwaysDo(result -> {
+                if (TransactionSynchronizationManager.isActualTransactionActive()) {
+                    entityManager.flush();
+                    entityManager.clear();
+                }
+            });
+        }
 
         @Bean
         @Primary

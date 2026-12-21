@@ -11,7 +11,7 @@ record PolicySource(String name, Map<String, String> fields) {
     static final int MIN_SOURCE_LENGTH = 50;
 
     static PolicySource of(Policy policy) {
-        return new PolicySource(policy.name(), policy.sourceTexts());
+        return new PolicySource(policy.getName(), policy.sourceTexts());
     }
 
     boolean tooShort() {

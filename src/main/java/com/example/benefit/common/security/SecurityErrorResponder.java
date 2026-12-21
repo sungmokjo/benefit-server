@@ -3,6 +3,7 @@ package com.example.benefit.common.security;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.ErrorResponse;
 import com.example.benefit.common.error.TraceIds;
+import com.example.benefit.domain.auth.jwt.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -23,10 +24,12 @@ public class SecurityErrorResponder implements AuthenticationEntryPoint, AccessD
 
     private final JsonMapper jsonMapper;
 
+    /** 토큰이 만료됐으면 TOKEN_EXPIRED(클라이언트가 API-007로 재발급), 그 밖에는 UNAUTHORIZED. */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
-        write(response, ErrorCode.UNAUTHORIZED);
+        Object error = request.getAttribute(JwtAuthenticationFilter.AUTH_ERROR_ATTRIBUTE);
+        write(response, error instanceof ErrorCode code ? code : ErrorCode.UNAUTHORIZED);
     }
 
     @Override

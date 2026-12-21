@@ -1,8 +1,16 @@
 package com.example.benefit.domain.aiexplanation.service;
 
+import com.example.benefit.common.ai.AiEffort;
+import com.example.benefit.common.ai.AiFallbackReason;
+import com.example.benefit.common.ai.AiOutputGuard;
+import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.AiUnavailableException;
+import com.example.benefit.common.ai.StructuredAiClient;
+import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.aiexplanation.dto.AiExampleResponse;
 import com.example.benefit.domain.aiexplanation.dto.ExampleContent;
 import com.example.benefit.domain.aiexplanation.dto.FollowUpQuestion;
+import com.example.benefit.domain.aiexplanation.entity.AiExampleCache;
 import com.example.benefit.domain.aiexplanation.repository.AiExampleCacheRepository;
 import com.example.benefit.domain.income.dto.JaIncomeBracket;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
@@ -12,13 +20,6 @@ import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
-import com.example.benefit.common.ai.AiEffort;
-import com.example.benefit.common.ai.AiFallbackReason;
-import com.example.benefit.common.ai.AiOutputGuard;
-import com.example.benefit.common.ai.AiPrompt;
-import com.example.benefit.common.ai.AiUnavailableException;
-import com.example.benefit.common.ai.StructuredAiClient;
-import com.example.benefit.common.time.KoreanTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -93,10 +94,10 @@ public class AiExampleService {
 
         LocalDateTime now = LocalDateTime.now(clock);
         String inputHash = SourceHash.of(PROMPT_VERSION + "\u0000" + source.fingerprint() + "\u0000" + String.join("|", basedOn));
-        Optional<AiExampleCacheRepository.CachedExample> cached = cacheRepository.findValid(memberId, policyId, inputHash, now);
+        Optional<AiExampleCache> cached = cacheRepository.findValid(memberId, policyId, inputHash, now);
         if (cached.isPresent()) {
-            return AiExampleResponse.of(jsonMapper.readValue(cached.get().contentJson(), ExampleContent.class), basedOn,
-                    KoreanTime.toOffset(cached.get().cachedUntil()));
+            return AiExampleResponse.of(jsonMapper.readValue(cached.get().getContentJson(), ExampleContent.class), basedOn,
+                    KoreanTime.toOffset(cached.get().getCachedUntil()));
         }
         if (!aiClient.available()) {
             return AiExampleResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE, basedOn, List.of());
@@ -111,7 +112,7 @@ public class AiExampleService {
                 List<String> violations = validate(content, source, basedOn, referenceNumbers);
                 if (violations.isEmpty()) {
                     LocalDateTime cachedUntil = now.plus(CACHE_TTL);
-                    cacheRepository.save(memberId, policyId, inputHash, jsonMapper.writeValueAsString(content), cachedUntil);
+                    cacheRepository.upsert(memberId, policyId, inputHash, jsonMapper.writeValueAsString(content), cachedUntil);
                     return AiExampleResponse.of(content, basedOn, KoreanTime.toOffset(cachedUntil));
                 }
                 log.info("AI examples for policy {} failed validation (attempt {}): {}", policyId, attempt, violations);
