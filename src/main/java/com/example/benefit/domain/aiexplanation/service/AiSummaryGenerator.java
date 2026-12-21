@@ -3,7 +3,7 @@ package com.example.benefit.domain.aiexplanation.service;
 import com.example.benefit.domain.aiexplanation.dto.CitedSpan;
 import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
 import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryRepository;
-import com.example.benefit.domain.aiexplanation.repository.SummaryStatus;
+import com.example.benefit.domain.aiexplanation.entity.SummaryStatus;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;

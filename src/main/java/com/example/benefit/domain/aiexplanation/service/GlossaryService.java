@@ -1,7 +1,7 @@
 package com.example.benefit.domain.aiexplanation.service;
 
 import com.example.benefit.domain.aiexplanation.dto.GlossaryResponse;
-import com.example.benefit.domain.aiexplanation.repository.GlossaryTerm;
+import com.example.benefit.domain.aiexplanation.entity.GlossaryTerm;
 import com.example.benefit.domain.aiexplanation.repository.GlossaryTermRepository;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import java.util.ArrayList;
@@ -38,13 +38,13 @@ public class GlossaryService {
     private static List<GlossaryTerm> effectiveTerms(List<GlossaryTerm> reviewed) {
         Map<String, GlossaryTerm> byTerm = new LinkedHashMap<>();
         for (GlossaryTerm term : reviewed) {
-            if (term.term() == null || term.term().isBlank()) {
+            if (term.getTerm() == null || term.getTerm().isBlank()) {
                 continue;
             }
-            byTerm.merge(term.term(), term, (existing, candidate) -> candidate.policyId() != null ? candidate : existing);
+            byTerm.merge(term.getTerm(), term, (existing, candidate) -> candidate.getPolicyId() != null ? candidate : existing);
         }
         return byTerm.values().stream()
-                .sorted(Comparator.comparingInt((GlossaryTerm term) -> term.term().length()).reversed())
+                .sorted(Comparator.comparingInt((GlossaryTerm term) -> term.getTerm().length()).reversed())
                 .toList();
     }
 
@@ -54,14 +54,14 @@ public class GlossaryService {
         for (GlossaryTerm term : terms) {
             int from = 0;
             int start;
-            while ((start = text.indexOf(term.term(), from)) >= 0) {
-                int end = start + term.term().length();
+            while ((start = text.indexOf(term.getTerm(), from)) >= 0) {
+                int end = start + term.getTerm().length();
                 if (isFree(taken, start, end)) {
                     for (int i = start; i < end; i++) {
                         taken[i] = true;
                     }
-                    found.add(new GlossaryResponse.Term(term.term(), field, start, end, term.definition(),
-                            term.sourceName(), term.sourceUrl(), term.policyId() != null));
+                    found.add(new GlossaryResponse.Term(term.getTerm(), field, start, end, term.getDefinition(),
+                            term.getSourceName(), term.getSourceUrl(), term.getPolicyId() != null));
                 }
                 from = end;
             }
