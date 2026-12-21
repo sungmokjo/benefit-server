@@ -1,5 +1,6 @@
 package com.example.benefit.domain.policy.entity;
 
+import com.example.benefit.common.enums.PolicyType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

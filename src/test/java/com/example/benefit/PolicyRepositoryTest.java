@@ -1,10 +1,10 @@
 package com.example.benefit;
 
+import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.domain.policy.entity.AmountCycle;
 import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.domain.policy.entity.PolicyType;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
