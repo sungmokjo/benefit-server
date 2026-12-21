@@ -133,6 +133,11 @@ class ConsentApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 로그인하지_않으면_401이다() throws Exception {
+        mockMvc.perform(get("/api/v1/me/consents")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void 알림_수신_동의와_철회가_알림_설정에_반영된다() throws Exception {
         notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(false));
 
@@ -149,11 +154,6 @@ class ConsentApiTest extends ApiTestSupport {
                 {"consents": [{"type": "NOTIFICATION", "version": "2026-12-01", "agreed": false}]}
                 """).andExpect(status().isOk());
         notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(false));
-    }
-
-    @Test
-    void 로그인하지_않으면_401이다() throws Exception {
-        mockMvc.perform(get("/api/v1/me/consents")).andExpect(status().isUnauthorized());
     }
 
     private ResultActions update(long memberId, String body) throws Exception {
