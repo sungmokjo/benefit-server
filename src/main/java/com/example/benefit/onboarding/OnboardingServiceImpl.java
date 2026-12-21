@@ -1,8 +1,8 @@
 package com.example.benefit.onboarding;
 
-import com.example.benefit.common.enums.OnboardingStatus;
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.onboarding.dto.OnboardingCompleteResponse;
 import com.example.benefit.onboarding.dto.OnboardingProgressResponse;
 import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse;
@@ -17,19 +17,25 @@ import org.springframework.stereotype.Service;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * {@link OnboardingService} 스텁 구현. 명세 포맷에 맞춘 예시 데이터를 반환한다.
- * 영속화·판정 엔진 연동 전까지의 계약 확인용.
+ * 상황 입력(온보딩) 서비스 (ONB-03). 응답은 {@link OnboardingStore}에 암호화 저장한다.
+ * 세그먼트 분류(SEG-01)·판정 엔진(ELG-01)은 미구현이라 세그먼트는 DEFAULT, 판정 job id는 자리표시자다.
  */
 @Service
-public class OnboardingServiceStub implements OnboardingService {
+public class OnboardingServiceImpl implements OnboardingService {
+
+    private final OnboardingStore store;
+
+    public OnboardingServiceImpl(OnboardingStore store) {
+        this.store = store;
+    }
 
     @Override
     public OnboardingQuestionsResponse getQuestions() {
-        OnboardingStep[] all = OnboardingStep.values();
-        List<StepQuestions> steps = Arrays.stream(all)
+        List<StepQuestions> steps = Arrays.stream(OnboardingStep.values())
                 .map(step -> new StepQuestions(step, step.label(), step.ordinal() + 1, questionsFor(step)))
                 .toList();
         return new OnboardingQuestionsResponse(steps);
@@ -52,25 +58,41 @@ public class OnboardingServiceStub implements OnboardingService {
 
     @Override
     public OnboardingProgressResponse getProgress(Long memberId) {
+        Header header = store.header(memberId);
+        Set<OnboardingStep> answered = store.answeredSteps(memberId);
+
         List<OnboardingProgressResponse.StepProgress> steps = Arrays.stream(OnboardingStep.values())
                 .map(step -> new OnboardingProgressResponse.StepProgress(
-                        step, step.label(), step.ordinal() + 1, false))
+                        step, step.label(), step.ordinal() + 1, answered.contains(step)))
                 .toList();
+
         return new OnboardingProgressResponse(
-                OnboardingStatus.NOT_STARTED, OnboardingStep.BASIC, steps, null);
+                header.status(), firstUnansweredStep(answered), steps, header.updatedAt());
+    }
+
+    /** enum 순서상 첫 미응답 단계. 모두 응답됐으면 마지막 단계. */
+    private OnboardingStep firstUnansweredStep(Set<OnboardingStep> answered) {
+        OnboardingStep[] all = OnboardingStep.values();
+        for (OnboardingStep step : all) {
+            if (!answered.contains(step)) {
+                return step;
+            }
+        }
+        return all[all.length - 1];
     }
 
     @Override
     public StepSaveResponse saveStep(Long memberId, OnboardingStep step, StepAnswersRequest request) {
-        // TODO: 회원별 단계 응답 영속화(멱등)
+        store.saveStep(memberId, step, request.answers());
         return new StepSaveResponse(step, true, OffsetDateTime.now());
     }
 
     @Override
     public OnboardingCompleteResponse complete(Long memberId, String idempotencyKey) {
-        // TODO: 세그먼트 분류(SEG-01) + 판정 엔진(ELG-01) 비동기 작업 생성
+        store.complete(memberId);
+        // TODO(ELG-01/SEG-01): 실제 비동기 판정 job 생성·세그먼트 분류. 현재는 자리표시자.
         String jobId = "elg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        Segment segment = Segment.DEFAULT;
+        Segment segment = store.header(memberId).segment();
         return new OnboardingCompleteResponse(jobId, segment, segment.label());
     }
 }

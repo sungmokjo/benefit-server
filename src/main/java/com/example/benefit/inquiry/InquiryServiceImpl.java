@@ -4,6 +4,9 @@ import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.inquiry.dto.Inquiry;
 import com.example.benefit.inquiry.dto.InquiryCreateRequest;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,9 +24,11 @@ public class InquiryServiceImpl implements InquiryService {
     private static final Sort ORDER = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
     private final InquiryRepository repository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public InquiryServiceImpl(InquiryRepository repository) {
+    public InquiryServiceImpl(InquiryRepository repository, ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -42,6 +47,32 @@ public class InquiryServiceImpl implements InquiryService {
         return new InquiryPage(
                 result.getContent().stream().map(InquiryServiceImpl::toDto).toList(),
                 PageMeta.of(safePage, safeSize, result.getTotalElements()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public InquiryPage adminList(InquiryStatus status, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_SIZE);
+        PageRequest pageable = PageRequest.of(safePage, safeSize, ORDER);
+        Page<InquiryEntity> result = status == null
+                ? repository.findAll(pageable)
+                : repository.findByStatus(status, pageable);
+        return new InquiryPage(
+                result.getContent().stream().map(InquiryServiceImpl::toDto).toList(),
+                PageMeta.of(safePage, safeSize, result.getTotalElements()));
+    }
+
+    @Override
+    public Inquiry answer(Long inquiryId, String answer) {
+        InquiryEntity entity = repository.findById(inquiryId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        boolean firstAnswer = entity.getStatus() == InquiryStatus.RECEIVED;
+        entity.answer(answer.trim());
+        if (firstAnswer) {
+            eventPublisher.publishEvent(new InquiryAnsweredEvent(entity.getMemberId(), entity.getId(), entity.getTitle()));
+        }
+        return toDto(entity);
     }
 
     private static Inquiry toDto(InquiryEntity e) {

@@ -20,6 +20,9 @@ public enum ErrorCode {
     POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
     EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "출처 등 근거 정보를 함께 넣어 주세요"),
 
+    // 정책·신청/서류
+    POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
+
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),
@@ -29,6 +32,9 @@ public enum ErrorCode {
     LEGAL_DOCUMENT_VERSION_EXISTS(HttpStatus.CONFLICT, "이미 등록된 문서 버전이에요"),
     // 알림 (API-053)
     NOTIFICATION_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "알림 수신에 동의해야 알림을 켤 수 있어요"),
+    // 개인정보 처리 정지 요청 (PRF-02)
+    SUSPENSION_REQUEST_IN_PROGRESS(HttpStatus.CONFLICT, "처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청해 주세요"),
+    SUSPENSION_REQUEST_ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 요청이에요"),
     EXTERNAL_API_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "외부 서비스 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
