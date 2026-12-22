@@ -47,4 +47,19 @@ class PolicyRegionsTest {
         assertThat(PolicyRegions.ofCodes("", "11")).isEqualTo("11");
         assertThat(PolicyRegions.ofCodes(null, null)).isNull();
     }
+
+    @Test
+    void 비교용_코드는_시도_전역과_옛_강원_전북_코드와_세종시를_시도_코드로_줄인다() {
+        assertThat(PolicyRegions.normalize(" 11440 ")).isEqualTo("11440");
+        assertThat(PolicyRegions.normalize("11000")).isEqualTo("11");
+        assertThat(PolicyRegions.normalize("42")).isEqualTo("51");
+        assertThat(PolicyRegions.normalize("45130")).isEqualTo("52");
+        assertThat(PolicyRegions.normalize("36110")).isEqualTo("36");
+        assertThat(PolicyRegions.normalize("99")).isNull();
+        assertThat(PolicyRegions.normalize("1144000000")).isNull();
+        assertThat(PolicyRegions.normalize(null)).isNull();
+        assertThat(PolicyRegions.sidoName("11440")).isEqualTo("서울특별시");
+        assertThat(PolicyRegions.sidoName("45")).isEqualTo("전북특별자치도");
+        assertThat(PolicyRegions.sidoName("abc")).isNull();
+    }
 }

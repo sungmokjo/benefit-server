@@ -24,6 +24,9 @@ public final class PolicyRegions {
     private static final Map<String, String> SIDO_CODES = new HashMap<>();
     private static final Map<String, String> LEGACY_CODES = Map.of("42", "51", "45", "52");
     private static final Pattern CODE = Pattern.compile("\\d{5}");
+    private static final Pattern AREA_CODE = Pattern.compile("\\d{2}|\\d{5}");
+    /** 세종은 시군구가 하나(세종시)뿐이라 이 코드가 곧 시도 전역이다. */
+    private static final String SEJONG_SIGUNGU = "36110";
 
     static {
         sido("11", "서울특별시", "서울", "서울시");
@@ -111,5 +114,31 @@ public final class PolicyRegions {
             return null;
         }
         return areas.size() == 1 ? areas.iterator().next() : sidos.iterator().next();
+    }
+
+    /**
+     * 비교용으로 맞춘 지역 코드(정책 대상 지역과 회원 거주지에 같이 쓴다). 2자리면 시도, 5자리면 시군구.
+     * 시도 전역 코드('11000'), 옛 강원·전북 코드(42·45), 세종시(36110)는 그 시도 코드로 줄인다.
+     * 2·5자리 숫자가 아니거나 모르는 시도면 null.
+     */
+    public static String normalize(String code) {
+        String value = code == null ? "" : code.strip();
+        if (!AREA_CODE.matcher(value).matches()) {
+            return null;
+        }
+        String prefix = value.substring(0, 2);
+        String sido = LEGACY_CODES.getOrDefault(prefix, prefix);
+        if (!SIDO_NAMES.containsKey(sido)) {
+            return null;
+        }
+        boolean wholeSido = value.length() == 2 || value.endsWith("000") || LEGACY_CODES.containsKey(prefix)
+                || value.equals(SEJONG_SIGUNGU);
+        return wholeSido ? sido : value;
+    }
+
+    /** 지역 코드가 속한 시도의 정식 이름(옛 강원·전북 코드는 지금 이름). 모르는 코드면 null */
+    public static String sidoName(String code) {
+        String normalized = normalize(code);
+        return normalized == null ? null : SIDO_NAMES.get(normalized.substring(0, 2));
     }
 }
