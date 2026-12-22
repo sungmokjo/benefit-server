@@ -1,25 +1,77 @@
 package com.example.benefit.dashboard;
 
-import com.example.benefit.common.enums.OnboardingStatus;
-import com.example.benefit.common.enums.Segment;
+import com.example.benefit.application.ApplicationRepository;
+import com.example.benefit.application.ApplicationRepository.StatusCount;
+import com.example.benefit.benefit.BenefitService;
+import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.dashboard.dto.DashboardResponse;
+import com.example.benefit.dashboard.dto.DashboardResponse.ApplicationSummary;
+import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.onboarding.OnboardingStore.Header;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 마이페이지 요약 서비스 (API-059, MY-01). 현재 스텁.
+ * 마이페이지 요약 서비스 (API-059, MY-01).
+ * <p>세그먼트·상황 입력 상태는 {@link OnboardingStore}, 신청 집계는 {@link ApplicationRepository},
+ * 맞춤 혜택 수는 {@link BenefitService}에서 모은다.
+ * 관심(NTF-01)·서류(DOC-01) 집계는 해당 도메인 미구현이라 현재 0으로 둔다.
  */
 @Service
+@Transactional(readOnly = true)
 public class DashboardService {
 
+    private final OnboardingStore onboardingStore;
+    private final ApplicationRepository applicationRepository;
+    private final BenefitService benefitService;
+
+    public DashboardService(OnboardingStore onboardingStore,
+                            ApplicationRepository applicationRepository,
+                            BenefitService benefitService) {
+        this.onboardingStore = onboardingStore;
+        this.applicationRepository = applicationRepository;
+        this.benefitService = benefitService;
+    }
+
     public DashboardResponse getDashboard(Long memberId) {
-        // TODO: 관심(NTF-01)·서류(DOC-01)·신청(MY-01) 집계 연동
+        Header header = onboardingStore.header(memberId);
+
         return new DashboardResponse(
-                Segment.DEFAULT,
-                Segment.DEFAULT.label(),
-                OnboardingStatus.NOT_STARTED,
+                header.segment(),
+                header.segment().label(),
+                header.status(),
+                (int) benefitService.count(memberId),
+                // TODO(NTF-01): 관심 정책 도메인 연동 시 집계. 현재 0.
                 0,
+                // TODO(DOC-01): 서류 준비 도메인 연동 시 집계. 현재 0.
                 0,
-                0,
-                new DashboardResponse.ApplicationSummary(0, 0, 0, 0));
+                applicationSummary(memberId));
+    }
+
+    /** 신청 이력을 상태별로 집계해 4개 버킷(준비/신청/심사/완료)으로 요약한다. */
+    private ApplicationSummary applicationSummary(Long memberId) {
+        Map<ApplicationStatus, Long> counts = new EnumMap<>(ApplicationStatus.class);
+        List<StatusCount> rows = applicationRepository.countByMemberIdGroupByStatus(memberId);
+        for (StatusCount row : rows) {
+            counts.put(row.getStatus(), row.getCount());
+        }
+
+        int preparing = count(counts, ApplicationStatus.PREPARING);
+        int applied = count(counts, ApplicationStatus.APPLIED);
+        int underReview = count(counts, ApplicationStatus.UNDER_REVIEW);
+        // 결과가 확정된 건(선정·미선정·지급 완료)은 "완료"로 묶는다.
+        int done = count(counts, ApplicationStatus.SELECTED)
+                + count(counts, ApplicationStatus.NOT_SELECTED)
+                + count(counts, ApplicationStatus.PAID);
+
+        return new ApplicationSummary(preparing, applied, underReview, done);
+    }
+
+    private static int count(Map<ApplicationStatus, Long> counts, ApplicationStatus status) {
+        return counts.getOrDefault(status, 0L).intValue();
     }
 }
