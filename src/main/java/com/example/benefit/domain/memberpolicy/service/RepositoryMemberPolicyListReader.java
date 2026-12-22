@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +23,8 @@ import java.util.Set;
 @Transactional(readOnly = true)
 class RepositoryMemberPolicyListReader implements MemberPolicyListReader {
 
-    static final Set<ApplicationStatus> APPLYING =
-            EnumSet.of(ApplicationStatus.PREPARING, ApplicationStatus.APPLIED, ApplicationStatus.UNDER_REVIEW);
-    static final Set<ApplicationStatus> RECEIVING = EnumSet.of(ApplicationStatus.SELECTED, ApplicationStatus.PAID);
+    static final Set<ApplicationStatus> APPLYING = MemberApplicationStatusReader.APPLYING;
+    static final Set<ApplicationStatus> RECEIVING = MemberApplicationStatusReader.RECEIVING;
 
     private final FavoriteRepository favoriteRepository;
     private final MemberApplicationStatusReader applicationReader;
