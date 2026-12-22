@@ -15,4 +15,7 @@ public interface ReceivedBenefitRepository extends JpaRepository<ReceivedBenefit
 
     /** 소유 검증용 단건 조회. */
     Optional<ReceivedBenefitEntity> findByIdAndMemberId(Long id, Long memberId);
+
+    /** 탈퇴 시 회원 소유 수령 혜택 전체 삭제 (API-026). */
+    void deleteAllByMemberId(Long memberId);
 }

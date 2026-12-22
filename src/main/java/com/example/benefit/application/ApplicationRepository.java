@@ -29,6 +29,9 @@ public interface ApplicationRepository extends JpaRepository<ApplicationEntity, 
             + " from ApplicationEntity a where a.memberId = :memberId group by a.status")
     List<StatusCount> countByMemberIdGroupByStatus(@Param("memberId") Long memberId);
 
+    /** 탈퇴 시 회원 소유 신청 이력 전체 삭제 (API-026). */
+    void deleteAllByMemberId(Long memberId);
+
     /** 상태별 집계 projection. */
     interface StatusCount {
         ApplicationStatus getStatus();

@@ -1,0 +1,218 @@
+package com.example.benefit.domain.eligibility.service;
+
+import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.domain.eligibility.dto.EligibilityReason;
+import com.example.benefit.domain.eligibility.entity.ConditionType;
+import com.example.benefit.domain.eligibility.entity.EligibilityRule;
+import com.example.benefit.domain.eligibility.entity.GroupLogic;
+import com.example.benefit.domain.eligibility.entity.RuleResult;
+import com.example.benefit.domain.eligibility.service.ConditionEvaluator.Evaluation;
+import com.example.benefit.domain.policy.entity.Policy;
+import com.example.benefit.domain.profile.dto.MemberProfile;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * 자격 판정 엔진(ELG-01)과 신청 가능성 분류(ELG-02). 규칙 엔진만 쓰며(AI 미사용) 같은 입력이면 항상 같은 결과다.
+ * <ul>
+ *     <li>같은 그룹 규칙은 AND(FAIL이 있으면 FAIL, 없이 UNKNOWN이 있으면 UNKNOWN) 또는 OR(PASS가 있으면 PASS)로 합성하고,
+ *     그룹끼리는 AND로 본다. 그룹에 핵심(CORE) 조건이 하나라도 있으면 그 그룹은 핵심 조건이다.</li>
+ *     <li>상태는 ELG-02 순서대로 처음 해당하는 것: 대상 아님 → 모집 예정 → 신청 기간 종료 → 일부 조건 미충족
+ *     → 추가 정보 확인 필요 → 중복 수혜 제한 확인 필요 → 신청 가능성 높음.</li>
+ *     <li>신청 기간이 정형화되지 않았으면 기간 조건은 UNKNOWN, 상시면 PASS.</li>
+ * </ul>
+ */
+@Component
+@RequiredArgsConstructor
+public class EligibilityEngine {
+
+    static final String PERIOD_CONDITION = "신청 기간";
+
+    private final ConditionEvaluator evaluator;
+
+    /**
+     * @param duplicateRestricted 수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 true
+     */
+    public Judgment judge(Policy policy, List<EligibilityRule> rules, MemberProfile profile, boolean duplicateRestricted,
+                          LocalDateTime now) {
+        if (rules.isEmpty()) {
+            return Judgment.NOT_JUDGED;
+        }
+        LocalDate today = now.toLocalDate();
+        List<EligibilityReason> reasons = new ArrayList<>();
+        Map<Integer, List<Evaluated>> groups = new LinkedHashMap<>();
+        for (EligibilityRule rule : rules) {
+            Evaluation evaluation = evaluator.evaluate(rule, profile, today);
+            reasons.add(reason(rule, evaluation));
+            groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
+        }
+        List<GroupOutcome> outcomes = new ArrayList<>();
+        Set<String> missingFields = new LinkedHashSet<>();
+        for (List<Evaluated> members : groups.values()) {
+            GroupOutcome outcome = compose(members);
+            outcomes.add(outcome);
+            if (outcome.result() == RuleResult.UNKNOWN) {
+                members.stream().map(member -> member.evaluation().missingField())
+                        .filter(field -> field != null)
+                        .forEach(missingFields::add);
+            }
+        }
+        PeriodState period = PeriodState.of(policy, now);
+        periodReason(policy, period, today).ifPresent(reasons::add);
+        return new Judgment(
+                classify(outcomes, period, duplicateRestricted),
+                List.copyOf(reasons),
+                List.copyOf(missingFields),
+                rules.stream().mapToInt(EligibilityRule::getRuleVersion).max().getAsInt(),
+                rules.stream().anyMatch(EligibilityRule::isRecheckRequired));
+    }
+
+    static GroupOutcome compose(List<Evaluated> members) {
+        GroupLogic logic = members.getFirst().rule().getGroupLogic();
+        ConditionType type = members.stream().anyMatch(member -> member.rule().getConditionType() == ConditionType.CORE)
+                ? ConditionType.CORE : ConditionType.EXTRA;
+        Set<RuleResult> results = new LinkedHashSet<>();
+        members.forEach(member -> results.add(member.evaluation().result()));
+        RuleResult result = logic == GroupLogic.OR
+                ? (results.contains(RuleResult.PASS) ? RuleResult.PASS
+                        : results.contains(RuleResult.UNKNOWN) ? RuleResult.UNKNOWN : RuleResult.FAIL)
+                : (results.contains(RuleResult.FAIL) ? RuleResult.FAIL
+                        : results.contains(RuleResult.UNKNOWN) ? RuleResult.UNKNOWN : RuleResult.PASS);
+        return new GroupOutcome(type, result);
+    }
+
+    /** ELG-02: 위에서부터 평가해 처음 해당하는 상태. */
+    static MatchStatus classify(List<GroupOutcome> outcomes, PeriodState period, boolean duplicateRestricted) {
+        boolean coreFail = outcomes.stream().anyMatch(outcome -> outcome.type() == ConditionType.CORE && outcome.result() == RuleResult.FAIL);
+        boolean anyFail = outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.FAIL);
+        boolean anyUnknown = period == PeriodState.UNSTRUCTURED
+                || outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.UNKNOWN);
+        if (coreFail) {
+            return MatchStatus.NOT_ELIGIBLE;
+        }
+        if (period == PeriodState.UPCOMING) {
+            return MatchStatus.UPCOMING;
+        }
+        if (!anyFail && period == PeriodState.CLOSED) {
+            return MatchStatus.CLOSED;
+        }
+        if (anyFail) {
+            // 여기까지 왔으면 핵심 조건에는 FAIL이 없다 → 부가 조건 FAIL
+            return MatchStatus.PARTIAL;
+        }
+        if (anyUnknown) {
+            return MatchStatus.NEEDS_INFO;
+        }
+        return duplicateRestricted ? MatchStatus.DUPLICATE_CHECK : MatchStatus.LIKELY;
+    }
+
+    private static EligibilityReason reason(EligibilityRule rule, Evaluation evaluation) {
+        return new EligibilityReason(rule.getConditionName(), rule.getConditionType(), evaluation.result(),
+                evaluation.unknownReason(), evaluation.myValueSummary(), rule.getCriterionText(),
+                sentence(rule.getConditionName(), rule.getCriterionText(), evaluation),
+                rule.getSourceExcerpt(), rule.getSourceUrl());
+    }
+
+    /** 근거 문장. '받을 수 있어요', '대상입니다' 같은 확정 표현은 쓰지 않는다. */
+    static String sentence(String conditionName, String criterionText, Evaluation evaluation) {
+        if (evaluation.result() == RuleResult.UNKNOWN) {
+            String explanation = evaluation.explanation() != null
+                    ? evaluation.explanation() : defaultExplanation(evaluation.unknownReason());
+            return "[확인 필요] " + conditionName + ": " + explanation;
+        }
+        String tag = evaluation.result() == RuleResult.PASS ? "[충족] " : "[미충족] ";
+        String myValue = evaluation.myValueSummary() == null ? "" : ": " + evaluation.myValueSummary();
+        return tag + conditionName + myValue + " — 기준 '" + criterionText + "'";
+    }
+
+    private static String defaultExplanation(UnknownReason reason) {
+        return switch (reason) {
+            case U1_NO_USER_VALUE -> "정보가 없어 판단할 수 없어요. 내 정보에 입력하면 다시 확인해요.";
+            case U2_RANGE_BOUNDARY -> "입력하신 구간이 기준선에 걸쳐 있어 판단할 수 없어요. 정확한 금액을 입력하면 다시 확인해요.";
+            case U3_UNSTRUCTURED_RULE -> "기준이 정형화되지 않았어요. 공식 공고에서 기준을 확인해 주세요.";
+            case U4_BASIS_MISMATCH -> "이 정책은 소득인정액 기준이라 입력하신 월소득으로는 판단할 수 없어요. 복지로 모의계산으로 소득인정액을 확인해 보세요.";
+            case U5_REFERENCE_MISSING -> "기준값이 아직 등록되지 않아 판단할 수 없어요. 공식 공고에서 기준 금액을 확인해 주세요.";
+        };
+    }
+
+    /** 모집 예정·마감은 상태로 보여주므로 근거에는 신청 기간 중·상시(충족)와 비정형(확인 필요)만 넣는다. */
+    private static Optional<EligibilityReason> periodReason(Policy policy, PeriodState period, LocalDate today) {
+        String myValue = "오늘(" + today + ")";
+        return switch (period) {
+            case ALWAYS -> Optional.of(periodReason(policy, RuleResult.PASS, null, myValue, "상시 신청",
+                    "[충족] " + PERIOD_CONDITION + ": " + myValue + " — 기준 '상시 신청'"));
+            case OPEN -> {
+                String criterion = periodText(policy);
+                yield Optional.of(periodReason(policy, RuleResult.PASS, null, myValue, criterion,
+                        "[충족] " + PERIOD_CONDITION + ": " + myValue + " — 기준 '" + criterion + "'"));
+            }
+            case UNSTRUCTURED -> Optional.of(periodReason(policy, RuleResult.UNKNOWN, UnknownReason.U3_UNSTRUCTURED_RULE, null,
+                    policy.getApplyPeriodText() != null ? policy.getApplyPeriodText() : "신청 기간 정보 없음",
+                    "[확인 필요] " + PERIOD_CONDITION + ": 신청 기간이 날짜로 정리되지 않았어요. 공식 공고에서 확인해 주세요."));
+            case UPCOMING, CLOSED -> Optional.empty();
+        };
+    }
+
+    private static EligibilityReason periodReason(Policy policy, RuleResult result, UnknownReason unknownReason,
+                                                  String myValue, String criterion, String sentence) {
+        return new EligibilityReason(PERIOD_CONDITION, ConditionType.EXTRA, result, unknownReason, myValue, criterion,
+                sentence, policy.getApplyPeriodText(), policy.getSourceUrl());
+    }
+
+    private static String periodText(Policy policy) {
+        String start = policy.getApplyStartAt() == null ? "" : policy.getApplyStartAt().toLocalDate().toString();
+        String end = policy.getApplyEndAt() == null ? "" : policy.getApplyEndAt().toLocalDate().toString();
+        return (start + " ~ " + end).strip();
+    }
+
+    /** 오늘 시각 기준 신청 기간 상태. */
+    enum PeriodState {
+        OPEN, ALWAYS, UPCOMING, CLOSED, UNSTRUCTURED;
+
+        static PeriodState of(Policy policy, LocalDateTime now) {
+            if (policy.isApplyAlwaysOpen()) {
+                return ALWAYS;
+            }
+            if (policy.getApplyStartAt() == null && policy.getApplyEndAt() == null) {
+                return UNSTRUCTURED;
+            }
+            if (policy.getApplyStartAt() != null && policy.getApplyStartAt().isAfter(now)) {
+                return UPCOMING;
+            }
+            if (policy.getApplyEndAt() != null && policy.getApplyEndAt().isBefore(now)) {
+                return CLOSED;
+            }
+            return OPEN;
+        }
+    }
+
+    record Evaluated(EligibilityRule rule, Evaluation evaluation) {
+    }
+
+    record GroupOutcome(ConditionType type, RuleResult result) {
+    }
+
+    /**
+     * 정책 하나의 판정 결과.
+     *
+     * @param ruleVersion 판정에 쓴 규칙 버전(승인된 규칙 중 가장 높은 값). 규칙이 없으면 null
+     * @param ruleRecheck 원문이 바뀌어 재검수 전인 규칙으로 판정했으면 true
+     */
+    public record Judgment(MatchStatus status, List<EligibilityReason> reasons, List<String> missingFields,
+                           Integer ruleVersion, boolean ruleRecheck) {
+
+        /** 검수된 규칙이 없어 판정하지 않음 — "공식 공고 확인 필요". */
+        static final Judgment NOT_JUDGED = new Judgment(MatchStatus.NOT_JUDGED, List.of(), List.of(), null, false);
+    }
+}
