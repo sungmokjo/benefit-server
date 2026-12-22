@@ -1,6 +1,7 @@
 package com.example.benefit.domain.eligibility.entity;
 
 import com.example.benefit.common.enums.MatchStatus;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -33,9 +34,12 @@ public class PolicyMatch {
     @Enumerated(EnumType.STRING)
     private MatchStatus status;
 
+    /** 근거 목록 JSON. DB 컬럼이 TEXT라 같게 맞춘다(지정이 없으면 테스트 H2가 VARCHAR(255)로 만들어 긴 근거가 저장되지 않는다). */
+    @Column(columnDefinition = "TEXT")
     private String reasonsJson;
 
-    /** 판정에 빠진 프로필 필드(쉼표 구분). 없으면 null */
+    /** 판정에 빠진 프로필 필드(쉼표 구분). 없으면 null. DB 컬럼 VARCHAR(500)과 같게 맞춘다. */
+    @Column(length = 500)
     private String missingFields;
 
     private Integer ruleVersion;

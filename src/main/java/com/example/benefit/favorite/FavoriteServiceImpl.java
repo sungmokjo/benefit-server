@@ -29,7 +29,8 @@ import java.util.stream.Collectors;
 /**
  * {@link FavoriteService} JPA 구현체.
  * 한 회원의 관심 정책은 많지 않아 정책과 함께 읽은 뒤 메모리에서 정렬·페이지를 나눈다.
- * TODO(판정 ELG·출처 DAT-02 구현 시): 카드의 category·status·statusLabel·primaryReason·source를 채운다.
+ * 카드의 status·statusLabel·primaryReason은 판정 결과(ELG-01)로 채운다. 판정 전이면 비어 있다.
+ * TODO(정책 분류·출처 DAT-02가 정책 데이터에 생기면): category·source를 채운다.
  * TODO(프로필 지역·정책 대상 지역이 생기면): outOfRegion을 계산한다.
  * TODO(알림 예약 스케줄러 구현 시): save에서 예약을 저장하고 remove에서 취소한다.
  */
@@ -45,12 +46,14 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final PolicyRepository policyRepository;
     private final NotificationSettingService settingService;
+    private final MatchSummaries matchSummaries;
 
     public FavoriteServiceImpl(FavoriteRepository favoriteRepository, PolicyRepository policyRepository,
-                               NotificationSettingService settingService) {
+                               NotificationSettingService settingService, MatchSummaries matchSummaries) {
         this.favoriteRepository = favoriteRepository;
         this.policyRepository = policyRepository;
         this.settingService = settingService;
+        this.matchSummaries = matchSummaries;
     }
 
     @Override
@@ -73,11 +76,15 @@ public class FavoriteServiceImpl implements FavoriteService {
                         .thenComparing(f -> deadlineKey(policies.get(f.getPolicyId()), now))
                         .thenComparing(bySavedAtDesc);
 
-        List<FavoriteItem> items = favorites.stream()
+        List<FavoriteEntity> pageFavorites = favorites.stream()
                 .sorted(order)
                 .skip((long) safePage * safeSize)
                 .limit(safeSize)
-                .map(f -> toItem(f, policies.get(f.getPolicyId()), now.toLocalDate()))
+                .toList();
+        Map<Long, MatchSummaries.Summary> matches = matchSummaries.of(memberId,
+                pageFavorites.stream().map(FavoriteEntity::getPolicyId).toList());
+        List<FavoriteItem> items = pageFavorites.stream()
+                .map(f -> toItem(f, policies.get(f.getPolicyId()), matches.get(f.getPolicyId()), now.toLocalDate()))
                 .toList();
         return new ListPage(new FavoriteList(items), PageMeta.of(safePage, safeSize, favorites.size()));
     }
@@ -144,7 +151,8 @@ public class FavoriteServiceImpl implements FavoriteService {
         return 0;
     }
 
-    private static FavoriteItem toItem(FavoriteEntity favorite, Policy policy, LocalDate today) {
+    private static FavoriteItem toItem(FavoriteEntity favorite, Policy policy, MatchSummaries.Summary match,
+                                       LocalDate today) {
         OffsetDateTime savedAt = KstTime.of(favorite.getSavedAt());
         if (policy == null) {
             PolicyCard card = new PolicyCard(favorite.getPolicyId(), favorite.getPolicyName(), null, null, null,
@@ -164,9 +172,9 @@ public class FavoriteServiceImpl implements FavoriteService {
                         policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
                 dDay,
                 dDay != null && dDay <= DEADLINE_SOON_DAYS,
-                null,
-                null,
-                null,
+                match == null ? null : match.status(),
+                match == null ? null : match.statusLabel(),
+                match == null ? null : match.primaryReason(),
                 true,
                 favorite.isChangedSince(policy.getUpdatedAt()),
                 null);

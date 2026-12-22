@@ -1,0 +1,133 @@
+package com.example.benefit.notification;
+
+import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.NewPolicyDigest;
+import com.example.benefit.common.enums.NotificationType;
+import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.policy.entity.Policy;
+import com.example.benefit.domain.policy.repository.PolicyRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.temporal.IsoFields;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 새 맞춤 정책 알림 (NTF-01·03, NEW_MATCH). 판정 결과가 새로 '신청 가능성 높음(LIKELY)'이 된 정책을 알린다.
+ * - 회원이 처음 판정됐을 때 이미 있던 결과는 알리지 않고 '본 것'으로 기록한다(가입 직후 알림 폭탄 방지).
+ * - 알림 설정 newPolicyDigest: INSTANT 정책마다, DAILY 하루 한 번 묶어서, WEEKLY 월요일에 묶어서, OFF 보내지 않음.
+ * - 수신 동의·'새 맞춤 정책' 분류가 꺼져 있거나 OFF면 보내지 않고 본 것으로 기록한다(다시 켰을 때 옛 정책을 몰아 보내지 않게).
+ * 같은 정책은 한 번만 알린다({@link NotificationDispatcher} 키 NEW_MATCH:{policyId}).
+ */
+@Component
+public class NewMatchAlertDispatcher {
+
+    static final String SEEN_PREFIX = "NEW_MATCH:";
+    static final String BASELINE_KEY = "NEW_MATCH_BASELINE";
+    private static final Logger log = LoggerFactory.getLogger(NewMatchAlertDispatcher.class);
+
+    private final NewMatchReader matchReader;
+    private final NotificationDispatcher dispatcher;
+    private final NotificationDispatchRepository dispatchRepository;
+    private final NotificationSettingService settingService;
+    private final PolicyRepository policyRepository;
+    private final TransactionTemplate transactionTemplate;
+
+    public NewMatchAlertDispatcher(NewMatchReader matchReader, NotificationDispatcher dispatcher,
+                                   NotificationDispatchRepository dispatchRepository,
+                                   NotificationSettingService settingService, PolicyRepository policyRepository,
+                                   TransactionTemplate transactionTemplate) {
+        this.matchReader = matchReader;
+        this.dispatcher = dispatcher;
+        this.dispatchRepository = dispatchRepository;
+        this.settingService = settingService;
+        this.policyRepository = policyRepository;
+        this.transactionTemplate = transactionTemplate;
+    }
+
+    /** 새로 넣은 알림 개수. 회원마다 따로 처리한다. */
+    public int dispatch(OffsetDateTime now) {
+        OffsetDateTime kstNow = KstTime.of(now);
+        int sent = 0;
+        for (Long memberId : matchReader.findJudgedMemberIds()) {
+            try {
+                Integer count = transactionTemplate.execute(status -> dispatchMember(memberId, kstNow));
+                sent += count == null ? 0 : count;
+            } catch (RuntimeException e) {
+                log.warn("New match alert failed memberId={}", memberId, e);
+            }
+        }
+        if (sent > 0) {
+            log.info("New match alerts dispatched count={}", sent);
+        }
+        return sent;
+    }
+
+    private int dispatchMember(Long memberId, OffsetDateTime now) {
+        Set<String> seen = Set.copyOf(dispatchRepository.findKeysByMemberIdAndPrefix(memberId, SEEN_PREFIX));
+        List<Long> fresh = matchReader.findPolicyIds(memberId, MatchStatus.LIKELY).stream()
+                .filter(policyId -> !seen.contains(SEEN_PREFIX + policyId))
+                .toList();
+        if (!dispatchRepository.existsByMemberIdAndDedupeKey(memberId, BASELINE_KEY)) {
+            dispatcher.markSeen(memberId, BASELINE_KEY);
+            fresh.forEach(policyId -> dispatcher.markSeen(memberId, SEEN_PREFIX + policyId));
+            return 0;
+        }
+        if (fresh.isEmpty()) {
+            return 0;
+        }
+        NewPolicyDigest digest = settingService.get(memberId).newPolicyDigest();
+        if (digest == NewPolicyDigest.OFF || !settingService.isEnabled(memberId, NotificationType.NEW_MATCH)) {
+            fresh.forEach(policyId -> dispatcher.markSeen(memberId, SEEN_PREFIX + policyId));
+            return 0;
+        }
+
+        List<Policy> policies = policyRepository.findByIdIn(fresh).stream()
+                .sorted(Comparator.comparing(Policy::getId))
+                .toList();
+        if (digest == NewPolicyDigest.INSTANT) {
+            int sent = 0;
+            for (Policy p : policies) {
+                if (dispatcher.sendOnce(memberId, SEEN_PREFIX + p.getId(), NotificationType.NEW_MATCH,
+                        "새 맞춤 정책이 있어요", p.getName() + " — 신청 가능성이 높아요", p.getId())) {
+                    sent++;
+                }
+            }
+            return sent;
+        }
+
+        String digestKey = digestKey(digest, now.toLocalDate());
+        if (digestKey == null || policies.isEmpty()) {
+            return 0;
+        }
+        Long single = policies.size() == 1 ? policies.get(0).getId() : null;
+        String body = policies.size() == 1
+                ? policies.get(0).getName() + " — 신청 가능성이 높아요"
+                : policies.get(0).getName() + " 외 " + (policies.size() - 1) + "개 정책의 신청 가능성이 높아요";
+        boolean added = dispatcher.sendOnce(memberId, digestKey, NotificationType.NEW_MATCH,
+                "새 맞춤 정책 " + policies.size() + "개", body, single);
+        if (!added) {
+            return 0;
+        }
+        fresh.forEach(policyId -> dispatcher.markSeen(memberId, SEEN_PREFIX + policyId));
+        return 1;
+    }
+
+    /** 묶음 알림 키. 주간은 월요일에만(그 외 요일은 null — 보내지 않음). */
+    static String digestKey(NewPolicyDigest digest, LocalDate today) {
+        return switch (digest) {
+            case DAILY -> "NEW_MATCH_DIGEST:" + today;
+            case WEEKLY -> today.getDayOfWeek() == DayOfWeek.MONDAY
+                    ? "NEW_MATCH_DIGEST:W" + today.get(IsoFields.WEEK_BASED_YEAR) + "-" + today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+                    : null;
+            default -> null;
+        };
+    }
+}
