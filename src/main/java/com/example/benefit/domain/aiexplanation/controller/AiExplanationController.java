@@ -9,11 +9,13 @@ import com.example.benefit.domain.aiexplanation.service.GlossaryService;
 import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.security.CurrentMemberId;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "AI 설명", description = "AI 쉬운 설명, 용어 풀이, 내 상황 기반 생활 예시")
 @RestController
 @RequiredArgsConstructor
 public class AiExplanationController {

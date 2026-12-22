@@ -7,10 +7,12 @@ import com.example.benefit.domain.eligibility.dto.PolicyEligibilityResponse;
 import com.example.benefit.domain.eligibility.service.EligibilityService;
 import com.example.benefit.domain.eligibility.service.EligibilitySummaryService;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "판정", description = "신청 가능성 판정 결과와 근거")
 @RestController
 @RequiredArgsConstructor
 public class EligibilityController {

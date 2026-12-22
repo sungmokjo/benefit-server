@@ -5,10 +5,12 @@ import com.example.benefit.domain.applicationguide.service.ApplicationGuideServi
 import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.security.CurrentMemberId;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "신청 방법 안내", description = "정책 신청 방법·단계 안내")
 @RestController
 @RequiredArgsConstructor
 public class ApplicationGuideController {

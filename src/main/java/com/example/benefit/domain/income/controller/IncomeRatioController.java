@@ -7,11 +7,13 @@ import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.security.CurrentMemberId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "소득", description = "소득 비율 계산, 기준중위소득 표, 정책별 소득 기준 대조")
 @RestController
 @RequiredArgsConstructor
 public class IncomeRatioController {

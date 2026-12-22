@@ -5,9 +5,11 @@ import com.example.benefit.common.security.CurrentMemberId;
 import com.example.benefit.domain.segment.dto.SegmentResponse;
 import com.example.benefit.domain.segment.service.SegmentService;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "생활 상황 분류", description = "내 정보로 나눈 생활 상황(대학생·청년 등)")
 @RestController
 @RequiredArgsConstructor
 public class SegmentController {
