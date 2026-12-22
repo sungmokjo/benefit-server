@@ -55,7 +55,9 @@ public class CollectionRunService {
                                 CollectionRunRepository runRepository,
                                 CollectionRunExecutor executor, AuditLogger auditLogger, CollectionProperties properties,
                                 PlatformTransactionManager transactionManager, Clock clock) {
-        this.adapters = adapters.stream().collect(Collectors.toMap(PolicySourceAdapter::source, Function.identity()));
+        this.adapters = adapters.stream()
+                .filter(PolicySourceAdapter::enabled)
+                .collect(Collectors.toMap(PolicySourceAdapter::source, Function.identity()));
         this.sourceStateRepository = sourceStateRepository;
         this.runRepository = runRepository;
         this.executor = executor;

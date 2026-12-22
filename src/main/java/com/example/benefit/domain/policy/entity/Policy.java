@@ -1,6 +1,7 @@
 package com.example.benefit.domain.policy.entity;
 
 import com.example.benefit.common.enums.PolicyType;
+import com.example.benefit.domain.collection.entity.CollectionSource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -62,6 +63,33 @@ public class Policy {
     private boolean amountExact;
 
     private String supportPeriodText;
+
+    /** 수집 원천. 수집하지 않은 정책이면 null */
+    @Enumerated(EnumType.STRING)
+    private CollectionSource source;
+
+    /** 원천의 정책 ID(정부24 서비스ID, 복지로 servId 등) */
+    private String sourcePolicyId;
+
+    /** 원천의 분야 원문(정부24 서비스분야, 복지로 관심주제 등) */
+    private String sourceCategory;
+
+    /** 신청처(접수기관) */
+    private String applyPlaceText;
+
+    private String applyMethodText;
+
+    /** 온라인 신청 링크 */
+    private String applyUrl;
+
+    private String contactText;
+
+    private String lawBasis;
+
+    private String documentsText;
+
+    /** 원천이 밝힌 마지막 수정 시각(화면의 '원천 수정'). 원천에 없으면 null */
+    private LocalDateTime sourceModifiedAt;
 
     /** 원문이 마지막으로 바뀐 시각(수집이 갱신) */
     @Column(insertable = false, updatable = false)
