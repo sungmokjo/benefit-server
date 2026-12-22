@@ -10,6 +10,8 @@ import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -116,13 +118,43 @@ class BokjiroAdapterTest {
     }
 
     @Test
-    void 목록에서_포털_오류가_나면_수집_실패다() {
+    void 인증키가_등록되지_않았거나_만료됐다는_포털_오류는_인증키_거부다() {
         BokjiroCentralAdapter adapter = central(100, Map.of());
         stub.server.expect(get(CENTRAL_LIST)).andRespond(xml(gatewayError("30", "SERVICE_KEY_IS_NOT_REGISTERED_ERROR")));
+        stub.server.expect(get(CENTRAL_LIST)).andRespond(xml(gatewayError("31", "DEADLINE_HAS_EXPIRED_ERROR")));
+
+        assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
+                .isInstanceOf(SourceKeyException.class)
+                .hasMessageContaining("공공데이터포털 오류 30 SERVICE_KEY_IS_NOT_REGISTERED_ERROR");
+        assertThatThrownBy(adapter::healthCheck)
+                .isInstanceOf(SourceKeyException.class)
+                .hasMessageContaining("31 DEADLINE_HAS_EXPIRED_ERROR");
+    }
+
+    @Test
+    void 목록에서_다른_포털_오류가_나면_수집_실패다() {
+        BokjiroCentralAdapter adapter = central(100, Map.of());
+        stub.server.expect(get(CENTRAL_LIST)).andRespond(xml(gatewayError("12", "NO_OPENAPI_SERVICE_ERROR")));
 
         assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
                 .isInstanceOf(SourceApiException.class)
-                .hasMessageContaining("공공데이터포털 오류 30 SERVICE_KEY_IS_NOT_REGISTERED_ERROR");
+                .hasMessageContaining("공공데이터포털 오류 12 NO_OPENAPI_SERVICE_ERROR");
+    }
+
+    @Test
+    void 전체_건수가_있는데_목록이_비었거나_servId가_없으면_응답_형식이_바뀐_것이다() {
+        BokjiroCentralAdapter adapter = central(100, Map.of());
+        stub.server.expect(get(CENTRAL_LIST)).andRespond(xml("<wantedList><totalCount>3</totalCount><resultCode>0</resultCode>"
+                + "<serviceList><servId>WLF00001</servId></serviceList></wantedList>"));
+        stub.server.expect(get(CENTRAL_LIST)).andRespond(xml("<wantedList><totalCount>1</totalCount><resultCode>0</resultCode>"
+                + "<servList><serviceId>WLF00001</serviceId><servNm>주거급여</servNm></servList></wantedList>"));
+
+        assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
+                .isInstanceOf(SourceFormatException.class)
+                .hasMessageContaining("servList가 비었어요");
+        assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
+                .isInstanceOf(SourceFormatException.class)
+                .hasMessageContaining("servId가 하나도 없어요");
     }
 
     @Test

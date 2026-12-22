@@ -9,6 +9,8 @@ import com.example.benefit.domain.collection.adapter.SourceTexts.ApplyPeriod;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -51,12 +53,30 @@ class YouthCenterAdapterTest {
     }
 
     @Test
-    void result가_없는_응답은_오류다() {
+    void 인증키_오류는_인증키_거부다() {
         stub.server.expect(get(PATH)).andRespond(json("{\"resultCode\":401,\"resultMessage\":\"인증키 오류\"}"));
 
         assertThatThrownBy(adapter::healthCheck)
-                .isInstanceOf(SourceApiException.class)
+                .isInstanceOf(SourceKeyException.class)
                 .hasMessageContaining("resultCode=401");
+    }
+
+    @Test
+    void result가_없는_응답은_오류다() {
+        stub.server.expect(get(PATH)).andRespond(json("{\"resultCode\":500,\"resultMessage\":\"시스템 오류\"}"));
+
+        assertThatThrownBy(adapter::healthCheck)
+                .isInstanceOf(SourceApiException.class)
+                .hasMessageContaining("resultCode=500");
+    }
+
+    @Test
+    void 목록에_plcyNo가_하나도_없으면_응답_형식이_바뀐_것이다() {
+        stub.server.expect(get(PATH, "pageNum=1")).andRespond(json(page(1, "{\"policyNo\":\"P1\",\"plcyNm\":\"첫째\"}")));
+
+        assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
+                .isInstanceOf(SourceFormatException.class)
+                .hasMessageContaining("plcyNo가 하나도 없어요");
     }
 
     @Test

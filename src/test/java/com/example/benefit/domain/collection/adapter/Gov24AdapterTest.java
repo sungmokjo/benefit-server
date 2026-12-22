@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.adapter;
 import static com.example.benefit.domain.collection.adapter.SourceStub.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -11,6 +12,8 @@ import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -90,13 +93,13 @@ class Gov24AdapterTest {
     }
 
     @Test
-    void 오류_응답에_인증키가_있어도_메시지에서_가린다() {
+    void 인증키_오류_응답은_인증키_거부이고_메시지에서_키를_가린다() {
         stub.server.expect(get(LIST)).andRespond(withStatus(HttpStatus.UNAUTHORIZED)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"code\":-4,\"msg\":\"등록되지 않은 인증키 " + SourceStub.KEY + "\"}"));
 
         assertThatThrownBy(adapter::healthCheck)
-                .isInstanceOf(SourceApiException.class)
+                .isInstanceOf(SourceKeyException.class)
                 .hasMessageContaining("HTTP 401")
                 .hasMessageContaining("****")
                 .hasMessageNotContaining(SourceStub.KEY);
@@ -135,6 +138,27 @@ class Gov24AdapterTest {
         assertThat(draft.lawBasis()).isEqualTo("청년기본법");
         assertThat(draft.documentsText()).isEqualTo("임대차계약서\n\n[담당 공무원이 확인하는 서류]\n주민등록표 등본");
         assertThat(draft.sourceModifiedAt()).isEqualTo(LocalDateTime.of(2026, 12, 15, 9, 30));
+        assertThat(draft.supportConditions()).isEmpty();
+    }
+
+    @Test
+    void 지원조건은_해당하는_JA_코드와_나이를_정부24_지원조건으로_넘긴다() {
+        RawPolicy raw = new RawPolicy("A100", "{\"list\":{\"서비스ID\":\"A100\",\"서비스명\":\"청년 월세 지원\"},\"detail\":null,"
+                + "\"conditions\":{\"JA0101\":\"Y\",\"JA0110\":19,\"JA0111\":34.0}}");
+
+        assertThat(adapter.normalize(raw).orElseThrow().supportConditions())
+                .containsExactly(entry("JA0101", "Y"), entry("JA0110", "19"), entry("JA0111", "34"));
+    }
+
+    @Test
+    void 목록에_서비스ID가_하나도_없으면_응답_형식이_바뀐_것이다() {
+        stub.server.expect(get(DETAIL, "page=1")).andRespond(json(page(0, List.of())));
+        stub.server.expect(get(CONDITIONS, "page=1")).andRespond(json(page(0, List.of())));
+        stub.server.expect(get(LIST, "page=1")).andRespond(json(page(1, List.of("{\"서비스아이디\":\"A100\",\"서비스명\":\"청년 월세 지원\"}"))));
+
+        assertThatThrownBy(() -> adapter.fetch(RunMode.FULL, null))
+                .isInstanceOf(SourceFormatException.class)
+                .hasMessageContaining("서비스ID가 하나도 없어요");
     }
 
     @Test

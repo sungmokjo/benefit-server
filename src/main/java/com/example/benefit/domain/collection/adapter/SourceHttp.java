@@ -2,6 +2,7 @@ package com.example.benefit.domain.collection.adapter;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.util.Map;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -9,7 +10,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 /**
  * 원천 API GET. 응답은 바이트로 받아 원천별로 해석한다(XML은 선언된 인코딩, JSON은 UTF-8).
- * 실패는 SourceApiException으로 바꾸며 메시지에서 인증키를 지운다. HTTP 429는 호출 한도 초과로 본다.
+ * 실패는 SourceApiException으로 바꾸며 메시지에서 인증키를 지운다. HTTP 429는 호출 한도 초과, 401·403은 인증키 거부(SourceKeyException)로 본다.
  */
 public class SourceHttp {
 
@@ -34,6 +35,9 @@ public class SourceHttp {
                     + preview(e.getResponseBodyAsString(StandardCharsets.UTF_8)));
             if (e.getStatusCode().value() == 429) {
                 throw new CallLimitExceededException(message);
+            }
+            if (e.getStatusCode().value() == 401 || e.getStatusCode().value() == 403) {
+                throw new SourceKeyException(message);
             }
             throw new SourceApiException(message);
         } catch (RestClientException e) {

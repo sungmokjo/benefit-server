@@ -1,5 +1,6 @@
 package com.example.benefit.domain.policy.entity;
 
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import jakarta.persistence.Column;
@@ -73,6 +74,9 @@ public class Policy {
 
     /** 원천의 분야 원문(정부24 서비스분야, 복지로 관심주제 등) */
     private String sourceCategory;
+    /** 정책 분야(명세 5장). 수집이 원천 분야·정책명으로 정한다. 정하지 못했으면 null */
+    @Enumerated(EnumType.STRING)
+    private Category category;
 
     /** 신청처(접수기관) */
     private String applyPlaceText;

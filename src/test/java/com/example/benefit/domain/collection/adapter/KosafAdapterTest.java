@@ -10,6 +10,7 @@ import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.policy.service.SourceHash;
 import java.net.URI;
 import java.time.LocalDateTime;
@@ -80,11 +81,11 @@ class KosafAdapterTest {
     }
 
     @Test
-    void 문서에_자료_파일이_없으면_오류다() {
+    void 문서에_자료_파일이_없으면_응답_형식이_바뀐_것이다() {
         stub.server.expect(get("/oas/docs")).andRespond(json("{\"paths\":{}}"));
 
         assertThatThrownBy(adapter::healthCheck)
-                .isInstanceOf(SourceApiException.class)
+                .isInstanceOf(SourceFormatException.class)
                 .hasMessageContaining("자료 파일을 찾지 못했어요");
     }
 

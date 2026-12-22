@@ -8,25 +8,32 @@ import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 수집 정규화본을 policies에 넣거나 고친다(DAT-01). 정책 엔티티는 읽기 전용이라 여기서 SQL로 쓴다.
- * 내용 열이 하나도 안 바뀌었으면 행을 건드리지 않는다. 그래서 updated_at('내용 변경'·POLICY_CHANGED 기준)과
- * source_modified_at('원천 수정')은 우리가 보여 주는 내용이 바뀔 때만 움직인다.
+ * <ul>
+ *   <li>내용 열(원천 원문)이 하나도 안 바뀌었으면 행을 건드리지 않는다. 그래서 updated_at('내용 변경'·POLICY_CHANGED 기준)과
+ *       source_modified_at('원천 수정')은 우리가 보여 주는 원문이 바뀔 때만 움직인다.</li>
+ *   <li>원문에서 뽑은 열(분야·금액)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
+ *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
+ * </ul>
  */
 @Repository
 @RequiredArgsConstructor
 public class CollectedPolicyWriter {
-
+    /** 원문(내용 열) 기준 결과. 뽑은 열·지원조건만 바뀌면 UNCHANGED. */
     public enum Result { CREATED, UPDATED, UNCHANGED }
 
-    private enum Kind { TEXT, DATETIME, BOOLEAN }
+    private enum Kind { TEXT, DATETIME, BOOLEAN, LONG }
 
     private record Column(String name, Kind kind, Function<PolicyDraft, Object> value) {
     }
@@ -52,76 +59,143 @@ public class CollectedPolicyWriter {
             new Column("law_basis", Kind.TEXT, PolicyDraft::lawBasis),
             new Column("documents_text", Kind.TEXT, PolicyDraft::documentsText));
 
-    private static final String COLUMN_LIST = CONTENT.stream().map(Column::name).collect(Collectors.joining(", "));
+    /** 원문에서 뽑은 열 */
+    private static final List<Column> DERIVED = List.of(
+            new Column("category", Kind.TEXT, d -> d.category() == null ? null : d.category().name()),
+            new Column("amount_text", Kind.TEXT, PolicyDraft::amountText),
+            new Column("amount_value", Kind.LONG, PolicyDraft::amountValue),
+            new Column("amount_cycle", Kind.TEXT, d -> d.amountCycle() == null ? null : d.amountCycle().name()),
+            new Column("amount_exact", Kind.BOOLEAN, PolicyDraft::amountExact));
+
+    private static final List<Column> ALL = Stream.concat(CONTENT.stream(), DERIVED.stream()).toList();
+    private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
 
     private final JdbcClient jdbcClient;
 
+    @Transactional
     public Result upsert(CollectionSource source, String sourcePolicyId, PolicyDraft draft) {
-        Optional<Stored> stored = jdbcClient.sql("SELECT id, " + COLUMN_LIST
+        Optional<Stored> stored = find(source, sourcePolicyId);
+        long id;
+        Result result;
+        if (stored.isEmpty()) {
+            insert(source, sourcePolicyId, draft);
+            id = find(source, sourcePolicyId).orElseThrow().id();
+            result = Result.CREATED;
+        } else {
+            id = stored.get().id();
+            if (!stored.get().content().equals(values(CONTENT, draft))) {
+                update(id, draft);
+                result = Result.UPDATED;
+            } else {
+                if (!stored.get().derived().equals(values(DERIVED, draft))) {
+                    updateDerived(id, draft);
+                }
+                result = Result.UNCHANGED;
+            }
+        }
+        if (draft.supportConditions() != null) {
+            syncConditions(id, draft.supportConditions());
+        }
+        return result;
+    }
+
+    private Optional<Stored> find(CollectionSource source, String sourcePolicyId) {
+        return jdbcClient.sql("SELECT id, " + COLUMN_LIST
                         + " FROM policies WHERE source = :source AND source_policy_id = :sourcePolicyId")
                 .param("source", source.name())
                 .param("sourcePolicyId", sourcePolicyId)
                 .query(CollectedPolicyWriter::stored)
                 .optional();
-        if (stored.isEmpty()) {
-            insert(source, sourcePolicyId, draft);
-            return Result.CREATED;
-        }
-        List<Object> next = values(draft);
-        if (stored.get().values().equals(next)) {
-            return Result.UNCHANGED;
-        }
-        update(stored.get().id(), draft);
-        return Result.UPDATED;
     }
 
     private void insert(CollectionSource source, String sourcePolicyId, PolicyDraft draft) {
-        String params = CONTENT.stream().map(column -> ":" + column.name()).collect(Collectors.joining(", "));
+        String params = ALL.stream().map(column -> ":" + column.name()).collect(Collectors.joining(", "));
         JdbcClient.StatementSpec statement = jdbcClient.sql("INSERT INTO policies (source, source_policy_id, source_modified_at, "
                         + COLUMN_LIST + ") VALUES (:source, :sourcePolicyId, :sourceModifiedAt, " + params + ")")
                 .param("source", source.name())
-                .param("sourcePolicyId", sourcePolicyId);
-        bind(statement, draft).update();
+                .param("sourcePolicyId", sourcePolicyId)
+                .param("sourceModifiedAt", draft.sourceModifiedAt(), Types.TIMESTAMP);
+        bind(statement, ALL, draft).update();
     }
 
     private void update(long id, PolicyDraft draft) {
-        String assignments = CONTENT.stream().map(column -> column.name() + " = :" + column.name())
-                .collect(Collectors.joining(", "));
         JdbcClient.StatementSpec statement = jdbcClient.sql("UPDATE policies SET source_modified_at = :sourceModifiedAt, "
-                        + assignments + " WHERE id = :id")
-                .param("id", id);
-        bind(statement, draft).update();
+                        + assignments(ALL) + " WHERE id = :id")
+                .param("id", id)
+                .param("sourceModifiedAt", draft.sourceModifiedAt(), Types.TIMESTAMP);
+        bind(statement, ALL, draft).update();
     }
 
-    private static JdbcClient.StatementSpec bind(JdbcClient.StatementSpec statement, PolicyDraft draft) {
-        statement = statement.param("sourceModifiedAt", draft.sourceModifiedAt(), Types.TIMESTAMP);
-        for (Column column : CONTENT) {
+    /** 뽑은 열만 고친다. updated_at을 제 값으로 적어 ON UPDATE로 바뀌지 않게 한다. */
+    private void updateDerived(long id, PolicyDraft draft) {
+        JdbcClient.StatementSpec statement = jdbcClient.sql("UPDATE policies SET " + assignments(DERIVED)
+                        + ", updated_at = updated_at WHERE id = :id")
+                .param("id", id);
+        bind(statement, DERIVED, draft).update();
+    }
+
+    /** 정부24 지원조건을 원천 값으로 맞춘다. 같으면 건드리지 않는다. */
+    private void syncConditions(long policyId, Map<String, String> conditions) {
+        Map<String, String> stored = jdbcClient.sql(
+                        "SELECT ja_code, condition_value FROM policy_conditions_gov24 WHERE policy_id = :policyId")
+                .param("policyId", policyId)
+                .query((rs, rowNum) -> Map.entry(rs.getString("ja_code"), rs.getString("condition_value")))
+                .list()
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        if (stored.equals(conditions)) {
+            return;
+        }
+        jdbcClient.sql("DELETE FROM policy_conditions_gov24 WHERE policy_id = :policyId")
+                .param("policyId", policyId)
+                .update();
+        conditions.forEach((code, value) -> jdbcClient.sql("""
+                        INSERT INTO policy_conditions_gov24 (policy_id, ja_code, condition_value)
+                        VALUES (:policyId, :code, :value)
+                        """)
+                .param("policyId", policyId)
+                .param("code", code)
+                .param("value", value)
+                .update());
+    }
+
+    private static String assignments(List<Column> columns) {
+        return columns.stream().map(column -> column.name() + " = :" + column.name()).collect(Collectors.joining(", "));
+    }
+
+    private static JdbcClient.StatementSpec bind(JdbcClient.StatementSpec statement, List<Column> columns, PolicyDraft draft) {
+        for (Column column : columns) {
             statement = statement.param(column.name(), column.value().apply(draft), sqlType(column.kind()));
         }
         return statement;
     }
 
-    private static List<Object> values(PolicyDraft draft) {
-        List<Object> values = new ArrayList<>(CONTENT.size());
-        for (Column column : CONTENT) {
+    private static List<Object> values(List<Column> columns, PolicyDraft draft) {
+        List<Object> values = new ArrayList<>(columns.size());
+        for (Column column : columns) {
             values.add(column.value().apply(draft));
         }
         return values;
     }
 
-    private record Stored(long id, List<Object> values) {
+    private record Stored(long id, List<Object> content, List<Object> derived) {
     }
 
     private static Stored stored(ResultSet rs, int rowNum) throws SQLException {
-        List<Object> values = new ArrayList<>(CONTENT.size());
-        for (Column column : CONTENT) {
+        return new Stored(rs.getLong("id"), read(rs, CONTENT), read(rs, DERIVED));
+    }
+
+    private static List<Object> read(ResultSet rs, List<Column> columns) throws SQLException {
+        List<Object> values = new ArrayList<>(columns.size());
+        for (Column column : columns) {
             values.add(switch (column.kind()) {
                 case TEXT -> rs.getString(column.name());
                 case DATETIME -> rs.getObject(column.name(), LocalDateTime.class);
                 case BOOLEAN -> rs.getBoolean(column.name());
+                case LONG -> rs.getObject(column.name(), Long.class);
             });
         }
-        return new Stored(rs.getLong("id"), values);
+        return values;
     }
 
     private static int sqlType(Kind kind) {
@@ -129,6 +203,7 @@ public class CollectedPolicyWriter {
             case TEXT -> Types.VARCHAR;
             case DATETIME -> Types.TIMESTAMP;
             case BOOLEAN -> Types.BOOLEAN;
+            case LONG -> Types.BIGINT;
         };
     }
 }

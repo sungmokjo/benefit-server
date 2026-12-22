@@ -10,6 +10,7 @@ import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
@@ -74,14 +76,20 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
         pages(DETAIL, Map.of(), settings.pageSize(), record -> put(details, record, record));
         Map<String, Map<String, Object>> conditions = new HashMap<>();
         pages(CONDITIONS, Map.of(), settings.pageSize(), record -> put(conditions, record, conditions(record)));
-        int listed = pages(LIST, Map.of(), settings.pageSize(),
-                record -> emit(record, details.remove(id(record)), conditions.remove(id(record)), sink));
+        int[] withId = {0};
+        int listed = pages(LIST, Map.of(), settings.pageSize(), record -> {
+            if (emit(record, details.remove(id(record)), conditions.remove(id(record)), sink)) {
+                withId[0]++;
+            }
+        });
+        requireIds(listed, withId[0], ID);
         log.info("GOV24 full fetch: listed={}, details without list={}", listed, details.size());
     }
 
     private void fetchChanged(LocalDate from, Consumer<RawPolicy> sink) {
         List<Map<String, Object>> changed = new ArrayList<>();
         pages(LIST, Map.of("cond[수정일시::GTE]", from.format(DAY) + "000000"), settings.pageSize(), changed::add);
+        requireIds(changed.size(), changed.stream().filter(record -> id(record) != null).count(), ID);
         if (changed.size() <= PER_ITEM_LIMIT) {
             for (Map<String, Object> record : changed) {
                 String id = id(record);
@@ -109,20 +117,22 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
         changed.forEach(record -> emit(record, details.get(id(record)), conditions.get(id(record)), sink));
     }
 
-    private void emit(Map<String, Object> list, Map<String, Object> detail, Map<String, Object> conditions,
-                      Consumer<RawPolicy> sink) {
+    /** @return 서비스ID가 있어 넘겼으면 true */
+    private boolean emit(Map<String, Object> list, Map<String, Object> detail, Map<String, Object> conditions,
+                         Consumer<RawPolicy> sink) {
         String id = id(list);
         if (id == null) {
-            return;
+            return false;
         }
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("list", SourceTexts.without(list, "조회수"));
         payload.put("detail", detail);
         payload.put("conditions", conditions);
         sink.accept(raw(id, payload));
+        return true;
     }
 
-    /** 지원조건은 해당하는 것(Y)과 나이(JA0110·JA0111)만 남긴다. 자격 판정용으로 policy_raw에만 둔다. */
+    /** 지원조건은 해당하는 것(Y)과 나이(JA0110·JA0111)만 남긴다. policy_raw에 쌓고, normalize가 정부24 지원조건(policy_conditions_gov24)으로 넘긴다. */
     private static Map<String, Object> conditions(Map<String, Object> record) {
         if (record == null) {
             return null;
@@ -181,7 +191,25 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
                         labeled("본인 확인이 필요한 서류", text(detail, "본인확인필요구비서류"))))
                 .sourceModifiedAt(Optional.ofNullable(SourceTexts.dateTime(text(list, "수정일시")))
                         .orElseGet(() -> SourceTexts.dateTime(text(detail, "수정일시"))))
+                .supportConditions(supportConditions(payload.get("conditions")))
                 .build());
+    }
+
+    /** 정부24 지원조건(JA 코드 → 'Y' 또는 나이). 지원조건 응답이 없었으면 빈 맵(그 정책의 지원조건 행을 비운다). */
+    static Map<String, String> supportConditions(Object conditions) {
+        Map<String, String> codes = new TreeMap<>();
+        Map<String, Object> record = SourceTexts.map(conditions);
+        if (record != null) {
+            record.forEach((code, value) -> {
+                String condition = value instanceof Number number
+                        ? new BigDecimal(number.toString()).stripTrailingZeros().toPlainString()
+                        : text(value);
+                if (code.startsWith("JA") && code.length() <= 10 && condition != null && condition.length() <= 20) {
+                    codes.put(code, condition);
+                }
+            });
+        }
+        return codes;
     }
 
     /** 신청기한유형: 상시신청 / 기간설정 / 직접입력 / 접수기관별상이. */

@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.adapter;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicySourceAdapter;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -46,6 +47,11 @@ abstract class AbstractSourceAdapter implements PolicySourceAdapter {
     }
 
     @Override
+    public LocalDate keyExpiresOn() {
+        return settings.keyExpiresOn();
+    }
+
+    @Override
     public final List<RawPolicy> fetch(RunMode mode, LocalDate since) {
         List<RawPolicy> all = new ArrayList<>();
         fetch(mode, since, all::add);
@@ -74,6 +80,13 @@ abstract class AbstractSourceAdapter implements PolicySourceAdapter {
             values.put(variable, param.getValue());
         }
         return builder.encode().buildAndExpand(values).toUri();
+    }
+
+    /** 목록이 비지 않았는데 원천 정책 ID가 하나도 없으면 응답 형식이 바뀐 것으로 본다(DAT-01: 응답 스키마 변경 감지). */
+    protected void requireIds(long listed, long withId, String idField) {
+        if (listed > 0 && withId == 0) {
+            throw new SourceFormatException(source() + " 목록 " + listed + "건에 " + idField + "가 하나도 없어요(응답 형식 변경 의심)");
+        }
     }
 
     protected Map<String, Object> readJson(byte[] body) {

@@ -20,6 +20,11 @@ public interface PolicySourceAdapter {
         return true;
     }
 
+    /** 인증키 만료일. 만료 30일 전부터 운영 경보를 남긴다. 모르면 null. */
+    default LocalDate keyExpiresOn() {
+        return null;
+    }
+
     /** 원천 API에 닿는지 확인. 실패하면 예외. */
     void healthCheck();
 

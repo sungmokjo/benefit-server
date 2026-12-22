@@ -4,6 +4,8 @@ import static com.example.benefit.domain.collection.adapter.SourceTexts.text;
 
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -32,6 +34,8 @@ abstract class AbstractBokjiroAdapter extends AbstractSourceAdapter {
 
     private static final String GATEWAY_ERROR_ROOT = "OpenAPI_ServiceResponse";
     private static final long LIMIT_EXCEEDED = 22;
+    /** 공공데이터포털 인증 오류: 20 접근 거부, 30 등록되지 않은 인증키, 31 활용 기간 만료 */
+    private static final Set<Long> KEY_REJECTED = Set.of(20L, 30L, 31L);
     private static final int MAX_PAGES = 100;
     /** 상태 확인(최대 3회 재시도) 몫 */
     private static final int HEALTH_CHECK_RESERVE = 3;
@@ -68,6 +72,7 @@ abstract class AbstractBokjiroAdapter extends AbstractSourceAdapter {
         List<Map<String, Object>> items = listAll();
         int reserve = (before - budget.remaining()) + HEALTH_CHECK_RESERVE;
         List<Map<String, Object>> order = detailOrder(items, history.lastCollectedDates(source()));
+        requireIds(items.size(), order.size(), "servId");
         int done = 0;
         int missing = 0;
         for (Map<String, Object> item : order) {
@@ -152,6 +157,9 @@ abstract class AbstractBokjiroAdapter extends AbstractSourceAdapter {
             List<Map<String, Object>> pageItems = XmlMaps.list(body.get("servList"));
             items.addAll(pageItems);
             long total = SourceTexts.number(body.get("totalCount"));
+            if (page == 1 && pageItems.isEmpty() && total > 0) {
+                throw new SourceFormatException(source() + " 목록이 " + total + "건이라는데 servList가 비었어요(응답 형식 변경 의심)");
+            }
             if (pageItems.isEmpty() || (total >= 0 && items.size() >= total)) {
                 break;
             }
@@ -189,6 +197,9 @@ abstract class AbstractBokjiroAdapter extends AbstractSourceAdapter {
                     + " (" + text(header, "errMsg") + ")");
             if (SourceTexts.number(code) == LIMIT_EXCEEDED) {
                 throw new CallLimitExceededException(message);
+            }
+            if (KEY_REJECTED.contains(SourceTexts.number(code))) {
+                throw new SourceKeyException(message);
             }
             throw new SourceApiException(message);
         }

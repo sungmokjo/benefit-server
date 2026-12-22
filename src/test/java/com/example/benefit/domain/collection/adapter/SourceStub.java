@@ -31,7 +31,7 @@ final class SourceStub {
     }
 
     static SourceSettings settings(String baseUrl, int pageSize, int dailyCallLimit) {
-        return SourceSettings.of(new CollectionProperties.Source(KEY, null, pageSize, dailyCallLimit), baseUrl, pageSize,
+        return SourceSettings.of(new CollectionProperties.Source(KEY, null, pageSize, dailyCallLimit, null), baseUrl, pageSize,
                 dailyCallLimit);
     }
 

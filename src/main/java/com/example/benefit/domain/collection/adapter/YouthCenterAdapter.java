@@ -11,6 +11,8 @@ import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -56,22 +58,28 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
     @Override
     public void fetch(RunMode mode, LocalDate since, Consumer<RawPolicy> sink) {
         int received = 0;
+        int withId = 0;
         for (int pageNum = 1; pageNum <= MAX_PAGES; pageNum++) {
             Map<String, Object> result = page(pageNum, settings.pageSize());
             List<Map<String, Object>> policies = XmlMaps.list(result.get("youthPolicyList"));
             for (Map<String, Object> policy : policies) {
                 String id = text(policy, "plcyNo");
                 if (id != null) {
+                    withId++;
                     sink.accept(raw(id, SourceTexts.without(policy, "inqCnt")));
                 }
             }
             received += policies.size();
             Map<String, Object> paging = SourceTexts.map(result.get("pagging"));
             long total = SourceTexts.number(paging == null ? null : paging.get("totCount"));
+            if (pageNum == 1 && policies.isEmpty() && total > 0) {
+                throw new SourceFormatException("YOUTH_CENTER 목록이 " + total + "건이라는데 youthPolicyList가 비었어요(응답 형식 변경 의심)");
+            }
             if (policies.isEmpty() || (total >= 0 && received >= total)) {
                 break;
             }
         }
+        requireIds(received, withId, "plcyNo");
         log.info("YOUTH_CENTER: listed={}", received);
     }
 
@@ -84,8 +92,13 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
         Map<String, Object> body = readJson(get(uri(PATH, params), Map.of()));
         Map<String, Object> result = SourceTexts.map(body.get("result"));
         if (result == null) {
-            throw new SourceApiException(settings.key().scrub("온통청년 오류(resultCode=" + body.get("resultCode")
-                    + ", resultMessage=" + body.get("resultMessage") + ")"));
+            String message = settings.key().scrub("온통청년 오류(resultCode=" + body.get("resultCode")
+                    + ", resultMessage=" + body.get("resultMessage") + ")");
+            long code = SourceTexts.number(body.get("resultCode"));
+            if (code == 401 || code == 403) {
+                throw new SourceKeyException(message);
+            }
+            throw new SourceApiException(message);
         }
         return result;
     }

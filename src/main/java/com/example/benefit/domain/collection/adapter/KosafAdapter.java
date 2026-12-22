@@ -4,11 +4,13 @@ import static com.example.benefit.domain.collection.adapter.SourceTexts.join;
 import static com.example.benefit.domain.collection.adapter.SourceTexts.labeled;
 import static com.example.benefit.domain.collection.adapter.SourceTexts.text;
 
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.policy.service.SourceHash;
 import java.net.URI;
 import java.time.Clock;
@@ -93,7 +95,7 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
             }
         }
         if (latest == null) {
-            throw new SourceApiException("한국장학재단 OpenAPI 문서에서 자료 파일을 찾지 못했어요");
+            throw new SourceFormatException("한국장학재단 OpenAPI 문서에서 자료 파일을 찾지 못했어요(응답 형식 변경 의심)");
         }
         return latest;
     }
@@ -127,6 +129,7 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
                 .name(name)
                 .organization(text(row, "운영기관명"))
                 .policyType(kind != null && kind.contains("대출") ? PolicyType.LOAN : PolicyType.SCHOLARSHIP)
+                .category(Category.SCHOLARSHIP_EDU)
                 .sourceCategory(kind)
                 .applyStartAt(dated ? start.atStartOfDay() : null)
                 .applyEndAt(dated ? SourceTexts.endOf(end) : null)

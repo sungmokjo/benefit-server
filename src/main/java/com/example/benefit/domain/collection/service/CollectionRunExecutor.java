@@ -19,20 +19,26 @@ import org.springframework.stereotype.Component;
 
 /**
  * 수집 실행. 원천 응답 원본을 해시로 중복 제거해 policy_raw에 쌓고(DAT-01 처리 로직 2),
- * 원천 어댑터가 정규화한 정책을 policies에 넣거나 고친다(처리 로직 3).
- * 응답 하나를 정규화하지 못하면 그 건만 건너뛰고, 하나도 정규화하지 못하면 응답 형식이 바뀐 것으로 보고 실패로 남긴다.
+ * 원천 어댑터가 정규화한 정책에 분야·금액을 채워 policies에 넣거나 고친다(처리 로직 3).
+ * <ul>
+ *   <li>응답 하나를 정규화하지 못하면 그 건만 건너뛴다.</li>
+ *   <li>응답이 있는데 정책을 하나도 만들지 못했거나 어댑터가 형식 변경(SourceFormatException)을 알리면
+ *       그 원천의 수집을 멈추고(STOPPED) 운영 경보를 남긴다. 다른 원천은 따로 돈다.</li>
+ *   <li>원천이 인증키를 받지 않으면(SourceKeyException) 실패·STALE로 두고 운영 경보를 남긴다.</li>
+ *   <li>그 밖의 실패는 직전 데이터를 그대로 두고 STALE로 남긴다.</li>
+ * </ul>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class CollectionRunExecutor {
-
     private static final int MAX_ERROR_LENGTH = 1000;
 
     private final CollectionSourceStateRepository sourceStateRepository;
     private final CollectionRunRepository runRepository;
     private final PolicyRawRepository rawRepository;
     private final CollectedPolicyWriter policyWriter;
+    private final CollectionAlerts alerts;
     private final Clock clock;
 
     @Async
@@ -47,22 +53,33 @@ public class CollectionRunExecutor {
             Tally tally = new Tally();
             LocalDateTime collectedAt = LocalDateTime.now(clock);
             adapter.fetch(mode, since, raw -> collect(adapter, runId, raw, collectedAt, tally));
-            if (tally.unreadable > 0 && tally.unreadable == tally.fetched) {
-                throw new IllegalStateException("원천 응답 " + tally.fetched + "건을 하나도 정책으로 바꾸지 못했어요(응답 형식 변경 의심)");
+            if (tally.fetched > 0 && tally.drafted == 0) {
+                throw new SourceFormatException(source + " 응답 " + tally.fetched
+                        + "건을 하나도 정책으로 바꾸지 못했어요(응답 형식 변경 의심)");
             }
             LocalDateTime now = LocalDateTime.now(clock);
             runRepository.finish(runId, RunStatus.SUCCEEDED, tally.fetched, tally.stored, null, now);
             sourceStateRepository.release(source, runId, true, now);
             log.info("Collection {} succeeded: fetched={}, stored={}, policies created={}, updated={}, unreadable={}",
                     runId, tally.fetched, tally.stored, tally.created, tally.updated, tally.unreadable);
+        } catch (SourceFormatException e) {
+            recordFailure(runId, e);
+            sourceStateRepository.stop(source, runId);
+            alerts.stopped(source, runId, e.getMessage());
         } catch (RuntimeException e) {
-            LocalDateTime now = LocalDateTime.now(clock);
-            String error = e.getClass().getSimpleName() + ": " + e.getMessage();
-            runRepository.finish(runId, RunStatus.FAILED, null, null,
-                    error.length() > MAX_ERROR_LENGTH ? error.substring(0, MAX_ERROR_LENGTH) : error, now);
-            sourceStateRepository.release(source, runId, false, now);
-            log.error("Collection {} failed", runId, e);
+            recordFailure(runId, e);
+            sourceStateRepository.release(source, runId, false, LocalDateTime.now(clock));
+            if (e instanceof SourceKeyException) {
+                alerts.keyRejected(source, e.getMessage());
+            }
         }
+    }
+
+    private void recordFailure(String runId, RuntimeException e) {
+        String error = e.getClass().getSimpleName() + ": " + e.getMessage();
+        runRepository.finish(runId, RunStatus.FAILED, null, null,
+                error.length() > MAX_ERROR_LENGTH ? error.substring(0, MAX_ERROR_LENGTH) : error, LocalDateTime.now(clock));
+        log.error("Collection {} failed", runId, e);
     }
 
     private void collect(PolicySourceAdapter adapter, String runId, RawPolicy raw, LocalDateTime collectedAt, Tally tally) {
@@ -80,7 +97,8 @@ public class CollectionRunExecutor {
             return;
         }
         draft.ifPresent(d -> {
-            switch (policyWriter.upsert(source, raw.sourceId(), d)) {
+            tally.drafted++;
+            switch (policyWriter.upsert(source, raw.sourceId(), d.withDerivedFields())) {
                 case CREATED -> tally.created++;
                 case UPDATED -> tally.updated++;
                 case UNCHANGED -> {
@@ -92,6 +110,7 @@ public class CollectionRunExecutor {
     private static final class Tally {
         int fetched;
         int stored;
+        int drafted;
         int created;
         int updated;
         int unreadable;
