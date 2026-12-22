@@ -1,0 +1,163 @@
+package com.example.benefit.benefit;
+
+import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.eligibility.entity.PolicyMatch;
+import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
+import com.example.benefit.favorite.FavoriteService;
+import com.example.benefit.notification.NotificationConsentReader;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** 내 맞춤 혜택 목록(API-034). 판정 결과(user_policy_match) 기반 목록·정렬·제외. */
+@SpringBootTest
+@Transactional
+class BenefitListTest {
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class AssumeConsent {
+        @Bean
+        @Primary
+        NotificationConsentReader assumeConsent() {
+            return NotificationConsentReader.ASSUME_CONSENTED;
+        }
+    }
+
+    private static final long MEMBER = 71L;
+
+    @Autowired BenefitService benefitService;
+    @Autowired PolicyMatchRepository matchRepository;
+    @Autowired FavoriteService favoriteService;
+    @Autowired JdbcTemplate jdbcTemplate;
+
+    @Test
+    void orders_by_status_and_excludes_not_eligible_and_null_status() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime future = today.plusDays(10).atTime(18, 0);
+        LocalDateTime past = today.minusDays(3).atTime(18, 0);
+        // 일부러 뒤섞인 순서로 넣는다.
+        insertPolicy(5L, future);
+        saveMatch(5L, MatchStatus.UPCOMING);
+        insertPolicy(1L, future);
+        saveMatch(1L, MatchStatus.LIKELY);
+        insertPolicy(7L, future);
+        saveMatch(7L, MatchStatus.NOT_JUDGED);
+        insertPolicy(3L, future);
+        saveMatch(3L, MatchStatus.NEEDS_INFO);
+        insertPolicy(6L, past);
+        saveMatch(6L, MatchStatus.CLOSED);
+        insertPolicy(2L, future);
+        saveMatch(2L, MatchStatus.DUPLICATE_CHECK);
+        insertPolicy(4L, future);
+        saveMatch(4L, MatchStatus.PARTIAL);
+        // 제외 대상
+        insertPolicy(8L, future);
+        saveMatch(8L, MatchStatus.NOT_ELIGIBLE);
+        insertPolicy(9L, future);
+        saveMatch(9L, null);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId)
+                .containsExactly(1L, 2L, 3L, 4L, 5L, 6L, 7L);
+        assertThat(benefitService.count(MEMBER)).isEqualTo(7);
+    }
+
+    @Test
+    void within_same_status_orders_by_deadline_soonest_first() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(11L, today.plusDays(20).atTime(18, 0));
+        saveMatch(11L, MatchStatus.LIKELY);
+        insertPolicy(12L, today.plusDays(3).atTime(18, 0));
+        saveMatch(12L, MatchStatus.LIKELY);
+        insertPolicy(13L, null); // 상시/마감일 없음 → 마감 있는 것 뒤
+        saveMatch(13L, MatchStatus.LIKELY);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId)
+                .containsExactly(12L, 11L, 13L);
+    }
+
+    @Test
+    void dday_null_for_closed_and_undated_and_deadline_soon_boundary() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(21L, today.plusDays(5).atTime(18, 0)); // D-5 → 임박
+        saveMatch(21L, MatchStatus.LIKELY);
+        insertPolicy(22L, today.plusDays(20).atTime(18, 0)); // D-20 → 임박 아님
+        saveMatch(22L, MatchStatus.LIKELY);
+        insertPolicy(23L, today.minusDays(1).atTime(18, 0)); // 마감 지남
+        saveMatch(23L, MatchStatus.CLOSED);
+        insertPolicy(24L, null); // 마감일 없음
+        saveMatch(24L, MatchStatus.NOT_JUDGED);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(card(cards, 21L).dDay()).isEqualTo(5);
+        assertThat(card(cards, 21L).deadlineSoon()).isTrue();
+        assertThat(card(cards, 22L).dDay()).isEqualTo(20);
+        assertThat(card(cards, 22L).deadlineSoon()).isFalse();
+        assertThat(card(cards, 23L).dDay()).isNull();
+        assertThat(card(cards, 24L).dDay()).isNull();
+    }
+
+    @Test
+    void paginates_with_stable_order() {
+        LocalDate today = LocalDate.now();
+        for (long id = 31L; id <= 35L; id++) {
+            insertPolicy(id, today.plusDays(id).atTime(18, 0));
+            saveMatch(id, MatchStatus.LIKELY);
+        }
+
+        List<PolicyCard> page0 = benefitService.myBenefits(MEMBER, 0, 2);
+        List<PolicyCard> page1 = benefitService.myBenefits(MEMBER, 1, 2);
+
+        assertThat(page0).extracting(PolicyCard::policyId).containsExactly(31L, 32L);
+        assertThat(page1).extracting(PolicyCard::policyId).containsExactly(33L, 34L);
+        assertThat(benefitService.count(MEMBER)).isEqualTo(5);
+    }
+
+    @Test
+    void reflects_favorite() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(41L, today.plusDays(10).atTime(18, 0));
+        saveMatch(41L, MatchStatus.LIKELY);
+        insertPolicy(42L, today.plusDays(10).atTime(18, 0));
+        saveMatch(42L, MatchStatus.LIKELY);
+        favoriteService.save(MEMBER, 41L);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(card(cards, 41L).isFavorite()).isTrue();
+        assertThat(card(cards, 42L).isFavorite()).isFalse();
+    }
+
+    private static PolicyCard card(List<PolicyCard> cards, long id) {
+        return cards.stream().filter(c -> c.policyId() == id).findFirst().orElseThrow();
+    }
+
+    private void saveMatch(long policyId, MatchStatus status) {
+        matchRepository.save(PolicyMatch.of(MEMBER, policyId, status, null, List.of(), 1, false,
+                KstTime.now().toLocalDateTime()));
+    }
+
+    private void insertPolicy(long id, LocalDateTime applyEndAt) {
+        jdbcTemplate.update("""
+                INSERT INTO policies (id, name, apply_end_at, apply_always_open, amount_exact, updated_at)
+                VALUES (?, ?, ?, FALSE, FALSE, ?)
+                """, id, "정책" + id, applyEndAt, KstTime.now().toLocalDateTime());
+    }
+}

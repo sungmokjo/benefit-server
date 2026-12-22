@@ -28,6 +28,9 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
     List<Long> findMemberIds();
 
+    /** 회원 한 명의 모든 판정 결과(맞춤 혜택 목록용). */
+    List<PolicyMatch> findByMemberId(Long memberId);
+
     record MatchRow(MatchStatus status, List<String> missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
 
         /** 쿼리 결과용: 빠진 필드는 쉼표로 이어 저장돼 있다. */
