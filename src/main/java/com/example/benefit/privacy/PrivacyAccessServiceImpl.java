@@ -2,6 +2,7 @@ package com.example.benefit.privacy;
 
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.consent.service.ReJudgmentRequester;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.repository.MemberRepository;
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
 
 /**
  * {@link PrivacyAccessService} 구현체. 상황 입력 응답은 {@link OnboardingStore}로 읽고 지운다.
- * TODO(DOC-02 서류 업로드 구현 시): uploadedDocuments를 센다.
+ * uploadedDocuments는 보관 기간이 남은 서류 검토(DOC-02) 수다.
  * 항목을 실제로 지웠으면 판정(ELG-01)에 재판정을 요청한다. 지운 항목은 판정에서 '모름'으로 처리된다.
  */
 @Service
@@ -36,12 +37,15 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
     private final MemberRepository memberRepository;
     private final OnboardingStore onboardingStore;
     private final ReJudgmentRequester reJudgmentRequester;
+    private final PrivacyDocumentReviewReader documentReviewReader;
 
     public PrivacyAccessServiceImpl(MemberRepository memberRepository, OnboardingStore onboardingStore,
-                                    ReJudgmentRequester reJudgmentRequester) {
+                                    ReJudgmentRequester reJudgmentRequester,
+                                    PrivacyDocumentReviewReader documentReviewReader) {
         this.memberRepository = memberRepository;
         this.onboardingStore = onboardingStore;
         this.reJudgmentRequester = reJudgmentRequester;
+        this.documentReviewReader = documentReviewReader;
     }
 
     @Override
@@ -61,7 +65,8 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
             }
         }
         return new PrivacyOverview(items, THIRD_PARTY_PROVISION,
-                new PrivacyOverview.AiProcessing(true, AI_PROCESSING_DETAIL), 0);
+                new PrivacyOverview.AiProcessing(true, AI_PROCESSING_DETAIL),
+                (int) documentReviewReader.countByMemberIdAndExpiresAtAfter(memberId, KstTime.now().toLocalDateTime()));
     }
 
     @Override
