@@ -9,6 +9,7 @@ import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.policy.service.SourceHash;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
+import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -38,6 +40,8 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
     public static final String DEFAULT_DOCS_URL = "https://infuser.odcloud.kr/oas/docs?namespace=15028252/v1";
     public static final int DEFAULT_DAILY_LIMIT = 10_000;
 
+    /** 지역 거주 조건이 없다는 뜻의 글(띄어쓰기를 뺀 뒤) */
+    private static final Pattern NO_RESIDENCE_CONDITION = Pattern.compile("(해당(사항)?)?없음|무관|제한없음");
     private static final Pattern FILE_DATE = Pattern.compile("(?<!\\d)(\\d{8})(?!\\d)");
 
     record DataFile(String path, LocalDate date) {
@@ -128,6 +132,7 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(text(row, "운영기관명"))
+                .regions(regions(text(row, "운영기관구분"), text(row, "운영기관명"), text(row, "지역거주여부 상세내용")))
                 .policyType(kind != null && kind.contains("대출") ? PolicyType.LOAN : PolicyType.SCHOLARSHIP)
                 .category(Category.SCHOLARSHIP_EDU)
                 .sourceCategory(kind)
@@ -151,6 +156,21 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
                 .documentsText(text(row, "제출서류 상세내용"))
                 .sourceModifiedAt(modified == null ? null : modified.atStartOfDay())
                 .build());
+    }
+
+    /**
+     * 대상 지역: 운영기관명이 지자체('경기도 양평군')면 그 지역. 아니면 지역 거주 조건이 없을 때('해당없음' 등) 전국이고,
+     * 거주 조건이 있거나 지자체가 운영하는데 지역을 못 찾으면 null(모름).
+     */
+    static List<PolicyRegions.Region> regions(String operatorType, String operator, String residence) {
+        PolicyRegions.Region region = PolicyRegions.ofOrganization(operator);
+        if (region != null) {
+            return List.of(region);
+        }
+        boolean local = operatorType != null && (operatorType.contains("지자체") || operatorType.contains("지방"));
+        boolean noResidenceCondition = residence == null
+                || NO_RESIDENCE_CONDITION.matcher(residence.replaceAll("\\s", "")).matches();
+        return !local && noResidenceCondition ? PolicyRegions.NATIONWIDE : null;
     }
 
     private static String line(String label, String value) {

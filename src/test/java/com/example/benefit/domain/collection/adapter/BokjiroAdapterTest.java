@@ -9,6 +9,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
@@ -195,6 +196,7 @@ class BokjiroAdapterTest {
 
         assertThat(draft.name()).isEqualTo("주거급여");
         assertThat(draft.organization()).isEqualTo("보건복지부");
+        assertThat(draft.regions()).isNotNull().isEmpty();
         assertThat(draft.policyType()).isEqualTo(PolicyType.CASH);
         assertThat(draft.sourceCategory()).isEqualTo("주거,생활지원");
         assertThat(draft.applyMethodText()).isEqualTo("읍면동 주민센터 방문 신청\n복지로 온라인 신청 https://www.bokjiro.go.kr");
@@ -256,6 +258,7 @@ class BokjiroAdapterTest {
 
         assertThat(raw.payload()).doesNotContain("inqNum");
         assertThat(draft.organization()).isEqualTo("서울특별시 강남구");
+        assertThat(draft.regions()).containsExactly(new PolicyRegions.Region("11", "서울특별시 강남구"));
         assertThat(draft.policyType()).isEqualTo(PolicyType.CASH);
         assertThat(draft.sourceCategory()).isEqualTo("주거");
         assertThat(draft.applyMethodText()).isEqualTo("주민센터 방문 신청");

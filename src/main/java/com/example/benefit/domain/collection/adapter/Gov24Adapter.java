@@ -9,6 +9,7 @@ import com.example.benefit.domain.collection.adapter.SourceTexts.ApplyPeriod;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -168,9 +169,11 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
         }
         ApplyPeriod period = period(first(text(detail, "신청기한유형"), text(list, "신청기한유형")),
                 first(text(detail, "신청기한"), text(list, "신청기한")));
+        String organization = first(text(detail, "소관기관명"), text(list, "소관기관명"));
         return Optional.of(PolicyDraft.builder()
                 .name(name)
-                .organization(first(text(detail, "소관기관명"), text(list, "소관기관명")))
+                .organization(organization)
+                .regions(regions(organization, first(text(detail, "소관기관유형"), text(list, "소관기관유형"))))
                 .policyType(SourceTexts.policyType(first(text(detail, "지원유형"), text(list, "지원유형"))))
                 .sourceCategory(text(list, "서비스분야"))
                 .applyStartAt(period.start())
@@ -193,6 +196,20 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
                         .orElseGet(() -> SourceTexts.dateTime(text(detail, "수정일시"))))
                 .supportConditions(supportConditions(payload.get("conditions")))
                 .build());
+    }
+
+    /**
+     * 대상 지역: 소관기관이 지자체('서울특별시 마포구', '서울특별시교육청')면 그 지역, 그 밖의 기관(부처·공공기관)이면 전국.
+     * 소관기관 유형이 지방자치단체·교육청인데 기관명에서 지역을 못 찾았거나 소관기관이 없으면 null(모름).
+     */
+    static List<PolicyRegions.Region> regions(String organization, String organizationType) {
+        PolicyRegions.Region region = PolicyRegions.ofOrganization(organization);
+        if (region != null) {
+            return List.of(region);
+        }
+        boolean local = organizationType != null
+                && (organizationType.contains("지방") || organizationType.contains("지자체") || organizationType.contains("교육"));
+        return organization == null || local ? null : PolicyRegions.NATIONWIDE;
     }
 
     /** 정부24 지원조건(JA 코드 → 'Y' 또는 나이). 지원조건 응답이 없었으면 빈 맵(그 정책의 지원조건 행을 비운다). */

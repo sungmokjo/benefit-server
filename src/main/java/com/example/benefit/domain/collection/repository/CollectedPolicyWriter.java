@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.repository;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.PolicyMergeKeys;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -25,11 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
  * <ul>
  *   <li>내용 열(원천 원문)이 하나도 안 바뀌었으면 행을 건드리지 않는다. 그래서 updated_at('내용 변경'·POLICY_CHANGED 기준)과
  *       source_modified_at('원천 수정')은 우리가 보여 주는 원문이 바뀔 때만 움직인다.</li>
- *   <li>원문에서 뽑은 열(분야·금액)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
+ *   <li>원문에서 뽑은 열(분야·금액·병합 키·지역 범위)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
  *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
  *   <li>다른 원천에 정책명·기관(병합 키, PolicyMergeKeys)이 같은 정책이 딱 하나 있으면 새 행을 만들지 않고 그 정책에 합친다
  *       (policy_merged_sources). 합친 원천은 정책 내용을 바꾸지 않고, 원문은 policy_raw에 남는다.
  *       한 정책에는 원천마다 하나만 합치고, 후보가 둘 이상이면 어느 쪽인지 모르므로 합치지 않는다.</li>
+ *   <li>대상 지역(policy_regions)은 정책을 처음 넣은 원천의 정규화본에 맞춘다(모르면 비운다). 합친 원천은 건드리지 않는다.</li>
  * </ul>
  */
 @Repository
@@ -71,7 +73,8 @@ public class CollectedPolicyWriter {
             new Column("amount_value", Kind.LONG, PolicyDraft::amountValue),
             new Column("amount_cycle", Kind.TEXT, d -> d.amountCycle() == null ? null : d.amountCycle().name()),
             new Column("amount_exact", Kind.BOOLEAN, PolicyDraft::amountExact),
-            new Column("merge_key", Kind.TEXT, d -> PolicyMergeKeys.of(d.name(), d.organization())));
+            new Column("merge_key", Kind.TEXT, d -> PolicyMergeKeys.of(d.name(), d.organization())),
+            new Column("region_scope", Kind.TEXT, d -> PolicyRegions.scope(d.regions())));
 
     private static final List<Column> ALL = Stream.concat(CONTENT.stream(), DERIVED.stream()).toList();
     private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
@@ -84,16 +87,19 @@ public class CollectedPolicyWriter {
         Optional<Stored> stored = find(source, sourcePolicyId);
         long id;
         Result result;
+        boolean ownRow = true;
         if (stored.isEmpty()) {
             Optional<Long> merged = mergedInto(source, sourcePolicyId);
             Optional<Long> target = merged.isPresent() ? Optional.empty() : mergeTarget(source, draft);
             if (merged.isPresent()) {
                 id = merged.get();
                 result = Result.UNCHANGED;
+                ownRow = false;
             } else if (target.isPresent()) {
                 id = target.get();
                 merge(source, sourcePolicyId, id);
                 result = Result.MERGED;
+                ownRow = false;
             } else {
                 insert(source, sourcePolicyId, draft);
                 id = find(source, sourcePolicyId).orElseThrow().id();
@@ -113,6 +119,9 @@ public class CollectedPolicyWriter {
         }
         if (draft.supportConditions() != null) {
             syncConditions(id, draft.supportConditions());
+        }
+        if (ownRow) {
+            syncRegions(id, draft.regions());
         }
         return result;
     }
@@ -221,6 +230,30 @@ public class CollectedPolicyWriter {
                 .param("policyId", policyId)
                 .param("code", code)
                 .param("value", value)
+                .update());
+    }
+
+    /** 대상 지역 행을 정규화본에 맞춘다(모르면 비운다). 같으면 건드리지 않는다. */
+    private void syncRegions(long policyId, List<PolicyRegions.Region> regions) {
+        List<PolicyRegions.Region> wanted = regions == null ? List.of() : regions;
+        List<PolicyRegions.Region> stored = jdbcClient.sql(
+                        "SELECT region_code, region_name FROM policy_regions WHERE policy_id = :policyId ORDER BY region_code")
+                .param("policyId", policyId)
+                .query((rs, rowNum) -> new PolicyRegions.Region(rs.getString("region_code"), rs.getString("region_name")))
+                .list();
+        if (stored.equals(wanted)) {
+            return;
+        }
+        jdbcClient.sql("DELETE FROM policy_regions WHERE policy_id = :policyId")
+                .param("policyId", policyId)
+                .update();
+        wanted.forEach(region -> jdbcClient.sql("""
+                        INSERT INTO policy_regions (policy_id, region_code, region_name)
+                        VALUES (:policyId, :code, :name)
+                        """)
+                .param("policyId", policyId)
+                .param("code", region.code())
+                .param("name", region.name())
                 .update());
     }
 

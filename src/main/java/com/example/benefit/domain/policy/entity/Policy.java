@@ -3,14 +3,21 @@ package com.example.benefit.domain.policy.entity;
 import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.CollectionSource;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -78,6 +85,16 @@ public class Policy {
     @Enumerated(EnumType.STRING)
     private Category category;
 
+    /** 대상 지역 범위. 수집이 원천의 지역 정보로 정한다. 모르면 null */
+    @Enumerated(EnumType.STRING)
+    private RegionScope regionScope;
+
+    /** 대상 지역(regionScope가 LOCAL일 때), 코드 순 */
+    @ElementCollection
+    @CollectionTable(name = "policy_regions", joinColumns = @JoinColumn(name = "policy_id"))
+    @OrderBy("code")
+    private List<PolicyRegion> regions = new ArrayList<>();
+
     /** 신청처(접수기관) */
     private String applyPlaceText;
 
@@ -98,6 +115,10 @@ public class Policy {
     /** 원문이 마지막으로 바뀐 시각(수집이 갱신) */
     @Column(insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+    public List<PolicyRegion> getRegions() {
+        return Collections.unmodifiableList(regions);
+    }
 
     /** 원문 필드 키 → 내용(값이 있는 것만, 화면 순서). AI 인용·용어 위치의 field 값으로 쓴다. */
     public Map<String, String> sourceTexts() {

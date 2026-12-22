@@ -9,6 +9,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.policy.service.SourceHash;
@@ -67,6 +68,7 @@ class KosafAdapterTest {
 
         assertThat(draft.name()).isEqualTo("희망 장학금");
         assertThat(draft.organization()).isEqualTo("OO장학재단");
+        assertThat(draft.regions()).isNotNull().isEmpty();
         assertThat(draft.policyType()).isEqualTo(PolicyType.SCHOLARSHIP);
         assertThat(draft.sourceCategory()).isEqualTo("장학금 > 성적우수");
         assertThat(draft.applyStartAt()).isEqualTo(LocalDateTime.of(2026, 3, 2, 0, 0));
@@ -78,6 +80,17 @@ class KosafAdapterTest {
         assertThat(draft.documentsText()).isEqualTo("성적증명서");
         assertThat(draft.sourceModifiedAt()).isEqualTo(LocalDateTime.of(2026, 11, 10, 0, 0));
         assertThat(adapter.normalize(fetched.get(1)).orElseThrow().policyType()).isEqualTo(PolicyType.LOAN);
+    }
+
+    @Test
+    void 대상_지역은_운영기관이_지자체면_그_지역이고_거주_조건이_없으면_전국이다() {
+        assertThat(KosafAdapter.regions("지자체", "경기도 양평군", "양평군에 1년 이상 거주"))
+                .containsExactly(new PolicyRegions.Region("41", "경기도 양평군"));
+        assertThat(KosafAdapter.regions("대학교", "OO대학교", "해당 없음")).isNotNull().isEmpty();
+        assertThat(KosafAdapter.regions("민간", "OO장학재단", null)).isNotNull().isEmpty();
+        // 거주 조건이 있는데 어느 지역인지 모르거나, 지자체인데 기관명에 시도가 없으면 모른다
+        assertThat(KosafAdapter.regions("민간", "OO장학회", "부모가 OO군에 거주")).isNull();
+        assertThat(KosafAdapter.regions("지자체", "양평군", null)).isNull();
     }
 
     @Test

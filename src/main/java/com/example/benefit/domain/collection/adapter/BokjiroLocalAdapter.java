@@ -6,6 +6,7 @@ import static com.example.benefit.domain.collection.adapter.SourceTexts.text;
 
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -67,12 +68,14 @@ public class BokjiroLocalAdapter extends AbstractBokjiroAdapter {
             return Optional.empty();
         }
         String department = first(text(detail, "bizChrDeptNm"), text(list, "bizChrDeptNm"));
-        String region = join(" ", first(text(detail, "ctpvNm"), text(list, "ctpvNm")),
-                first(text(detail, "sggNm"), text(list, "sggNm")));
+        String sido = first(text(detail, "ctpvNm"), text(list, "ctpvNm"));
+        String sigungu = first(text(detail, "sggNm"), text(list, "sggNm"));
+        String region = join(" ", sido, sigungu);
         LocalDate modified = SourceTexts.date(first(text(detail, "lastModYmd"), text(list, "lastModYmd")));
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(first(region, department))
+                .regions(PolicyRegions.ofNames(sido, sigungu))
                 .policyType(SourceTexts.policyType(first(text(detail, "srvPvsnNm"), text(list, "srvPvsnNm"))))
                 .sourceCategory(first(text(list, "intrsThemaNmArray"), text(detail, "intrsThemaNmArray")))
                 .applyMethodText(first(text(detail, "aplyMtdCn"), text(detail, "aplyMtdNm"), text(list, "aplyMtdNm")))

@@ -10,6 +10,7 @@ import com.example.benefit.domain.collection.adapter.SourceTexts.ApplyPeriod;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
@@ -111,9 +112,11 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
             return Optional.empty();
         }
         ApplyPeriod period = period(text(policy, "aplyPrdSeCd"), text(policy, "aplyYmd"), LocalDate.now(clock));
+        String organization = first(text(policy, "sprvsnInstCdNm"), text(policy, "operInstCdNm"), text(policy, "rgtrInstCdNm"));
         return Optional.of(PolicyDraft.builder()
                 .name(name)
-                .organization(first(text(policy, "sprvsnInstCdNm"), text(policy, "operInstCdNm"), text(policy, "rgtrInstCdNm")))
+                .organization(organization)
+                .regions(regions(text(policy, "zipCd"), organization))
                 .sourceCategory(join(" > ", text(policy, "lclsfNm"), text(policy, "mclsfNm")))
                 .applyStartAt(period.start())
                 .applyEndAt(period.end())
@@ -131,6 +134,16 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
                 .documentsText(text(policy, "sbmsnDcmntCn"))
                 .sourceModifiedAt(SourceTexts.dateTime(text(policy, "lastMdfcnDt")))
                 .build());
+    }
+
+    /** 대상 지역: 정책 거주지역 코드(zipCd)로 정하고, 없으면 주관기관이 지자체일 때 그 지역. 그래도 모르면 null */
+    static List<PolicyRegions.Region> regions(String zipCd, String organization) {
+        List<PolicyRegions.Region> regions = PolicyRegions.ofCodes(zipCd);
+        if (regions != null) {
+            return regions;
+        }
+        PolicyRegions.Region region = PolicyRegions.ofOrganization(organization);
+        return region == null ? null : List.of(region);
     }
 
     /**
