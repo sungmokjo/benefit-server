@@ -6,6 +6,7 @@ import com.example.benefit.domain.documentreview.service.DocumentReviewService;
 import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.security.CurrentMemberId;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,13 +18,21 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+@Tag(name = "서류 사전 검토", description = "서류를 올려 형식상 문제·누락을 미리 확인")
 @RestController
 @RequiredArgsConstructor
 public class DocumentReviewController {
 
     private final DocumentReviewService documentReviewService;
 
-    /** API-045 서류 업로드·검토 요청 (회원, 서류 업로드 동의) */
+    /**
+     * API-045 서류 업로드·검토 요청 (회원, 서류 업로드 동의)
+     *
+     * @param file           검토할 서류(PDF·JPEG·PNG, 10MB까지). 형식은 확장자가 아니라 파일 내용으로 판별
+     * @param policyId       서류를 낼 정책
+     * @param documentIdHint 서류 종류(서류 ID). 건강 관련 서류면 민감정보 처리 동의도 있어야 한다
+     * @param retentionDays  검토 기록 보관 기간(1~365일, 기본 30일)
+     */
     @ResponseStatus(HttpStatus.ACCEPTED)
     @PostMapping(value = "/api/v1/me/document-reviews", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<DocumentReviewSubmitResponse> submit(@CurrentMemberId Long memberId,
