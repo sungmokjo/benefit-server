@@ -3,6 +3,9 @@ package com.example.benefit;
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.documentreview.entity.DocumentReview;
+import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import com.example.benefit.domain.member.event.MemberWithdrawnEvent;
@@ -18,6 +21,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -35,6 +39,7 @@ class PrivacyAccessTest {
     @Autowired PrivacyAccessService privacyAccessService;
     @Autowired MemberRepository memberRepository;
     @Autowired OnboardingStore onboardingStore;
+    @Autowired DocumentReviewRepository documentReviewRepository;
     @Autowired ApplicationEventPublisher eventPublisher;
 
     Long memberId;
@@ -80,6 +85,16 @@ class PrivacyAccessTest {
         assertThat(overview.thirdPartyProvision()).isEqualTo("없음");
         assertThat(overview.aiProcessing().entrusted()).isTrue();
         assertThat(overview.uploadedDocuments()).isZero();
+    }
+
+    @Test
+    void uploaded_documents_count_only_kept_reviews() {
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+        documentReviewRepository.save(DocumentReview.submit(memberId, 1L, null, 30, now));
+        documentReviewRepository.save(DocumentReview.submit(memberId, 2L, null, 30, now.minusDays(31)));
+        documentReviewRepository.save(DocumentReview.submit(memberId + 1, 1L, null, 30, now));
+
+        assertThat(privacyAccessService.overview(memberId).uploadedDocuments()).isEqualTo(1);
     }
 
     @Test
