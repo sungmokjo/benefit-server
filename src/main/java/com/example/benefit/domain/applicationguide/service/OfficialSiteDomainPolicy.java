@@ -30,7 +30,8 @@ public class OfficialSiteDomainPolicy {
         return allowedDomains.stream().anyMatch(domain -> host.equals(domain) || host.endsWith("." + domain));
     }
 
-    private static String httpHostOf(String url) {
+    /** http(s) 주소의 호스트(소문자). 주소가 아니면 null. */
+    static String httpHostOf(String url) {
         if (url == null || url.isBlank()) {
             return null;
         }

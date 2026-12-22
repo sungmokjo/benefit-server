@@ -34,7 +34,8 @@ public class EligibilityService {
         LocalDateTime now = LocalDateTime.now(clock);
         Judgment judgment = judge.judgeAndSave(judge.context(memberId), policy, ruleRepository.findApproved(policyId), now,
                 POLICY_VIEW);
-        return new PolicyEligibilityResponse(policyId, judgment.status(), judgment.status().label(), judgment.reasons(),
+        return new PolicyEligibilityResponse(policyId, judgment.status(), judgment.judged() ? judgment.status().label() : null,
+                judgment.reasons(),
                 judgment.missingFields(), judgment.ruleVersion(), judgment.ruleRecheck(), KoreanTime.toOffset(now),
                 queryRepository.findPolicyUpdatedAt(policyId).orElse(null), PolicyEligibilityResponse.DISCLAIMER);
     }

@@ -26,6 +26,19 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
             """)
     List<MatchRow> findRows(@Param("memberId") Long memberId);
 
+    /** 판정 결과 목록용: 정책 이름·기관과 판정 상태·근거(JSON). 정책 이름 순. */
+    @Query("""
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$JudgedRow(
+                       m.policyId, p.name, p.organization, m.status, m.reasonsJson)
+              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId
+             ORDER BY p.name, m.policyId
+            """)
+    List<JudgedRow> findJudgedRows(@Param("memberId") Long memberId);
+
+    /** 판정하지 않게 된 정책(검수된 규칙이 없어짐)의 예전 결과를 지운다. */
+    void deleteByMemberIdAndPolicyId(Long memberId, Long policyId);
+
     @Query("SELECT m FROM PolicyMatch m WHERE m.memberId = :memberId")
     List<PolicyMatch> findByMemberId(@Param("memberId") Long memberId);
 
@@ -38,6 +51,9 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
         Map<Long, MatchStatus> statuses = new HashMap<>();
         findByMemberId(memberId).forEach(match -> statuses.put(match.getPolicyId(), match.getStatus()));
         return statuses;
+    }
+
+    record JudgedRow(Long policyId, String policyName, String organization, MatchStatus status, String reasonsJson) {
     }
 
     record MatchRow(MatchStatus status, List<String> missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {

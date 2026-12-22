@@ -4,7 +4,6 @@ import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
 import com.example.benefit.domain.document.entity.PolicyDocument;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
-import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.document.service.ValidityPeriods;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewFinding;
@@ -17,10 +16,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -39,6 +36,7 @@ import org.springframework.stereotype.Component;
 class DocumentReviewChecker {
 
     static final String RESIDENT_REGISTRATION_COPY = "주민등록등본";
+    static final String NOT_IN_CHECKLIST = "이 정책의 서류 목록에 없는 서류예요";
 
     private static final Pattern LABELED_ISSUE_DATE = Pattern.compile(
             "발\\s*급\\s*일\\s*(?:자)?\\s*[:：]?\\s*(\\d{4})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})");
@@ -48,7 +46,6 @@ class DocumentReviewChecker {
 
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentMasterRepository documentMasterRepository;
-    private final MemberDocumentCheckRepository checkRepository;
     private final DocumentReviewRepository reviewRepository;
 
     List<DocumentReviewFinding> check(Subject subject) {
@@ -63,7 +60,7 @@ class DocumentReviewChecker {
                 .ifPresent(findings::add);
         householdSize(subject).ifPresent(findings::add);
         nameMatch(subject, others).ifPresent(findings::add);
-        findings.addAll(checklist(subject, policyDocuments, others));
+        findings.addAll(checklist(subject, policyDocuments));
         return findings;
     }
 
@@ -156,29 +153,15 @@ class DocumentReviewChecker {
         return matcher.find() ? Optional.of(matcher.group(1)) : Optional.empty();
     }
 
-    private List<DocumentReviewFinding> checklist(Subject subject, List<PolicyDocumentLine> policyDocuments,
-                                                  List<OtherReview> others) {
-        List<DocumentReviewFinding> findings = new ArrayList<>();
-        if (policyDocuments.isEmpty()) {
-            return findings;
+    /**
+     * 이 정책의 서류 목록에 없는 서류면 확인 필요. 아직 올리지 않은 필수 서류는 올린 서류의 결과에 섞지 않고
+     * 검토 목록에서 '누락' 행으로 따로 보여준다(DocumentReviewService.list).
+     */
+    private static List<DocumentReviewFinding> checklist(Subject subject, List<PolicyDocumentLine> policyDocuments) {
+        if (policyDocuments.isEmpty() || policyDocuments.stream().anyMatch(line -> line.documentId().equals(subject.documentId()))) {
+            return List.of();
         }
-        if (policyDocuments.stream().noneMatch(line -> line.documentId().equals(subject.documentId()))) {
-            findings.add(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK,
-                    "이 정책의 서류 목록에 없는 서류예요"));
-        }
-        Set<Long> prepared = new HashSet<>(checkedDocuments(subject.memberId(), subject.policyId()));
-        prepared.add(subject.documentId());
-        others.stream().map(OtherReview::documentId).filter(Objects::nonNull).forEach(prepared::add);
-        List<String> missing = policyDocuments.stream()
-                .filter(line -> line.requirement() == DocumentRequirement.REQUIRED)
-                .filter(line -> !prepared.contains(line.documentId()))
-                .map(PolicyDocumentLine::name)
-                .toList();
-        findings.add(missing.isEmpty()
-                ? finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NO_ISSUE_FOUND, "필수 서류를 모두 준비했어요")
-                : finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.MISSING,
-                        "아직 준비하지 않은 필수 서류가 있어요: " + String.join(", ", missing)));
-        return findings;
+        return List.of(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK, NOT_IN_CHECKLIST));
     }
 
     private List<PolicyDocumentLine> policyDocuments(Long policyId) {
@@ -190,10 +173,6 @@ class DocumentReviewChecker {
                 .map(document -> new PolicyDocumentLine(document.getDocumentId(), names.get(document.getDocumentId()),
                         document.getRequirement(), document.getValidityText()))
                 .toList();
-    }
-
-    private List<Long> checkedDocuments(Long memberId, Long policyId) {
-        return checkRepository.findCheckedDocumentIds(memberId, policyId);
     }
 
     private List<OtherReview> otherReviews(Subject subject) {

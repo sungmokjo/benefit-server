@@ -35,7 +35,11 @@ public class DocumentReviewController {
         return ApiResponse.of(documentReviewService.submit(memberId, file, policyId, documentIdHint, retentionDays));
     }
 
-    /** 내 검토 목록 — 서류 사전 검토 화면의 결과 목록 (회원, 노션 API 목록에 번호 없음) */
+    /**
+     * 내 검토 목록 — 서류 사전 검토 화면의 결과 목록 (회원, 노션 API 목록에 번호 없음)
+     *
+     * @param policyId 이 정책의 검토만(빠진 서류 목록도 준다). 비우면 모든 정책의 검토
+     */
     @GetMapping("/api/v1/me/document-reviews")
     public ApiResponse<DocumentReviewListResponse> list(@CurrentMemberId Long memberId,
                                                         @RequestParam(required = false) Long policyId) {

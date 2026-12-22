@@ -19,6 +19,9 @@ public interface DocumentReviewRepository extends JpaRepository<DocumentReview, 
     /** 보관 기간이 남은 내 검토, 최근에 올린 순. */
     List<DocumentReview> findByMemberIdAndExpiresAtAfterOrderByCreatedAtDescIdDesc(Long memberId, LocalDateTime now);
 
+    /** 한 정책에 보관 중인 내 서류 수(정책마다 5개까지). */
+    long countByMemberIdAndPolicyIdAndExpiresAtAfter(Long memberId, Long policyId, LocalDateTime now);
+
     List<DocumentReview> findByMemberIdAndPolicyIdAndExpiresAtAfterOrderByCreatedAtDescIdDesc(Long memberId, Long policyId,
                                                                                             LocalDateTime now);
 

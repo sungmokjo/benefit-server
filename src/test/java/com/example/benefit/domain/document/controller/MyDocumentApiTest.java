@@ -1,12 +1,18 @@
 package com.example.benefit.domain.document.controller;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
+import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.support.ApiTestSupport;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -86,6 +92,81 @@ class MyDocumentApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items", hasSize(2)))
                 .andExpect(jsonPath("$.data.items[0].policies[0].policyId").value(transitPolicyId))
                 .andExpect(jsonPath("$.data.warnings", hasSize(0)));
+    }
+
+    @Test
+    void 정책별_묶음은_마감_D_day와_서류별_구분_설명_준비_여부를_준다() throws Exception {
+        long scholarshipId = insertPolicy("국가장학금 (예시)", "한국장학재단",
+                LocalDateTime.of(2026, 11, 24, 9, 0), LocalDateTime.of(2026, 12, 22, 18, 0));
+        replaceDocuments(scholarshipId, """
+                {"documents": [
+                  {"documentId": 1, "requirement": "REQUIRED", "govCheck": true, "sourceText": "주민등록등본"},
+                  {"documentId": 13, "requirement": "REQUIRED", "govCheck": false,
+                   "validityText": "최근 1개월 이내 발급", "sourceText": "통장 사본(최근 1개월 이내 발급)"},
+                  {"documentId": 3, "requirement": "CONDITIONAL", "conditionText": "부모와 주민등록이 분리된 경우",
+                   "conditionRule": {"field": "separateHousehold", "operator": "EQ", "value": true},
+                   "govCheck": false, "sourceText": "가족관계증명서(해당자에 한함)"}
+                ]}
+                """);
+        check(7L, scholarshipId, 13);
+
+        myDocuments(7L, scholarshipId + "," + rentPolicyId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.groups", hasSize(2)))
+                .andExpect(jsonPath("$.data.groups[0].policyId").value(scholarshipId))
+                .andExpect(jsonPath("$.data.groups[0].name").value("국가장학금 (예시)"))
+                .andExpect(jsonPath("$.data.groups[0].applyEndAt").value("2026-12-22T18:00:00+09:00"))
+                .andExpect(jsonPath("$.data.groups[0].daysLeft").value(5))
+                .andExpect(jsonPath("$.data.groups[0].deadlineSoon").value(true))
+                .andExpect(jsonPath("$.data.groups[0].readiness.checked").value(1))
+                .andExpect(jsonPath("$.data.groups[0].readiness.total").value(2))
+                .andExpect(jsonPath("$.data.groups[0].readiness.rate").value(50.0))
+                .andExpect(jsonPath("$.data.groups[0].documents", hasSize(3)))
+                .andExpect(jsonPath("$.data.groups[0].documents[0].name").value("주민등록등본"))
+                .andExpect(jsonPath("$.data.groups[0].documents[0].requirementLabel").value("필수"))
+                .andExpect(jsonPath("$.data.groups[0].documents[0].description")
+                        .value("행정정보 공동이용에 동의하면 담당 공무원이 확인해요"))
+                .andExpect(jsonPath("$.data.groups[0].documents[0].issuer").value("정부24"))
+                .andExpect(jsonPath("$.data.groups[0].documents[1].description").value("최근 1개월 이내 발급"))
+                .andExpect(jsonPath("$.data.groups[0].documents[1].checked").value(true))
+                .andExpect(jsonPath("$.data.groups[0].documents[2].requirement").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.groups[0].documents[2].requirementLabel").value("조건부"))
+                .andExpect(jsonPath("$.data.groups[0].documents[2].description").value("부모와 주민등록이 분리된 경우"))
+                .andExpect(jsonPath("$.data.groups[0].documents[2].myNeed").value(true))
+                .andExpect(jsonPath("$.data.groups[0].documents[2].checked").value(false))
+                .andExpect(jsonPath("$.data.groups[1].policyId").value(rentPolicyId))
+                .andExpect(jsonPath("$.data.groups[1].applyEndAt").value(nullValue()))
+                .andExpect(jsonPath("$.data.groups[1].daysLeft").value(nullValue()))
+                .andExpect(jsonPath("$.data.groups[1].deadlineSoon").value(false))
+                .andExpect(jsonPath("$.data.groups[1].readiness.total").value(2))
+                .andExpect(jsonPath("$.data.items", hasSize(4)));
+    }
+
+    @Test
+    void 정책을_지정하지_않으면_신청_중인_정책과_관심_정책도_모은다() throws Exception {
+        long emptyPolicyId = insertPolicy("서류 없는 정책 (예시)");
+        given(memberPolicyListReader.trackedPolicies(7L))
+                .willReturn(List.of(new TrackedPolicy(transitPolicyId, PolicyOrigin.APPLYING)));
+        given(memberPolicyListReader.favoritePolicyIds(7L)).willReturn(List.of(emptyPolicyId, rentPolicyId, transitPolicyId));
+
+        myDocuments(7L, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.groups", hasSize(2)))
+                .andExpect(jsonPath("$.data.groups[0].policyId").value(transitPolicyId))
+                .andExpect(jsonPath("$.data.groups[1].policyId").value(rentPolicyId))
+                .andExpect(jsonPath("$.data.items", hasSize(3)));
+    }
+
+    @Test
+    void 정책을_지정하지_않으면_이미_받는_중인_정책은_빼고_모은다() throws Exception {
+        given(memberPolicyListReader.trackedPolicies(7L)).willReturn(List.of(
+                new TrackedPolicy(rentPolicyId, PolicyOrigin.RECEIVING),
+                new TrackedPolicy(transitPolicyId, PolicyOrigin.APPLYING)));
+
+        myDocuments(7L, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.groups", hasSize(1)))
+                .andExpect(jsonPath("$.data.groups[0].policyId").value(transitPolicyId));
     }
 
     @Test

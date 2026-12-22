@@ -7,6 +7,7 @@ import com.example.benefit.domain.income.dto.IncomeRatioRequest;
 import com.example.benefit.domain.income.dto.IncomeRatioResponse.Result;
 import com.example.benefit.domain.income.dto.IncomeRatioResponse;
 import com.example.benefit.domain.income.dto.JaIncomeBracket;
+import com.example.benefit.domain.income.dto.MedianBand;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
@@ -14,6 +15,7 @@ import com.example.benefit.domain.referencevalue.dto.ReferenceSource;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -56,9 +58,15 @@ public class IncomeRatioService {
     }
 
     private IncomeRatioResponse calculate(int householdSize, IncomeAmount income, Integer year) {
-        List<MedianIncome> medianIncomes = year == null
-                ? medianIncomeService.currentAndNext(householdSize)
-                : List.of(medianIncomeService.forYear(year, householdSize));
+        List<MedianIncome> medianIncomes = new ArrayList<>();
+        if (year == null) {
+            medianIncomes.addAll(medianIncomeService.currentAndNext(householdSize));
+        } else {
+            medianIncomes.add(medianIncomeService.forYear(year, householdSize));
+            medianIncomeService.publishedFor(householdSize).stream()
+                    .filter(median -> median.year() != year)
+                    .forEach(medianIncomes::add);
+        }
 
         List<Result> results = medianIncomes.stream().map(median -> toResult(income, median)).toList();
         String yearChangeNotice = medianIncomes.stream()
@@ -76,11 +84,13 @@ public class IncomeRatioService {
         JaIncomeBracket maxBracket = JaIncomeBracket.of(income.max(), medianAmount);
         JaIncomeBracket bracket = minBracket == maxBracket ? minBracket : null;
 
-        BigDecimal ratio = income.exact() ? ratio(income.min(), medianAmount) : null;
+        long applied = income.applied();
+        MedianBand band = MedianBand.of(applied, medianAmount);
         BigDecimal ratioMin = income.exact() ? null : ratio(income.min(), medianAmount);
-        BigDecimal ratioMax = income.exact() ? null : ratio(income.max(), medianAmount);
-        return new Result(median.year(), median.effectiveFrom(), median.householdSize(), medianAmount,
-                ratio, ratioMin, ratioMax, bracket, bracket == null ? null : bracket.getLabel(), median.current());
+        BigDecimal ratioMax = income.exact() || income.openEnded() ? null : ratio(income.max(), medianAmount);
+        return new Result(median.year(), median.effectiveFrom(), median.householdSize(), medianAmount, applied,
+                ratio(applied, medianAmount), ratioMin, ratioMax, band.percent(), band.label(),
+                bracket, bracket == null ? null : bracket.getLabel(), median.current());
     }
 
     /** 소득 ÷ 기준액 × 100, 소수 첫째 자리 반올림(HALF_UP). */

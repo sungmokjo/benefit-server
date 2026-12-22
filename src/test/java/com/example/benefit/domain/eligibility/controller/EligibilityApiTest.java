@@ -46,15 +46,15 @@ class EligibilityApiTest extends ApiTestSupport {
     // ---- API-029 정책별 조건 판정·근거 ----
 
     @Test
-    void 검수된_규칙이_없으면_판정하지_않고_공식_공고_확인을_안내한다() throws Exception {
+    void 검수된_규칙이_없으면_판정하지_않고_상태를_비운다() throws Exception {
         long policyId = openPolicy("규칙 없는 정책");
         student(1L);
 
         eligibility(1L, policyId)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.policyId").value(policyId))
-                .andExpect(jsonPath("$.data.status").value("NOT_JUDGED"))
-                .andExpect(jsonPath("$.data.statusLabel").value("공식 공고 확인 필요"))
+                .andExpect(jsonPath("$.data.status").value(nullValue()))
+                .andExpect(jsonPath("$.data.statusLabel").value(nullValue()))
                 .andExpect(jsonPath("$.data.reasons", empty()))
                 .andExpect(jsonPath("$.data.missingFields", empty()))
                 .andExpect(jsonPath("$.data.ruleVersion").value(nullValue()))
@@ -96,6 +96,28 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 재학_상태는_학교_종류와_학년을_붙이고_졸업했거나_해당_없으면_학년은_뺀다() throws Exception {
+        long policyId = openPolicy("국가장학금 (2027학년도 1학기 1차)");
+        insertRule(policyId, 1, "AND", "재학 상태", "CORE", "enrollmentStatus", "IN", "ENROLLED,ON_LEAVE", null,
+                "국내 대학 재학생", "APPROVED", 1, false);
+        school(2L, "ON_LEAVE", "CYBER_UNIVERSITY", 5);
+        school(3L, "GRADUATED", "UNIVERSITY", 4);
+        school(4L, "NONE", "UNIVERSITY", 2);
+        school(5L, "GRADUATING", "OTHER", 4);
+
+        eligibility(2L, policyId)
+                .andExpect(jsonPath("$.data.reasons[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("사이버·방송통신대 5학년 이상 휴학"));
+        eligibility(3L, policyId)
+                .andExpect(jsonPath("$.data.reasons[0].result").value("FAIL"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("4년제 대학 졸업"));
+        eligibility(4L, policyId)
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("해당 없음"));
+        eligibility(5L, policyId)
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("4학년 졸업 예정"));
+    }
+
+    @Test
     void 학자금_지원구간을_모르면_추가_정보_확인_필요와_보완_필드를_준다() throws Exception {
         long policyId = openPolicy("국가장학금 (2027학년도 1학기 1차)");
         insertRule(policyId, 1, "AND", "재학 상태", "CORE", "enrollmentStatus", "IN", "ENROLLED,ON_LEAVE", null,
@@ -107,7 +129,8 @@ class EligibilityApiTest extends ApiTestSupport {
         eligibility(1L, policyId)
                 .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
                 .andExpect(jsonPath("$.data.statusLabel").value("추가 정보 확인 필요"))
-                .andExpect(jsonPath("$.data.reasons[0].sentence").value("[충족] 재학 상태: 재학 — 기준 '국내 대학 재학생'"))
+                .andExpect(jsonPath("$.data.reasons[0].sentence")
+                        .value("[충족] 재학 상태: 4년제 대학 3학년 재학 — 기준 '국내 대학 재학생'"))
                 .andExpect(jsonPath("$.data.reasons[0].sourceExcerpt").value("국내 대학 재학생"))
                 .andExpect(jsonPath("$.data.reasons[0].sourceUrl").value(KOSAF_URL))
                 .andExpect(jsonPath("$.data.reasons[1].result").value("UNKNOWN"))
@@ -119,15 +142,15 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 핵심_조건을_못_맞추면_모집_예정이어도_대상_아님이다() throws Exception {
+    void 핵심_조건을_못_맞추면_모집_예정이어도_해당하지_않음이다() throws Exception {
         long policyId = insertPolicy("중장년 재취업 지원", "고용노동부",
                 LocalDateTime.of(2027, 1, 10, 9, 0), LocalDateTime.of(2027, 2, 10, 18, 0));
         insertRule(policyId, 1, "AND", "나이", "CORE", "age", "BETWEEN", "35,39", null, "만 35~39세", "APPROVED", 1, false);
         student(1L);
 
         eligibility(1L, policyId)
-                .andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"))
-                .andExpect(jsonPath("$.data.statusLabel").value("대상 아님"))
+                .andExpect(jsonPath("$.data.status").value("INELIGIBLE"))
+                .andExpect(jsonPath("$.data.statusLabel").value("해당하지 않음"))
                 .andExpect(jsonPath("$.data.reasons", hasSize(1)))
                 .andExpect(jsonPath("$.data.reasons[0].sentence").value("[미충족] 나이: 만 22세 — 기준 '만 35~39세'"));
     }
@@ -203,6 +226,20 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 규칙이_검수_전으로_돌아가면_예전_판정_결과를_지운다() throws Exception {
+        long policyId = openPolicy("청년 월세 지원");
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        student(1L);
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("LIKELY"));
+
+        jdbcClient.sql("UPDATE eligibility_rules SET rule_status = 'DRAFT' WHERE policy_id = :id").param("id", policyId).update();
+
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value(nullValue()));
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isZero();
+        changes(1L).andExpect(jsonPath("$.data.items", empty()));
+    }
+
+    @Test
     void 검수_전_규칙은_쓰지_않고_재검수_중인_규칙으로_판정하면_배지를_준다() throws Exception {
         long draftOnly = openPolicy("검수 전 정책");
         insertRule(draftOnly, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "DRAFT", 1, false);
@@ -210,7 +247,7 @@ class EligibilityApiTest extends ApiTestSupport {
         insertRule(recheck, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 4, true);
         student(1L);
 
-        eligibility(1L, draftOnly).andExpect(jsonPath("$.data.status").value("NOT_JUDGED"));
+        eligibility(1L, draftOnly).andExpect(jsonPath("$.data.status").value(nullValue()));
         eligibility(1L, recheck)
                 .andExpect(jsonPath("$.data.status").value("LIKELY"))
                 .andExpect(jsonPath("$.data.ruleVersion").value(4))
@@ -218,7 +255,7 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 수령_중인_정책과_중복_수혜_제한_관계면_중복_수혜_확인이다() throws Exception {
+    void 수령_중인_정책과_중복_수혜_제한_관계면_추가_정보_확인과_중복_수혜_근거를_준다() throws Exception {
         long policyId = openPolicy("청년 월세 특별지원");
         long receiving = openPolicy("주거급여");
         insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
@@ -233,8 +270,12 @@ class EligibilityApiTest extends ApiTestSupport {
         given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
 
         eligibility(1L, policyId)
-                .andExpect(jsonPath("$.data.status").value("DUPLICATE_CHECK"))
-                .andExpect(jsonPath("$.data.statusLabel").value("중복 수혜 제한 확인 필요"));
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.statusLabel").value("추가 정보 확인 필요"))
+                .andExpect(jsonPath("$.data.reasons[?(@.conditionName == '중복 수혜')].result").value(contains("UNKNOWN")))
+                .andExpect(jsonPath("$.data.reasons[?(@.conditionName == '중복 수혜')].sentence")
+                        .value(contains("[확인 필요] 중복 수혜: 받고 있거나 신청한 정책과 함께 받지 못할 수 있어요. 공식 공고에서 중복 수혜 기준을 확인해 주세요.")))
+                .andExpect(jsonPath("$.data.missingFields", empty()));
     }
 
     @Test
@@ -277,8 +318,8 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.job.progress").value(0))
                 .andExpect(jsonPath("$.data.checkedPolicies").value(0))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(0))
-                .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(0))
-                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(0))
+                .andExpect(jsonPath("$.data.counts.INELIGIBLE").value(0))
+                .andExpect(jsonPath("$.data.counts.NOT_JUDGED").doesNotExist())
                 .andExpect(jsonPath("$.data.deadlineSoon").value(0))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(0))
                 .andExpect(jsonPath("$.data.judgedAt").value(nullValue()))
@@ -308,19 +349,19 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.job.jobId").value(job.getJobId()))
                 .andExpect(jsonPath("$.data.job.status").value("DONE"))
                 .andExpect(jsonPath("$.data.job.progress").value(100))
-                .andExpect(jsonPath("$.data.checkedPolicies").value(4))
+                .andExpect(jsonPath("$.data.checkedPolicies").value(3))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(1))
                 .andExpect(jsonPath("$.data.counts.NEEDS_INFO").value(1))
-                .andExpect(jsonPath("$.data.counts.NOT_JUDGED").value(1))
                 .andExpect(jsonPath("$.data.counts.PARTIAL").value(0))
-                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(1))
+                .andExpect(jsonPath("$.data.counts.INELIGIBLE").value(1))
                 .andExpect(jsonPath("$.data.deadlineSoon").value(1))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(1))
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
 
         assertThat(jdbcClient.sql("SELECT processed_count FROM eligibility_jobs WHERE job_id = :jobId")
                 .param("jobId", job.getJobId()).query(Integer.class).single()).isEqualTo(4);
-        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isEqualTo(4);
+        // 규칙 없는 정책은 판정 결과를 남기지 않는다
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM user_policy_match WHERE member_id = 1").query(Long.class).single()).isEqualTo(3);
     }
 
     @Test
@@ -379,7 +420,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].policyName")
                         .value(contains("청년 전세보증금 반환보증 보증료 지원")))
                 .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].fromStatus").value(contains("LIKELY")))
-                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].toStatusLabel").value(contains("대상 아님")))
+                .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].toStatusLabel").value(contains("해당하지 않음")))
                 .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].reason")
                         .value(contains("[미충족] 나이: 만 30세 — 기준 '만 25세 이하'")))
                 .andExpect(jsonPath("$.data.items[?(@.policyId == " + housing + ")].trigger").value(contains("PROFILE_UPDATED")))
@@ -404,7 +445,7 @@ class EligibilityApiTest extends ApiTestSupport {
 
         given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
                 Map.of("birthYearMonth", "1996-03"), 4, AmountAnswer.exact(3_000_000L))));
-        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"));
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("INELIGIBLE"));
 
         changes(1L)
                 .andExpect(jsonPath("$.data.items", hasSize(1)))
@@ -421,6 +462,41 @@ class EligibilityApiTest extends ApiTestSupport {
 
     private ResultActions eligibility(long memberId, long policyId) throws Exception {
         return mockMvc.perform(get("/api/v1/me/policies/{policyId}/eligibility", policyId).with(member(memberId)));
+    }
+
+    @Test
+    void 판정한_정책을_상태별로_조건_결과와_맞지_않는_이유와_함께_준다() throws Exception {
+        long likely = openPolicy("청년 월세 지원");
+        insertRule(likely, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        insertRule(likely, 2, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등", "APPROVED", 1, false);
+        long ineligible = openPolicy("중장년 재취업 지원");
+        insertRule(ineligible, 1, "AND", "나이", "CORE", "age", "GTE", "40", null, "만 40세 이상", "APPROVED", 1, false);
+        openPolicy("규칙 없는 정책");
+        student(1L);
+        jobRunner.run(jobService.start(1L, "ONBOARDING_COMPLETED").getJobId());
+
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").with(member(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[*].policyId", contains((int) likely, (int) ineligible)))
+                .andExpect(jsonPath("$.data.items[0].policyName").value("청년 월세 지원"))
+                .andExpect(jsonPath("$.data.items[0].status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.items[0].statusLabel").value("추가 정보 확인 필요"))
+                .andExpect(jsonPath("$.data.items[0].conditions[*].name", contains("나이", "학자금 지원구간")))
+                .andExpect(jsonPath("$.data.items[0].conditions[*].criterion", contains("만 34세 이하", "지원구간별 차등")))
+                .andExpect(jsonPath("$.data.items[0].conditions[*].result", contains("PASS", "UNKNOWN")))
+                .andExpect(jsonPath("$.data.items[0].reason").value(nullValue()))
+                .andExpect(jsonPath("$.data.items[1].status").value("INELIGIBLE"))
+                .andExpect(jsonPath("$.data.items[1].reason").value("만 40세 이상 (입력: 만 22세)"));
+
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("statuses", "PARTIAL,INELIGIBLE").with(member(1L)))
+                .andExpect(jsonPath("$.data.items[*].policyId", contains((int) ineligible)));
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("policyIds", String.valueOf(likely)).with(member(1L)))
+                .andExpect(jsonPath("$.data.items[*].policyId", contains((int) likely)));
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("statuses", "NOT_ELIGIBLE").with(member(1L)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("statuses"));
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").with(member(2L)))
+                .andExpect(jsonPath("$.data.items", empty()));
     }
 
     private ResultActions changes(long memberId) throws Exception {
@@ -440,7 +516,14 @@ class EligibilityApiTest extends ApiTestSupport {
     private void student(long memberId) {
         given(memberProfileReader.read(memberId)).willReturn(Optional.of(new MemberProfile("11440",
                 Map.of("birthYearMonth", "2004-03", "enrollmentStatus", "ENROLLED", "schoolType", "UNIVERSITY",
-                        "kosafBracket", "UNKNOWN"),
+                        "grade", 3, "kosafBracket", "UNKNOWN"),
+                4, AmountAnswer.exact(3_000_000L))));
+    }
+
+    private void school(long memberId, String enrollmentStatus, String schoolType, int grade) {
+        given(memberProfileReader.read(memberId)).willReturn(Optional.of(new MemberProfile("11440",
+                Map.of("birthYearMonth", "2002-03", "enrollmentStatus", enrollmentStatus, "schoolType", schoolType,
+                        "grade", grade),
                 4, AmountAnswer.exact(3_000_000L))));
     }
 

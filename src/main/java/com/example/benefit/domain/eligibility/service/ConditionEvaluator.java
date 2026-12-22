@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 
@@ -37,16 +38,25 @@ import java.util.function.Function;
 public class ConditionEvaluator {
 
     public static final String MEDIAN_PERCENT = "MEDIAN_PERCENT";
-    static final String AGE = "age";
+    public static final String AGE = "age";
     static final String SIGUNGU_CODE = "sigunguCode";
     static final String HOUSEHOLD_SIZE = "householdSize";
     static final String MONTHLY_INCOME = "householdMonthlyIncome";
     static final String RECOGNIZED_INCOME = "recognizedIncome";
     static final String KOSAF_BRACKET = "kosafBracket";
+    static final String ENROLLMENT_STATUS = "enrollmentStatus";
+    static final String SCHOOL_TYPE = "schoolType";
+    static final String GRADE = "grade";
+    /** 소득 조건으로 보는 프로필 필드(비교표 소득 칸). */
+    public static final Set<String> INCOME_FIELDS = Set.of(MONTHLY_INCOME, RECOGNIZED_INCOME, KOSAF_BRACKET);
 
     static final String KOSAF_UNKNOWN_SENTENCE =
             "학자금 지원구간은 한국장학재단이 소득인정액으로 산정해요. 통지받은 구간이 없다면 신청 후 확인할 수 있어요.";
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    /** 학교 종류를 붙이는 재학 상태(재학·휴학·졸업 예정·졸업). */
+    private static final Set<String> WITH_SCHOOL = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED");
+    /** 학년도 붙이는 재학 상태(아직 다니는 중). */
+    private static final Set<String> WITH_GRADE = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING");
 
     private final MedianIncomeService medianIncomeService;
 
@@ -178,10 +188,38 @@ public class ConditionEvaluator {
         List<String> actualValues = actual.get() instanceof Collection<?> collection
                 ? collection.stream().map(Object::toString).map(String::strip).toList()
                 : List.of(actual.get().toString().strip());
-        String myValue = ValueLabels.summary(actualValues);
+        String myValue = ENROLLMENT_STATUS.equals(field) ? enrollmentSummary(actualValues, attributes)
+                : ValueLabels.summary(actualValues);
         return compare(rule, actualValues, ConditionEvaluator::sameValue, false)
                 .map(matched -> Evaluation.of(matched, myValue))
                 .orElseGet(() -> unstructured(myValue));
+    }
+
+    /**
+     * 재학 상태 앞에 학교 종류와 학년을 붙인다("4년제 대학 3학년 재학"). 상황 입력 화면처럼
+     * 학교 종류는 졸업까지, 학년은 아직 다니는 중일 때만 붙이고, '기타' 학교는 붙이지 않는다.
+     */
+    private static String enrollmentSummary(List<String> statuses, ProfileAttributes attributes) {
+        List<String> parts = new ArrayList<>();
+        if (statuses.stream().anyMatch(WITH_SCHOOL::contains)) {
+            attributes.text(SCHOOL_TYPE)
+                    .filter(type -> !"OTHER".equals(type))
+                    .flatMap(ValueLabels::label)
+                    .ifPresent(parts::add);
+        }
+        if (statuses.stream().anyMatch(WITH_GRADE::contains)) {
+            attributes.number(GRADE).flatMap(ConditionEvaluator::gradeLabel).ifPresent(parts::add);
+        }
+        parts.add(ValueLabels.summary(statuses));
+        return String.join(" ", parts);
+    }
+
+    /** 학년 문구: 1~4는 "3학년", 5 이상은 "5학년 이상"(상황 입력 선택지). */
+    private static Optional<String> gradeLabel(BigDecimal grade) {
+        if (grade.signum() <= 0 || grade.stripTrailingZeros().scale() > 0) {
+            return Optional.empty();
+        }
+        return Optional.of(grade.intValue() >= 5 ? "5학년 이상" : grade.intValue() + "학년");
     }
 
     /**
@@ -260,6 +298,9 @@ public class ConditionEvaluator {
     /** 정확한 금액 대신 기준중위소득 대비 비율로 요약한다. */
     private static String percentOf(IncomeAmount income, long medianAmount) {
         String min = percent(income.min(), medianAmount);
+        if (income.openEnded()) {
+            return min + "% 이상";
+        }
         return income.exact() ? min + "%" : min + "~" + percent(income.max(), medianAmount) + "%";
     }
 
@@ -310,13 +351,16 @@ public class ConditionEvaluator {
         private static final Map<String, String> LABELS = Map.ofEntries(
                 Map.entry("ENROLLED", "재학"),
                 Map.entry("ON_LEAVE", "휴학"),
+                Map.entry("GRADUATING", "졸업 예정"),
                 Map.entry("GRADUATED", "졸업"),
                 Map.entry("NOT_ENROLLED", "재학 안 함"),
+                Map.entry("NONE", "해당 없음"),
                 Map.entry("HIGH_SCHOOL", "고등학교"),
                 Map.entry("JUNIOR_COLLEGE", "전문대학"),
                 Map.entry("UNIVERSITY", "4년제 대학"),
                 Map.entry("GRADUATE_SCHOOL", "대학원"),
-                Map.entry("CYBER_UNIVERSITY", "원격대학"),
+                Map.entry("CYBER_UNIVERSITY", "사이버·방송통신대"),
+                Map.entry("OTHER", "기타"),
                 Map.entry("EMPLOYED", "재직"),
                 Map.entry("SEEKING", "구직 중"),
                 Map.entry("NOT_SEEKING", "구직 안 함"),
@@ -335,6 +379,11 @@ public class ConditionEvaluator {
 
         static String summary(List<String> values) {
             return String.join(", ", values.stream().map(value -> LABELS.getOrDefault(value, value)).toList());
+        }
+
+        /** 표시 문구가 정해진 코드만. */
+        static Optional<String> label(String code) {
+            return Optional.ofNullable(LABELS.get(code));
         }
     }
 }

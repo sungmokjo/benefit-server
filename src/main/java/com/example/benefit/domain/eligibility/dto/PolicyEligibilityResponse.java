@@ -9,6 +9,7 @@ import java.util.List;
 /**
  * API-029 정책별 조건 판정·근거 (ELG-01·02).
  *
+ * @param status              판정 상태. 검수된 조건이 없어 판정하지 않았으면 null(화면의 '판정 정보 없음')
  * @param missingFields       UNKNOWN을 만든 프로필 필드(보완 질문 대상)
  * @param ruleVersion         판정에 쓴 규칙 버전. 검수된 규칙이 없으면 null
  * @param ruleRecheck         원문이 바뀌어 규칙 재검수 전이면 true("정책 내용이 바뀌어 재확인 중" 배지)

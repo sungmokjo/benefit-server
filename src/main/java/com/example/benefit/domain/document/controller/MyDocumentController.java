@@ -33,7 +33,11 @@ public class MyDocumentController {
         return ApiResponse.of(policyDocumentService.saveCheck(memberId, policyId, documentId, request.checked()));
     }
 
-    /** API-044 서류 준비 현황 (정책 통합, 회원) */
+    /**
+     * API-044 서류 준비 현황 (정책 통합, 회원)
+     *
+     * @param policyIds 볼 정책 ID, 쉼표로 구분(최대 50개). 없으면 신청 중·관심·서류를 체크한 정책 순으로 모은다(받는 중인 정책은 뺀다)
+     */
     @GetMapping("/api/v1/me/documents")
     public ApiResponse<MyDocumentsResponse> getMyDocuments(
             @CurrentMemberId Long memberId,

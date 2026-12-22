@@ -36,7 +36,9 @@ public class ApplicationStepAdminService {
         List<StepRequest> ordered = validateAndOrder(request);
 
         List<ApplicationStep> steps = ordered.stream()
-                .map(step -> new ApplicationStep(step.text().strip(), step.sourceUrl().strip()))
+                .map(step -> new ApplicationStep(step.title().strip(),
+                        step.description() == null || step.description().isBlank() ? null : step.description().strip(),
+                        step.sourceUrl().strip()))
                 .toList();
         List<AfterApplyStep> afterApply = request.afterApply() == null ? List.of()
                 : request.afterApply().stream().map(text -> new AfterApplyStep(text.strip())).toList();

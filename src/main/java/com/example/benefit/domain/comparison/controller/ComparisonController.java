@@ -18,7 +18,11 @@ public class ComparisonController {
     private final ComparisonService comparisonService;
     private final DuplicateAnalysisService duplicateAnalysisService;
 
-    /** API-057 관심 정책 비교표 (회원, 2~4개) */
+    /**
+     * API-057 관심 정책 비교표 (회원, 1~4개)
+     *
+     * @param policyIds 비교할 관심 정책 ID, 쉼표로 구분(예: 101,102). 1~4개
+     */
     @GetMapping("/api/v1/me/comparisons")
     public ApiResponse<ComparisonResponse> compare(@CurrentMemberId Long memberId,
                                                    @RequestParam(required = false) String policyIds) {

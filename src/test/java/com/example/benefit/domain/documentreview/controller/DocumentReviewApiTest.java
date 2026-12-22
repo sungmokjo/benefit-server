@@ -2,6 +2,7 @@ package com.example.benefit.domain.documentreview.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
@@ -147,16 +148,26 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.documentType.name").value("주민등록등본"))
                 .andExpect(jsonPath("$.data.documentType.confidence").value(0.9))
                 .andExpect(jsonPath("$.data.masked").value(true))
-                .andExpect(jsonPath("$.data.result").value("MISSING"))
-                .andExpect(jsonPath("$.data.findings", hasSize(3)))
+                .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.note").value(
+                        "발급일이 원문 유효기간(발급일로부터 3개월 이내) 안에 있어요 · 등본 세대원 수와 입력한 가구원 수가 같아요"))
+                .andExpect(jsonPath("$.data.findings", hasSize(2)))
                 .andExpect(jsonPath("$.data.findings[0].check").value("ISSUE_DATE"))
                 .andExpect(jsonPath("$.data.findings[0].result").value("NO_ISSUE_FOUND"))
                 .andExpect(jsonPath("$.data.findings[1].check").value("HOUSEHOLD_SIZE"))
                 .andExpect(jsonPath("$.data.findings[1].result").value("NO_ISSUE_FOUND"))
-                .andExpect(jsonPath("$.data.findings[2].check").value("MISSING_FROM_CHECKLIST"))
-                .andExpect(jsonPath("$.data.findings[2].result").value("MISSING"))
-                .andExpect(jsonPath("$.data.findings[2].message").value("아직 준비하지 않은 필수 서류가 있어요: 통장 사본"))
                 .andExpect(jsonPath("$.data.expiresAt").value("2027-01-16T10:00:00+09:00"));
+
+        // 아직 올리지 않은 필수 서류는 올린 서류의 결과에 섞지 않고 목록의 누락 행으로 준다
+        list(1L, policyId)
+                .andExpect(jsonPath("$.data.policyId").value(policyId))
+                .andExpect(jsonPath("$.data.policyName").value("청년 월세 지원"))
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[0].result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.missingDocuments", hasSize(1)))
+                .andExpect(jsonPath("$.data.missingDocuments[0].name").value("통장 사본"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].result").value("MISSING"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].note").value("이 정책의 필수 서류예요 · 거래 은행 발급"));
 
         String maskedText = reviewRepository.findById(reviewId).orElseThrow().getMaskedText();
         assertThat(maskedText).contains("900101-1******").doesNotContain("1234567");
@@ -177,7 +188,8 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.findings[0].result").value("NEEDS_CHECK"))
                 .andExpect(jsonPath("$.data.findings[1].message").value(
                         "등본 세대원 수(3명)와 입력한 가구원 수(4명)가 달라요. 정책마다 가구원 기준이 다를 수 있으니 확인해 주세요"))
-                .andExpect(jsonPath("$.data.findings[2].result").value("NO_ISSUE_FOUND"));
+                .andExpect(jsonPath("$.data.findings", hasSize(2)))
+                .andExpect(jsonPath("$.data.note", containsString(" · 등본 세대원 수(3명)와 입력한 가구원 수(4명)가 달라요")));
     }
 
     @Test
@@ -191,7 +203,8 @@ class DocumentReviewApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
                 .andExpect(jsonPath("$.data.status").value("RETAKE_REQUIRED"))
                 .andExpect(jsonPath("$.data.documentType").value(nullValue()))
-                .andExpect(jsonPath("$.data.result").value(nullValue()));
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.note").value("글자를 읽지 못했어요. 밝은 곳에서 서류 전체가 보이게 다시 찍어 올려 주세요."));
     }
 
     @Test
@@ -203,7 +216,9 @@ class DocumentReviewApiTest extends ApiTestSupport {
         processor.process(reviewId, PNG, DocumentFileType.PNG);
 
         mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
-                .andExpect(jsonPath("$.data.status").value("TYPE_SELECTION_REQUIRED"));
+                .andExpect(jsonPath("$.data.status").value("TYPE_SELECTION_REQUIRED"))
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.note").value("어떤 서류인지 알아보지 못했어요. 서류 종류를 골라 다시 올려 주세요."));
     }
 
     @Test
@@ -319,6 +334,8 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[0].policyId").value(policyId))
                 .andExpect(jsonPath("$.data.items[0].fileName").value("900101-1******_주민등록등본.pdf"))
                 .andExpect(jsonPath("$.data.items[0].status").value("PROCESSING"))
+                .andExpect(jsonPath("$.data.items[0].result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.items[0].note").value("검토 중이에요. 잠시 뒤 결과가 표시돼요."))
                 .andExpect(jsonPath("$.data.items[0].uploadedAt").value("2026-12-17T10:00:00+09:00"))
                 .andExpect(jsonPath("$.data.items[0].expiresAt").value("2027-01-16T10:00:00+09:00"));
     }
@@ -333,15 +350,127 @@ class DocumentReviewApiTest extends ApiTestSupport {
         insertReview(2L, rent, NOW, NOW.plusDays(30));
 
         list(1L, null)
+                .andExpect(jsonPath("$.data.policyName").value(nullValue()))
+                .andExpect(jsonPath("$.data.missingDocuments", hasSize(0)))
                 .andExpect(jsonPath("$.data.items", hasSize(2)))
                 .andExpect(jsonPath("$.data.items[0].reviewId").value(newer))
                 .andExpect(jsonPath("$.data.items[0].fileName").value(nullValue()))
                 .andExpect(jsonPath("$.data.items[1].reviewId").value(older))
                 .andExpect(jsonPath("$.data.items[1].uploadedAt").value("2026-12-15T10:00:00+09:00"));
         list(1L, rent)
+                .andExpect(jsonPath("$.data.policyName").value("청년 월세 지원"))
                 .andExpect(jsonPath("$.data.items", hasSize(1)))
-                .andExpect(jsonPath("$.data.items[0].reviewId").value(older));
+                .andExpect(jsonPath("$.data.items[0].reviewId").value(older))
+                .andExpect(jsonPath("$.data.items[0].result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.items[0].note").value("점검할 수 있는 항목에서 이상을 찾지 못했어요."));
+        list(1L, 999_999L).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/me/document-reviews")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void 올렸거나_고른_유형의_필수_서류는_누락으로_보지_않는다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        insertPolicyDocument(policyId, documentId("주민등록등본"), "REQUIRED", null, 1);
+        insertPolicyDocument(policyId, documentId("통장 사본"), "REQUIRED", null, 2);
+        insertPolicyDocument(policyId, documentId("임대차계약서 사본"), "OPTIONAL", null, 3);
+        pendingReview(1L, policyId, documentId("통장 사본"));
+
+        list(1L, policyId)
+                .andExpect(jsonPath("$.data.missingDocuments", hasSize(1)))
+                .andExpect(jsonPath("$.data.missingDocuments[0].name").value("주민등록등본"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].note").value("이 정책의 필수 서류예요 · 정부24 발급"));
+    }
+
+    @Test
+    void 내게_해당하거나_해당하는지_모르는_조건부_서류도_누락으로_보고_해당_안_되는_것은_뺀다() throws Exception {
+        long policyId = insertPolicy("국가장학금");
+        mockMvc.perform(put("/api/v1/admin/policies/{policyId}/documents", policyId)
+                        .with(editor())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"documents": [
+                                  {"documentId": %d, "requirement": "REQUIRED", "govCheck": false, "sourceText": "주민등록등본"},
+                                  {"documentId": %d, "requirement": "CONDITIONAL", "conditionText": "부모와 주민등록이 분리된 경우",
+                                   "conditionRule": {"field": "separateHousehold", "operator": "EQ", "value": true},
+                                   "govCheck": false, "sourceText": "가족관계증명서(해당자에 한함)"},
+                                  {"documentId": %d, "requirement": "CONDITIONAL", "conditionText": "신입생·편입생이 아닌 경우",
+                                   "conditionRule": {"field": "lastSemesterScore", "operator": "NE", "value": "NEW_STUDENT"},
+                                   "govCheck": false, "sourceText": "성적증명서(신입생·편입생 제외)"}
+                                ]}
+                                """.formatted(documentId("주민등록등본"), documentId("가족관계증명서"), documentId("성적증명서"))))
+                .andExpect(status().isOk());
+        given(memberProfileReader.read(1L))
+                .willReturn(Optional.of(new MemberProfile(null, Map.of("separateHousehold", false))));
+        pendingReview(1L, policyId, documentId("주민등록등본"));
+
+        list(1L, policyId)
+                .andExpect(jsonPath("$.data.missingDocuments", hasSize(1)))
+                .andExpect(jsonPath("$.data.missingDocuments[0].name").value("성적증명서"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].result").value("MISSING"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].note")
+                        .value("조건에 따라 필요할 수 있어요 · 신입생·편입생이 아닌 경우 · 재학 중인 학교 발급"));
+    }
+
+    @Test
+    void 담당_공무원이_확인하는_서류는_누락으로_보지_않고_본인_보관_서류에는_발급을_붙이지_않는다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        mockMvc.perform(put("/api/v1/admin/policies/{policyId}/documents", policyId)
+                        .with(editor())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"documents": [
+                                  {"documentId": %d, "requirement": "REQUIRED", "govCheck": true, "sourceText": "주민등록등본(행정정보 공동이용)"},
+                                  {"documentId": %d, "requirement": "REQUIRED", "govCheck": false, "sourceText": "임대차계약서 사본"}
+                                ]}
+                                """.formatted(documentId("주민등록등본"), documentId("임대차계약서 사본"))))
+                .andExpect(status().isOk());
+
+        list(1L, policyId)
+                .andExpect(jsonPath("$.data.missingDocuments", hasSize(1)))
+                .andExpect(jsonPath("$.data.missingDocuments[0].name").value("임대차계약서 사본"))
+                .andExpect(jsonPath("$.data.missingDocuments[0].note").value("이 정책의 필수 서류예요 · 본인 보관"));
+    }
+
+    @Test
+    void 예전_검토에_섞인_다른_서류_누락_항목은_빼고_결과를_다시_계산한다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        long reviewId = insertReview(1L, policyId, NOW.minusDays(1), NOW.plusDays(29));
+        jdbcClient.sql("UPDATE document_reviews SET review_result = 'MISSING' WHERE id = :id").param("id", reviewId).update();
+        insertFinding(reviewId, 0, "ISSUE_DATE", "NO_ISSUE_FOUND", "발급일이 원문 유효기간(발급일로부터 3개월 이내) 안에 있어요");
+        insertFinding(reviewId, 1, "MISSING_FROM_CHECKLIST", "MISSING", "아직 준비하지 않은 필수 서류가 있어요: 통장 사본");
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
+                .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.findings", hasSize(1)))
+                .andExpect(jsonPath("$.data.note").value("발급일이 원문 유효기간(발급일로부터 3개월 이내) 안에 있어요"));
+    }
+
+    @Test
+    void 한_정책에_보관_중인_서류가_5개면_더_올릴_수_없다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        agree(1L, "DOCUMENT_UPLOAD");
+        for (int i = 0; i < 4; i++) {
+            insertReview(1L, policyId, NOW.minusHours(i + 1), NOW.plusDays(29));
+        }
+        insertReview(1L, policyId, NOW.minusDays(40), NOW.minusDays(10));
+
+        submit(1L, PNG, policyId, null).andExpect(status().isAccepted());
+        submit(1L, PNG, policyId, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("REVIEW_FILE_LIMIT_EXCEEDED"));
+    }
+
+    private void insertFinding(long reviewId, int order, String check, String result, String message) {
+        jdbcClient.sql("""
+                        INSERT INTO document_review_findings (review_id, finding_order, check_type, review_result, message)
+                        VALUES (:reviewId, :order, :check, :result, :message)
+                        """)
+                .param("reviewId", reviewId)
+                .param("order", order)
+                .param("check", check)
+                .param("result", result)
+                .param("message", message)
+                .update();
     }
 
     private ResultActions list(long memberId, Long policyId) throws Exception {

@@ -27,7 +27,7 @@ class DocumentLineLoader {
     private final DocumentMasterRepository documentMasterRepository;
     private final MemberDocumentCheckRepository checkRepository;
     private final MemberProfileReader memberProfileReader;
-    private final ConditionRuleCodec conditionRuleCodec;
+    private final DocumentNeedJudge documentNeedJudge;
 
     List<DocumentLine> load(Collection<Long> policyIds, Long memberId) {
         if (policyIds.isEmpty()) {
@@ -58,24 +58,9 @@ class DocumentLineLoader {
                 .map(document -> new DocumentLine(
                         document,
                         masters.get(document.getDocumentId()),
-                        myNeed(document, profile),
+                        documentNeedJudge.needs(document, profile),
                         checks.getOrDefault(key(document.getPolicyId(), document.getDocumentId()), false)))
                 .toList();
-    }
-
-    /**
-     * 필수는 필요, 선택은 불필요. 조건부는 규칙을 프로필과 비교해 '해당 안 됨'이 확실할 때만 불필요로 본다
-     * (규칙이 없거나 프로필 값을 모르면 놓치지 않도록 필요로 표시).
-     */
-    private boolean myNeed(PolicyDocument document, MemberProfile profile) {
-        return switch (document.getRequirement()) {
-            case REQUIRED -> true;
-            case OPTIONAL -> false;
-            case CONDITIONAL -> conditionRuleCodec.ruleOf(document)
-                    .filter(rule -> profile != null)
-                    .map(rule -> ConditionRuleEvaluator.evaluate(rule, profile.attributes()) != RuleOutcome.NO_MATCH)
-                    .orElse(true);
-        };
     }
 
     private static String key(Long policyId, Long documentId) {

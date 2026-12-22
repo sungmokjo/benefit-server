@@ -152,7 +152,11 @@ public class ReferenceValueAdminService {
                 throw ApiException.invalidField(field + ".householdSize", FieldErrorReason.DUPLICATE,
                         "같은 가구원 수가 두 번 들어 있어요");
             }
-            rows.add(new ReferenceValueRow(row.householdSize(), row.bracket(), row.amount()));
+            if (row.halfAmount() != null && (bracketed || Math.abs(row.halfAmount() * 2 - row.amount()) > 2)) {
+                throw ApiException.invalidField(field + ".halfAmount", FieldErrorReason.RANGE,
+                        "50% 금액은 기준중위소득 행에만, 기준액의 절반과 1원 안쪽으로 넣어 주세요");
+            }
+            rows.add(new ReferenceValueRow(row.householdSize(), row.bracket(), row.amount(), row.halfAmount()));
         }
         rows.sort(Comparator.comparing(ReferenceValueRow::bracket, Comparator.nullsFirst(Comparator.naturalOrder()))
                 .thenComparingInt(ReferenceValueRow::householdSize));

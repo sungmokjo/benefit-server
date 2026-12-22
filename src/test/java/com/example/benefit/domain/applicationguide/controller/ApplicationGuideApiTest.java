@@ -23,8 +23,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
     private static final String STEPS_BODY = """
             {
               "steps": [
-                {"no": 2, "text": "가구원 정보제공 동의", "sourceUrl": "https://www.kosaf.go.kr"},
-                {"no": 1, "text": "한국장학재단 누리집에서 신청서 작성", "sourceUrl": "https://www.kosaf.go.kr"}
+                {"no": 2, "title": "가구원 정보제공 동의", "description": "1.14(목) 18:00까지", "sourceUrl": "https://www.kosaf.go.kr"},
+                {"no": 1, "title": "한국장학재단 누리집에서 신청서 작성", "sourceUrl": "https://www.kosaf.go.kr"}
               ],
               "afterApply": ["소득·재산 조사", "심사 결과 확인"],
               "verified": true
@@ -65,13 +65,62 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.schedules[1].end").value("2027-01-14T18:00:00+09:00"))
                 .andExpect(jsonPath("$.data.steps.verified").value(true))
                 .andExpect(jsonPath("$.data.steps.items[0].no").value(1))
-                .andExpect(jsonPath("$.data.steps.items[0].text").value("한국장학재단 누리집에서 신청서 작성"))
+                .andExpect(jsonPath("$.data.steps.items[0].title").value("한국장학재단 누리집에서 신청서 작성"))
+                .andExpect(jsonPath("$.data.steps.items[0].description").value(nullValue()))
                 .andExpect(jsonPath("$.data.steps.items[1].no").value(2))
+                .andExpect(jsonPath("$.data.steps.items[1].title").value("가구원 정보제공 동의"))
+                .andExpect(jsonPath("$.data.steps.items[1].description").value("1.14(목) 18:00까지"))
                 .andExpect(jsonPath("$.data.steps.items[1].sourceUrl").value("https://www.kosaf.go.kr"))
                 .andExpect(jsonPath("$.data.rawApplyMethod").value(nullValue()))
                 .andExpect(jsonPath("$.data.afterApply", contains("소득·재산 조사", "심사 결과 확인")))
                 .andExpect(jsonPath("$.data.generalOrderExample").value(nullValue()))
-                .andExpect(jsonPath("$.data.notice").value(nullValue()));
+                .andExpect(jsonPath("$.data.notice").value(nullValue()))
+                .andExpect(jsonPath("$.data.nextAction.title").value("1월 7일(목) 18시까지 신청할 수 있어요"))
+                .andExpect(jsonPath("$.data.nextAction.steps", hasSize(3)))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].title").value("1월 7일(목) 18시까지 학생 신청"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].description").value("한국장학재단"))
+                .andExpect(jsonPath("$.data.nextAction.steps[1].title").value("1월 14일(목) 18시까지 서류 제출·가구원 정보제공 동의"))
+                .andExpect(jsonPath("$.data.nextAction.steps[1].description").value(nullValue()))
+                .andExpect(jsonPath("$.data.nextAction.steps[2].title").value("소득·재산 조사"));
+    }
+
+    @Test
+    void 로그인_회원의_다음_할_일은_지금_판정_상태로_요약한다() throws Exception {
+        long policyId = insertPolicy("국가장학금 (예시)", "한국장학재단",
+                LocalDateTime.of(2026, 11, 24, 9, 0), LocalDateTime.of(2027, 1, 7, 18, 0));
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,
+                            profile_field, rule_operator, rule_value, unit, criterion_text, source_excerpt, source_url,
+                            rule_status, rule_version, recheck_required)
+                        VALUES (:policyId, 1, 'AND', '학자금 지원구간', 'CORE', 'kosafBracket', 'LTE', 'RA', NULL,
+                            '학자금 지원구간 라구간 이하', '원문', 'https://www.kosaf.go.kr', 'APPROVED', 1, FALSE)
+                        """)
+                .param("policyId", policyId)
+                .update();
+
+        mockMvc.perform(get("/api/v1/policies/{policyId}/application-guide", policyId).with(member(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nextAction.title").value("학자금 지원구간만 확인되면 신청할 수 있어요"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].title").value("1월 7일(목) 18시까지 신청"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].description").value("한국장학재단"));
+        getGuide(policyId)
+                .andExpect(jsonPath("$.data.nextAction.title").value("1월 7일(목) 18시까지 신청할 수 있어요"));
+    }
+
+    @Test
+    void 신청_기간이_끝났거나_시작_전이면_다음_할_일도_그에_맞춘다() throws Exception {
+        long closed = insertPolicy("끝난 정책 (예시)", "OO시청", LocalDateTime.of(2026, 11, 1, 9, 0),
+                LocalDateTime.of(2026, 12, 1, 18, 0));
+        long upcoming = insertPolicy("예정 정책 (예시)", "OO시청", LocalDateTime.of(2027, 1, 4, 9, 0),
+                LocalDateTime.of(2027, 1, 29, 23, 59));
+
+        getGuide(closed)
+                .andExpect(jsonPath("$.data.nextAction.title").value("이번 신청 기간은 끝났어요"))
+                .andExpect(jsonPath("$.data.nextAction.steps", hasSize(0)));
+        getGuide(upcoming)
+                .andExpect(jsonPath("$.data.nextAction.title").value("1월 4일(월) 9시부터 신청할 수 있어요"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].title").value("1월 4일(월) 9시부터 신청 시작 · 1월 29일(금)까지"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].description").value("OO시청"));
     }
 
     @Test
@@ -120,7 +169,9 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.officialSite").value(nullValue()))
                 .andExpect(jsonPath("$.data.agency.name").value("OO시청"))
                 .andExpect(jsonPath("$.data.schedules", hasSize(0)))
-                .andExpect(jsonPath("$.data.notice").value("공식 공고 확인 필요"));
+                .andExpect(jsonPath("$.data.notice").value("공식 공고 확인 필요"))
+                .andExpect(jsonPath("$.data.nextAction.title").value("신청 기간은 공고에서 확인해 주세요"))
+                .andExpect(jsonPath("$.data.nextAction.steps", hasSize(0)));
     }
 
     @Test
@@ -168,7 +219,7 @@ class ApplicationGuideApiTest extends ApiTestSupport {
         long policyId = insertPolicy("출처 누락 정책 (예시)");
 
         saveSteps(policyId, """
-                {"steps": [{"no": 1, "text": "신청서 작성", "sourceUrl": " "}], "verified": true}
+                {"steps": [{"no": 1, "title": "신청서 작성", "sourceUrl": " "}], "verified": true}
                 """)
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.error.code").value("EVIDENCE_REQUIRED"))
@@ -181,8 +232,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
 
         saveSteps(policyId, """
                 {"steps": [
-                  {"no": 1, "text": "a", "sourceUrl": "https://www.gov.kr"},
-                  {"no": 1, "text": "b", "sourceUrl": "https://www.gov.kr"}
+                  {"no": 1, "title": "a", "sourceUrl": "https://www.gov.kr"},
+                  {"no": 1, "title": "b", "sourceUrl": "https://www.gov.kr"}
                 ], "verified": true}
                 """)
                 .andExpect(status().isBadRequest())
@@ -190,11 +241,11 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("DUPLICATE"));
 
         saveSteps(policyId, """
-                {"steps": [{"no": 1, "text": "", "sourceUrl": "https://www.gov.kr"}], "verified": true}
+                {"steps": [{"no": 1, "title": "", "sourceUrl": "https://www.gov.kr"}], "verified": true}
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"))
-                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("steps[0].text"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("steps[0].title"))
                 .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("REQUIRED"));
     }
 

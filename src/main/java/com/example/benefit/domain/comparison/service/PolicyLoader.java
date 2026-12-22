@@ -4,6 +4,7 @@ import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -25,5 +26,13 @@ class PolicyLoader {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
         return policyIds.stream().map(byId::get).toList();
+    }
+
+    /** 정책 ID별 이름. */
+    Map<Long, String> names(Collection<Long> policyIds) {
+        if (policyIds.isEmpty()) {
+            return Map.of();
+        }
+        return policyRepository.findByIdIn(policyIds).stream().collect(Collectors.toMap(Policy::getId, Policy::getName));
     }
 }

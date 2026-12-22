@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 
 class PolicyIncomeComparisonApiTest extends ApiTestSupport {
 
@@ -41,6 +44,7 @@ class PolicyIncomeComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[0].basisType").value("HOUSEHOLD_MONTHLY"))
                 .andExpect(jsonPath("$.data.items[0].result").value("PASS"))
                 .andExpect(jsonPath("$.data.items[0].myValue.display").value("월 320만 원"))
+                .andExpect(jsonPath("$.data.items[0].myValue.ratio").value(49.3))
                 .andExpect(jsonPath("$.data.items[0].sentence").value("입력하신 월소득이 이 정책 기준(기준중위소득 50% 이하) 안에 있어요."))
                 .andExpect(jsonPath("$.data.items[0].sourceExcerpt").value("원문 발췌"))
                 .andExpect(jsonPath("$.data.items[1].result").value("UNKNOWN"))
@@ -88,6 +92,60 @@ class PolicyIncomeComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items", empty()));
         mockMvc.perform(get("/api/v1/me/income/policy-comparison").with(member(1L)).param("policyIds", "999999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 입력값으로_대조하면_프로필_대신_그_값과_고른_연도의_기준을_쓴다() throws Exception {
+        long rent = insertPolicy("청년 월세 지원");
+        insertRule(rent, "HOUSEHOLD_MONTHLY", "기준 중위소득 50% 이하", new BigDecimal("50"), null);
+        long scholarship = insertPolicy("국가장학금");
+        insertRule(scholarship, "KOSAF_BRACKET", "학자금 지원구간 라구간 이하", null, "RA");
+        given(memberProfileReader.read(1L))
+                .willReturn(Optional.of(new MemberProfile(null, Map.of(), 1, AmountAnswer.exact(9_000_000))));
+
+        compareWith(1L, """
+                {"policyIds": [%d, %d], "householdSize": 4, "monthlyIncome": {"mode": "AMOUNT", "amount": 3200000},
+                 "year": 2027, "kosafBracket": "DA"}
+                """.formatted(rent, scholarship))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(2)))
+                .andExpect(jsonPath("$.data.items[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.items[0].myValue.display").value("월 320만 원"))
+                .andExpect(jsonPath("$.data.items[0].myValue.ratio").value(46.2))
+                .andExpect(jsonPath("$.data.items[1].result").value("PASS"))
+                .andExpect(jsonPath("$.data.items[1].myValue.display").value("학자금 지원구간 다구간"))
+                .andExpect(jsonPath("$.data.items[1].myValue.ratio").value(nullValue()));
+
+        // 구간은 가운데 값으로 비율을 보여주되, 기준선에 걸치면 판단하지 않는다
+        compareWith(1L, """
+                {"policyIds": [%d], "householdSize": 4, "monthlyIncome": {"mode": "RANGE", "min": 3000000, "max": 3500000},
+                 "year": 2026}
+                """.formatted(rent))
+                .andExpect(jsonPath("$.data.items[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.items[0].unknownReason").value("U2_RANGE_BOUNDARY"))
+                .andExpect(jsonPath("$.data.items[0].myValue.ratio").value(50.0));
+
+        // 넣지 않은 값은 프로필 값(1인, 900만 원)
+        compareWith(1L, """
+                {"policyIds": [%d]}
+                """.formatted(rent))
+                .andExpect(jsonPath("$.data.items[0].result").value("FAIL"));
+    }
+
+    @Test
+    void 입력한_가구원_수가_범위_밖이면_400() throws Exception {
+        long rent = insertPolicy("청년 월세 지원");
+        compareWith(1L, """
+                {"policyIds": [%d], "householdSize": 11}
+                """.formatted(rent))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("householdSize"));
+    }
+
+    private ResultActions compareWith(long memberId, String body) throws Exception {
+        return mockMvc.perform(post("/api/v1/me/income/policy-comparison").with(member(memberId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private void insertRule(long policyId, String basisType, String criterion, BigDecimal ratio, String kosaf) {

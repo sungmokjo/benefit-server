@@ -30,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * 회원 정보를 모아 정책을 판정하고 결과를 user_policy_match에 남긴다(상세 조회·판정 작업 공용).
  * 이전 판정과 상태가 달라졌으면 변경 이력(eligibility_changes)도 남긴다.
+ * 검수된 규칙이 없어 판정하지 않은 정책은 결과를 남기지 않고, 예전 결과가 있으면 지운다.
  */
 @Component
 @RequiredArgsConstructor
@@ -62,10 +63,16 @@ public class MemberPolicyJudge {
                                  String trigger) {
         Judgment judgment = engine.judge(policy, rules, context.profile(),
                 context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
+        MatchStatus previous = context.previousStatuses().get(policy.getId());
+        if (!judgment.judged()) {
+            if (previous != null) {
+                matchRepository.deleteByMemberIdAndPolicyId(context.memberId(), policy.getId());
+            }
+            return judgment;
+        }
         matchRepository.save(PolicyMatch.of(context.memberId(), policy.getId(), judgment.status(),
                 jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(), judgment.ruleVersion(),
                 judgment.ruleRecheck(), now));
-        MatchStatus previous = context.previousStatuses().get(policy.getId());
         if (previous != null && previous != judgment.status()) {
             changeRepository.save(EligibilityChange.of(context.memberId(), policy.getId(), previous, judgment.status(),
                     changeReason(judgment), trigger, now));
@@ -75,12 +82,12 @@ public class MemberPolicyJudge {
 
     /**
      * 바뀐 상태를 만든 조건 문장. 조건 때문에 정해지는 상태에만 붙인다:
-     * 대상 아님은 미충족 핵심 조건(없으면 미충족 조건), 일부 조건 미충족은 미충족 조건, 추가 정보 확인 필요는 확인 필요 조건.
+     * 해당하지 않음은 미충족 핵심 조건(없으면 미충족 조건), 일부 조건 미충족은 미충족 조건, 추가 정보 확인 필요는 확인 필요 조건.
      * 모집 예정·신청 기간 종료·신청 가능성 높음 등은 상태 자체가 이유라 null.
      */
     static String changeReason(Judgment judgment) {
         List<Predicate<EligibilityReason>> causes = switch (judgment.status()) {
-            case NOT_ELIGIBLE -> List.of(
+            case INELIGIBLE -> List.of(
                     reason -> reason.result() == RuleResult.FAIL && reason.conditionType() == ConditionType.CORE,
                     reason -> reason.result() == RuleResult.FAIL);
             case PARTIAL -> List.of(reason -> reason.result() == RuleResult.FAIL);

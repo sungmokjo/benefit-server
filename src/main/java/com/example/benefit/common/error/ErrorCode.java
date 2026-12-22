@@ -48,7 +48,7 @@ public enum ErrorCode {
     // 원천 API 호출 실패는 인증·계정의 EXTERNAL_API_FAILED(503)를 같이 쓴다
 
     // 비교·중복
-    POLICY_SELECTION_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "비교할 정책을 2~4개 골라 주세요"),
+    POLICY_SELECTION_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "비교할 정책을 1~4개 골라 주세요"),
     NOT_IN_FAVORITES(HttpStatus.CONFLICT, "관심 정책으로 등록한 정책만 비교할 수 있어요"),
     NOT_ENOUGH_POLICIES(HttpStatus.BAD_REQUEST, "중복 수혜를 확인하려면 정책이 2개 이상 필요해요"),
 
@@ -57,6 +57,7 @@ public enum ErrorCode {
     SENSITIVE_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "건강 정보가 담긴 서류는 민감정보 처리에 동의해야 올릴 수 있어요"),
     FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB까지 올릴 수 있어요"),
     UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PDF·JPG·PNG 파일만 올릴 수 있어요"),
+    REVIEW_FILE_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "서류는 정책마다 5개까지 올릴 수 있어요. 지난 서류를 지우고 올려 주세요"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했어요");
 

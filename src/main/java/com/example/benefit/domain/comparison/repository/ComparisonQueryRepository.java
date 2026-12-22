@@ -36,6 +36,21 @@ public class ComparisonQueryRepository {
                 .getResultList();
     }
 
+    /** 주어진 정책이 한쪽에 들어간 관계 중 사용자에게 보여도 되는 것. 상대 정책은 주어진 정책 밖이어도 된다. */
+    public List<PolicyRelation> findVisibleRelationsOf(Collection<Long> policyIds) {
+        if (policyIds.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery("""
+                        SELECT r FROM PolicyRelation r
+                         WHERE (r.policyAId IN :ids OR r.policyBId IN :ids) AND r.relationStatus IN :visible
+                         ORDER BY r.id
+                        """, PolicyRelation.class)
+                .setParameter("ids", policyIds)
+                .setParameter("visible", VISIBLE_STATUSES)
+                .getResultList();
+    }
+
     public List<IncomeCriterion> findIncomeCriteria(Collection<Long> policyIds) {
         if (policyIds.isEmpty()) {
             return List.of();
@@ -66,7 +81,7 @@ public class ComparisonQueryRepository {
             return List.of();
         }
         return entityManager.createQuery("""
-                        SELECT g.policyId, g.onlineAvailable, g.offlineAvailable FROM ApplicationGuide g
+                        SELECT g.policyId, g.onlineAvailable, g.offlineAvailable, g.applyUrl FROM ApplicationGuide g
                          WHERE g.policyId IN :ids
                         """, ApplyMethod.class)
                 .setParameter("ids", policyIds)
@@ -79,6 +94,6 @@ public class ComparisonQueryRepository {
     public record DocumentItem(Long policyId, String name, DocumentRequirement requirement) {
     }
 
-    public record ApplyMethod(Long policyId, Boolean onlineAvailable, Boolean offlineAvailable) {
+    public record ApplyMethod(Long policyId, Boolean onlineAvailable, Boolean offlineAvailable, String applyUrl) {
     }
 }

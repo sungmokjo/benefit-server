@@ -11,21 +11,38 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
+import com.example.benefit.domain.profile.dto.AmountAnswer;
+import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.support.ApiTestSupport;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class ComparisonApiTest extends ApiTestSupport {
 
     @Test
-    void 정책은_2개에서_4개까지_고를_수_있다() throws Exception {
-        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", "1"))
+    void 정책은_1개에서_4개까지_고를_수_있다() throws Exception {
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", ""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("POLICY_SELECTION_OUT_OF_RANGE"));
         mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", "1,2,3,4,5"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("POLICY_SELECTION_OUT_OF_RANGE"));
+    }
+
+    @Test
+    void 정책_하나만_담아도_비교표를_준다() throws Exception {
+        long only = insertPolicy("하나뿐인 정책");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(only));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", String.valueOf(only)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policies", hasSize(1)))
+                .andExpect(jsonPath("$.data.rows", hasSize(7)))
+                .andExpect(jsonPath("$.data.rows[0].values", hasSize(1)));
     }
 
     @Test
@@ -53,23 +70,154 @@ class ComparisonApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", rent + "," + allowance))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.policies[0].name").value("청년 월세 지원"))
-                .andExpect(jsonPath("$.data.rows", hasSize(8)))
-                .andExpect(jsonPath("$.data.rows[0].key").value("AMOUNT"))
+                .andExpect(jsonPath("$.data.policies[0].status").value(nullValue()))
+                .andExpect(jsonPath("$.data.policies[0].statusLabel").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows", hasSize(7)))
+                .andExpect(jsonPath("$.data.rows[*].key", contains("support", "period", "age", "income", "documents", "method", "duplicate")))
+                .andExpect(jsonPath("$.data.rows[*].label", contains("지원 내용", "신청 기간", "나이", "소득 기준", "필요 서류", "신청 방법", "중복 수혜")))
                 .andExpect(jsonPath("$.data.rows[0].values[0].text").value("월 200000원"))
                 .andExpect(jsonPath("$.data.rows[0].values[0].structured.value").value(200000))
                 .andExpect(jsonPath("$.data.rows[0].values[0].highlight").value(false))
+                .andExpect(jsonPath("$.data.rows[0].values[0].result").value(nullValue()))
                 .andExpect(jsonPath("$.data.rows[0].values[1].highlight").value(true))
+                .andExpect(jsonPath("$.data.rows[1].values[0].text").value("~ 2026.12.22(화) 10:00"))
+                .andExpect(jsonPath("$.data.rows[1].values[0].structured.daysLeft").value(5))
+                .andExpect(jsonPath("$.data.rows[1].values[0].highlight").value(true))
+                .andExpect(jsonPath("$.data.rows[1].values[1].text").value("모집 공고 확인 필요"))
                 .andExpect(jsonPath("$.data.rows[2].values[0].text").value("원문 확인 필요"))
-                .andExpect(jsonPath("$.data.rows[3].values[0].text").value("등록된 소득 기준 없음"))
-                .andExpect(jsonPath("$.data.rows[4].key").value("APPLY_PERIOD"))
-                .andExpect(jsonPath("$.data.rows[4].values[0].structured.daysLeft").value(5))
-                .andExpect(jsonPath("$.data.rows[4].values[0].highlight").value(true))
-                .andExpect(jsonPath("$.data.rows[6].key").value("DUPLICATE"))
-                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("구직 수당: 중복 불가"))
+                .andExpect(jsonPath("$.data.rows[2].values[0].result").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[3].values[0].text").value("원문 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[3].values[0].result").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("구직 수당과 중복 불가"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].highlight").value(true))
                 .andExpect(jsonPath("$.data.factSentences", contains(
                         "청년 월세 지원은 5일 뒤 신청이 끝나요.",
                         "구직 수당은 청년 월세 지원보다 월 30만 원 더 많아요.")))
                 .andExpect(jsonPath("$.data.notices", empty()));
+    }
+
+    @Test
+    void 나이_소득_중복_칸에_내_상황_기준_결과를_붙이고_열_머리에_판정_상태를_준다() throws Exception {
+        long rent = insertPolicy("청년 월세 지원", "서울특별시", NOW.minusDays(10), NOW.plusDays(20));
+        long scholarship = insertPolicy("국가장학금", "한국장학재단", NOW.minusDays(10), NOW.plusDays(20));
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(rent, scholarship));
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null,
+                Map.of("birthYearMonth", "2004-03", "enrollmentStatus", "ENROLLED"), 4, AmountAnswer.exact(3_200_000))));
+        insertApprovedRule(rent, "나이", "age", "BETWEEN", "19,34", "만 19~34세");
+        insertApprovedRule(scholarship, "재학 상태", "enrollmentStatus", "IN", "ENROLLED,ON_LEAVE", "대학 재학 또는 휴학");
+        insertIncomeRule(rent, "HOUSEHOLD_MONTHLY", "기준중위소득 150% 이하", new BigDecimal("150"), null);
+        insertIncomeRule(scholarship, "KOSAF_BRACKET", "학자금 지원구간 기준 이하", null, "MA");
+        insertPolicyDocument(rent, documentId("주민등록등본"), "REQUIRED", 1);
+        insertPolicyDocument(rent, documentId("통장 사본"), "REQUIRED", 2);
+        insertPolicyDocument(scholarship, documentId("주민등록등본"), "REQUIRED", 1);
+        insertPolicyDocument(scholarship, documentId("통장 사본"), "CONDITIONAL", 2);
+        insertRelation(rent, scholarship, "ALLOWED", "ACTIVE");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", rent + "," + scholarship))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policies[0].organization").value("서울특별시"))
+                .andExpect(jsonPath("$.data.policies[0].status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.policies[0].statusLabel").value("신청 가능성 높음"))
+                .andExpect(jsonPath("$.data.policies[1].organization").value("한국장학재단"))
+                .andExpect(jsonPath("$.data.rows[2].values[0].text").value("만 19~34세"))
+                .andExpect(jsonPath("$.data.rows[2].values[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[2].values[1].text").value("나이 제한 없음"))
+                .andExpect(jsonPath("$.data.rows[2].values[1].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[3].values[0].text").value("기준중위소득 150% 이하"))
+                .andExpect(jsonPath("$.data.rows[3].values[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].text").value("학자금 지원구간 기준 이하"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].text").value("2종 (주민등록등본 등)"))
+                .andExpect(jsonPath("$.data.rows[4].values[1].text").value("1~2종"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("국가장학금과 함께 받을 수 있음"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[6].values[1].text").value("청년 월세 지원과 함께 받을 수 있음"));
+    }
+
+    @Test
+    void 소득_기준이_등록되지_않은_정책은_검수된_조건으로_소득_칸을_채우고_신청_사이트_이름을_붙인다() throws Exception {
+        long reviewed = insertPolicy("검수된 정책 (예시)");
+        long incomeCondition = insertPolicy("소득 조건 정책 (예시)");
+        long unreviewed = insertPolicy("검수 전 정책 (예시)");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(reviewed, incomeCondition, unreviewed));
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null,
+                Map.of("birthYearMonth", "2004-03"), 4, AmountAnswer.exact(3_200_000))));
+        insertApprovedRule(reviewed, "나이", "age", "BETWEEN", "19,34", "만 19~34세");
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,
+                            profile_field, rule_operator, rule_value, unit, criterion_text, source_excerpt, source_url,
+                            rule_status, rule_version, recheck_required)
+                        VALUES (:policyId, 1, 'AND', '소득', 'CORE', 'householdMonthlyIncome', 'LTE', '150', 'MEDIAN_PERCENT',
+                            '기준중위소득 150% 이하', '원문', 'https://www.gov.kr', 'APPROVED', 1, FALSE)
+                        """)
+                .param("policyId", incomeCondition)
+                .update();
+        insertGuide(reviewed, true, false, "https://www.bokjiro.go.kr/ssis-tbu/index.do");
+        insertGuide(incomeCondition, true, true, "https://housing.seoul.go.kr/site/main/home");
+        insertGuide(unreviewed, true, false, "https://www.example.go.kr/apply");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L))
+                        .param("policyIds", reviewed + "," + incomeCondition + "," + unreviewed))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[3].values[0].text").value("소득 기준 없음"))
+                .andExpect(jsonPath("$.data.rows[3].values[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].text").value("기준중위소득 150% 이하"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[3].values[2].text").value("원문 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[3].values[2].result").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[5].values[0].text").value("복지로 온라인"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].structured.siteName").value("복지로"))
+                .andExpect(jsonPath("$.data.rows[5].values[1].text").value("서울주거포털 온라인·방문"))
+                .andExpect(jsonPath("$.data.rows[5].values[2].text").value("온라인"))
+                .andExpect(jsonPath("$.data.rows[5].values[2].structured.siteName").value(nullValue()));
+    }
+
+    @Test
+    void 받고_있는_정책과_중복_제한이_있으면_그_정책_이름으로_확인_필요를_준다() throws Exception {
+        long received = insertPolicy("받고 있는 지원");
+        long rent = insertPolicy("청년 월세 지원");
+        long other = insertPolicy("다른 지원");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(rent, other));
+        given(memberPolicyListReader.trackedPolicies(1L))
+                .willReturn(List.of(new TrackedPolicy(received, PolicyOrigin.RECEIVING)));
+        insertRelation(received, rent, "NOT_ALLOWED", "ACTIVE");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", rent + "," + other))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("받고 있는 지원과 중복 불가"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].highlight").value(true))
+                .andExpect(jsonPath("$.data.rows[6].values[1].text").value("등록된 제한 정보 없음"))
+                .andExpect(jsonPath("$.data.rows[6].values[1].result").value(nullValue()));
+    }
+
+    @Test
+    void 중복_칸은_비교하지_않는_정책과의_제한도_이름으로_쓰고_내_목록_밖_정책과_함께_받을_수_있음은_뺀다() throws Exception {
+        long kPass = insertPolicy("K-패스");
+        long rent = insertPolicy("청년 월세 지원");
+        long localTransit = insertPolicy("지자체 교통비 지원");
+        long scholarship = insertPolicy("국가장학금");
+        long stranger = insertPolicy("다른 지역 지원");
+        long pending = insertPolicy("검수 중인 지원");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(kPass, rent, scholarship));
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(kPass, PolicyOrigin.FAVORITE),
+                new TrackedPolicy(rent, PolicyOrigin.FAVORITE), new TrackedPolicy(scholarship, PolicyOrigin.FAVORITE)));
+        insertRelation(kPass, localTransit, "NEEDS_CHECK", "ACTIVE");
+        insertRelation(kPass, rent, "ALLOWED", "ACTIVE");
+        insertRelation(rent, stranger, "ALLOWED", "ACTIVE");
+        insertRelation(rent, scholarship, "ALLOWED", "ACTIVE");
+        insertRelation(rent, pending, "NOT_ALLOWED", "PENDING_REVIEW");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", kPass + "," + rent))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[6].values[0].text")
+                        .value("청년 월세 지원과 함께 받을 수 있음 / 지자체 교통비 지원과 중복 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].highlight").value(false))
+                .andExpect(jsonPath("$.data.rows[6].values[1].text")
+                        .value("K-패스와 함께 받을 수 있음 / 국가장학금과 함께 받을 수 있음"))
+                .andExpect(jsonPath("$.data.rows[6].values[1].result").value(nullValue()));
     }
 
     @Test
@@ -151,6 +299,61 @@ class ComparisonApiTest extends ApiTestSupport {
                 .param("id", policyId)
                 .update();
         return policyId;
+    }
+
+    private void insertApprovedRule(long policyId, String name, String field, String operator, String value, String criterion) {
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,
+                            profile_field, rule_operator, rule_value, unit, criterion_text, source_excerpt, source_url,
+                            rule_status, rule_version, recheck_required)
+                        VALUES (:policyId, 1, 'AND', :name, 'CORE', :field, :operator, :value, NULL, :criterion,
+                            :criterion, 'https://www.gov.kr', 'APPROVED', 1, FALSE)
+                        """)
+                .param("policyId", policyId)
+                .param("name", name)
+                .param("field", field)
+                .param("operator", operator)
+                .param("value", value)
+                .param("criterion", criterion)
+                .update();
+    }
+
+    private void insertGuide(long policyId, boolean online, boolean offline, String applyUrl) {
+        jdbcClient.sql("""
+                        INSERT INTO policy_application_guides (policy_id, online_available, offline_available, apply_url)
+                        VALUES (:policyId, :online, :offline, :applyUrl)
+                        """)
+                .param("policyId", policyId)
+                .param("online", online)
+                .param("offline", offline)
+                .param("applyUrl", applyUrl)
+                .update();
+    }
+
+    private void insertIncomeRule(long policyId, String basisType, String criterion, BigDecimal ratio, String kosaf) {
+        jdbcClient.sql("""
+                        INSERT INTO policy_income_rules (policy_id, basis_type, criterion_text, max_ratio_percent, max_kosaf_bracket,
+                                                         source_excerpt, source_url, sort_order)
+                        VALUES (:policyId, :basisType, :criterion, :ratio, :kosaf, '원문 발췌', 'https://www.gov.kr', 0)
+                        """)
+                .param("policyId", policyId)
+                .param("basisType", basisType)
+                .param("criterion", criterion)
+                .param("ratio", ratio)
+                .param("kosaf", kosaf)
+                .update();
+    }
+
+    private void insertPolicyDocument(long policyId, long documentId, String requirement, int order) {
+        jdbcClient.sql("""
+                        INSERT INTO policy_documents (policy_id, document_id, requirement, gov_check, validity_text, source_text, sort_order)
+                        VALUES (:policyId, :documentId, :requirement, FALSE, NULL, '원문', :order)
+                        """)
+                .param("policyId", policyId)
+                .param("documentId", documentId)
+                .param("requirement", requirement)
+                .param("order", order)
+                .update();
     }
 
     private void insertRelation(long first, long second, String type, String status) {

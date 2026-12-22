@@ -38,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsentService {
 
     /** 민감정보 동의가 없으면 비활성화하는 입력 필드(ONB-03 질문 key). */
-    static final List<String> SENSITIVE_FIELDS = List.of("disability", "veteran", "multicultural", "northKoreanDefector");
+    public static final List<String> SENSITIVE_FIELDS = List.of("disability", "veteran", "multicultural", "northKoreanDefector");
 
     private final ConsentTermRepository consentTermRepository;
     private final ConsentRepository consentRepository;
@@ -50,7 +50,9 @@ public class ConsentService {
     public TermsResponse terms() {
         List<TermsResponse.Item> items = currentTerms().values().stream()
                 .map(term -> new TermsResponse.Item(term.getConsentType(), term.getTitle(), term.isMandatory(), term.getVersion(),
-                        term.getSummary(), term.getPurpose(), term.collectedItemList(), term.getRetention(),
+                        term.getVersionLabel(), term.getSummary(), term.getLeadText(),
+                        term.rows().stream().map(row -> new TermsResponse.Row(row.items(), row.purpose(), row.retention())).toList(),
+                        term.getNoticeTitle() == null ? null : new TermsResponse.Notice(term.getNoticeTitle(), term.getNoticeBody()),
                         "/terms/" + term.getConsentType() + "/" + term.getVersion()))
                 .toList();
         return new TermsResponse(items);
@@ -102,7 +104,9 @@ public class ConsentService {
                 consentRepository.append(memberId, item.type(), item.version(), item.agreed(), now);
             }
             LocalDateTime agreedAt = item.agreed() ? (changed ? now : previous.getCreatedAt()) : null;
-            states.add(new ConsentState(item.type(), item.agreed(), item.version(), KoreanTime.toOffset(agreedAt)));
+            ConsentTerm term = current.get(item.type());
+            states.add(new ConsentState(item.type(), term.getTitle(), term.isMandatory(), item.agreed(), item.version(),
+                    term.getVersionLabel(), KoreanTime.toOffset(agreedAt)));
 
             if (previous != null && previous.isAgreed() && !item.agreed()) {
                 withdrawn.add(item.type());
@@ -162,11 +166,14 @@ public class ConsentService {
         }
     }
 
+    /** 화면 표시 버전은 동의한 버전이 현재 버전일 때만 준다. */
     private static ConsentState stateOf(ConsentTerm term, Consent consent) {
         if (consent == null) {
-            return new ConsentState(term.getConsentType(), false, term.getVersion(), null);
+            return new ConsentState(term.getConsentType(), term.getTitle(), term.isMandatory(), false, term.getVersion(),
+                    term.getVersionLabel(), null);
         }
-        return new ConsentState(term.getConsentType(), consent.isAgreed(), consent.getVersion(),
+        return new ConsentState(term.getConsentType(), term.getTitle(), term.isMandatory(), consent.isAgreed(),
+                consent.getVersion(), consent.getVersion().equals(term.getVersion()) ? term.getVersionLabel() : null,
                 consent.isAgreed() ? KoreanTime.toOffset(consent.getCreatedAt()) : null);
     }
 

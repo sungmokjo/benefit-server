@@ -31,7 +31,10 @@ class IncomeRatioApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.results[0].effectiveFrom").value("2026-01-01"))
                 .andExpect(jsonPath("$.data.results[0].householdSize").value(4))
                 .andExpect(jsonPath("$.data.results[0].medianIncome").value(6494738))
+                .andExpect(jsonPath("$.data.results[0].appliedIncome").value(3200000))
                 .andExpect(jsonPath("$.data.results[0].ratio").value(49.3))
+                .andExpect(jsonPath("$.data.results[0].bandPercent").value(50))
+                .andExpect(jsonPath("$.data.results[0].bandLabel").value("50% 이하"))
                 .andExpect(jsonPath("$.data.results[0].ratioMin").value(nullValue()))
                 .andExpect(jsonPath("$.data.results[0].ratioMax").value(nullValue()))
                 .andExpect(jsonPath("$.data.results[0].jaBracket").value("UNDER_50"))
@@ -49,12 +52,14 @@ class IncomeRatioApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 구간으로_입력하면_비율_범위를_주고_두_구간에_걸치면_중위소득_구간은_null이다() throws Exception {
+    void 구간으로_입력하면_가운데_값으로_비율을_내고_범위도_주며_두_구간에_걸치면_중위소득_구간은_null이다() throws Exception {
         calculate("""
                 {"householdSize": 4, "monthlyIncome": {"mode": "RANGE", "min": 3000000, "max": 3500000}}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.results[0].ratio").value(nullValue()))
+                .andExpect(jsonPath("$.data.results[0].appliedIncome").value(3250000))
+                .andExpect(jsonPath("$.data.results[0].ratio").value(50.0))
+                .andExpect(jsonPath("$.data.results[0].bandLabel").value("60% 이하"))
                 .andExpect(jsonPath("$.data.results[0].ratioMin").value(46.2))
                 .andExpect(jsonPath("$.data.results[0].ratioMax").value(53.9))
                 .andExpect(jsonPath("$.data.results[0].jaBracket").value(nullValue()))
@@ -67,6 +72,9 @@ class IncomeRatioApiTest extends ApiTestSupport {
                 {"householdSize": 1, "monthlyIncome": {"mode": "RANGE", "min": 1500000, "max": 1800000}, "year": 2026}
                 """)
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.results[0].year").value(2026))
+                .andExpect(jsonPath("$.data.results[0].ratio").value(64.3))
+                .andExpect(jsonPath("$.data.results[0].bandPercent").value(70))
                 .andExpect(jsonPath("$.data.results[0].ratioMin").value(58.5))
                 .andExpect(jsonPath("$.data.results[0].ratioMax").value(70.2))
                 .andExpect(jsonPath("$.data.results[0].jaBracket").value("FROM_51_TO_75"))
@@ -74,16 +82,37 @@ class IncomeRatioApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 기준_연도를_주면_그_연도만_계산하고_예고는_없다() throws Exception {
+    void 기준_연도를_주면_그_연도를_맨_앞에_두고_다른_연도도_함께_주며_예고는_없다() throws Exception {
         calculate("""
                 {"householdSize": 4, "monthlyIncome": {"mode": "AMOUNT", "amount": 3200000}, "year": 2027}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.results", hasSize(1)))
+                .andExpect(jsonPath("$.data.results", hasSize(2)))
                 .andExpect(jsonPath("$.data.results[0].year").value(2027))
                 .andExpect(jsonPath("$.data.results[0].ratio").value(46.2))
                 .andExpect(jsonPath("$.data.results[0].current").value(false))
+                .andExpect(jsonPath("$.data.results[1].year").value(2026))
+                .andExpect(jsonPath("$.data.results[1].ratio").value(49.3))
                 .andExpect(jsonPath("$.data.yearChangeNotice").value(nullValue()));
+    }
+
+    @Test
+    void 상한_없는_구간은_하한으로_계산하고_상한_비율은_null이다() throws Exception {
+        calculate("""
+                {"householdSize": 4, "monthlyIncome": {"mode": "RANGE", "min": 10000000}}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.results[0].appliedIncome").value(10000000))
+                .andExpect(jsonPath("$.data.results[0].ratio").value(154.0))
+                .andExpect(jsonPath("$.data.results[0].ratioMin").value(154.0))
+                .andExpect(jsonPath("$.data.results[0].ratioMax").value(nullValue()))
+                .andExpect(jsonPath("$.data.results[0].bandLabel").value("180% 이하"))
+                .andExpect(jsonPath("$.data.results[0].jaBracket").value(nullValue()));
+        calculate("""
+                {"householdSize": 1, "monthlyIncome": {"mode": "AMOUNT", "amount": 6000000}, "year": 2026}
+                """)
+                .andExpect(jsonPath("$.data.results[0].bandPercent").value(nullValue()))
+                .andExpect(jsonPath("$.data.results[0].bandLabel").value("200% 초과"));
     }
 
     @Test
