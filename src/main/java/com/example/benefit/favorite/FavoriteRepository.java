@@ -17,7 +17,8 @@ public interface FavoriteRepository extends JpaRepository<FavoriteEntity, Long> 
 
     long countByMemberId(Long memberId);
 
-    @Query("select f.policyId from FavoriteEntity f where f.memberId = :memberId")
+    /** 회원의 관심 정책 ID, 저장한 순서대로. */
+    @Query("select f.policyId from FavoriteEntity f where f.memberId = :memberId order by f.savedAt, f.id")
     List<Long> findAllPolicyIds(@Param("memberId") Long memberId);
 
     @Query("select f.policyId from FavoriteEntity f where f.memberId = :memberId and f.policyId in :policyIds")
