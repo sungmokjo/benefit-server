@@ -4,6 +4,8 @@ import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.aiexplanation.entity.AiExampleCache;
 import com.example.benefit.domain.aiexplanation.repository.AiExampleCacheRepository;
+import com.example.benefit.domain.consent.entity.ConsentType;
+import com.example.benefit.domain.consent.repository.ConsentRepository;
 import com.example.benefit.domain.document.entity.MemberDocumentCheck;
 import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
@@ -25,12 +27,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 탈퇴 시 서류 검토·체크리스트·판정·AI 예시가 지워지고, 다른 회원 데이터는 남는다. */
+/** 탈퇴 시 서류 검토·체크리스트·판정·AI 예시·동의 이력이 지워지고, 다른 회원 데이터는 남는다. */
 @SpringBootTest
 @Transactional
 class MemberDataPurgeTest {
@@ -44,6 +47,7 @@ class MemberDataPurgeTest {
     @Autowired PolicyMatchRepository matchRepository;
     @Autowired EligibilityJobRepository jobRepository;
     @Autowired AiExampleCacheRepository aiCacheRepository;
+    @Autowired ConsentRepository consentRepository;
     @Autowired JdbcTemplate jdbcTemplate;
     @Autowired EntityManager entityManager;
 
@@ -56,7 +60,7 @@ class MemberDataPurgeTest {
         eventPublisher.publishEvent(new MemberWithdrawnEvent(LEAVING));
 
         for (String table : List.of("document_reviews", "member_document_checks", "user_policy_match",
-                "eligibility_jobs", "ai_example_cache")) {
+                "eligibility_jobs", "ai_example_cache", "consents")) {
             assertThat(count(table, LEAVING)).as(table).isZero();
             assertThat(count(table, STAYING)).as(table).isEqualTo(1);
         }
@@ -74,6 +78,7 @@ class MemberDataPurgeTest {
         matchRepository.save(PolicyMatch.of(memberId, 1L, MatchStatus.LIKELY, "[]", List.of(), 1, false, now));
         jobRepository.save(EligibilityJob.queued(jobId, memberId, "TEST", now));
         aiCacheRepository.save(AiExampleCache.of(memberId, 1L, "h".repeat(64), "{}", now.plusDays(1)));
+        consentRepository.append(memberId, ConsentType.NOTIFICATION, LocalDate.of(2026, 12, 1), true, now);
     }
 
     private int count(String table, long memberId) {
