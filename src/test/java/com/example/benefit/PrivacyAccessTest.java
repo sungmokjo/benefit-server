@@ -49,6 +49,7 @@ class PrivacyAccessTest {
         basic.put("gender", "FEMALE");
         onboardingStore.saveStep(memberId, OnboardingStep.BASIC, basic);
         onboardingStore.saveStep(memberId, OnboardingStep.ECONOMY, Map.of("householdMonthlyIncome", 3_000_000));
+        onboardingStore.saveStep(memberId, OnboardingStep.OTHER, Map.of("petCount", 2));
     }
 
     @Test
@@ -56,8 +57,19 @@ class PrivacyAccessTest {
         PrivacyOverview overview = privacyAccessService.overview(memberId);
 
         assertThat(overview.items()).extracting(PrivacyOverview.Item::itemKey)
-                .containsExactly("name", "email", "socialAccount", "birthYearMonth", "regionCode", "gender",
-                        "householdMonthlyIncome");
+                .startsWith("name", "email", "socialAccount", "birthYearMonth", "sigunguCode", "gender")
+                .contains("householdSize", "householdMonthlyIncome", "kosafBracket", "childCount")
+                .doesNotContain("regionCode", "sidoCode")
+                .endsWith("petCount");
+        // 지금 온보딩 질문 키(regionCode)로 저장돼도 명세 키(sigunguCode) 항목 하나로 보인다
+        assertThat(item(overview, "sigunguCode").label()).isEqualTo("거주 지역");
+        assertThat(item(overview, "sigunguCode").stored()).isTrue();
+        assertThat(item(overview, "sigunguCode").deletable()).isFalse();
+        assertThat(item(overview, "householdMonthlyIncome").label()).isEqualTo("가구 월평균 소득");
+        assertThat(item(overview, "householdMonthlyIncome").deletable()).isTrue();
+        assertThat(item(overview, "householdSize").stored()).isFalse();
+        assertThat(item(overview, "petCount").label()).isEqualTo("petCount");
+        assertThat(item(overview, "petCount").stored()).isTrue();
         assertThat(item(overview, "name").stored()).isTrue();
         assertThat(item(overview, "email").stored()).isFalse();
         assertThat(item(overview, "email").deletable()).isFalse();
@@ -89,13 +101,12 @@ class PrivacyAccessTest {
         assertThat(onboardingStore.answeredSteps(memberId)).contains(OnboardingStep.BASIC);
 
         privacyAccessService.deleteItem(memberId, "householdMonthlyIncome");
-        assertThat(privacyAccessService.overview(memberId).items())
-                .extracting(PrivacyOverview.Item::itemKey).doesNotContain("householdMonthlyIncome");
+        assertThat(item(privacyAccessService.overview(memberId), "householdMonthlyIncome").stored()).isFalse();
     }
 
     @Test
     void required_account_and_bad_keys_are_rejected() {
-        for (String key : new String[]{"birthYearMonth", "regionCode", "email", "socialAccount", "bad-key!"}) {
+        for (String key : new String[]{"birthYearMonth", "regionCode", "sigunguCode", "email", "socialAccount", "bad-key!"}) {
             assertThatThrownBy(() -> privacyAccessService.deleteItem(memberId, key))
                     .isInstanceOfSatisfying(ApiException.class,
                             e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.INVALID_INPUT));
