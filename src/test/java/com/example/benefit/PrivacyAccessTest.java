@@ -73,10 +73,16 @@ class PrivacyAccessTest {
     @Test
     void delete_optional_item_is_idempotent_and_keeps_others() {
         var first = privacyAccessService.deleteItem(memberId, "gender");
-        privacyAccessService.deleteItem(memberId, "gender");
+        var again = privacyAccessService.deleteItem(memberId, "gender");
 
         assertThat(first.deletedItem()).isEqualTo("gender");
-        assertThat(first.reJudgment().status()).isEqualTo("RUNNING");
+        // 실제로 지웠으면 판정 작업이 생긴다(테스트는 커밋되지 않아 대기 상태로 남는다)
+        assertThat(first.reJudgment()).isNotNull();
+        assertThat(first.reJudgment().jobId()).startsWith("jdg_");
+        assertThat(first.reJudgment().status()).isEqualTo("QUEUED");
+        // 이미 없는 항목은 재판정하지 않는다
+        assertThat(again.deletedItem()).isEqualTo("gender");
+        assertThat(again.reJudgment()).isNull();
         Map<String, Object> basic = onboardingStore.allAnswers(memberId).get(OnboardingStep.BASIC);
         assertThat(basic).doesNotContainKey("gender").containsEntry("regionCode", "11440");
         assertThat(item(privacyAccessService.overview(memberId), "gender").stored()).isFalse();

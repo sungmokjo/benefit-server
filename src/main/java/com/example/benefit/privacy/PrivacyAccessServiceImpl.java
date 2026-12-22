@@ -2,6 +2,7 @@ package com.example.benefit.privacy;
 
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.consent.service.ReJudgmentRequester;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.onboarding.OnboardingStore;
@@ -15,29 +16,32 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
  * {@link PrivacyAccessService} 구현체. 상황 입력 응답은 {@link OnboardingStore}로 읽고 지운다.
  * TODO(DOC-02 서류 업로드 구현 시): uploadedDocuments를 센다.
- * TODO(ELG-01 판정 구현 시): 항목 삭제 후 그 항목을 쓰는 정책을 실제로 재판정 요청한다.
+ * 항목을 실제로 지웠으면 판정(ELG-01)에 재판정을 요청한다. 지운 항목은 판정에서 '모름'으로 처리된다.
  */
 @Service
 @Transactional
 public class PrivacyAccessServiceImpl implements PrivacyAccessService {
 
     static final String THIRD_PARTY_PROVISION = "없음";
+    static final String REJUDGMENT_REASON = "PROFILE_ITEM_DELETED";
     static final String AI_PROCESSING_DETAIL =
             "정책 요약 생성에 외부 LLM을 쓰지만 개인 식별 정보와 정확한 금액은 보내지 않아요";
     private static final Pattern ITEM_KEY = Pattern.compile("^[A-Za-z][A-Za-z0-9]{0,63}$");
 
     private final MemberRepository memberRepository;
     private final OnboardingStore onboardingStore;
+    private final ReJudgmentRequester reJudgmentRequester;
 
-    public PrivacyAccessServiceImpl(MemberRepository memberRepository, OnboardingStore onboardingStore) {
+    public PrivacyAccessServiceImpl(MemberRepository memberRepository, OnboardingStore onboardingStore,
+                                    ReJudgmentRequester reJudgmentRequester) {
         this.memberRepository = memberRepository;
         this.onboardingStore = onboardingStore;
+        this.reJudgmentRequester = reJudgmentRequester;
     }
 
     @Override
@@ -70,9 +74,14 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
         if (!item.deletable()) {
             throw invalid("itemKey", "REQUIRED", "필수 정보는 지울 수 없어요. 탈퇴로 처리해 주세요");
         }
-        onboardingStore.removeAnswer(memberId, itemKey);
-        String jobId = "jdg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        return new ProfileItemDeleteResponse(itemKey, new ProfileItemDeleteResponse.ReJudgment("RUNNING", jobId));
+        if (!onboardingStore.removeAnswer(memberId, itemKey)) {
+            // 이미 없는 항목: 판정이 바뀔 게 없어 재판정하지 않는다(멱등)
+            return new ProfileItemDeleteResponse(itemKey, null);
+        }
+        ProfileItemDeleteResponse.ReJudgment reJudgment = reJudgmentRequester.request(memberId, REJUDGMENT_REASON)
+                .map(job -> new ProfileItemDeleteResponse.ReJudgment(job.status(), job.jobId()))
+                .orElse(null);
+        return new ProfileItemDeleteResponse(itemKey, reJudgment);
     }
 
     private Set<String> storedProfileKeys(Long memberId) {
