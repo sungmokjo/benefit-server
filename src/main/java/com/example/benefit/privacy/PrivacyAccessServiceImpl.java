@@ -74,7 +74,11 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
         if (!item.deletable()) {
             throw invalid("itemKey", "REQUIRED", "필수 정보는 지울 수 없어요. 탈퇴로 처리해 주세요");
         }
-        if (!onboardingStore.removeAnswer(memberId, itemKey)) {
+        boolean removed = false;
+        for (String key : item.keys()) {
+            removed |= onboardingStore.removeAnswer(memberId, key);
+        }
+        if (!removed) {
             // 이미 없는 항목: 판정이 바뀔 게 없어 재판정하지 않는다(멱등)
             return new ProfileItemDeleteResponse(itemKey, null);
         }
@@ -103,7 +107,7 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
             case "socialAccount" -> member.getProvider() != null;
             // 출생연월은 가입 때 회원 정보에도 저장된다
             case "birthYearMonth" -> hasText(member.getBirthYearMonth()) || profileKeys.contains(item.key());
-            default -> profileKeys.contains(item.key());
+            default -> item.keys().stream().anyMatch(profileKeys::contains);
         };
     }
 
