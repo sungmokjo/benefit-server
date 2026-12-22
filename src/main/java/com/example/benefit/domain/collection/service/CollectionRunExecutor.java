@@ -60,8 +60,8 @@ public class CollectionRunExecutor {
             LocalDateTime now = LocalDateTime.now(clock);
             runRepository.finish(runId, RunStatus.SUCCEEDED, tally.fetched, tally.stored, null, now);
             sourceStateRepository.release(source, runId, true, now);
-            log.info("Collection {} succeeded: fetched={}, stored={}, policies created={}, updated={}, unreadable={}",
-                    runId, tally.fetched, tally.stored, tally.created, tally.updated, tally.unreadable);
+            log.info("Collection {} succeeded: fetched={}, stored={}, policies created={}, updated={}, merged={}, unreadable={}",
+                    runId, tally.fetched, tally.stored, tally.created, tally.updated, tally.merged, tally.unreadable);
         } catch (SourceFormatException e) {
             recordFailure(runId, e);
             sourceStateRepository.stop(source, runId);
@@ -101,6 +101,7 @@ public class CollectionRunExecutor {
             switch (policyWriter.upsert(source, raw.sourceId(), d.withDerivedFields())) {
                 case CREATED -> tally.created++;
                 case UPDATED -> tally.updated++;
+                case MERGED -> tally.merged++;
                 case UNCHANGED -> {
                 }
             }
@@ -113,6 +114,7 @@ public class CollectionRunExecutor {
         int drafted;
         int created;
         int updated;
+        int merged;
         int unreadable;
     }
 }

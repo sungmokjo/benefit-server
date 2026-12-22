@@ -2,9 +2,11 @@ package com.example.benefit.domain.collection.repository;
 
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
+import com.example.benefit.domain.collection.service.PolicyMergeKeys;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,13 +27,16 @@ import org.springframework.transaction.annotation.Transactional;
  *       source_modified_at('원천 수정')은 우리가 보여 주는 원문이 바뀔 때만 움직인다.</li>
  *   <li>원문에서 뽑은 열(분야·금액)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
  *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
+ *   <li>다른 원천에 정책명·기관(병합 키, PolicyMergeKeys)이 같은 정책이 딱 하나 있으면 새 행을 만들지 않고 그 정책에 합친다
+ *       (policy_merged_sources). 합친 원천은 정책 내용을 바꾸지 않고, 원문은 policy_raw에 남는다.
+ *       한 정책에는 원천마다 하나만 합치고, 후보가 둘 이상이면 어느 쪽인지 모르므로 합치지 않는다.</li>
  * </ul>
  */
 @Repository
 @RequiredArgsConstructor
 public class CollectedPolicyWriter {
-    /** 원문(내용 열) 기준 결과. 뽑은 열·지원조건만 바뀌면 UNCHANGED. */
-    public enum Result { CREATED, UPDATED, UNCHANGED }
+    /** 원문(내용 열) 기준 결과. 뽑은 열·지원조건만 바뀌면 UNCHANGED. MERGED는 다른 원천의 같은 정책에 처음 합친 경우. */
+    public enum Result { CREATED, UPDATED, UNCHANGED, MERGED }
 
     private enum Kind { TEXT, DATETIME, BOOLEAN, LONG }
 
@@ -65,12 +70,14 @@ public class CollectedPolicyWriter {
             new Column("amount_text", Kind.TEXT, PolicyDraft::amountText),
             new Column("amount_value", Kind.LONG, PolicyDraft::amountValue),
             new Column("amount_cycle", Kind.TEXT, d -> d.amountCycle() == null ? null : d.amountCycle().name()),
-            new Column("amount_exact", Kind.BOOLEAN, PolicyDraft::amountExact));
+            new Column("amount_exact", Kind.BOOLEAN, PolicyDraft::amountExact),
+            new Column("merge_key", Kind.TEXT, d -> PolicyMergeKeys.of(d.name(), d.organization())));
 
     private static final List<Column> ALL = Stream.concat(CONTENT.stream(), DERIVED.stream()).toList();
     private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
 
     private final JdbcClient jdbcClient;
+    private final Clock clock;
 
     @Transactional
     public Result upsert(CollectionSource source, String sourcePolicyId, PolicyDraft draft) {
@@ -78,9 +85,20 @@ public class CollectedPolicyWriter {
         long id;
         Result result;
         if (stored.isEmpty()) {
-            insert(source, sourcePolicyId, draft);
-            id = find(source, sourcePolicyId).orElseThrow().id();
-            result = Result.CREATED;
+            Optional<Long> merged = mergedInto(source, sourcePolicyId);
+            Optional<Long> target = merged.isPresent() ? Optional.empty() : mergeTarget(source, draft);
+            if (merged.isPresent()) {
+                id = merged.get();
+                result = Result.UNCHANGED;
+            } else if (target.isPresent()) {
+                id = target.get();
+                merge(source, sourcePolicyId, id);
+                result = Result.MERGED;
+            } else {
+                insert(source, sourcePolicyId, draft);
+                id = find(source, sourcePolicyId).orElseThrow().id();
+                result = Result.CREATED;
+            }
         } else {
             id = stored.get().id();
             if (!stored.get().content().equals(values(CONTENT, draft))) {
@@ -106,6 +124,53 @@ public class CollectedPolicyWriter {
                 .param("sourcePolicyId", sourcePolicyId)
                 .query(CollectedPolicyWriter::stored)
                 .optional();
+    }
+
+    /** 이미 다른 원천의 정책에 합쳐 둔 원천 정책이면 그 정책 ID */
+    private Optional<Long> mergedInto(CollectionSource source, String sourcePolicyId) {
+        return jdbcClient.sql("""
+                        SELECT policy_id FROM policy_merged_sources
+                        WHERE source = :source AND source_policy_id = :sourcePolicyId
+                        """)
+                .param("source", source.name())
+                .param("sourcePolicyId", sourcePolicyId)
+                .query(Long.class)
+                .optional();
+    }
+
+    /**
+     * 합칠 정책: 다른 원천에서 수집한 정책 가운데 병합 키가 같고 이 원천을 아직 합치지 않은 것이 딱 하나일 때 그 정책.
+     * 같은 원천의 정책에는 합치지 않는다(원천이 서로 다른 정책으로 둔 것이므로).
+     */
+    private Optional<Long> mergeTarget(CollectionSource source, PolicyDraft draft) {
+        String mergeKey = PolicyMergeKeys.of(draft.name(), draft.organization());
+        if (mergeKey == null) {
+            return Optional.empty();
+        }
+        List<Long> candidates = jdbcClient.sql("""
+                        SELECT p.id FROM policies p
+                        WHERE p.merge_key = :mergeKey AND p.source IS NOT NULL AND p.source <> :source
+                          AND NOT EXISTS (SELECT 1 FROM policy_merged_sources m WHERE m.policy_id = p.id AND m.source = :source)
+                        ORDER BY p.id
+                        LIMIT 2
+                        """)
+                .param("mergeKey", mergeKey)
+                .param("source", source.name())
+                .query(Long.class)
+                .list();
+        return candidates.size() == 1 ? Optional.of(candidates.get(0)) : Optional.empty();
+    }
+
+    private void merge(CollectionSource source, String sourcePolicyId, long policyId) {
+        jdbcClient.sql("""
+                        INSERT INTO policy_merged_sources (source, source_policy_id, policy_id, merged_at)
+                        VALUES (:source, :sourcePolicyId, :policyId, :mergedAt)
+                        """)
+                .param("source", source.name())
+                .param("sourcePolicyId", sourcePolicyId)
+                .param("policyId", policyId)
+                .param("mergedAt", LocalDateTime.now(clock), Types.TIMESTAMP)
+                .update();
     }
 
     private void insert(CollectionSource source, String sourcePolicyId, PolicyDraft draft) {

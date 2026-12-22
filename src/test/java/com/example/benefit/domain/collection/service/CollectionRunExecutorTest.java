@@ -99,8 +99,9 @@ class CollectionRunExecutorTest extends ApiTestSupport {
         assertThat(updated.get("TARGET_TEXT")).isEqualTo("만 19~39세");
         assertThat(updated.get("SOURCE_MODIFIED_AT").toString()).startsWith("2026-12-16 08:00");
 
-        // 원천이 다르면 같은 ID라도 다른 정책이다(자동 병합 안 함)
-        assertThat(writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "A100", first)).isEqualTo(Result.CREATED);
+        // 원천이 다르면 같은 ID라도 다른 정책이다
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "A100", draft("청년 도약 계좌", "만 19~34세 근로 청년", null)))
+                .isEqualTo(Result.CREATED);
     }
 
     @Test
@@ -150,6 +151,78 @@ class CollectionRunExecutorTest extends ApiTestSupport {
 
         writer.upsert(CollectionSource.GOV24, "A100", draft.toBuilder().supportConditions(Map.of()).build());
         assertThat(conditions("A100")).isEmpty();
+    }
+
+    @Test
+    void 다른_원천에서_정책명과_기관이_같은_정책이_오면_새로_넣지_않고_먼저_들어온_정책에_합친다() {
+        assertThat(writer.upsert(CollectionSource.GOV24, "A100", draft("청년 월세 지원", "만 19~34세", null)))
+                .isEqualTo(Result.CREATED);
+        long policyId = (Long) policy("GOV24", "A100").get("ID");
+        PolicyDraft sameFromBokjiro = draft("청년월세 지원", "만 19세~34세 무주택 청년", null).toBuilder()
+                .organization("국토교통부 주거복지정책과")
+                .build();
+
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "WLF1", sameFromBokjiro)).isEqualTo(Result.MERGED);
+        assertThat(writer.upsert(CollectionSource.YOUTH_CENTER, "Y1", draft("청년 월세 지원", "만 19~34세", null)))
+                .isEqualTo(Result.MERGED);
+
+        assertThat(policyCount()).isEqualTo(1);
+        assertThat(mergedSources(policyId)).containsExactlyInAnyOrder("BOKJIRO_CENTRAL:WLF1", "YOUTH_CENTER:Y1");
+        // 합친 원천은 정책 내용을 바꾸지 않는다
+        assertThat(policy("GOV24", "A100").get("TARGET_TEXT")).isEqualTo("만 19~34세");
+
+        // 다시 수집하면 합쳐 둔 정책을 찾고, 합친 원천의 내용이 바뀌어도 정책은 그대로다
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "WLF1",
+                sameFromBokjiro.toBuilder().targetText("만 19~39세").build())).isEqualTo(Result.UNCHANGED);
+        assertThat(policyCount()).isEqualTo(1);
+        assertThat(policy("GOV24", "A100").get("TARGET_TEXT")).isEqualTo("만 19~34세");
+    }
+
+    @Test
+    void 지역이_다르거나_같은_원천끼리면_합치지_않고_후보가_둘이면_합치지_않는다() {
+        PolicyDraft mapo = draft("청년 월세 지원", "만 19~34세", null).toBuilder().organization("서울특별시 마포구").build();
+        writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo);
+
+        // 지역이 다르면 다른 정책
+        assertThat(writer.upsert(CollectionSource.GOV24, "A100", mapo.toBuilder().organization("서울특별시 강남구").build()))
+                .isEqualTo(Result.CREATED);
+        // 같은 원천이 따로 둔 정책은 이름·기관이 같아도 합치지 않는다
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L2", mapo)).isEqualTo(Result.CREATED);
+        // 그래서 마포구 '청년 월세 지원' 후보가 L1·L2 둘이면 어느 쪽인지 모르므로 합치지 않는다
+        assertThat(writer.upsert(CollectionSource.GOV24, "A200", mapo)).isEqualTo(Result.CREATED);
+
+        assertThat(policyCount()).isEqualTo(4);
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM policy_merged_sources").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void 정부24가_다른_원천의_정책에_합쳐지면_지원조건은_그_정책에_넣는다() {
+        writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "WLF1", draft("청년 월세 지원", "만 19~34세", null));
+        long policyId = (Long) policy("BOKJIRO_CENTRAL", "WLF1").get("ID");
+
+        assertThat(writer.upsert(CollectionSource.GOV24, "A100", draft("청년 월세 지원", "만 19~34세", null).toBuilder()
+                .supportConditions(Map.of("JA0101", "Y"))
+                .build())).isEqualTo(Result.MERGED);
+
+        assertThat(jdbcClient.sql("SELECT ja_code FROM policy_conditions_gov24 WHERE policy_id = :policyId")
+                .param("policyId", policyId)
+                .query(String.class)
+                .list()).containsExactly("JA0101");
+    }
+
+    @Test
+    void 수집하면_다른_원천에_이미_있는_같은_정책에_합친다() {
+        writer.upsert(CollectionSource.BOKJIRO_CENTRAL, "WLF1", draft("청년 월세 지원", "만 19~34세", null));
+        startRun();
+        FakeAdapter adapter = new FakeAdapter();
+        adapter.add("A100", draft("청년 월세 지원", "만 19~34세", null));
+        adapter.add("B200", draft("청년 도약 계좌", "만 19~34세 근로 청년", null));
+
+        executor.run(adapter, RUN_ID, RunMode.FULL, null);
+
+        assertThat(run().get("STATUS")).isEqualTo("SUCCEEDED");
+        assertThat(policyCount()).isEqualTo(2);
+        assertThat(mergedSources((Long) policy("BOKJIRO_CENTRAL", "WLF1").get("ID"))).containsExactly("GOV24:A100");
     }
 
     @Test
@@ -348,6 +421,17 @@ class CollectionRunExecutorTest extends ApiTestSupport {
                 .param("source", source)
                 .param("sourcePolicyId", sourcePolicyId)
                 .query().singleRow();
+    }
+
+    private long policyCount() {
+        return jdbcClient.sql("SELECT COUNT(*) FROM policies").query(Long.class).single();
+    }
+
+    private List<String> mergedSources(long policyId) {
+        return jdbcClient.sql("SELECT source, source_policy_id FROM policy_merged_sources WHERE policy_id = :policyId")
+                .param("policyId", policyId)
+                .query((rs, rowNum) -> rs.getString("source") + ":" + rs.getString("source_policy_id"))
+                .list();
     }
 
     /** 정부24 흉내: 응답 글이 'broken'이면 정규화에서 예외. */
