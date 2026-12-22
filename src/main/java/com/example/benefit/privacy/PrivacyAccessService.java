@@ -12,7 +12,7 @@ public interface PrivacyAccessService {
     PrivacyOverview overview(Long memberId);
 
     /**
-     * API-025: 상황 입력 항목 하나 삭제(멱등). 지운 항목은 '모름'으로 판정된다.
+     * API-025: 상황 입력 항목 하나 삭제(멱등). 지웠으면 재판정을 요청하고, 지운 항목은 '모름'으로 판정된다.
      * 회원 정보·필수 항목(출생연월 등)은 400 INVALID_INPUT — 탈퇴로 처리한다.
      */
     ProfileItemDeleteResponse deleteItem(Long memberId, String itemKey);
