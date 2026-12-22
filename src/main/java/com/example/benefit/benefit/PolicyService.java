@@ -63,7 +63,10 @@ public class PolicyService {
      * category·regionCode·segment 필터는 정책에 해당 컬럼/매핑이 생기면 적용한다(현재 미적용).
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
-        List<Policy> matched = policyRepository.search(normalizeKeyword(query.keyword()), query.policyType());
+        String region = normalizeRegion(query.regionCode());
+        List<Policy> matched = policyRepository.search(
+                normalizeKeyword(query.keyword()), query.policyType(),
+                region, regionLike(region), regionParent(region));
         LocalDateTime now = KstTime.now().toLocalDateTime();
         LocalDate today = now.toLocalDate();
         return matched.stream()
@@ -75,7 +78,29 @@ public class PolicyService {
     }
 
     public long countSearch(PolicySearchQuery query) {
-        return policyRepository.countSearch(normalizeKeyword(query.keyword()), query.policyType());
+        String region = normalizeRegion(query.regionCode());
+        return policyRepository.countSearch(
+                normalizeKeyword(query.keyword()), query.policyType(),
+                region, regionLike(region), regionParent(region));
+    }
+
+    /** 공백 제거 후 비면 null(미적용). */
+    private static String normalizeRegion(String regionCode) {
+        if (regionCode == null) {
+            return null;
+        }
+        String trimmed = regionCode.strip();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /** 하위 지역 포함용: {@code 코드%}. 시·도 '11'이면 '11%'(그 시도·그 안 시군구), 시군구면 자기 자신만. */
+    private static String regionLike(String region) {
+        return region == null ? null : region + "%";
+    }
+
+    /** 상위 시·도(앞 2자리). 시·도 코드면 자기 자신. 시군구 '11680'이면 '11'(상위 시도 전역 정책 포함). */
+    private static String regionParent(String region) {
+        return region == null ? null : (region.length() > 2 ? region.substring(0, 2) : region);
     }
 
     /** 공백 제거·소문자화 후 LIKE 와일드카드를 escape(!)하고 {@code %...%}로 감싼다. 비면 null(미적용). */

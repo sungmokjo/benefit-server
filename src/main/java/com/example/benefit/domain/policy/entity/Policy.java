@@ -31,6 +31,9 @@ public class Policy {
 
     private String organization;
 
+    /** 대상 지역. NULL=전국, 2자리=시·도 전역, 5자리=시·군·구(법정동 코드 앞자리). 수집(DAT-01)이 채운다. */
+    private String regionCode;
+
     private LocalDateTime applyStartAt;
 
     private LocalDateTime applyEndAt;
