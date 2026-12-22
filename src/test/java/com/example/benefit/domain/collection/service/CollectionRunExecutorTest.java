@@ -1,7 +1,6 @@
 package com.example.benefit.domain.collection.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
 
 import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
@@ -11,9 +10,6 @@ import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.repository.CollectedPolicyWriter;
 import com.example.benefit.domain.collection.repository.CollectedPolicyWriter.Result;
 import com.example.benefit.domain.collection.repository.PolicyRawRepository;
-import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.domain.policy.entity.PolicyRegion;
-import com.example.benefit.domain.policy.entity.RegionScope;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
 import com.example.benefit.support.ApiTestSupport;
@@ -234,53 +230,39 @@ class CollectionRunExecutorTest extends ApiTestSupport {
     }
 
     @Test
-    void 대상_지역을_넣고_바뀌면_맞추며_지역만_바뀌면_내용_변경_시각은_그대로_둔다() {
+    void 대상_지역_코드를_넣고_지역만_바뀌면_내용_변경_시각은_그대로_둔다() {
         PolicyDraft mapo = draft("청년 월세 지원", "만 19~34세", null).toBuilder()
                 .organization("서울특별시 마포구")
-                .regions(List.of(new PolicyRegions.Region("11", "서울특별시 마포구")))
+                .regionCode("11")
                 .build();
         assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo)).isEqualTo(Result.CREATED);
         long policyId = (Long) policy("BOKJIRO_LOCAL", "L1").get("ID");
-        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_SCOPE")).isEqualTo("LOCAL");
-        assertThat(regions(policyId)).containsExactly("11:서울특별시 마포구");
-        Policy entity = policyRepository.getById(policyId);
-        assertThat(entity.getRegionScope()).isEqualTo(RegionScope.LOCAL);
-        assertThat(entity.getRegions()).extracting(PolicyRegion::getCode, PolicyRegion::getName)
-                .containsExactly(tuple("11", "서울특별시 마포구"));
+        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_CODE")).isEqualTo("11");
+        assertThat(policyRepository.getById(policyId).getRegionCode()).isEqualTo("11");
         jdbcClient.sql("UPDATE policies SET updated_at = :old WHERE id = :id")
                 .param("old", LocalDateTime.of(2026, 1, 1, 0, 0))
                 .param("id", policyId)
                 .update();
 
-        // 원문은 그대로이고 지역만 다르게 뽑히면 지역만 맞추고 updated_at('내용 변경' 알림 기준)은 그대로
-        assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo.toBuilder()
-                .regions(List.of(new PolicyRegions.Region("11440", "서울특별시")))
-                .build())).isEqualTo(Result.UNCHANGED);
-        assertThat(regions(policyId)).containsExactly("11440:서울특별시");
-        assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo.toBuilder().regions(PolicyRegions.NATIONWIDE).build()))
+        // 원문은 그대로이고 지역만 다르게 뽑히면 지역만 고치고 updated_at('내용 변경' 알림 기준)은 그대로
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo.toBuilder().regionCode("11440").build()))
                 .isEqualTo(Result.UNCHANGED);
-        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_SCOPE")).isEqualTo("NATIONWIDE");
-        assertThat(regions(policyId)).isEmpty();
+        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_CODE")).isEqualTo("11440");
+        assertThat(writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo.toBuilder().regionCode(null).build()))
+                .isEqualTo(Result.UNCHANGED);
+        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_CODE")).isNull();
         assertThat(policy("BOKJIRO_LOCAL", "L1").get("UPDATED_AT").toString()).startsWith("2026-01-01 00:00");
-
-        // 지역을 모르게 되면 범위도 비운다
-        writer.upsert(CollectionSource.BOKJIRO_LOCAL, "L1", mapo.toBuilder().regions(null).build());
-        assertThat(policy("BOKJIRO_LOCAL", "L1").get("REGION_SCOPE")).isNull();
     }
 
     @Test
     void 합친_원천은_대상_지역을_바꾸지_않는다() {
-        writer.upsert(CollectionSource.GOV24, "A100", draft("청년 월세 지원", "만 19~34세", null).toBuilder()
-                .regions(PolicyRegions.NATIONWIDE)
-                .build());
-        long policyId = (Long) policy("GOV24", "A100").get("ID");
+        writer.upsert(CollectionSource.GOV24, "A100", draft("청년 월세 지원", "만 19~34세", null));
 
         assertThat(writer.upsert(CollectionSource.YOUTH_CENTER, "Y1", draft("청년 월세 지원", "만 19~34세", null).toBuilder()
-                .regions(List.of(new PolicyRegions.Region("11440", "서울특별시")))
+                .regionCode("11440")
                 .build())).isEqualTo(Result.MERGED);
 
-        assertThat(policy("GOV24", "A100").get("REGION_SCOPE")).isEqualTo("NATIONWIDE");
-        assertThat(regions(policyId)).isEmpty();
+        assertThat(policy("GOV24", "A100").get("REGION_CODE")).isNull();
     }
 
     @Test
@@ -479,13 +461,6 @@ class CollectionRunExecutorTest extends ApiTestSupport {
                 .param("source", source)
                 .param("sourcePolicyId", sourcePolicyId)
                 .query().singleRow();
-    }
-
-    private List<String> regions(long policyId) {
-        return jdbcClient.sql("SELECT region_code, region_name FROM policy_regions WHERE policy_id = :policyId ORDER BY region_code")
-                .param("policyId", policyId)
-                .query((rs, rowNum) -> rs.getString("region_code") + ":" + rs.getString("region_name"))
-                .list();
     }
 
     private long policyCount() {

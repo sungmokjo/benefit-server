@@ -5,10 +5,8 @@ import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.policy.entity.AmountCycle;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import lombok.Builder;
 
 /**
@@ -17,7 +15,7 @@ import lombok.Builder;
  * 분야(category)와 금액(amount*)은 원문에서 뽑는 값이라, 어댑터가 비워 두면 수집 실행이 withDerivedFields로 채운다.
  *
  * @param supportConditions 정부24 지원조건(JA 코드 → 'Y' 또는 나이). 지원조건이 없는 원천이면 null이고, 그러면 지원조건 행을 건드리지 않는다
- * @param regions           대상 지역(PolicyRegions). null이면 모름, 빈 목록이면 전국. 코드가 같으면 하나만 두고 코드 순으로 둔다
+ * @param regionCode        대상 지역(policies.region_code, PolicyRegions). null이면 전국(알 수 없을 때도), 2자리면 시·도 전역, 5자리면 그 시·군·구
  */
 @Builder(toBuilder = true)
 public record PolicyDraft(
@@ -47,7 +45,7 @@ public record PolicyDraft(
         String documentsText,
         LocalDateTime sourceModifiedAt,
         Map<String, String> supportConditions,
-        List<PolicyRegions.Region> regions
+        String regionCode
 ) {
     /** TEXT 열(65,535바이트)에 4바이트 글자만 와도 들어가는 길이 */
     static final int TEXT_LIMIT = 16_000;
@@ -70,9 +68,6 @@ public record PolicyDraft(
         lawBasis = cut(lawBasis, 1000);
         documentsText = cut(documentsText, TEXT_LIMIT);
         supportConditions = supportConditions == null ? null : Collections.unmodifiableMap(new TreeMap<>(supportConditions));
-        regions = regions == null ? null : List.copyOf(regions.stream()
-                .collect(Collectors.toMap(PolicyRegions.Region::code, region -> region, (kept, ignored) -> kept, TreeMap::new))
-                .values());
         if (applyAlwaysOpen) {
             applyStartAt = null;
             applyEndAt = null;

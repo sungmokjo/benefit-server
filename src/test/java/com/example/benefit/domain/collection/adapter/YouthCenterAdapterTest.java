@@ -8,7 +8,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.example.benefit.domain.collection.adapter.SourceTexts.ApplyPeriod;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
-import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
@@ -89,8 +88,8 @@ class YouthCenterAdapterTest {
 
         assertThat(draft.name()).isEqualTo("청년 월세 한시 특별지원");
         assertThat(draft.organization()).isEqualTo("국토교통부");
-        // 거주지역 코드가 없고 주관기관이 지자체가 아니면 지역을 모른다
-        assertThat(draft.regions()).isNull();
+        // 거주지역 코드가 없고 주관기관이 지자체가 아니면 전국(null)
+        assertThat(draft.regionCode()).isNull();
         assertThat(draft.policyType()).isNull();
         assertThat(draft.sourceCategory()).isEqualTo("주거 > 주거비 지원");
         assertThat(draft.applyStartAt()).isEqualTo(LocalDateTime.of(2026, 12, 1, 0, 0));
@@ -108,14 +107,15 @@ class YouthCenterAdapterTest {
     }
 
     @Test
-    void 대상_지역은_거주지역_코드로_정하고_코드가_없으면_주관기관이_지자체일_때_그_지역이다() {
-        PolicyDraft local = adapter.normalize(new RawPolicy("P1", POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440,11680\","))).orElseThrow();
+    void 대상_지역은_거주지역_코드로_정하고_코드가_없으면_주관기관이_지자체일_때_그_시도다() {
+        assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440\","))).isEqualTo("11440");
+        assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440,11680\","))).isEqualTo("11");
+        assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440,26110\","))).isNull();
+        assertThat(regionCode(POLICY.replace("국토교통부", "서울특별시 마포구"))).isEqualTo("11");
+    }
 
-        assertThat(local.regions()).containsExactly(
-                new PolicyRegions.Region("11440", "서울특별시"), new PolicyRegions.Region("11680", "서울특별시"));
-        assertThat(YouthCenterAdapter.regions(null, "서울특별시 마포구"))
-                .containsExactly(new PolicyRegions.Region("11", "서울특별시 마포구"));
-        assertThat(YouthCenterAdapter.regions("", "국토교통부")).isNull();
+    private String regionCode(String payload) {
+        return adapter.normalize(new RawPolicy("P1", payload)).orElseThrow().regionCode();
     }
 
     @Test

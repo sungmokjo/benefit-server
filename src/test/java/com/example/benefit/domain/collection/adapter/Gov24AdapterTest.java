@@ -11,7 +11,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
-import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
@@ -123,7 +122,7 @@ class Gov24AdapterTest {
 
         assertThat(draft.name()).isEqualTo("청년 월세 지원");
         assertThat(draft.organization()).isEqualTo("국토교통부");
-        assertThat(draft.regions()).isNotNull().isEmpty();
+        assertThat(draft.regionCode()).isNull();
         assertThat(draft.policyType()).isEqualTo(PolicyType.CASH);
         assertThat(draft.sourceCategory()).isEqualTo("주거·자립");
         assertThat(draft.applyStartAt()).isEqualTo(LocalDateTime.of(2026, 12, 1, 0, 0));
@@ -171,15 +170,16 @@ class Gov24AdapterTest {
     }
 
     @Test
-    void 대상_지역은_소관기관이_지자체면_그_지역이고_부처나_공공기관이면_전국이다() {
-        assertThat(Gov24Adapter.regions("서울특별시 마포구", "지방자치단체"))
-                .containsExactly(new PolicyRegions.Region("11", "서울특별시 마포구"));
-        assertThat(Gov24Adapter.regions("서울특별시교육청", "교육청")).containsExactly(new PolicyRegions.Region("11", "서울특별시"));
-        assertThat(Gov24Adapter.regions("국토교통부", "중앙행정기관")).isNotNull().isEmpty();
-        assertThat(Gov24Adapter.regions("국민건강보험공단", null)).isNotNull().isEmpty();
-        // 지자체인데 기관명에 시도가 없거나 소관기관이 없으면 모른다
-        assertThat(Gov24Adapter.regions("마포구", "지방자치단체")).isNull();
-        assertThat(Gov24Adapter.regions(null, null)).isNull();
+    void 대상_지역은_소관기관이_지자체면_그_시도이고_부처나_공공기관이면_전국이다() {
+        assertThat(regionCode("서울특별시 마포구")).isEqualTo("11");
+        assertThat(regionCode("서울특별시교육청")).isEqualTo("11");
+        assertThat(regionCode("국민건강보험공단")).isNull();
+    }
+
+    private String regionCode(String organization) {
+        RawPolicy raw = new RawPolicy("A100", "{\"list\":{\"서비스ID\":\"A100\",\"서비스명\":\"청년 월세 지원\",\"소관기관명\":\""
+                + organization + "\"},\"detail\":null}");
+        return adapter.normalize(raw).orElseThrow().regionCode();
     }
 
     @Test

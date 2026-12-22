@@ -75,7 +75,7 @@ public class BokjiroLocalAdapter extends AbstractBokjiroAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(first(region, department))
-                .regions(PolicyRegions.ofNames(sido, sigungu))
+                .regionCode(PolicyRegions.ofSido(sido))
                 .policyType(SourceTexts.policyType(first(text(detail, "srvPvsnNm"), text(list, "srvPvsnNm"))))
                 .sourceCategory(first(text(list, "intrsThemaNmArray"), text(detail, "intrsThemaNmArray")))
                 .applyMethodText(first(text(detail, "aplyMtdCn"), text(detail, "aplyMtdNm"), text(list, "aplyMtdNm")))

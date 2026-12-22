@@ -5,7 +5,6 @@ import static com.example.benefit.domain.collection.adapter.SourceTexts.text;
 
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
-import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import java.time.Clock;
 import java.util.Map;
@@ -66,7 +65,6 @@ public class BokjiroCentralAdapter extends AbstractBokjiroAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(first(text(detail, "jurMnofNm"), text(list, "jurMnofNm")))
-                .regions(PolicyRegions.NATIONWIDE)
                 .policyType(SourceTexts.policyType(first(text(detail, "srvPvsnNm"), text(list, "srvPvsnNm"))))
                 .sourceCategory(first(text(list, "intrsThemaArray"), text(detail, "intrsThemaArray")))
                 .applyMethodText(entries(detail == null ? null : detail.get("applmetList"), "servSeDetailNm",
