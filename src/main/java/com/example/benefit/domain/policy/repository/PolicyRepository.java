@@ -1,12 +1,15 @@
 package com.example.benefit.domain.policy.repository;
 
 import com.example.benefit.domain.policy.entity.Policy;
+import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 public interface PolicyRepository extends Repository<Policy, Long> {
 
@@ -17,6 +20,33 @@ public interface PolicyRepository extends Repository<Policy, Long> {
     List<Policy> findByIdIn(Collection<Long> ids);
 
     List<Policy> findAll();
+
+    /**
+     * API-036 키워드·유형 검색. keyword는 공백을 지우고 소문자로 바꾼 뒤 {@code %...%}로 감싸 넘긴다
+     * (컬럼 쪽도 공백 제거·소문자화해 비교하므로 "청년 월세"로 "청년월세"가 잡힌다).
+     * 정렬·페이지는 서비스에서 처리하므로 여기서는 조건에 맞는 전체를 반환한다.
+     */
+    @Query("""
+            select p from Policy p
+            where (:policyType is null or p.policyType = :policyType)
+              and (:keyword is null
+                   or replace(lower(p.name), ' ', '')            like :keyword escape '!'
+                   or replace(lower(p.organization), ' ', '')    like :keyword escape '!'
+                   or replace(lower(p.supportContent), ' ', '')  like :keyword escape '!'
+                   or replace(lower(p.targetText), ' ', '')      like :keyword escape '!')
+            """)
+    List<Policy> search(@Param("keyword") String keyword, @Param("policyType") PolicyType policyType);
+
+    @Query("""
+            select count(p) from Policy p
+            where (:policyType is null or p.policyType = :policyType)
+              and (:keyword is null
+                   or replace(lower(p.name), ' ', '')            like :keyword escape '!'
+                   or replace(lower(p.organization), ' ', '')    like :keyword escape '!'
+                   or replace(lower(p.supportContent), ' ', '')  like :keyword escape '!'
+                   or replace(lower(p.targetText), ' ', '')      like :keyword escape '!')
+            """)
+    long countSearch(@Param("keyword") String keyword, @Param("policyType") PolicyType policyType);
 
     default Policy getById(Long id) {
         return findById(id).orElseThrow(() -> new ApiException(ErrorCode.POLICY_NOT_FOUND));

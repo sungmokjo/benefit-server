@@ -63,6 +63,10 @@ public class Policy {
 
     private String supportPeriodText;
 
+    /** 정책이 처음 적재된 시각(수집이 넣음). 목록 '최신 등록순' 기준. */
+    @Column(insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     /** 원문이 마지막으로 바뀐 시각(수집이 갱신) */
     @Column(insertable = false, updatable = false)
     private LocalDateTime updatedAt;
