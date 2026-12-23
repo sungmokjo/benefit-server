@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.service;
 
+import com.example.benefit.domain.consent.service.ConsentedProfileReader;
 import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.MemberDocumentCheck;
 import com.example.benefit.domain.document.entity.PolicyDocument;
@@ -7,7 +8,6 @@ import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
-import com.example.benefit.domain.profile.service.MemberProfileReader;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +26,7 @@ class DocumentLineLoader {
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentMasterRepository documentMasterRepository;
     private final MemberDocumentCheckRepository checkRepository;
-    private final MemberProfileReader memberProfileReader;
+    private final ConsentedProfileReader profileReader;
     private final DocumentNeedJudge documentNeedJudge;
 
     List<DocumentLine> load(Collection<Long> policyIds, Long memberId) {
@@ -48,7 +48,7 @@ class DocumentLineLoader {
                     .toList();
         }
 
-        MemberProfile profile = memberProfileReader.read(memberId).orElse(null);
+        MemberProfile profile = profileReader.read(memberId).orElse(null);
         Map<String, Boolean> checks = checkRepository.findByMemberIdAndPolicyIdIn(memberId, policyIds).stream()
                 .collect(Collectors.toMap(
                         check -> key(check.getPolicyId(), check.getDocumentId()),

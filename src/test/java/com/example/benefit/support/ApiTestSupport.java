@@ -6,6 +6,7 @@ import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
+import com.example.benefit.followup.FollowUpService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.time.Clock;
@@ -26,6 +27,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,6 +67,10 @@ public abstract class ApiTestSupport {
     /** 관심 정책·신청 이력(기본: 빈 목록). */
     @MockitoBean
     protected MemberPolicyListReader memberPolicyListReader;
+
+    /** 보완 질문 목록(기본: 실제 구현). */
+    @MockitoSpyBean
+    protected FollowUpService followUpService;
 
     /** 실제 Claude API는 부르지 않는다(기본: available()=false). */
     @MockitoBean
@@ -141,6 +147,18 @@ public abstract class ApiTestSupport {
                     .param("now", NOW)
                     .update();
         }
+    }
+
+    /** 상황 입력을 마친 회원으로 만든다(답은 넣지 않는다). 이미 있으면 그대로 둔다. */
+    protected void completeOnboarding(long memberId) {
+        jdbcClient.sql("""
+                        INSERT INTO member_onboardings (member_id, status, completed_at, created_at, updated_at)
+                        VALUES (:memberId, 'COMPLETED', :now, :now, :now)
+                        ON DUPLICATE KEY UPDATE status = 'COMPLETED'
+                        """)
+                .param("memberId", memberId)
+                .param("now", NOW)
+                .update();
     }
 
     /** JPA 변경을 DB에 반영하고 영속성 컨텍스트를 비운다. 테스트 트랜잭션은 끝에 롤백되므로 커밋은 하지 않는다. */
