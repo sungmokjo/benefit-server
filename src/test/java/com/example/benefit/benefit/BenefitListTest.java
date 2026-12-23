@@ -1,7 +1,10 @@
 package com.example.benefit.benefit;
 
+import com.example.benefit.benefit.dto.MyBenefitsQuery;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
@@ -175,6 +178,83 @@ class BenefitListTest {
         assertThat(card(cards, 52L).reapplyGuide()).isNull();
     }
 
+    @Test
+    void filters_by_status() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime future = today.plusDays(10).atTime(18, 0);
+        insertPolicy(81L, future);
+        saveMatch(81L, MatchStatus.LIKELY);
+        insertPolicy(82L, future);
+        saveMatch(82L, MatchStatus.NEEDS_INFO);
+        insertPolicy(83L, future);
+        saveMatch(83L, MatchStatus.LIKELY);
+
+        MyBenefitsQuery query = new MyBenefitsQuery(MatchStatus.LIKELY, null, null);
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, query, BenefitSort.RECOMMENDED, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId).containsExactly(81L, 83L);
+        assertThat(benefitService.count(MEMBER, query)).isEqualTo(2);
+    }
+
+    @Test
+    void filters_by_policy_type() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime future = today.plusDays(10).atTime(18, 0);
+        insertPolicy(91L, future, PolicyType.CASH, future);
+        saveMatch(91L, MatchStatus.LIKELY);
+        insertPolicy(92L, future, PolicyType.LOAN, future);
+        saveMatch(92L, MatchStatus.LIKELY);
+
+        MyBenefitsQuery query = new MyBenefitsQuery(null, PolicyType.CASH, null);
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, query, BenefitSort.RECOMMENDED, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId).containsExactly(91L);
+    }
+
+    @Test
+    void category_filter_is_empty_until_category_column_exists() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(101L, today.plusDays(10).atTime(18, 0));
+        saveMatch(101L, MatchStatus.LIKELY);
+
+        MyBenefitsQuery query = new MyBenefitsQuery(null, null, Category.HOUSING);
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, query, BenefitSort.RECOMMENDED, 0, 20);
+
+        assertThat(cards).isEmpty();
+        assertThat(benefitService.count(MEMBER, query)).isZero();
+    }
+
+    @Test
+    void sort_by_deadline_ignores_status_order() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(111L, today.plusDays(20).atTime(18, 0));
+        saveMatch(111L, MatchStatus.LIKELY);
+        insertPolicy(112L, today.plusDays(3).atTime(18, 0));
+        saveMatch(112L, MatchStatus.CLOSED); // 낮은 상태지만 마감 더 빠름
+        insertPolicy(113L, null); // 마감일 없음 → 뒤로
+        saveMatch(113L, MatchStatus.LIKELY);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, MyBenefitsQuery.all(), BenefitSort.DEADLINE, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId).containsExactly(112L, 111L, 113L);
+    }
+
+    @Test
+    void sort_by_latest_orders_by_created_at_desc() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime future = today.plusDays(10).atTime(18, 0);
+        insertPolicy(121L, future, PolicyType.CASH, today.minusDays(5).atStartOfDay());
+        saveMatch(121L, MatchStatus.LIKELY);
+        insertPolicy(122L, future, PolicyType.CASH, today.minusDays(1).atStartOfDay());
+        saveMatch(122L, MatchStatus.LIKELY);
+        insertPolicy(123L, future, PolicyType.CASH, today.minusDays(3).atStartOfDay());
+        saveMatch(123L, MatchStatus.LIKELY);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, MyBenefitsQuery.all(), BenefitSort.LATEST, 0, 20);
+
+        assertThat(cards).extracting(PolicyCard::policyId).containsExactly(122L, 123L, 121L);
+    }
+
     private static PolicyCard card(List<PolicyCard> cards, long id) {
         return cards.stream().filter(c -> c.policyId() == id).findFirst().orElseThrow();
     }
@@ -189,5 +269,12 @@ class BenefitListTest {
                 INSERT INTO policies (id, name, apply_end_at, apply_always_open, amount_exact, updated_at)
                 VALUES (?, ?, ?, FALSE, FALSE, ?)
                 """, id, "정책" + id, applyEndAt, KstTime.now().toLocalDateTime());
+    }
+
+    private void insertPolicy(long id, LocalDateTime applyEndAt, PolicyType policyType, LocalDateTime createdAt) {
+        jdbcTemplate.update("""
+                INSERT INTO policies (id, name, apply_end_at, apply_always_open, amount_exact, policy_type, created_at, updated_at)
+                VALUES (?, ?, ?, FALSE, FALSE, ?, ?, ?)
+                """, id, "정책" + id, applyEndAt, policyType.name(), createdAt, KstTime.now().toLocalDateTime());
     }
 }

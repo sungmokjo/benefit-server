@@ -1,8 +1,10 @@
 package com.example.benefit.benefit;
 
+import com.example.benefit.benefit.dto.MyBenefitsQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.dto.ReapplyGuide;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
@@ -55,14 +57,19 @@ public class BenefitService {
         this.favoriteService = favoriteService;
     }
 
-    /** API-034: 내 맞춤 혜택 목록(판정 반영). */
+    /** API-034: 내 맞춤 혜택 목록(판정 반영). 필터·정렬 없음(추천순). */
     public List<PolicyCard> myBenefits(Long memberId, int page, int size) {
+        return myBenefits(memberId, MyBenefitsQuery.all(), BenefitSort.RECOMMENDED, page, size);
+    }
+
+    /** API-034: 내 맞춤 혜택 목록(판정 반영) — 상태·유형·분야 필터와 정렬 적용. */
+    public List<PolicyCard> myBenefits(Long memberId, MyBenefitsQuery query, BenefitSort sort, int page, int size) {
         LocalDateTime now = KstTime.now().toLocalDateTime();
         List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
         Map<Long, Policy> policies = policies(matches);
 
-        List<Long> orderedPolicyIds = included(matches, policies)
-                .sorted(order(policies, now))
+        List<Long> orderedPolicyIds = included(matches, policies, query)
+                .sorted(comparator(sort, policies, now))
                 .map(PolicyMatch::getPolicyId)
                 .skip((long) page * size)
                 .limit(size)
@@ -80,15 +87,52 @@ public class BenefitService {
     }
 
     public long count(Long memberId) {
-        List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
-        return included(matches, policies(matches)).count();
+        return count(memberId, MyBenefitsQuery.all());
     }
 
-    /** 회원 판정 결과 중 노출 대상: status가 있고 '대상 아님'이 아니며 정책이 존재. */
-    private static Stream<PolicyMatch> included(List<PolicyMatch> matches, Map<Long, Policy> policies) {
+    public long count(Long memberId, MyBenefitsQuery query) {
+        List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
+        return included(matches, policies(matches), query).count();
+    }
+
+    /** 회원 판정 결과 중 노출 대상: status가 있고 '대상 아님'이 아니며 정책이 존재. 필터 적용. */
+    private static Stream<PolicyMatch> included(List<PolicyMatch> matches, Map<Long, Policy> policies,
+                                                MyBenefitsQuery query) {
         return matches.stream()
                 .filter(m -> m.getStatus() != null && m.getStatus() != MatchStatus.NOT_ELIGIBLE)
-                .filter(m -> policies.containsKey(m.getPolicyId()));
+                .filter(m -> policies.containsKey(m.getPolicyId()))
+                .filter(m -> matchesQuery(m, policies.get(m.getPolicyId()), query));
+    }
+
+    /** 필터와 맞는지. 지정하지 않은(null) 조건은 통과. */
+    private static boolean matchesQuery(PolicyMatch match, Policy policy, MyBenefitsQuery query) {
+        if (query.status() != null && match.getStatus() != query.status()) {
+            return false;
+        }
+        if (query.policyType() != null && policy.getPolicyType() != query.policyType()) {
+            return false;
+        }
+        // category: 정책 분야 컬럼(DAT-02)이 생기면 categoryOf를 채운다. 그 전까지 값이 오면 매칭 없음.
+        return query.category() == null || query.category() == categoryOf(policy);
+    }
+
+    /** 정책 분야. 분야 컬럼(DAT-02) 적재 전까지 null. */
+    private static Category categoryOf(Policy policy) {
+        return null;
+    }
+
+    private static Comparator<PolicyMatch> comparator(BenefitSort sort, Map<Long, Policy> policies, LocalDateTime now) {
+        return switch (sort) {
+            case DEADLINE -> Comparator
+                    .<PolicyMatch>comparingInt(m -> deadlineGroup(policies.get(m.getPolicyId()), now))
+                    .thenComparingLong(m -> deadlineKey(policies.get(m.getPolicyId()), now))
+                    .thenComparing(PolicyMatch::getPolicyId);
+            case LATEST -> Comparator
+                    .<PolicyMatch, LocalDateTime>comparing(m -> policies.get(m.getPolicyId()).getCreatedAt(),
+                            Comparator.nullsLast(Comparator.reverseOrder()))
+                    .thenComparing(PolicyMatch::getPolicyId);
+            case RECOMMENDED -> order(policies, now);
+        };
     }
 
     private Map<Long, Policy> policies(List<PolicyMatch> matches) {
