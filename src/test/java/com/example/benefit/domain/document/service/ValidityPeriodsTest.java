@@ -2,6 +2,7 @@ package com.example.benefit.domain.document.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,22 @@ class ValidityPeriodsTest {
         assertThat(ValidityPeriods.toDays("2주 이내 발급")).hasValue(14);
         assertThat(ValidityPeriods.toDays("1년 이내")).hasValue(365);
         assertThat(ValidityPeriods.toDays("신청일 기준 최근 발급분")).isEmpty();
+        assertThat(ValidityPeriods.toDays("2026년 12월 1일 이후 발급분")).as("날짜는 기간이 아니다").isEmpty();
+        assertThat(ValidityPeriods.toDays("2026.12.1. 이후 발급분")).isEmpty();
         assertThat(ValidityPeriods.toDays(null)).isEmpty();
+        assertThat(ValidityPeriods.periodOf("발급일로부터 3개월 이내")).hasValue("3개월");
+        assertThat(ValidityPeriods.periodOf("최근 발급분")).isEmpty();
+    }
+
+    @Test
+    void 쓸_수_있는_마지막_날은_달력으로_센다() {
+        LocalDate issuedOn = LocalDate.of(2026, 11, 30);
+
+        assertThat(ValidityPeriods.validUntil("발급일로부터 3개월 이내", issuedOn)).hasValue(LocalDate.of(2027, 2, 28));
+        assertThat(ValidityPeriods.validUntil("30일 이내", issuedOn)).hasValue(LocalDate.of(2026, 12, 30));
+        assertThat(ValidityPeriods.validUntil("2주 이내", issuedOn)).hasValue(LocalDate.of(2026, 12, 14));
+        assertThat(ValidityPeriods.validUntil("1년 이내", issuedOn)).hasValue(LocalDate.of(2027, 11, 30));
+        assertThat(ValidityPeriods.validUntil("최근 발급분", issuedOn)).isEmpty();
     }
 
     @Test

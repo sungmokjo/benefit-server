@@ -8,11 +8,14 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.benefit.domain.aiexplanation.dto.AiExampleResponse;
@@ -20,19 +23,22 @@ import com.example.benefit.domain.aiexplanation.dto.CitedSpan;
 import com.example.benefit.domain.aiexplanation.dto.ExampleContent;
 import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
 import com.example.benefit.domain.aiexplanation.service.AiExampleService;
-import com.example.benefit.domain.aiexplanation.service.AiSummaryGenerator;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.common.ai.AiFallbackReason;
 import com.example.benefit.common.ai.AiPrompt;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.support.ApiTestSupport;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 class AiExplanationApiTest extends ApiTestSupport {
 
@@ -49,8 +55,9 @@ class AiExplanationApiTest extends ApiTestSupport {
                     new CitedSpan(2, "target", "무주택 청년으로, 부모와 따로 사는 사람"),
                     new CitedSpan(3, "supportContent", "신청은 복지로 누리집에서 합니다.")));
 
-    @Autowired
-    AiSummaryGenerator summaryGenerator;
+    private static final SummaryContent INVALID_SUMMARY = new SummaryContent(
+            List.of("월세를 매달 30만 원 도와줘요.", "청년이면 무조건 받을 수 있습니다.", "복지로에서 신청해요."),
+            null, null, List.of(), VALID_SUMMARY.citedSpans());
 
     @Autowired
     AiExampleService exampleService;
@@ -58,108 +65,159 @@ class AiExplanationApiTest extends ApiTestSupport {
     @Test
     void 원문이_짧으면_AI_설명을_만들지_않는다() throws Exception {
         long policyId = insertPolicyWithTexts("짧은 정책", "청년", null, null);
+        given(aiClient.available()).willReturn(true);
 
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
+        summary(policyId)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.available").value(false))
                 .andExpect(jsonPath("$.data.label").value("AI 설명"))
                 .andExpect(jsonPath("$.data.summary3Lines", empty()))
                 .andExpect(jsonPath("$.data.fallbackReason").value("SOURCE_TOO_SHORT"));
+        verify(aiClient, never()).generate(any(), any());
     }
 
     @Test
     void AI를_쓸_수_없으면_LLM_UNAVAILABLE이다() throws Exception {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
 
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
+        summary(policyId)
                 .andExpect(jsonPath("$.data.available").value(false))
                 .andExpect(jsonPath("$.data.fallbackReason").value("LLM_UNAVAILABLE"));
     }
 
     @Test
-    void 처음_조회하면_생성_중이고_생성이_끝나면_캐시된_설명을_준다() throws Exception {
+    void 처음_연_사람도_설명을_보고_다음부터는_저장해_둔_설명을_준다() throws Exception {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
-        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willReturn(VALID_SUMMARY);
+        answer(VALID_SUMMARY);
 
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(jsonPath("$.data.available").value(false))
-                .andExpect(jsonPath("$.data.fallbackReason").value("GENERATING"));
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(jsonPath("$.data.fallbackReason").value("GENERATING"));
-
-        summaryGenerator.generate(policyId, sourceHash(policyId));
-
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.available").value(true))
-                .andExpect(jsonPath("$.data.labelText").value("AI가 원문을 쉽게 풀어 쓴 설명이에요. 정확한 기준은 원문을 확인하세요."))
-                .andExpect(jsonPath("$.data.summary3Lines", hasSize(3)))
-                .andExpect(jsonPath("$.data.citedSpans[0].field").value("amountText"))
-                .andExpect(jsonPath("$.data.generatedAt").value("2026-12-17T10:00:00+09:00"))
-                .andExpect(jsonPath("$.data.fallbackReason").value(nullValue()));
+        for (int i = 0; i < 2; i++) {
+            summary(policyId)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.available").value(true))
+                    .andExpect(jsonPath("$.data.labelText").value("AI가 원문을 쉽게 풀어 쓴 설명이에요. 정확한 기준은 원문을 확인하세요."))
+                    .andExpect(jsonPath("$.data.summary3Lines", hasSize(3)))
+                    .andExpect(jsonPath("$.data.plainTarget").value(VALID_SUMMARY.plainTarget()))
+                    .andExpect(jsonPath("$.data.cautions", hasSize(1)))
+                    .andExpect(jsonPath("$.data.citedSpans[0].field").value("amountText"))
+                    .andExpect(jsonPath("$.data.generatedAt").value("2026-12-17T10:00:00+09:00"))
+                    .andExpect(jsonPath("$.data.fallbackReason").value(nullValue()));
+        }
+        assertThat(prompts(1)).hasSize(1);
     }
 
     @Test
-    void 원문에_없는_숫자나_단정_표현이_있으면_한_번_다시_만들고_그래도_틀리면_숨긴다() throws Exception {
+    void 언제_어떻게_신청하는지_쓸_수_있게_신청_기간과_방법도_함께_보낸다() throws Exception {
+        long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
+        jdbcClient.sql("""
+                        UPDATE policies SET apply_start_at = :start, apply_end_at = :end, apply_method_text = '주민센터 방문 신청'
+                        WHERE id = :id
+                        """)
+                .param("start", NOW.minusDays(16)).param("end", NOW.plusDays(14)).param("id", policyId).update();
+        given(aiClient.available()).willReturn(true);
+        answer(new SummaryContent(
+                List.of("월세를 매달 최대 20만 원까지 도와줘요.", "부모와 따로 사는 무주택 청년이라면 해당될 수 있어요.",
+                        "2026년 12월 31일까지 주민센터에 방문해 신청해요."),
+                null, null, List.of(),
+                List.of(new CitedSpan(1, "amountText", "월 최대 20만 원"), new CitedSpan(2, "target", "무주택 청년"),
+                        new CitedSpan(3, "applyPeriod", "2026.12.31"), new CitedSpan(3, "applyMethod", "주민센터 방문 신청"))));
+
+        summary(policyId).andExpect(jsonPath("$.data.available").value(true));
+
+        assertThat(prompts(1).getFirst().user())
+                .contains("<field name=\"applyPeriod\">2026.12.1 ~ 2026.12.31</field>")
+                .contains("<field name=\"applyMethod\">주민센터 방문 신청</field>");
+    }
+
+    @Test
+    void 원문에_없는_숫자나_단정_표현이_있으면_고쳐_쓰게_하고_그래도_틀리면_숨긴다() throws Exception {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
-        SummaryContent invalid = new SummaryContent(
-                List.of("월세를 매달 30만 원 도와줘요.", "청년이면 무조건 받을 수 있습니다.", "복지로에서 신청해요."),
-                null, null, List.of(), VALID_SUMMARY.citedSpans());
-        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willReturn(invalid);
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId));
+        answer(INVALID_SUMMARY);
 
-        summaryGenerator.generate(policyId, sourceHash(policyId));
+        for (int i = 0; i < 2; i++) {
+            summary(policyId)
+                    .andExpect(jsonPath("$.data.available").value(false))
+                    .andExpect(jsonPath("$.data.fallbackReason").value("VALIDATION_FAILED"));
+        }
 
-        verify(aiClient, times(2)).generate(any(AiPrompt.class), eq(SummaryContent.class));
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(jsonPath("$.data.available").value(false))
-                .andExpect(jsonPath("$.data.fallbackReason").value("VALIDATION_FAILED"));
+        // 두 번만 만들어 본다. 두 번째에는 무엇이 걸렸는지 알려 준다
+        List<AiPrompt> prompts = prompts(2);
+        assertThat(prompts.get(0).user()).doesNotContain("<rejected>");
+        assertThat(prompts.get(1).user()).contains("<rejected>", "없는 숫자 300000", "단정 표현 '무조건'");
         String detail = jdbcClient.sql("SELECT failure_detail FROM policy_ai_summaries WHERE policy_id = :id")
                 .param("id", policyId).query(String.class).single();
         assertThat(detail).contains("원문·기준값에 없는 숫자 300000").contains("단정 표현 '무조건'");
     }
 
     @Test
+    void 고쳐_쓴_설명이_검증을_통과하면_보여준다() throws Exception {
+        long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
+        given(aiClient.available()).willReturn(true);
+        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willReturn(INVALID_SUMMARY, VALID_SUMMARY);
+
+        summary(policyId)
+                .andExpect(jsonPath("$.data.available").value(true))
+                .andExpect(jsonPath("$.data.summary3Lines[0]").value(VALID_SUMMARY.summary3Lines().getFirst()));
+    }
+
+    @Test
     void 원문에_없는_인용은_검증에_실패한다() throws Exception {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
-        SummaryContent badCitation = new SummaryContent(VALID_SUMMARY.summary3Lines(), null, null, List.of(),
+        answer(new SummaryContent(VALID_SUMMARY.summary3Lines(), null, null, List.of(),
                 List.of(new CitedSpan(1, "amountText", "월 최대 30만 원"), new CitedSpan(2, "target", "청년"),
-                        new CitedSpan(3, "unknownField", "복지로")));
-        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willReturn(badCitation);
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId));
+                        new CitedSpan(3, "unknownField", "복지로"))));
 
-        summaryGenerator.generate(policyId, sourceHash(policyId));
-
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(jsonPath("$.data.fallbackReason").value("VALIDATION_FAILED"));
+        summary(policyId).andExpect(jsonPath("$.data.fallbackReason").value("VALIDATION_FAILED"));
     }
 
     @Test
-    void AI_호출이_실패하면_LLM_UNAVAILABLE로_남긴다() throws Exception {
+    void AI_호출이_실패하면_LLM_UNAVAILABLE이고_10분이_지나면_다시_만든다() throws Exception {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
-        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willThrow(new AiUnavailableException("timeout"));
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId));
+        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class)))
+                .willThrow(new AiUnavailableException("timeout"))
+                .willReturn(VALID_SUMMARY);
 
-        summaryGenerator.generate(policyId, sourceHash(policyId));
+        for (int i = 0; i < 2; i++) {
+            summary(policyId).andExpect(jsonPath("$.data.fallbackReason").value("LLM_UNAVAILABLE"));
+        }
+        verify(aiClient, times(1)).generate(any(AiPrompt.class), eq(SummaryContent.class));
 
-        mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
-                .andExpect(jsonPath("$.data.fallbackReason").value("LLM_UNAVAILABLE"));
+        changedAt(policyId, NOW.minusMinutes(11));
+        summary(policyId).andExpect(jsonPath("$.data.available").value(true));
     }
 
     @Test
-    void 정책_화면이_한꺼번에_열려도_설명은_세_개까지만_동시에_만든다() throws Exception {
+    void 다른_곳에서_만드는_중이면_GENERATING이고_만들다_멈춘_설명은_10분이_지나면_다시_만든다() throws Exception {
+        long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
-        for (int i = 0; i < 5; i++) {
-            mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", insertPolicyWithTexts("정책 " + i, TARGET, SUPPORT, AMOUNT)))
-                    .andExpect(jsonPath("$.data.fallbackReason").value("GENERATING"));
-        }
+        answer(VALID_SUMMARY);
+        summary(policyId);
+        jdbcClient.sql("UPDATE policy_ai_summaries SET status = 'GENERATING', content_json = NULL WHERE policy_id = :id")
+                .param("id", policyId).update();
 
-        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM policy_ai_summaries WHERE status = 'GENERATING'")
-                .query(Integer.class).single()).isEqualTo(3);
+        summary(policyId)
+                .andExpect(jsonPath("$.data.available").value(false))
+                .andExpect(jsonPath("$.data.fallbackReason").value("GENERATING"));
+
+        changedAt(policyId, NOW.minusMinutes(11));
+        summary(policyId).andExpect(jsonPath("$.data.available").value(true));
+    }
+
+    @Test
+    void 원문이_바뀌면_설명을_다시_만든다() throws Exception {
+        long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
+        given(aiClient.available()).willReturn(true);
+        answer(VALID_SUMMARY);
+        summary(policyId);
+
+        jdbcClient.sql("UPDATE policies SET support_content = :support WHERE id = :id")
+                .param("support", SUPPORT + " 예산이 다 쓰이면 일찍 마감합니다.").param("id", policyId).update();
+        summary(policyId).andExpect(jsonPath("$.data.available").value(true));
+
+        assertThat(prompts(2).get(1).user()).contains("예산이 다 쓰이면 일찍 마감합니다.");
     }
 
     @Test
@@ -223,7 +281,7 @@ class AiExplanationApiTest extends ApiTestSupport {
                 .willReturn(Optional.of(new MemberProfile(null, Map.of(), 4, AmountAnswer.exact(3_200_000))));
         given(aiClient.available()).willReturn(true);
         given(aiClient.generate(any(AiPrompt.class), eq(ExampleContent.class))).willReturn(new ExampleContent(
-                List.of("4인 가구에서 따로 사는 자녀라면 월세 부담을 덜 수 있어요.", "최대 12개월 동안 매달 도움을 받을 수 있어요."),
+                List.of("4인 가구에서 따로 사는 자녀라면 월세 부담을 덜 수 있어요.", "최대 12개월 동안 매달 월세를 도와줘요."),
                 List.of()));
 
         for (int i = 0; i < 2; i++) {
@@ -248,7 +306,7 @@ class AiExplanationApiTest extends ApiTestSupport {
         List<AiExampleResponse> whileGenerating = new ArrayList<>();
         given(aiClient.generate(any(AiPrompt.class), eq(ExampleContent.class))).willAnswer(invocation -> {
             whileGenerating.add(exampleService.examples(1L, other));
-            return new ExampleContent(List.of("월세 부담을 덜 수 있어요.", "매달 도움을 받을 수 있어요."), List.of());
+            return new ExampleContent(List.of("월세 부담을 덜 수 있어요.", "매달 월세를 도와줘요."), List.of());
         });
 
         assertThat(exampleService.examples(1L, policyId).available()).isTrue();
@@ -263,7 +321,7 @@ class AiExplanationApiTest extends ApiTestSupport {
         long policyId = insertPolicyWithTexts("청년 월세 지원", TARGET, SUPPORT, AMOUNT);
         given(aiClient.available()).willReturn(true);
         given(aiClient.generate(any(AiPrompt.class), eq(ExampleContent.class))).willReturn(new ExampleContent(
-                List.of("월세 부담을 덜 수 있어요.", "매달 도움을 받을 수 있어요."), List.of()));
+                List.of("월세 부담을 덜 수 있어요.", "매달 월세를 도와줘요."), List.of()));
 
         for (int i = 0; i < 20; i++) {
             enter(memberId, 1 + i % 10, i < 10 ? null : AmountAnswer.exact(0));
@@ -304,9 +362,28 @@ class AiExplanationApiTest extends ApiTestSupport {
         mockMvc.perform(post("/api/v1/me/policies/{id}/ai-examples", 1)).andExpect(status().isUnauthorized());
     }
 
-    private String sourceHash(long policyId) {
-        return jdbcClient.sql("SELECT source_hash FROM policy_ai_summaries WHERE policy_id = :id")
-                .param("id", policyId).query(String.class).single();
+    /** 설명은 만들어질 때까지 기다렸다가 주는 비동기 응답이다. */
+    private ResultActions summary(long policyId) throws Exception {
+        MvcResult waiting = mockMvc.perform(get("/api/v1/policies/{id}/ai-summary", policyId))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        return mockMvc.perform(asyncDispatch(waiting));
+    }
+
+    private void answer(SummaryContent content) {
+        given(aiClient.generate(any(AiPrompt.class), eq(SummaryContent.class))).willReturn(content);
+    }
+
+    /** 지금까지 AI에 보낸 설명 요청들. */
+    private List<AiPrompt> prompts(int count) {
+        ArgumentCaptor<AiPrompt> prompts = ArgumentCaptor.forClass(AiPrompt.class);
+        verify(aiClient, times(count)).generate(prompts.capture(), eq(SummaryContent.class));
+        return prompts.getAllValues();
+    }
+
+    private void changedAt(long policyId, LocalDateTime updatedAt) {
+        jdbcClient.sql("UPDATE policy_ai_summaries SET updated_at = :updatedAt WHERE policy_id = :id")
+                .param("updatedAt", updatedAt).param("id", policyId).update();
     }
 
     private void insertTerm(String term, String definition, Long policyId, boolean reviewed) {

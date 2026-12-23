@@ -16,7 +16,22 @@ public interface PolicyAiSummaryRepository extends Repository<PolicyAiSummary, L
 
     Optional<PolicyAiSummary> findById(Long policyId);
 
-    long countByStatusAndUpdatedAtAfter(SummaryStatus status, LocalDateTime since);
+    /** 만들다 멈췄거나 실패해 다시 시도할 때가 된 정책. */
+    @Query("""
+            SELECT s.policyId FROM PolicyAiSummary s
+             WHERE s.status IN :retryable AND s.updatedAt < :retryBefore
+             ORDER BY s.updatedAt
+            """)
+    List<Long> findUnfinished(@Param("retryable") Collection<SummaryStatus> retryable,
+                              @Param("retryBefore") LocalDateTime retryBefore);
+
+    /** 지금 신청할 수 있고 마감일이 있는 정책(마감이 가까운 순). */
+    @Query("""
+            SELECT p.id FROM Policy p
+             WHERE p.applyEndAt >= :now AND (p.applyStartAt IS NULL OR p.applyStartAt <= :now)
+             ORDER BY p.applyEndAt, p.id
+            """)
+    List<Long> findOpenPolicies(@Param("now") LocalDateTime now);
 
     /** 원문이 바뀌었거나, 이전 생성이 멈췄거나 실패해 다시 시도할 때가 된 행을 GENERATING으로 되돌린다. */
     @Transactional

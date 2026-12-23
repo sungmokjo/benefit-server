@@ -4,6 +4,7 @@ import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
+import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewFinding;
 import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
@@ -44,6 +45,7 @@ public class DocumentReviewProcessor {
     private final ConsentService consentService;
     private final MemberProfileReader memberProfileReader;
     private final DocumentMasterRepository documentMasterRepository;
+    private final PolicyDocumentRepository policyDocumentRepository;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
@@ -81,24 +83,30 @@ public class DocumentReviewProcessor {
         List<Candidate> candidates = candidates();
         Optional<Classification> classification = review.getDocumentIdHint() != null
                 ? Optional.of(new Classification(review.getDocumentIdHint(), HINT_CONFIDENCE))
-                : classifier.classify(review.getMemberId(), masked.text(), candidates);
-        if (classification.isEmpty()) {
+                : classifier.classify(review.getMemberId(), ocr.title(), masked.text(), candidates);
+        if (classification.isEmpty() && policyDocumentRepository.existsByPolicyId(review.getPolicyId())) {
             saveIfPresent(reviewId, null, current -> current.requireTypeSelection(now()));
             return;
         }
-        Long documentId = classification.get().documentId();
+        // 화면은 정책의 서류 목록에서 종류를 고르게 한다. 목록이 없는 정책이면 고를 것이 없으니 종류를 모르는 채로 검토를 끝낸다.
+        Long documentId = classification.map(Classification::documentId).orElse(null);
+        BigDecimal confidence = classification.map(Classification::confidence).orElse(null);
         String documentName = candidates.stream()
                 .filter(candidate -> candidate.documentId().equals(documentId))
                 .map(Candidate::name)
                 .findFirst()
                 .orElse(null);
         Integer householdSize = memberProfileReader.read(review.getMemberId()).map(MemberProfile::householdSize).orElse(null);
-        String storedText = masked.text().length() > MAX_STORED_TEXT ? masked.text().substring(0, MAX_STORED_TEXT) : masked.text();
+        String storedText = documentId == null ? null : storedTextOf(masked);
         LocalDateTime now = now();
         List<DocumentReviewFinding> findings = checker.check(new DocumentReviewChecker.Subject(reviewId, review.getMemberId(),
                 review.getPolicyId(), documentId, documentName, masked.text(), masked.identifierCount(), householdSize, now));
         saveIfPresent(reviewId, documentId,
-                current -> current.complete(documentId, classification.get().confidence(), storedText, findings, now));
+                current -> current.complete(documentId, confidence, storedText, findings, now));
+    }
+
+    private static String storedTextOf(Masked masked) {
+        return masked.text().length() > MAX_STORED_TEXT ? masked.text().substring(0, MAX_STORED_TEXT) : masked.text();
     }
 
     /**

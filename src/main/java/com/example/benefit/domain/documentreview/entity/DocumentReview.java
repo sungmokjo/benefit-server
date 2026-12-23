@@ -80,6 +80,9 @@ public class DocumentReview {
         return review;
     }
 
+    /**
+     * 검토를 마쳤다. 종류를 모르면(documentId가 null) 건강 정보 서류일 수도 있으니 글을 남기지 않는다.
+     */
     public void complete(Long documentId, BigDecimal confidence, String maskedText, List<DocumentReviewFinding> findings,
                          LocalDateTime now) {
         this.status = ReviewStatus.DONE;

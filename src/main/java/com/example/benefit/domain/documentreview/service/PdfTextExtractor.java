@@ -60,6 +60,8 @@ final class PdfTextExtractor {
             "\\s*<([0-9A-Fa-f]{1,8})>\\s*<([0-9A-Fa-f]{1,8})>\\s*(?:<[0-9A-Fa-f\\s]*>|\\[[0-9A-Fa-f<>\\s]*])");
     private static final Pattern CMAP_RANGES_END = Pattern.compile("\\s*endbfrange");
 
+    private static final Pattern OTHER_SPACE = Pattern.compile("[\\p{Zs}\\p{Cc}&&[^ \\t\\r\\n]]");
+
     private PdfTextExtractor() {
     }
 
@@ -73,11 +75,19 @@ final class PdfTextExtractor {
 
     static synchronized String extract(byte[] content, Duration maxTime) throws IOException {
         try (PDDocument document = new LimitedParser(content).parse()) {
-            return new LimitedStripper(maxTime).getText(document);
+            return plain(new LimitedStripper(maxTime).getText(document));
         } catch (OutOfMemoryError e) {
             // 위 상한으로 막지 못한 경우. 읽는 중이던 객체는 여기서 모두 놓아 준다.
             throw new IOException("PDF needs too much memory");
         }
+    }
+
+    /**
+     * 띄어쓰기와 하이픈을 보통 글자로 바꾼다. 글꼴에 따라 줄바꿈 없는 공백(U+00A0)이나 빈 문자(U+0000), 줄바꿈용 하이픈(U+00AD)으로
+     * 저장된 PDF가 있어, 그대로 두면 제목과 날짜를 찾지 못한다.
+     */
+    private static String plain(String text) {
+        return OTHER_SPACE.matcher(text).replaceAll(" ").replace('\u00AD', '-');
     }
 
     /** 앞에서부터 정해진 쪽수만 읽고, 글자가 너무 많거나 오래 걸리면 멈춘다. */

@@ -18,6 +18,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -26,6 +28,7 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -75,6 +78,14 @@ public abstract class ApiTestSupport {
     /** 실제 Claude API는 부르지 않는다(기본: available()=false). */
     @MockitoBean
     protected StructuredAiClient aiClient;
+
+    /** 정책 설명은 요청한 스레드에서 만든다. 다른 스레드에서는 커밋하지 않은 테스트 데이터가 보이지 않는다. */
+    @TestBean(name = "aiSummaryExecutor", methodName = "runInCallerThread")
+    private TaskExecutor aiSummaryExecutor;
+
+    static TaskExecutor runInCallerThread() {
+        return new SyncTaskExecutor();
+    }
 
     protected static RequestPostProcessor member(long memberId) {
         return authentication(new UsernamePasswordAuthenticationToken(String.valueOf(memberId), null,
