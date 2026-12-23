@@ -43,18 +43,26 @@ class OnboardingQuestionsTest {
     @Test
     void every_step_has_questions_matching_the_judgment_catalog() {
         assertThat(keys(OnboardingStep.BASIC)).containsExactly("birthYearMonth", "regionCode", "gender");
-        assertThat(keys(OnboardingStep.HOUSEHOLD)).containsExactly("householdSize");
-        assertThat(keys(OnboardingStep.EDUCATION)).containsExactly("enrollmentStatus");
-        assertThat(keys(OnboardingStep.ECONOMY)).containsExactly("householdMonthlyIncome", "recognizedIncome", "kosafBracket");
-        assertThat(keys(OnboardingStep.EMPLOYMENT)).containsExactly("employmentStatus");
-        assertThat(keys(OnboardingStep.HOUSING)).containsExactly("housingType", "homeless");
+        assertThat(keys(OnboardingStep.HOUSEHOLD)).containsExactly("householdSize", "householdType", "separateHousehold");
+        assertThat(keys(OnboardingStep.EDUCATION)).containsExactly(
+                "educationLevel", "enrollmentStatus", "schoolType", "grade");
+        assertThat(keys(OnboardingStep.ECONOMY)).containsExactly(
+                "householdMonthlyIncome", "recognizedIncome", "assetRange", "kosafBracket");
+        assertThat(keys(OnboardingStep.EMPLOYMENT)).containsExactly("employmentStatus", "employmentStartYearMonth");
+        assertThat(keys(OnboardingStep.HOUSING)).containsExactly("housingType", "homeless", "monthlyRentRange");
         assertThat(keys(OnboardingStep.OTHER))
-                .containsExactly("maritalStatus", "disability", "veteran", "multicultural", "northKoreanDefector");
+                .containsExactly("maritalStatus", "childCount", "disability", "veteran", "multicultural", "northKoreanDefector");
 
         assertThat(question(OnboardingStep.HOUSEHOLD, "householdSize").inputType()).isEqualTo(InputType.NUMBER);
         assertThat(question(OnboardingStep.ECONOMY, "householdMonthlyIncome").inputType()).isEqualTo(InputType.AMOUNT);
         assertThat(question(OnboardingStep.EMPLOYMENT, "employmentStatus").options()).extracting(Option::value)
                 .containsExactly("EMPLOYED", "SEEKING", "NOT_SEEKING", "SELF_EMPLOYED");
+        assertThat(question(OnboardingStep.EDUCATION, "grade").inputType()).isEqualTo(InputType.NUMBER);
+        assertThat(question(OnboardingStep.EMPLOYMENT, "employmentStartYearMonth").inputType())
+                .isEqualTo(InputType.YEAR_MONTH);
+        // 학교 유형 코드는 판정(ConditionEvaluator)·분류(SegmentClassifier)가 읽는 값과 같아야 한다
+        assertThat(question(OnboardingStep.EDUCATION, "schoolType").options()).extracting(Option::value)
+                .contains("JUNIOR_COLLEGE", "UNIVERSITY", "GRADUATE_SCHOOL", "CYBER_UNIVERSITY");
         assertThat(question(OnboardingStep.HOUSING, "homeless").options()).extracting(Option::value)
                 .containsExactly("true", "false");
         assertThat(question(OnboardingStep.OTHER, "maritalStatus").sensitive()).isFalse();
