@@ -132,9 +132,11 @@ class OnboardingQuestionsTest {
 
     @Test
     void conditional_questions_say_when_to_show_them() {
-        ShowIf studying = new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING"));
-        assertThat(question(OnboardingStep.EDUCATION, "schoolType").showIf()).isEqualTo(studying);
-        assertThat(question(OnboardingStep.EDUCATION, "grade").showIf()).isEqualTo(studying);
+        // 졸업한 사람에게도 학교 유형은 묻고(판정 근거에 '4년제 대학 졸업'으로 쓴다), 학년은 다니는 중일 때만 묻는다
+        assertThat(question(OnboardingStep.EDUCATION, "schoolType").showIf())
+                .isEqualTo(new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED")));
+        assertThat(question(OnboardingStep.EDUCATION, "grade").showIf())
+                .isEqualTo(new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING")));
         assertThat(question(OnboardingStep.EMPLOYMENT, "employmentStartYearMonth").showIf())
                 .isEqualTo(new ShowIf("employmentStatus", List.of("EMPLOYED")));
         assertThat(question(OnboardingStep.HOUSING, "monthlyRentRange").showIf())

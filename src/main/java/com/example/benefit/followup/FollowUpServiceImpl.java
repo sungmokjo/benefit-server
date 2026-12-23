@@ -112,6 +112,9 @@ public class FollowUpServiceImpl implements FollowUpService {
 
         if (resolution == FollowUpResolution.ANSWERED) {
             writeToProfile(memberId, field, request.value());
+        } else if (catalog.isSensitive(field) && onboardingStore.removeAnswer(memberId, field)) {
+            // 동의를 철회해도 예전 답은 남아 있다. 그대로 두면 다시 동의했을 때 답하지 않겠다고 한 값이 되살아난다.
+            onboardingStore.putAnswer(memberId, catalog.stepOf(field), field, resolution.name());
         }
 
         String jobId = jobService.start(memberId, TRIGGER_REASON).getJobId();

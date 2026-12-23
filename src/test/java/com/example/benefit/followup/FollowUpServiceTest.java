@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -128,6 +129,19 @@ class FollowUpServiceTest {
         assertThat(answerRepository.findByMemberIdAndField(MEMBER, "veteran")).get()
                 .extracting(MemberFollowUpAnswer::getResolution).isEqualTo(FollowUpResolution.DECLINED);
         assertThat(onboardingStore.allAnswers(MEMBER)).isEmpty();
+    }
+
+    /** 동의를 철회해도 예전 답은 남아 있다. '응답 안 함'을 골랐는데 그대로 두면 다시 동의했을 때 그 답이 되살아난다. */
+    @Test
+    void declining_a_sensitive_question_replaces_the_answer_saved_before_consent_was_withdrawn() {
+        onboardingStore.saveStep(MEMBER, OnboardingStep.OTHER,
+                Map.of("maritalStatus", "SINGLE", "disability", "true", "veteran", "true"));
+
+        followUpService.answer(MEMBER, "flup_disability", new FollowUpAnswerRequest("DECLINED"));
+        followUpService.answer(MEMBER, "flup_veteran", new FollowUpAnswerRequest("UNKNOWN"));
+
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.OTHER)).containsOnly(
+                Map.entry("maritalStatus", "SINGLE"), Map.entry("disability", "DECLINED"), Map.entry("veteran", "UNKNOWN"));
     }
 
     @Test
