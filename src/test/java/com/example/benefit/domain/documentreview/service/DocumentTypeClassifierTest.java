@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import com.example.benefit.common.ai.AiDailyQuota;
 import com.example.benefit.common.ai.AiPrompt;
 import com.example.benefit.common.ai.AiProperties;
+import com.example.benefit.common.ai.AiProvider;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.domain.consent.entity.ConsentType;
@@ -35,7 +36,7 @@ class DocumentTypeClassifierTest {
     private final StructuredAiClient aiClient = mock(StructuredAiClient.class);
     private final ConsentService consentService = mock(ConsentService.class);
     private final DocumentTypeClassifier classifier = new DocumentTypeClassifier(aiClient, consentService,
-            new AiDailyQuota(Clock.systemUTC()), new AiProperties(true, "claude", Duration.ofSeconds(1), 1, 1, 1, 1));
+            new AiDailyQuota(Clock.systemUTC()), new AiProperties(true, AiProvider.CLAUDE, "claude", Duration.ofSeconds(1), 1, 1, 1, 1));
 
     @BeforeEach
     void setUp() {
