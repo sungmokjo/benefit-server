@@ -27,10 +27,12 @@ public final class ProfileAttributes {
 
     public Optional<Object> value(String field) {
         Object value = attributes.get(field);
-        if (value == null || (value instanceof String text && (text.isBlank() || UNANSWERED.contains(text)))) {
-            return Optional.empty();
-        }
-        return Optional.of(value);
+        return isUnanswered(value) ? Optional.empty() : Optional.of(value);
+    }
+
+    /** 답하지 않은 값(빈 값, 모름, 응답 안 함)인지 */
+    public static boolean isUnanswered(Object value) {
+        return value == null || (value instanceof String text && (text.isBlank() || UNANSWERED.contains(text)));
     }
 
     public Optional<String> text(String field) {

@@ -5,6 +5,7 @@ import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.domain.segment.service.SegmentService;
+import com.example.benefit.onboarding.AnswerChecker;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.onboarding.SensitiveAnswerGuard;
 import com.example.benefit.onboarding.OnboardingStore.Header;
@@ -13,6 +14,7 @@ import com.example.benefit.profile.dto.ProfileUpdateRequest;
 import com.example.benefit.profile.dto.ProfileUpdateResponse;
 import org.springframework.stereotype.Service;
 
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -25,13 +27,15 @@ import java.util.UUID;
 public class ProfileService {
 
     private final OnboardingStore store;
+    private final AnswerChecker answerChecker;
     private final SensitiveAnswerGuard sensitiveAnswerGuard;
     private final SegmentService segmentService;
 
-    public ProfileService(OnboardingStore store, SensitiveAnswerGuard sensitiveAnswerGuard,
-                          SegmentService segmentService) {
+    public ProfileService(OnboardingStore store, AnswerChecker answerChecker,
+                          SensitiveAnswerGuard sensitiveAnswerGuard, SegmentService segmentService) {
         this.segmentService = segmentService;
         this.store = store;
+        this.answerChecker = answerChecker;
         this.sensitiveAnswerGuard = sensitiveAnswerGuard;
     }
 
@@ -54,9 +58,12 @@ public class ProfileService {
 
     /** API-019: 내 정보 수정. 전달된 단계만 통째로 교체 저장한다. */
     public ProfileUpdateResponse updateProfile(Long memberId, ProfileUpdateRequest request) {
-        // 민감 항목이 하나라도 동의 없이 들어오면 아무 단계도 저장하지 않는다
-        request.answers().values().forEach(values -> sensitiveAnswerGuard.check(memberId, values));
-        request.answers().forEach((stepName, values) -> store.saveStep(memberId, parseStep(stepName), values));
+        // 없는 단계나 맞지 않는 답이 있거나 민감 항목이 하나라도 동의 없이 들어오면 아무 단계도 저장하지 않는다
+        Map<OnboardingStep, Map<String, Object>> steps = new EnumMap<>(OnboardingStep.class);
+        request.answers().forEach((stepName, values) -> steps.put(parseStep(stepName), values));
+        steps.forEach(answerChecker::checkStep);
+        steps.values().forEach(values -> sensitiveAnswerGuard.check(memberId, values));
+        steps.forEach((step, values) -> store.saveStep(memberId, step, values));
 
         // TODO(ELG-01): 값 변경 후 판정 재요청. 현재는 자리표시자.
         String jobId = "elg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);

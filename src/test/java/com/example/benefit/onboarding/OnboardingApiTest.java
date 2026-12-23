@@ -1,5 +1,6 @@
 package com.example.benefit.onboarding;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -38,6 +39,21 @@ class OnboardingApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error.code").value("SENSITIVE_CONSENT_REQUIRED"))
                 .andExpect(jsonPath("$.error.fieldErrors[0].message").value(containsString("응답 안 함")));
         save("DECLINED").andExpect(status().isOk());
+    }
+
+    @Test
+    void 없는_지역이나_달은_저장하지_않고_어느_질문인지_알려_준다() throws Exception {
+        mockMvc.perform(put("/api/v1/me/onboarding/steps/BASIC").with(member(1L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answers\":{\"birthYearMonth\":\"9999-99\",\"regionCode\":\"99999\",\"gender\":\"MALE\"}}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.error.fieldErrors[*].field").value(containsInAnyOrder("birthYearMonth", "regionCode")))
+                .andExpect(jsonPath("$.error.fieldErrors[?(@.field == 'birthYearMonth')].message")
+                        .value("'태어난 연월'에 연도와 월을 2003-05처럼 입력해 주세요"));
+
+        mockMvc.perform(get("/api/v1/me/onboarding").with(member(1L)))
+                .andExpect(jsonPath("$.data.status").value("NOT_STARTED"));
     }
 
     private ResultActions save(String disability) throws Exception {
