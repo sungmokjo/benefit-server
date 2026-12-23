@@ -265,6 +265,21 @@ public final class PolicyRegions {
         return city.length() == 5 && city.endsWith("0") && !code.equals(city) && code.startsWith(city.substring(0, 4));
     }
 
+    /** 두 지역이 겹치는지: 같은 곳이거나 한쪽이 다른 쪽을 포함한다(서울 ⊃ 마포구, 수원시 ⊃ 장안구). 둘 다 {@link #normalize}로 맞춘 코드다. */
+    public static boolean overlaps(String one, String other) {
+        return one.startsWith(other) || other.startsWith(one) || isDistrictOf(one, other) || isDistrictOf(other, one);
+    }
+
+    /** 구가 있는 시의 코드(장안구 41111 → 수원시 41110). 구가 아니면 그대로 */
+    public static String cityOf(String code) {
+        return SigunguCodes.cityOf(code);
+    }
+
+    /** 그 지역과 그 안의 지역 코드가 모두 이것으로 시작한다. 구가 있는 시는 앞 네 자리(수원시 41110 → 4111), 나머지는 코드 그대로 */
+    public static String prefixOf(String code) {
+        return SigunguCodes.districtsOf(code).isEmpty() ? code : code.substring(0, 4);
+    }
+
     /** 시군구 코드의 이름('마포구', '수원시 장안구'). 시도 코드거나 모르는 코드면 null */
     public static String sigunguName(String code) {
         return SigunguCodes.nameOf(code);

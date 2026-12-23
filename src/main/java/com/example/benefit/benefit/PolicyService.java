@@ -7,6 +7,7 @@ import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.favorite.FavoriteService;
@@ -77,7 +78,7 @@ public class PolicyService {
         String region = normalizeRegion(query.regionCode());
         List<Policy> matched = policyRepository.search(
                 normalizeKeyword(query.keyword()), query.policyType(), query.category(),
-                region, regionLike(region), regionParent(region));
+                regionCity(region), regionLike(region), regionParent(region));
         LocalDateTime now = KstTime.now().toLocalDateTime();
         LocalDate today = now.toLocalDate();
         List<Policy> paged = matched.stream()
@@ -100,21 +101,30 @@ public class PolicyService {
         String region = normalizeRegion(query.regionCode());
         return policyRepository.countSearch(
                 normalizeKeyword(query.keyword()), query.policyType(), query.category(),
-                region, regionLike(region), regionParent(region));
+                regionCity(region), regionLike(region), regionParent(region));
     }
 
-    /** 공백 제거 후 비면 null(미적용). */
+    /** 공백 제거 후 비면 null(미적용). 옛 코드(광주 29·전남 46 등)는 지금 코드로 바꾼다. 모르는 코드는 그대로 둔다(전국 정책만 나온다). */
     private static String normalizeRegion(String regionCode) {
         if (regionCode == null) {
             return null;
         }
         String trimmed = regionCode.strip();
-        return trimmed.isEmpty() ? null : trimmed;
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String current = PolicyRegions.normalize(trimmed);
+        return current == null ? trimmed : current;
     }
 
-    /** 하위 지역 포함용: {@code 코드%}. 시·도 '11'이면 '11%'(그 시도·그 안 시군구), 시군구면 자기 자신만. */
+    /** 구면 그 구가 있는 시(장안구 '41111' → 수원시 '41110'), 아니면 자기 자신. 수원시 전체 정책이 장안구에서도 나오게 한다. */
+    private static String regionCity(String region) {
+        return region == null ? null : PolicyRegions.cityOf(region);
+    }
+
+    /** 하위 지역 포함용: {@code 코드%}. 시·도 '11'이면 '11%'(그 시도·그 안 시군구), 구가 있는 시는 그 구까지, 나머지 시군구면 자기 자신만. */
     private static String regionLike(String region) {
-        return region == null ? null : region + "%";
+        return region == null ? null : PolicyRegions.prefixOf(region) + "%";
     }
 
     /** 상위 시·도(앞 2자리). 시·도 코드면 자기 자신. 시군구 '11680'이면 '11'(상위 시도 전역 정책 포함). */
