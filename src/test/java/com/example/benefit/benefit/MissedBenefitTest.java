@@ -32,7 +32,7 @@ class MissedBenefitTest {
 
     @Test
     void splits_closed_into_missed_and_upcoming_and_ignores_the_rest() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         // 마감 지남 두 건 → missed, 최근 마감 순.
         insertPolicy(200L, today.minusDays(10).atTime(18, 0), null);
         saveMatch(200L, MatchStatus.CLOSED);
@@ -57,7 +57,7 @@ class MissedBenefitTest {
 
     @Test
     void missed_cards_carry_reapply_guide_upcoming_do_not() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicyWithSource(300L, today.minusDays(5).atTime(18, 0), null, "https://x.kr/300");
         jdbcTemplate.update("UPDATE policies SET category = 'HOUSING' WHERE id = 300");
         saveMatch(300L, MatchStatus.CLOSED);

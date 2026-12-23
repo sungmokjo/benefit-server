@@ -53,7 +53,7 @@ class BenefitListTest {
 
     @Test
     void orders_by_status_and_excludes_not_eligible_not_judged_and_null_status() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         LocalDateTime future = today.plusDays(10).atTime(18, 0);
         LocalDateTime past = today.minusDays(3).atTime(18, 0);
         // 일부러 뒤섞인 순서로 넣는다.
@@ -103,7 +103,7 @@ class BenefitListTest {
 
     @Test
     void 정책이_많아도_보여_줄_쪽의_정책만_통째로_읽는다() {
-        LocalDateTime future = LocalDate.now().plusDays(10).atTime(18, 0);
+        LocalDateTime future = KstTime.now().toLocalDate().plusDays(10).atTime(18, 0);
         for (long id = 301L; id <= 340L; id++) {
             insertPolicy(id, future);
             saveMatch(id, MatchStatus.LIKELY);
@@ -126,7 +126,7 @@ class BenefitListTest {
 
     @Test
     void within_same_status_orders_by_deadline_soonest_first() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(11L, today.plusDays(20).atTime(18, 0));
         saveMatch(11L, MatchStatus.LIKELY);
         insertPolicy(12L, today.plusDays(3).atTime(18, 0));
@@ -142,7 +142,7 @@ class BenefitListTest {
 
     @Test
     void dday_null_for_closed_and_undated_and_deadline_soon_boundary() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(21L, today.plusDays(5).atTime(18, 0)); // D-5 → 임박
         saveMatch(21L, MatchStatus.LIKELY);
         insertPolicy(22L, today.plusDays(20).atTime(18, 0)); // D-20 → 임박 아님
@@ -164,7 +164,7 @@ class BenefitListTest {
 
     @Test
     void paginates_with_stable_order() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         for (long id = 31L; id <= 35L; id++) {
             insertPolicy(id, today.plusDays(id).atTime(18, 0));
             saveMatch(id, MatchStatus.LIKELY);
@@ -180,7 +180,7 @@ class BenefitListTest {
 
     @Test
     void reflects_favorite() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(41L, today.plusDays(10).atTime(18, 0));
         saveMatch(41L, MatchStatus.LIKELY);
         insertPolicy(42L, today.plusDays(10).atTime(18, 0));
@@ -195,7 +195,7 @@ class BenefitListTest {
 
     @Test
     void apply_period_end_defaults_to_end_of_day_when_deadline_has_no_time() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(61L, today.plusDays(10).atStartOfDay()); // 자정 마감 = 시각 없음
         saveMatch(61L, MatchStatus.LIKELY);
         insertPolicy(62L, today.plusDays(10).atTime(18, 0)); // 시각 있음
@@ -210,7 +210,7 @@ class BenefitListTest {
 
     @Test
     void closed_cards_carry_reapply_guide_others_do_not() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(51L, today.minusDays(2).atTime(18, 0)); // 마감 지남 → CLOSED
         saveMatch(51L, MatchStatus.CLOSED);
         insertPolicy(52L, today.plusDays(10).atTime(18, 0));
@@ -224,7 +224,7 @@ class BenefitListTest {
 
     @Test
     void filters_by_status() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         LocalDateTime future = today.plusDays(10).atTime(18, 0);
         insertPolicy(81L, future);
         saveMatch(81L, MatchStatus.LIKELY);
@@ -242,7 +242,7 @@ class BenefitListTest {
 
     @Test
     void filters_by_policy_type() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         LocalDateTime future = today.plusDays(10).atTime(18, 0);
         insertPolicy(91L, future, PolicyType.CASH, future);
         saveMatch(91L, MatchStatus.LIKELY);
@@ -257,7 +257,7 @@ class BenefitListTest {
 
     @Test
     void 정책의_분야를_카드에_담고_분야로_거른다() {
-        LocalDateTime future = LocalDate.now().plusDays(10).atTime(18, 0);
+        LocalDateTime future = KstTime.now().toLocalDate().plusDays(10).atTime(18, 0);
         insertPolicy(101L, future);
         jdbcTemplate.update("UPDATE policies SET category = 'HOUSING' WHERE id = 101");
         saveMatch(101L, MatchStatus.LIKELY);
@@ -275,7 +275,7 @@ class BenefitListTest {
 
     @Test
     void sort_by_deadline_ignores_status_order() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicy(111L, today.plusDays(20).atTime(18, 0));
         saveMatch(111L, MatchStatus.LIKELY);
         insertPolicy(112L, today.plusDays(3).atTime(18, 0));
@@ -290,7 +290,7 @@ class BenefitListTest {
 
     @Test
     void sort_by_latest_orders_by_created_at_desc() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         LocalDateTime future = today.plusDays(10).atTime(18, 0);
         insertPolicy(121L, future, PolicyType.CASH, today.minusDays(5).atStartOfDay());
         saveMatch(121L, MatchStatus.LIKELY);
