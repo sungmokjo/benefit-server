@@ -5,12 +5,15 @@ import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.favorite.FavoriteService;
+import com.example.benefit.favorite.FavoriteServiceImpl;
+import com.example.benefit.favorite.MatchSummaries;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +23,10 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 정책 조회 서비스 (BEN-02, 혜택 탐색).
@@ -37,22 +43,58 @@ public class PolicyService {
 
     private final PolicyRepository policyRepository;
     private final FavoriteService favoriteService;
+    private final MatchSummaries matchSummaries;
 
-    public PolicyService(PolicyRepository policyRepository, FavoriteService favoriteService) {
+    public PolicyService(PolicyRepository policyRepository, FavoriteService favoriteService,
+                         MatchSummaries matchSummaries) {
         this.policyRepository = policyRepository;
+        this.matchSummaries = matchSummaries;
         this.favoriteService = favoriteService;
     }
 
     /**
      * API-035: 정책 상세. memberId가 있으면 내 판정·관심 여부를 함께 준다(없으면 null·false).
+     * 조건별 판정 근거는 자격 판정 API가, 연결을 확인한 신청 링크는 신청 안내 API가 준다.
      * 없는 정책이면 404(POLICY_NOT_FOUND).
      */
     public PolicyDetailResponse getDetail(Long policyId, Long memberId) {
         Policy policy = policyRepository.getById(policyId); // 없으면 POLICY_NOT_FOUND(404)
         boolean favorite = favoriteService.favoritePolicyIds(memberId, List.of(policyId)).contains(policyId);
-        PolicyCard card = toCard(policy, KstTime.today(), favorite);
-        // TODO: description(AI 설명)·reasons(판정 근거 ELG-01)·applyUrl( APG-01) 연동
-        return new PolicyDetailResponse(card, null, List.of(), null, DISCLAIMER);
+        MatchSummaries.Summary match = memberId == null
+                ? null : matchSummaries.of(memberId, List.of(policyId)).get(policyId);
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+        PolicyCard card = toCard(policy, now.toLocalDate(), favorite,
+                match == null || isOutdated(match.status(), policy, now) ? null : match);
+        return new PolicyDetailResponse(card, description(policy), List.of(), null, DISCLAIMER);
+    }
+
+    /**
+     * 저장한 판정이 지금 신청 기간과 맞지 않는지. 판정은 하루에 한 번 새로 고치므로 그사이 신청이 시작됐거나 기간이 바뀌었을 수 있다.
+     * 화면은 '모집 예정'·'신청 기간 종료'면 신청을 막으므로, 맞지 않으면 주지 않는다(지금 판정은 자격 판정 API가 준다).
+     */
+    private static boolean isOutdated(MatchStatus status, Policy policy, LocalDateTime now) {
+        LocalDateTime start = policy.getApplyStartAt();
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
+        return switch (status) {
+            case UPCOMING -> policy.isApplyAlwaysOpen() || start == null || !start.isAfter(now);
+            case CLOSED -> policy.isApplyAlwaysOpen() || end == null || !end.isBefore(now);
+            default -> false;
+        };
+    }
+
+    /** 원문의 지원 대상·선정 기준·지원 내용을 제목을 붙여 잇는다. 셋 다 없으면 null. */
+    private static String description(Policy policy) {
+        String text = Stream.of(
+                        section("지원 대상", policy.getTargetText()),
+                        section("선정 기준", policy.getSelectionCriteria()),
+                        section("지원 내용", policy.getSupportContent()))
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("\n\n"));
+        return text.isEmpty() ? null : text;
+    }
+
+    private static String section(String title, String text) {
+        return text == null || text.isBlank() ? null : "[" + title + "]\n" + text.strip();
     }
 
     /** API-116: 대상(세그먼트)별 정책 목록. */
@@ -90,7 +132,7 @@ public class PolicyService {
         Set<Long> favorites = favoriteService.favoritePolicyIds(
                 memberId, paged.stream().map(Policy::getId).toList());
         return paged.stream()
-                .map(p -> toCard(p, today, favorites.contains(p.getId())))
+                .map(p -> toCard(p, today, favorites.contains(p.getId()), null))
                 .toList();
     }
 
@@ -181,7 +223,8 @@ public class PolicyService {
         return 0;
     }
 
-    private static PolicyCard toCard(Policy policy, LocalDate today, boolean isFavorite) {
+    private static PolicyCard toCard(Policy policy, LocalDate today, boolean isFavorite,
+                                     MatchSummaries.Summary match) {
         Integer dDay = dDay(policy, today);
         return new PolicyCard(
                 policy.getId(),
@@ -195,12 +238,12 @@ public class PolicyService {
                         policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
                 dDay,
                 dDay != null && dDay <= DEADLINE_SOON_DAYS,
-                null,  // status: 판정 결과(ELG-01) 연동 시 채운다
-                null,
-                null,
+                match == null ? null : match.status(),
+                match == null ? null : match.statusLabel(),
+                match == null ? null : match.primaryReason(),
                 isFavorite,
                 false,
-                null,
+                FavoriteServiceImpl.sourceInfo(policy),
                 null);
     }
 

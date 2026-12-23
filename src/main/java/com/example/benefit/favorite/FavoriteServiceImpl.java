@@ -196,7 +196,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     /** 출처(DAT-02): 수집한 정책만. 운영자 직접 입력·수집 전 정책은 null. */
-    static SourceInfo sourceInfo(Policy policy) {
+    public static SourceInfo sourceInfo(Policy policy) {
         if (policy.getSource() == null) {
             return null;
         }
