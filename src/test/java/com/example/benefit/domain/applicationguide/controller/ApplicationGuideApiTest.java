@@ -15,6 +15,8 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -23,8 +25,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
     private static final String STEPS_BODY = """
             {
               "steps": [
-                {"no": 2, "title": "가구원 정보제공 동의", "description": "1.14(목) 18:00까지", "sourceUrl": "https://www.kosaf.go.kr"},
-                {"no": 1, "title": "한국장학재단 누리집에서 신청서 작성", "sourceUrl": "https://www.kosaf.go.kr"}
+                {"no": 2, "text": "가구원 정보제공 동의", "sourceUrl": "https://www.kosaf.go.kr"},
+                {"no": 1, "text": "한국장학재단 누리집에서 신청서 작성", "sourceUrl": "https://www.kosaf.go.kr"}
               ],
               "afterApply": ["소득·재산 조사", "심사 결과 확인"],
               "verified": true
@@ -65,11 +67,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.schedules[1].end").value("2027-01-14T18:00:00+09:00"))
                 .andExpect(jsonPath("$.data.steps.verified").value(true))
                 .andExpect(jsonPath("$.data.steps.items[0].no").value(1))
-                .andExpect(jsonPath("$.data.steps.items[0].title").value("한국장학재단 누리집에서 신청서 작성"))
-                .andExpect(jsonPath("$.data.steps.items[0].description").value(nullValue()))
+                .andExpect(jsonPath("$.data.steps.items[0].text").value("한국장학재단 누리집에서 신청서 작성"))
                 .andExpect(jsonPath("$.data.steps.items[1].no").value(2))
-                .andExpect(jsonPath("$.data.steps.items[1].title").value("가구원 정보제공 동의"))
-                .andExpect(jsonPath("$.data.steps.items[1].description").value("1.14(목) 18:00까지"))
                 .andExpect(jsonPath("$.data.steps.items[1].sourceUrl").value("https://www.kosaf.go.kr"))
                 .andExpect(jsonPath("$.data.rawApplyMethod").value(nullValue()))
                 .andExpect(jsonPath("$.data.afterApply", contains("소득·재산 조사", "심사 결과 확인")))
@@ -183,6 +182,27 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.officialSite.allowed").value(false));
     }
 
+    /** 정부24는 go.kr이 아니라 gov.kr이라 따로 허용해야 한다. 이름만 비슷한 주소는 허용하지 않는다. */
+    @ParameterizedTest
+    @CsvSource({"https://www.gov.kr/portal/rcvfvrSvc/dtlEx/1, true", "https://www.gov.kr.example.com/apply, false",
+            "https://fakegov.kr/apply, false"})
+    void 정부24_신청_링크도_공식_사이트로_본다(String applyUrl, boolean allowed) throws Exception {
+        long policyId = insertPolicy("정부24 신청 정책 (예시)");
+        insertGuide(policyId, applyUrl, true, null, null);
+
+        getGuide(policyId)
+                .andExpect(jsonPath("$.data.officialSite.url").value(applyUrl))
+                .andExpect(jsonPath("$.data.officialSite.allowed").value(allowed));
+    }
+
+    @Test
+    void 웹_주소가_아닌_신청_링크는_보여주지_않는다() throws Exception {
+        long policyId = insertPolicy("잘못된 링크 정책 (예시)");
+        insertGuide(policyId, "javascript:alert(1)", true, null, null);
+
+        getGuide(policyId).andExpect(jsonPath("$.data.officialSite").value(nullValue()));
+    }
+
     @Test
     void 관할_기관_정책은_로그인_회원의_시군구_기관을_보여준다() throws Exception {
         long policyId = insertPolicy("주거급여 (예시)", "국토교통부", null, null);
@@ -219,7 +239,7 @@ class ApplicationGuideApiTest extends ApiTestSupport {
         long policyId = insertPolicy("출처 누락 정책 (예시)");
 
         saveSteps(policyId, """
-                {"steps": [{"no": 1, "title": "신청서 작성", "sourceUrl": " "}], "verified": true}
+                {"steps": [{"no": 1, "text": "신청서 작성", "sourceUrl": " "}], "verified": true}
                 """)
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.error.code").value("EVIDENCE_REQUIRED"))
@@ -232,8 +252,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
 
         saveSteps(policyId, """
                 {"steps": [
-                  {"no": 1, "title": "a", "sourceUrl": "https://www.gov.kr"},
-                  {"no": 1, "title": "b", "sourceUrl": "https://www.gov.kr"}
+                  {"no": 1, "text": "a", "sourceUrl": "https://www.gov.kr"},
+                  {"no": 1, "text": "b", "sourceUrl": "https://www.gov.kr"}
                 ], "verified": true}
                 """)
                 .andExpect(status().isBadRequest())
@@ -241,12 +261,19 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("DUPLICATE"));
 
         saveSteps(policyId, """
-                {"steps": [{"no": 1, "title": "", "sourceUrl": "https://www.gov.kr"}], "verified": true}
+                {"steps": [{"no": 1, "text": "", "sourceUrl": "https://www.gov.kr"}], "verified": true}
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"))
-                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("steps[0].title"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("steps[0].text"))
                 .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("REQUIRED"));
+
+        saveSteps(policyId, """
+                {"steps": [{"no": 1, "text": "신청서 작성", "sourceUrl": "javascript:alert(1)"}], "verified": true}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("steps[0].sourceUrl"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("FORMAT"));
     }
 
     @Test

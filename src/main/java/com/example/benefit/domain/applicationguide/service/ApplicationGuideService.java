@@ -83,15 +83,16 @@ public class ApplicationGuideService {
     }
 
     private OfficialSite officialSite(ApplicationGuide guide) {
-        if (guide == null || blankToNull(guide.getApplyUrl()) == null) {
+        if (guide == null || OfficialSiteDomainPolicy.httpHostOf(guide.getApplyUrl()) == null) {
             return null;
         }
+        String homepage = guide.getAgencyHomepageUrl();
         return new OfficialSite(
                 guide.getApplyUrl(),
                 domainPolicy.isAllowed(guide.getApplyUrl()),
                 guide.getApplyUrlHealthy(),
                 toOffset(guide.getApplyUrlCheckedAt()),
-                guide.getAgencyHomepageUrl());
+                OfficialSiteDomainPolicy.httpHostOf(homepage) == null ? null : homepage);
     }
 
     private Agency agency(Policy policy, ApplicationGuide guide, Long memberId) {

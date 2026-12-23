@@ -56,6 +56,12 @@ public class ApplicationStepAdminService {
         }
 
         Set<Integer> seen = new HashSet<>();
+        for (int i = 0; i < steps.size(); i++) {
+            if (!seen.add(steps.get(i).no())) {
+                throw ApiException.invalidField("steps[" + i + "].no", FieldErrorReason.DUPLICATE, "단계 번호가 겹쳐요");
+            }
+        }
+
         List<ApiException.FieldError> missingEvidence = new ArrayList<>();
         for (int i = 0; i < steps.size(); i++) {
             String sourceUrl = steps.get(i).sourceUrl();
