@@ -44,7 +44,9 @@ public class ApplicationGuideService {
 
     public ApplicationGuideResponse getGuide(Long policyId, Long memberId) {
         Policy policy = policyRepository.getById(policyId);
-        ApplicationGuide guide = guideRepository.findByPolicyId(policyId).orElse(null);
+        ApplicationGuide guide = guideRepository.findByPolicyId(policyId)
+                .orElseGet(() -> ApplicationGuide.forPolicy(policyId))
+                .withCollected(policy);
 
         boolean published = guide != null && guide.hasPublishedSteps();
         String rawApplyMethod = guide == null || published ? null : blankToNull(guide.getRawApplyMethod());
