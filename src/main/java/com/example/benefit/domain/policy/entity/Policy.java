@@ -104,6 +104,9 @@ public class Policy {
 
     private String documentsText;
 
+    /** 대상 지역 전체(쉼표로 이은 2·5자리 코드). regionCode가 실제보다 넓을 때만 있고, 자격 판정은 이것을 먼저 본다. 수집(DAT-01)이 채운다. */
+    private String regionCodes;
+
     /** 원천이 밝힌 마지막 수정 시각(화면의 '원천 수정'). 원천에 없으면 null */
     private LocalDateTime sourceModifiedAt;
 

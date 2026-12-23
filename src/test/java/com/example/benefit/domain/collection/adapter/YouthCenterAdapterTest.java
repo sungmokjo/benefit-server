@@ -138,11 +138,11 @@ class YouthCenterAdapterTest {
     }
 
     @Test
-    void 대상_지역은_거주지역_코드로_정하고_코드가_없으면_주관기관이_지자체일_때_그_시도다() {
+    void 대상_지역은_거주지역_코드로_정하고_코드가_없으면_주관기관이_지자체일_때_그_지자체다() {
         assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440\","))).isEqualTo("11440");
         assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440,11680\","))).isEqualTo("11");
         assertThat(regionCode(POLICY.replace("\"inqCnt\":999,", "\"zipCd\":\"11440,26110\","))).isNull();
-        assertThat(regionCode(POLICY.replace("국토교통부", "서울특별시 마포구"))).isEqualTo("11");
+        assertThat(regionCode(POLICY.replace("국토교통부", "서울특별시 마포구"))).isEqualTo("11440");
     }
 
     private String regionCode(String payload) {

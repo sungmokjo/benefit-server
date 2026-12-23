@@ -181,8 +181,8 @@ class Gov24AdapterTest {
     }
 
     @Test
-    void 대상_지역은_소관기관이_지자체면_그_시도이고_부처나_공공기관이면_전국이다() {
-        assertThat(regionCode("서울특별시 마포구")).isEqualTo("11");
+    void 대상_지역은_소관기관이_지자체면_그_지자체이고_부처나_공공기관이면_전국이다() {
+        assertThat(regionCode("서울특별시 마포구")).isEqualTo("11440");
         assertThat(regionCode("서울특별시교육청")).isEqualTo("11");
         assertThat(regionCode("국민건강보험공단")).isNull();
     }

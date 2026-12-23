@@ -116,7 +116,7 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(organization)
-                .regionCode(PolicyRegions.ofCodes(text(policy, "zipCd"), PolicyRegions.ofOrganization(organization)))
+                .region(PolicyRegions.ofCodes(text(policy, "zipCd"), PolicyRegions.ofOrganization(organization)))
                 .sourceCategory(join(" > ", text(policy, "lclsfNm"), text(policy, "mclsfNm")))
                 .applyStartAt(period.start())
                 .applyEndAt(period.end())
