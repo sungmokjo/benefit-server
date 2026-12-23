@@ -2,6 +2,7 @@ package com.example.benefit.benefit;
 
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.dto.ReapplyGuide;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
@@ -147,7 +148,8 @@ public class BenefitService {
                 favorite,
                 false,
                 null,
-                null);
+                (match != null && match.status() == MatchStatus.CLOSED)
+                        ? ReapplyGuide.closed(policy.getSourceUrl()) : null);
     }
 
     /** 마감까지 남은 날(오늘 마감이면 0). 상시·마감일 없음·마감 지남이면 null. */

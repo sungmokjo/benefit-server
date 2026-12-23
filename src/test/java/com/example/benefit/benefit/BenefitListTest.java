@@ -161,6 +161,20 @@ class BenefitListTest {
         assertThat(card(cards, 62L).applyPeriod().end().toLocalTime()).isEqualTo(LocalTime.of(18, 0));
     }
 
+    @Test
+    void closed_cards_carry_reapply_guide_others_do_not() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(51L, today.minusDays(2).atTime(18, 0)); // 마감 지남 → CLOSED
+        saveMatch(51L, MatchStatus.CLOSED);
+        insertPolicy(52L, today.plusDays(10).atTime(18, 0));
+        saveMatch(52L, MatchStatus.LIKELY);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(card(cards, 51L).reapplyGuide()).isNotNull();
+        assertThat(card(cards, 52L).reapplyGuide()).isNull();
+    }
+
     private static PolicyCard card(List<PolicyCard> cards, long id) {
         return cards.stream().filter(c -> c.policyId() == id).findFirst().orElseThrow();
     }
