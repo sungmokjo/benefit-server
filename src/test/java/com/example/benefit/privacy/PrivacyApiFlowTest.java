@@ -49,7 +49,7 @@ class PrivacyApiFlowTest extends ApiTestSupport {
                         .content("""
                                 {"answers": {"HOUSEHOLD": {"householdSize": 4}}}
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isAccepted()); // 재판정 요청이 들어가므로 202
 
         mockMvc.perform(get("/api/v1/me/privacy").with(member(memberId)))
                 .andExpect(status().isOk())
