@@ -144,6 +144,31 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 원문에_서류가_더_적혀_있으면_종수에_세지_않고_그_밖의_서류로_붙인다() throws Exception {
+        long both = insertPolicy("서류를 나눈 정책 (예시)");
+        long othersOnly = insertPolicy("마스터에 없는 서류만 있는 정책 (예시)");
+        long optionalAndOthers = insertPolicy("선택 서류와 마스터에 없는 서류가 있는 정책 (예시)");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(both, othersOnly, optionalAndOthers));
+        insertPolicyDocument(both, documentId("주민등록등본"), "REQUIRED", 1);
+        insertPolicyDocument(both, documentId("통장 사본"), "REQUIRED", 2);
+        insertPolicyDocument(both, documentId("그 밖의 서류"), "CONDITIONAL", 3);
+        insertPolicyDocument(othersOnly, documentId("그 밖의 서류"), "CONDITIONAL", 1);
+        insertPolicyDocument(optionalAndOthers, documentId("통장 사본"), "OPTIONAL", 1);
+        insertPolicyDocument(optionalAndOthers, documentId("그 밖의 서류"), "CONDITIONAL", 2);
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L))
+                        .param("policyIds", both + "," + othersOnly + "," + optionalAndOthers))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[5].item").value("DOCUMENTS"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].text").value("2종 (주민등록등본 등) + 그 밖의 서류"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].structured.conditionalCount").value(0))
+                .andExpect(jsonPath("$.data.rows[5].values[0].structured.totalCount").value(2))
+                .andExpect(jsonPath("$.data.rows[5].values[1].text").value("원문 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[5].values[1].structured").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[5].values[2].text").value("원문 확인 필요"));
+    }
+
+    @Test
     void 소득_기준이_등록되지_않은_정책은_검수된_조건으로_소득_칸을_채우고_신청_사이트_이름을_붙인다() throws Exception {
         long reviewed = insertPolicy("검수된 정책 (예시)");
         long incomeCondition = insertPolicy("소득 조건 정책 (예시)");

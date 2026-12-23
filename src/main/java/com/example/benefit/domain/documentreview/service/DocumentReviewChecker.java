@@ -3,6 +3,7 @@ package com.example.benefit.domain.documentreview.service;
 import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
 import com.example.benefit.domain.document.entity.PolicyDocument;
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.document.service.ValidityPeriods;
@@ -186,14 +187,16 @@ class DocumentReviewChecker {
     }
 
     /**
-     * 종류를 알아보지 못했거나 이 정책의 서류 목록에 없는 서류면 확인 필요. 아직 올리지 않은 필수 서류는 올린 서류의 결과에 섞지 않고
+     * 종류를 알아보지 못했거나 이 정책의 서류 목록에 없는 서류면 확인 필요. 목록에 '그 밖의 서류'가 있으면 원문에 적힌 서류가 더 있다는 뜻이라
+     * 목록에 없는 서류라고 단정하지 않는다. 아직 올리지 않은 필수 서류는 올린 서류의 결과에 섞지 않고
      * 검토 목록에서 '누락' 행으로 따로 보여준다(DocumentReviewService.list).
      */
     private static List<DocumentReviewFinding> checklist(Subject subject, List<PolicyDocumentLine> policyDocuments) {
         if (subject.documentId() == null) {
             return List.of(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK, UNKNOWN_TYPE));
         }
-        if (policyDocuments.isEmpty() || policyDocuments.stream().anyMatch(line -> line.documentId().equals(subject.documentId()))) {
+        if (policyDocuments.isEmpty() || policyDocuments.stream().anyMatch(line ->
+                line.documentId().equals(subject.documentId()) || DocumentNames.OTHER.equals(line.name()))) {
             return List.of();
         }
         return List.of(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK, NOT_IN_CHECKLIST));

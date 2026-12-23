@@ -3,6 +3,7 @@ package com.example.benefit.domain.documentreview.service;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.document.entity.DocumentMaster;
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
@@ -132,8 +133,10 @@ public class DocumentReviewProcessor {
                 && (documentId == null || !isHealthRelated(documentId) || consentService.hasAgreed(memberId, ConsentType.SENSITIVE));
     }
 
+    /** 알아볼 수 있는 서류. '그 밖의 서류'는 정해진 서류가 아니라서 회원이 직접 고를 때만 쓴다. */
     private List<Candidate> candidates() {
         return documentMasterRepository.findAllByOrderByIdAsc().stream()
+                .filter(master -> !DocumentNames.OTHER.equals(master.getName()))
                 .map(master -> new Candidate(master.getId(), master.getName()))
                 .toList();
     }

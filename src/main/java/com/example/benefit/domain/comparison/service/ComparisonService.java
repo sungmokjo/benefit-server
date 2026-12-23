@@ -18,6 +18,7 @@ import com.example.benefit.domain.comparison.repository.ComparisonQueryRepositor
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository.IncomeCriterion;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
@@ -286,14 +287,17 @@ public class ComparisonService {
      * 필요 서류: "5종 (임대차계약서 등)". 조건부 서류가 있으면 "2~4종"처럼 필수 개수부터 조건부까지 더한 개수까지.
      * 등록된 서류가 없으면 원문 확인 필요.
      */
-    private static Value documentsValue(Long policyId, List<DocumentItem> documents) {
-        if (documents.isEmpty()) {
-            return new Value(policyId, NEEDS_SOURCE, null, false, null);
-        }
+    private static Value documentsValue(Long policyId, List<DocumentItem> items) {
+        // '그 밖의 서류'는 서류 하나가 아니라 원문에 더 적힌 서류를 모은 것이라 세지 않고 따로 붙인다
+        List<DocumentItem> documents = items.stream().filter(item -> !DocumentNames.OTHER.equals(item.name())).toList();
+        boolean others = documents.size() < items.size();
         List<String> required = documents.stream().filter(item -> item.requirement() == DocumentRequirement.REQUIRED)
                 .map(DocumentItem::name).toList();
         long conditional = documents.stream().filter(item -> item.requirement() == DocumentRequirement.CONDITIONAL).count();
         long max = required.size() + conditional;
+        if (documents.isEmpty() || max == 0 && others) {
+            return new Value(policyId, NEEDS_SOURCE, null, false, null);
+        }
         String text;
         if (max == 0) {
             text = "필수 서류 없음";
@@ -306,7 +310,7 @@ public class ComparisonService {
         structured.put("requiredCount", required.size());
         structured.put("conditionalCount", conditional);
         structured.put("totalCount", documents.size());
-        return new Value(policyId, text, structured, false, null);
+        return new Value(policyId, others ? text + " + " + DocumentNames.OTHER : text, structured, false, null);
     }
 
     /**

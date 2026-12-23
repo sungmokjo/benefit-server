@@ -1,9 +1,11 @@
 package com.example.benefit.domain.documentreview.service;
 
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.documentreview.service.DocumentTypeClassifier.Candidate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * 서류 제목으로 종류를 찾는다. 사진에서 읽은 제목은 비슷한 글자로 조금씩 바뀌곤 해서("납부확인서" → "남부확인서"),
@@ -17,17 +19,15 @@ final class DocumentTitles {
     private static final char FIRST_SYLLABLE = '가';
     private static final char LAST_SYLLABLE = '힣';
 
-    /** 서류 마스터 이름과 실제 서류 제목이 다른 것(공백·괄호를 뺀 모양). */
-    private static final Map<String, List<String>> ALIASES = Map.of(
-            "주민등록등본", List.of("주민등록표등본", "주민등록등본"),
-            "주민등록초본", List.of("주민등록표초본", "주민등록초본"),
-            "건강보험료 납부확인서", List.of("건강보험료납부확인서", "장기요양보험료납부확인서"),
+    /**
+     * 그 서류 자신의 제목일 때만 뜻이 분명한 이름(공백·괄호를 뺀 모양). 공고에 적힌 '이체확인증'은 월세 이체가 아닐 수 있어
+     * 공고에서도 찾는 별칭({@link DocumentNames})에는 넣지 않는다.
+     */
+    private static final Map<String, List<String>> TITLES = Map.of(
             "건강보험 자격득실 확인서", List.of("자격득실확인서"),
-            "고용보험 피보험자격 이력내역서", List.of("피보험자격이력내역서"),
-            "임대차계약서 사본", List.of("임대차계약서", "임대차표준계약서", "월세계약서", "전세계약서"),
             "월세 이체 내역", List.of("이체내역", "이체확인증", "이체확인서", "이체결과확인서", "송금확인증"),
-            "통장 사본", List.of("통장사본", "예금통장", "계좌개설확인서"),
-            "신분증 사본", List.of("주민등록증", "운전면허증"));
+            "통장 사본", List.of("예금통장"),
+            "신분증 사본", List.of("운전면허증"));
 
     private DocumentTitles() {
     }
@@ -64,7 +64,9 @@ final class DocumentTitles {
     }
 
     private static List<String> titlesOf(Candidate candidate) {
-        return ALIASES.getOrDefault(candidate.name(), List.of(squash(candidate.name())));
+        List<String> titles = Stream.concat(DocumentNames.aliasesOf(candidate.name()).stream(),
+                TITLES.getOrDefault(candidate.name(), List.of()).stream()).toList();
+        return titles.isEmpty() ? List.of(squash(candidate.name())) : titles;
     }
 
     /**
