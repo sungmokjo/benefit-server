@@ -1,0 +1,22 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "B55370100044",
+  "policyName": "청년미래적금",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2182516&bnefType=all&svcId=B55370100044",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "개인소득 및 가구소득 기준을 모두 충족하는 19~34세 청년"},
+      {"field": "householdMonthlyIncome", "operator": "LTE", "value": 200, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(가구소득) 기준중위소득 200% 이하"}
+    ]
+  },
+  "unstructured": [
+    {"name": "본인 소득", "field": "householdMonthlyIncome", "excerpt": "(개인소득) 총급여 7,500만원(종합소득 6,300만원) 이하 또는 연매출 3억원 이하", "note": "본인의 총급여와 매출은 회원 정보에 없다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 2000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 35}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "149200005007",
+  "policyName": "국민취업지원제도",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=797786&bnefType=all&svcId=149200005007",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [15, 69], "core": true, "excerpt": "(요건심사형) 15세~69세 구직자"},
+      {"field": "employmentStatus", "operator": "EQ", "value": "SEEKING", "core": false, "excerpt": "(요건심사형) 15세~69세 구직자"},
+      { "logic": "OR", "conditions": [
+        {"name": "청년(소득 무관)", "field": "age", "operator": "BETWEEN", "value": [15, 34], "core": true, "excerpt": "II유형: 15세~69세 구직자 중 I유형에 해당하지 않는 가구단위 중위소득 100% 이하(청년은 소득 무관)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "II유형: 15세~69세 구직자 중 I유형에 해당하지 않는 가구단위 중위소득 100% 이하(청년은 소득 무관)"}
+      ] }
+    ]
+  },
+  "unstructured": [
+    {"name": "I유형 요건", "excerpt": "재산 4억 이하(15~34세 청년은 재산 5억원 이하)이면서, 최근 2년 이내 100일 또는 800시간 이상의 취업경험이 있는 분", "note": "구직촉진수당을 받는 I유형의 조건. 재산과 취업 경험은 회원 정보에 없다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 45, "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 1000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 45, "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "PARTIAL"},
+    {"profile": {"age": 70, "employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

@@ -2,6 +2,7 @@ package com.example.benefit.domain.applicationguide.repository;
 
 import com.example.benefit.domain.applicationguide.entity.ApplicationGuide;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 public interface ApplicationGuideRepository extends JpaRepository<ApplicationGuide, Long> {
 
     Optional<ApplicationGuide> findByPolicyId(Long policyId);
+
+    List<ApplicationGuide> findByPolicyIdIn(Collection<Long> policyIds);
 
     List<ApplicationGuide> findByApplyUrlIsNotNull();
 

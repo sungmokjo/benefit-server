@@ -1,6 +1,9 @@
 package com.example.benefit.domain.collection.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +18,7 @@ import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -168,7 +172,7 @@ class CollectionAdminApiTest extends ApiTestSupport {
 
     @Test
     void 회원은_수집을_요청할_수_없다() throws Exception {
-        run(member(1L), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isForbidden());
+        run(member(1L), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -204,6 +208,77 @@ class CollectionAdminApiTest extends ApiTestSupport {
         assertThat(runRow.get("ERROR_MESSAGE")).isEqualTo("IllegalStateException: upstream 500");
         assertThat(sourceRow("YOUTH_CENTER").get("SOURCE_STATUS")).isEqualTo("STALE");
         assertThat(sourceRow("YOUTH_CENTER").get("RUNNING_RUN_ID")).isNull();
+    }
+
+    @Test
+    void 시작한_수집이_끝났는지와_받은_건수를_최근_실행에서_본다() throws Exception {
+        run(editor(), "YOUTH_CENTER", "{\"mode\": \"INCREMENTAL\", \"since\": \"2026-12-01\"}").andExpect(status().isAccepted());
+
+        recentRuns(editor())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[0].runId").value("run_YOUTH_CENTER_20261217_1000"))
+                .andExpect(jsonPath("$.data.items[0].source").value("YOUTH_CENTER"))
+                .andExpect(jsonPath("$.data.items[0].mode").value("INCREMENTAL"))
+                .andExpect(jsonPath("$.data.items[0].since").value("2026-12-01"))
+                .andExpect(jsonPath("$.data.items[0].status").value("RUNNING"))
+                .andExpect(jsonPath("$.data.items[0].startedAt").value("2026-12-17T10:00:00+09:00"))
+                .andExpect(jsonPath("$.data.items[0].finishedAt").value(nullValue()))
+                .andExpect(jsonPath("$.data.items[0].fetchedCount").value(nullValue()))
+                .andExpect(jsonPath("$.data.items[0].errorMessage").value(nullValue()));
+
+        adapter.payloads.addAll(List.of(new RawPolicy("P-1", "{\"name\":\"A\"}"), new RawPolicy("P-1", "{\"name\":\"A\"}")));
+        executor.run(adapter, "run_YOUTH_CENTER_20261217_1000", RunMode.INCREMENTAL, null);
+
+        recentRuns(editor())
+                .andExpect(jsonPath("$.data.items[0].status").value("SUCCEEDED"))
+                .andExpect(jsonPath("$.data.items[0].finishedAt").value("2026-12-17T10:00:00+09:00"))
+                .andExpect(jsonPath("$.data.items[0].fetchedCount").value(2))
+                .andExpect(jsonPath("$.data.items[0].storedCount").value(1));
+    }
+
+    @Test
+    void 실패한_수집은_까닭을_주고_서버가_꺼져_끊긴_수집도_실패로_준다() throws Exception {
+        insertRun("run_dead", "RUNNING", NOW.minusHours(7), null);
+        insertRun("run_failed", "FAILED", NOW.minusHours(2), "IllegalStateException: upstream 500");
+        insertRun("run_now", "RUNNING", NOW.minusHours(1), null);
+
+        recentRuns(editor())
+                .andExpect(jsonPath("$.data.items", hasSize(3)))
+                .andExpect(jsonPath("$.data.items[0].runId").value("run_now"))
+                .andExpect(jsonPath("$.data.items[0].status").value("RUNNING"))
+                .andExpect(jsonPath("$.data.items[1].runId").value("run_failed"))
+                .andExpect(jsonPath("$.data.items[1].status").value("FAILED"))
+                .andExpect(jsonPath("$.data.items[1].errorMessage").value("IllegalStateException: upstream 500"))
+                .andExpect(jsonPath("$.data.items[2].runId").value("run_dead"))
+                .andExpect(jsonPath("$.data.items[2].status").value("FAILED"))
+                .andExpect(jsonPath("$.data.items[2].errorMessage").value("중단된 수집(잠금 만료)"))
+                .andExpect(jsonPath("$.data.items[2].finishedAt").value(nullValue()));
+    }
+
+    @Test
+    void 최근_실행은_20건까지_주고_회원은_볼_수_없다() throws Exception {
+        for (int i = 1; i <= 21; i++) {
+            insertRun("run_" + i, "SUCCEEDED", NOW.minusDays(i), null);
+        }
+
+        recentRuns(editor())
+                .andExpect(jsonPath("$.data.items", hasSize(20)))
+                .andExpect(jsonPath("$.data.items[0].runId").value("run_1"))
+                .andExpect(jsonPath("$.data.items[19].runId").value("run_20"));
+        recentRuns(member(1L)).andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions recentRuns(RequestPostProcessor auth) throws Exception {
+        return mockMvc.perform(get("/api/v1/admin/collection/runs").with(auth));
+    }
+
+    private void insertRun(String runId, String status, LocalDateTime startedAt, String error) {
+        jdbcClient.sql("""
+                        INSERT INTO collection_runs (run_id, source, run_mode, status, requested_by, started_at, error_message)
+                        VALUES (:runId, 'YOUTH_CENTER', 'FULL', :status, 'op', :startedAt, :error)
+                        """)
+                .param("runId", runId).param("status", status).param("startedAt", startedAt).param("error", error).update();
     }
 
     private ResultActions run(RequestPostProcessor auth, String source, String body) throws Exception {

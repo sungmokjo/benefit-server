@@ -14,7 +14,23 @@ public record IncomeAmount(boolean exact, long min, long max) {
 
     private static final String FIELD = "monthlyIncome";
 
-    /** 요청 값 검증. 계산할 수 없는 값이면 400. */
+    /** 상한 없는 구간('800만 원 이상')의 max. */
+    public static final long NO_UPPER_BOUND = Long.MAX_VALUE;
+
+    /** 상한 없는 구간이면 true. */
+    public boolean openEnded() {
+        return !exact && max == NO_UPPER_BOUND;
+    }
+
+    /** 비율 계산에 쓰는 한 값: 금액은 그대로, 구간은 가운데 값, 상한 없는 구간은 하한(소득 분석 화면과 같다). */
+    public long applied() {
+        if (exact || openEnded()) {
+            return min;
+        }
+        return min + (max - min) / 2;
+    }
+
+    /** 요청 값 검증. 계산할 수 없는 값이면 400. 구간의 max가 없으면 상한 없는 구간이다. */
     static IncomeAmount fromRequest(AmountAnswer answer) {
         return switch (answer.mode()) {
             case AMOUNT -> {
@@ -23,7 +39,10 @@ public record IncomeAmount(boolean exact, long min, long max) {
             }
             case RANGE -> {
                 long min = nonNegative(required(answer.min(), "min"), "min");
-                long max = nonNegative(required(answer.max(), "max"), "max");
+                if (answer.max() == null) {
+                    yield new IncomeAmount(false, min, NO_UPPER_BOUND);
+                }
+                long max = nonNegative(answer.max(), "max");
                 if (min > max) {
                     throw ApiException.invalidField(FIELD + ".max", FieldErrorReason.RANGE,
                             "구간의 최댓값은 최솟값보다 작을 수 없어요");
@@ -44,8 +63,8 @@ public record IncomeAmount(boolean exact, long min, long max) {
             case AMOUNT -> answer.amount() != null && answer.amount() >= 0
                     ? Optional.of(new IncomeAmount(true, answer.amount(), answer.amount()))
                     : Optional.empty();
-            case RANGE -> answer.min() != null && answer.max() != null && answer.min() >= 0 && answer.min() <= answer.max()
-                    ? Optional.of(new IncomeAmount(false, answer.min(), answer.max()))
+            case RANGE -> answer.min() != null && answer.min() >= 0 && (answer.max() == null || answer.min() <= answer.max())
+                    ? Optional.of(new IncomeAmount(false, answer.min(), answer.max() == null ? NO_UPPER_BOUND : answer.max()))
                     : Optional.empty();
             case UNKNOWN, DECLINED -> Optional.empty();
         };

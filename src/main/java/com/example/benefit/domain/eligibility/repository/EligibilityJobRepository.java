@@ -2,12 +2,14 @@ package com.example.benefit.domain.eligibility.repository;
 
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
 import com.example.benefit.domain.eligibility.entity.JobStatus;
+import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -21,33 +23,49 @@ public interface EligibilityJobRepository extends Repository<EligibilityJob, Str
 
     EligibilityJob save(EligibilityJob job);
 
+    void delete(EligibilityJob job);
+
     Optional<EligibilityJob> findById(String jobId);
 
-    Optional<EligibilityJob> findFirstByMemberIdAndStatusInOrderByRequestedAtDesc(Long memberId,
-                                                                                Collection<JobStatus> statuses);
+    Optional<EligibilityJob> findFirstByMemberIdAndStatusOrderByRequestedAtDesc(Long memberId, JobStatus status);
 
+    List<EligibilityJob> findByStatusOrderByRequestedAtAsc(JobStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<EligibilityJob> findByMemberIdAndStatusInOrderByRequestedAtAsc(Long memberId, Collection<JobStatus> statuses);
+
+    /** 대기 → 실행 중 → 끝난 작업 순. 요청 시각은 초 단위라, 같은 초면 더 새로운 입력으로 판정한 것을 앞에 둔다. */
     @Query("""
             SELECT j FROM EligibilityJob j
              WHERE j.memberId = :memberId
-             ORDER BY CASE WHEN j.status IN :active THEN 0 ELSE 1 END, j.requestedAt DESC
+             ORDER BY CASE WHEN j.status = :queued THEN 0 WHEN j.status = :running THEN 1 ELSE 2 END,
+                      j.requestedAt DESC, j.inputChangedAt DESC
             """)
-    List<EligibilityJob> findActiveFirst(@Param("memberId") Long memberId, @Param("active") Collection<JobStatus> active,
-                                         Pageable pageable);
+    List<EligibilityJob> findActiveFirst(@Param("memberId") Long memberId, @Param("queued") JobStatus queued,
+                                         @Param("running") JobStatus running, Pageable pageable);
 
-    /** 대기 중인 작업만 실행 중으로 바꾼다. 바뀐 행 수(0이면 다른 실행이 먼저 가져감). */
+    /** 마지막으로 판정을 마친 시각. */
+    @Query("SELECT MAX(j.finishedAt) FROM EligibilityJob j WHERE j.memberId = :memberId AND j.status = :done")
+    Optional<LocalDateTime> findLastFinishedAt(@Param("memberId") Long memberId, @Param("done") JobStatus done);
+
     @Transactional
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Modifying
     @Query("""
-            UPDATE EligibilityJob j SET j.status = :running, j.totalCount = :total
+            UPDATE EligibilityJob j SET j.triggerReason = :reason, j.requestedAt = :now
              WHERE j.jobId = :jobId AND j.status = :queued
             """)
-    int changeStatus(@Param("jobId") String jobId, @Param("total") int totalCount, @Param("queued") JobStatus queued,
-                     @Param("running") JobStatus running);
+    int changeRequest(@Param("jobId") String jobId, @Param("reason") String triggerReason, @Param("now") LocalDateTime now,
+                      @Param("queued") JobStatus queued);
 
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("UPDATE EligibilityJob j SET j.processedCount = :processed WHERE j.jobId = :jobId")
-    void updateProgress(@Param("jobId") String jobId, @Param("processed") int processedCount);
+    @Query("UPDATE EligibilityJob j SET j.status = :to, j.processedCount = 0 WHERE j.status = :from")
+    int changeStatus(@Param("from") JobStatus from, @Param("to") JobStatus to);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE EligibilityJob j SET j.processedCount = :processed, j.totalCount = :total WHERE j.jobId = :jobId")
+    int changeProgress(@Param("jobId") String jobId, @Param("processed") int processedCount, @Param("total") int totalCount);
 
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)
@@ -60,15 +78,44 @@ public interface EligibilityJobRepository extends Repository<EligibilityJob, Str
 
     /** 최근 작업. 진행 중인 작업이 있으면 그것. */
     default Optional<EligibilityJob> findLatest(Long memberId) {
-        return findActiveFirst(memberId, ACTIVE_STATUSES, PageRequest.of(0, 1)).stream().findFirst();
+        return findActiveFirst(memberId, JobStatus.QUEUED, JobStatus.RUNNING, PageRequest.of(0, 1)).stream().findFirst();
     }
 
+    default Optional<LocalDateTime> findLastFinishedAt(Long memberId) {
+        return findLastFinishedAt(memberId, JobStatus.DONE);
+    }
+
+    /** 아직 끝나지 않은 작업. 대기 중인 것과 실행 중인 것이 함께 있으면 대기 중인 것. */
     default Optional<EligibilityJob> findActive(Long memberId) {
-        return findFirstByMemberIdAndStatusInOrderByRequestedAtDesc(memberId, ACTIVE_STATUSES);
+        return findLatest(memberId).filter(job -> ACTIVE_STATUSES.contains(job.getStatus()));
     }
 
-    /** 대기 중인 작업을 실행 중으로 바꾼다. 다른 실행이 먼저 가져갔으면 false. */
-    default boolean markRunning(String jobId, int totalCount) {
-        return changeStatus(jobId, totalCount, JobStatus.QUEUED, JobStatus.RUNNING) == 1;
+    /** 아직 시작하지 않은 작업. */
+    default Optional<EligibilityJob> findQueued(Long memberId) {
+        return findFirstByMemberIdAndStatusOrderByRequestedAtDesc(memberId, JobStatus.QUEUED);
+    }
+
+    default List<EligibilityJob> findAllQueued() {
+        return findByStatusOrderByRequestedAtAsc(JobStatus.QUEUED);
+    }
+
+    /** 끝나지 않은 작업을 요청 순으로, 이 트랜잭션이 끝날 때까지 잠그고 읽는다. */
+    default List<EligibilityJob> lockActive(Long memberId) {
+        return findByMemberIdAndStatusInOrderByRequestedAtAsc(memberId, ACTIVE_STATUSES);
+    }
+
+    /** 아직 시작하지 않은 작업에 이번 요청을 합친다(이유·시각은 최근 것으로). 그 사이 시작했으면 false. */
+    default boolean joinQueued(String jobId, String triggerReason, LocalDateTime now) {
+        return changeRequest(jobId, triggerReason, now, JobStatus.QUEUED) == 1;
+    }
+
+    /** 실행 중이던 작업을 모두 대기로 되돌린다. */
+    default void requeueRunning() {
+        changeStatus(JobStatus.RUNNING, JobStatus.QUEUED);
+    }
+
+    /** 진행률을 바꾼다. 작업이 지워졌으면(회원 탈퇴) false. */
+    default boolean updateProgress(String jobId, int processedCount, int totalCount) {
+        return changeProgress(jobId, processedCount, totalCount) == 1;
     }
 }

@@ -1,0 +1,27 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "611000000126",
+  "policyName": "서울 청년수당 지원",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002456&bnefType=all&svcId=611000000126",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "서울시 거주 만 19세 이상 ~ 34세 이하 최종학력을 졸업한 미취업 청년대상"},
+      {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "서울시 거주 만 19세 이상 ~ 34세 이하 최종학력을 졸업한 미취업 청년대상"},
+      {"name": "최종학력 졸업", "field": "enrollmentStatus", "operator": "IN", "value": ["GRADUATED", "NOT_ENROLLED"], "core": true, "excerpt": "서울시 거주 만 19세 이상 ~ 34세 이하 최종학력을 졸업한 미취업 청년대상"},
+      {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": false, "excerpt": "서울시 거주 만 19세 이상 ~ 34세 이하 최종학력을 졸업한 미취업 청년대상"},
+      {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "공고월 전월 기준 건강보험료 월 부과액이 중위소득 150%이하"}
+    ]
+  },
+  "unstructured": [
+    {"name": "단기 근로", "excerpt": "주 30시간 또는 3개월 이하로 계약된 단기근로 청년은 대상자에 포함", "note": "근로 시간과 계약 기간은 회원 정보에 없다. 그래서 취업 상태를 core=false로 두었다"},
+    {"name": "건강보험료·제외 대상", "excerpt": "공고월 전월 기준 건강보험료 월 부과액이 중위소득 150%이하 (생계, 의료, 주거, 교육급여자 및 차상위계층 제외)", "note": "소득을 건강보험료로 판단하고 급여를 받는 사람은 제외한다. 회원이 입력한 소득과 다를 수 있어 소득도 core=false로 두었다"}
+  ],
+  "examples": [
+    {"profile": {"sigunguCode": "11440", "age": 25, "enrollmentStatus": "GRADUATED", "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 1000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"sigunguCode": "11440", "age": 25, "enrollmentStatus": "GRADUATED", "employmentStatus": "EMPLOYED", "householdSize": 1, "householdMonthlyIncome": 1000000}, "expected": "PARTIAL"},
+    {"profile": {"sigunguCode": "41110", "age": 25}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"sigunguCode": "11440", "age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

@@ -1,6 +1,7 @@
 package com.example.benefit.domain.eligibility.service;
 
 import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.RuleOperator;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
@@ -23,9 +24,13 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 규칙 하나를 내 프로필과 비교한다(ELG-01). 판단할 수 없으면 오류 대신 UNKNOWN과 원인(U1~U5)을 준다.
@@ -36,24 +41,65 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class ConditionEvaluator {
 
+    /** 규칙 단위: 기준중위소득 대비 비율(%). 뒤에 연도가 붙으면(MEDIAN_PERCENT_2027) 그 연도 기준중위소득, 없으면 적용 중인 기준으로 본다. */
     public static final String MEDIAN_PERCENT = "MEDIAN_PERCENT";
-    static final String AGE = "age";
-    static final String SIGUNGU_CODE = "sigunguCode";
-    static final String HOUSEHOLD_SIZE = "householdSize";
-    static final String MONTHLY_INCOME = "householdMonthlyIncome";
-    static final String RECOGNIZED_INCOME = "recognizedIncome";
-    static final String KOSAF_BRACKET = "kosafBracket";
+    public static final String AGE = "age";
+    public static final String SIGUNGU_CODE = "sigunguCode";
+    public static final String HOUSEHOLD_SIZE = "householdSize";
+    public static final String MONTHLY_INCOME = "householdMonthlyIncome";
+    public static final String RECOGNIZED_INCOME = "recognizedIncome";
+    public static final String KOSAF_BRACKET = "kosafBracket";
+    public static final String ENROLLMENT_STATUS = "enrollmentStatus";
+    static final String SCHOOL_TYPE = "schoolType";
+    static final String GRADE = "grade";
+    /** 소득 조건으로 보는 프로필 필드(비교표 소득 칸). */
+    public static final Set<String> INCOME_FIELDS = Set.of(MONTHLY_INCOME, RECOGNIZED_INCOME, KOSAF_BRACKET);
 
     static final String KOSAF_UNKNOWN_SENTENCE =
             "학자금 지원구간은 한국장학재단이 소득인정액으로 산정해요. 통지받은 구간이 없다면 신청 후 확인할 수 있어요.";
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    private static final Pattern MEDIAN_UNIT = Pattern.compile(MEDIAN_PERCENT + "(?:_(\\d{4}))?");
+    /** 학교 종류를 붙이는 재학 상태(재학·휴학·졸업 예정·졸업). */
+    private static final Set<String> WITH_SCHOOL = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED");
+    /** 학년도 붙이는 재학 상태(아직 다니는 중). */
+    private static final Set<String> WITH_GRADE = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING");
 
     private final MedianIncomeService medianIncomeService;
 
+    /** 규칙의 소득 기준(기준중위소득 N% 이하). 비율로 비교할 수 없는 규칙이면 empty. */
+    public static Optional<MedianLimit> medianLimit(EligibilityRule rule) {
+        Matcher unit = MEDIAN_UNIT.matcher(rule.getUnit() == null ? "" : rule.getUnit());
+        if (!unit.matches() || rule.getRuleOperator() != RuleOperator.LTE) {
+            return Optional.empty();
+        }
+        Integer year = unit.group(1) == null ? null : Integer.valueOf(unit.group(1));
+        return values(rule).stream().findFirst().flatMap(ProfileAttributes::toNumber)
+                .map(percent -> new MedianLimit(percent, year));
+    }
+
     public Evaluation evaluate(EligibilityRule rule, MemberProfile profile, LocalDate today) {
+        Evaluation evaluation = evaluateRule(rule, profile, today);
+        return evaluation.missingField() != null && declined(profile, evaluation.missingField())
+                ? evaluation.withoutMissingField() : evaluation;
+    }
+
+    /** '응답 안 함'으로 답한 항목인지. 다시 묻지 않는다(ONB-04). */
+    private static boolean declined(MemberProfile profile, String field) {
+        return switch (field) {
+            case MONTHLY_INCOME -> declined(profile.monthlyIncome());
+            case RECOGNIZED_INCOME -> declined(profile.recognizedIncome());
+            default -> AmountAnswer.Mode.DECLINED.name().equals(profile.attributes().get(field));
+        };
+    }
+
+    private static boolean declined(AmountAnswer answer) {
+        return answer != null && answer.mode() == AmountAnswer.Mode.DECLINED;
+    }
+
+    private Evaluation evaluateRule(EligibilityRule rule, MemberProfile profile, LocalDate today) {
         String field = rule.getProfileField();
         if (rule.getRuleOperator() == RuleOperator.UNSTRUCTURED) {
-            return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, null, inputField(field));
+            return unstructured(null); // 무엇을 입력해도 비교할 수 없으므로 보완 입력을 묻지 않는다
         }
         ProfileAttributes attributes = new ProfileAttributes(profile.attributes());
         return switch (field) {
@@ -69,11 +115,6 @@ public class ConditionEvaluator {
         };
     }
 
-    /** 보완 입력을 받을 프로필 필드. 나이는 출생연월로 받는다. */
-    static String inputField(String ruleField) {
-        return AGE.equals(ruleField) ? ProfileAttributes.BIRTH_YEAR_MONTH : ruleField;
-    }
-
     private Evaluation numeric(EligibilityRule rule, Optional<BigDecimal> actual, Function<BigDecimal, String> summary,
                                String inputField, String unansweredLabel) {
         if (actual.isEmpty()) {
@@ -85,17 +126,29 @@ public class ConditionEvaluator {
                 .orElseGet(() -> Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue, null, null));
     }
 
-    /** 지역 코드는 앞자리로 맞춘다(규칙 값 '11'이면 서울 전체, '11440'이면 마포구). */
-    private Evaluation region(EligibilityRule rule, String sigunguCode) {
-        if (sigunguCode == null || sigunguCode.isBlank()) {
+    /**
+     * 지역 코드(규칙 값 '11'이면 서울 전체, '11440'이면 마포구). 정책 대상 지역과 같은 방법으로 맞춘다({@link ResidenceCondition#match}).
+     * 시·도까지만 입력해 시·군·구 규칙에 드는지 가를 수 없으면 확인 필요다.
+     */
+    private static Evaluation region(EligibilityRule rule, String sigunguCode) {
+        String mine = PolicyRegions.normalize(sigunguCode);
+        if (mine == null) {
             return Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, "입력 안 함", null, SIGUNGU_CODE);
         }
-        String myValue = "입력한 거주지(" + sigunguCode + ")";
-        List<String> codes = values(rule);
-        boolean matched = codes.stream().anyMatch(sigunguCode::startsWith);
+        String myValue = "입력한 거주지(" + sigunguCode.strip() + ")";
+        List<String> targets = values(rule).stream().map(PolicyRegions::normalize).toList();
+        if (targets.isEmpty() || targets.stream().anyMatch(Objects::isNull)) {
+            return unstructured(myValue);
+        }
+        List<RuleResult> matches = targets.stream().map(target -> ResidenceCondition.match(target, mine)).toList();
+        boolean inside = matches.contains(RuleResult.PASS);
+        boolean undecided = !inside && matches.contains(RuleResult.UNKNOWN);
         return switch (rule.getRuleOperator()) {
-            case EQ, IN -> codes.isEmpty() ? unstructured(myValue) : Evaluation.of(matched, myValue);
-            case NE, NOT_IN -> codes.isEmpty() ? unstructured(myValue) : Evaluation.of(!matched, myValue);
+            case EQ, IN, NE, NOT_IN -> undecided
+                    ? Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, myValue,
+                            "일부 시·군·구만 해당하는 조건이에요. 사는 시·군·구를 자세히 입력하면 다시 확인해요.", SIGUNGU_CODE)
+                    : Evaluation.of(inside == (rule.getRuleOperator() == RuleOperator.EQ
+                            || rule.getRuleOperator() == RuleOperator.IN), myValue);
             default -> unstructured(myValue);
         };
     }
@@ -103,8 +156,8 @@ public class ConditionEvaluator {
     /** 소득 비율 기준(기준중위소득 N% 이하). 구간 입력이 기준선에 걸치면 U2, 기준값이 없으면 U5. */
     private Evaluation income(EligibilityRule rule, MemberProfile profile, boolean recognized) {
         String field = recognized ? RECOGNIZED_INCOME : MONTHLY_INCOME;
-        Optional<BigDecimal> ratio = values(rule).stream().findFirst().flatMap(ProfileAttributes::toNumber);
-        if (!MEDIAN_PERCENT.equals(rule.getUnit()) || rule.getRuleOperator() != RuleOperator.LTE || ratio.isEmpty()) {
+        Optional<MedianLimit> medianLimit = medianLimit(rule);
+        if (medianLimit.isEmpty()) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, null, null);
         }
         Optional<IncomeAmount> monthly = IncomeAmount.fromProfile(profile.monthlyIncome());
@@ -121,14 +174,18 @@ public class ConditionEvaluator {
             return Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, null,
                     "가구원 수를 입력하지 않아 판단할 수 없어요. 내 정보에 입력하면 다시 확인해요.", HOUSEHOLD_SIZE);
         }
-        Optional<MedianIncome> median = medianIncomeService.findCurrent(householdSize);
+        Integer year = medianLimit.get().year();
+        Optional<MedianIncome> median = year == null
+                ? medianIncomeService.findCurrent(householdSize)
+                : medianIncomeService.findForYear(year, householdSize);
         if (median.isEmpty()) {
-            log.warn("[ops-alert] 기준중위소득이 등록되지 않아 판정을 보류했어요: householdSize={}, ruleId={}", householdSize, rule.getId());
+            log.warn("[ops-alert] 기준중위소득이 등록되지 않아 판정을 보류했어요: unit={}, householdSize={}, ruleId={}",
+                    rule.getUnit(), householdSize, rule.getId());
             return Evaluation.unknown(UnknownReason.U5_REFERENCE_MISSING, null, null, null);
         }
         long medianAmount = median.get().amount();
         String myValue = (recognized ? "소득인정액 " : "") + "기준중위소득 약 " + percentOf(income.get(), medianAmount);
-        BigDecimal limit = BigDecimal.valueOf(medianAmount).multiply(ratio.get());
+        BigDecimal limit = BigDecimal.valueOf(medianAmount).multiply(medianLimit.get().percent());
         if (BigDecimal.valueOf(income.get().max()).multiply(HUNDRED).compareTo(limit) <= 0) {
             return Evaluation.of(true, myValue);
         }
@@ -178,10 +235,38 @@ public class ConditionEvaluator {
         List<String> actualValues = actual.get() instanceof Collection<?> collection
                 ? collection.stream().map(Object::toString).map(String::strip).toList()
                 : List.of(actual.get().toString().strip());
-        String myValue = ValueLabels.summary(actualValues);
+        String myValue = ENROLLMENT_STATUS.equals(field) ? enrollmentSummary(actualValues, attributes)
+                : ValueLabels.summary(actualValues);
         return compare(rule, actualValues, ConditionEvaluator::sameValue, false)
                 .map(matched -> Evaluation.of(matched, myValue))
                 .orElseGet(() -> unstructured(myValue));
+    }
+
+    /**
+     * 재학 상태 앞에 학교 종류와 학년을 붙인다("4년제 대학 3학년 재학"). 상황 입력 화면처럼
+     * 학교 종류는 졸업까지, 학년은 아직 다니는 중일 때만 붙이고, '기타' 학교는 붙이지 않는다.
+     */
+    private static String enrollmentSummary(List<String> statuses, ProfileAttributes attributes) {
+        List<String> parts = new ArrayList<>();
+        if (statuses.stream().anyMatch(WITH_SCHOOL::contains)) {
+            attributes.text(SCHOOL_TYPE)
+                    .filter(type -> !"OTHER".equals(type))
+                    .flatMap(ValueLabels::label)
+                    .ifPresent(parts::add);
+        }
+        if (statuses.stream().anyMatch(WITH_GRADE::contains)) {
+            attributes.number(GRADE).flatMap(ConditionEvaluator::gradeLabel).ifPresent(parts::add);
+        }
+        parts.add(ValueLabels.summary(statuses));
+        return String.join(" ", parts);
+    }
+
+    /** 학년 문구: 1~4는 "3학년", 5 이상은 "5학년 이상"(상황 입력 선택지). */
+    private static Optional<String> gradeLabel(BigDecimal grade) {
+        if (grade.signum() <= 0 || grade.stripTrailingZeros().scale() > 0) {
+            return Optional.empty();
+        }
+        return Optional.of(grade.intValue() >= 5 ? "5학년 이상" : grade.intValue() + "학년");
     }
 
     /**
@@ -260,6 +345,9 @@ public class ConditionEvaluator {
     /** 정확한 금액 대신 기준중위소득 대비 비율로 요약한다. */
     private static String percentOf(IncomeAmount income, long medianAmount) {
         String min = percent(income.min(), medianAmount);
+        if (income.openEnded()) {
+            return min + "% 이상";
+        }
         return income.exact() ? min + "%" : min + "~" + percent(income.max(), medianAmount) + "%";
     }
 
@@ -287,10 +375,17 @@ public class ConditionEvaluator {
     }
 
     /**
+     * @param percent 기준중위소득 대비 상한(%)
+     * @param year    규칙이 정한 기준중위소득 연도. 없으면 null(적용 중인 기준)
+     */
+    public record MedianLimit(BigDecimal percent, Integer year) {
+    }
+
+    /**
      * 조건 하나의 평가 결과.
      *
      * @param explanation  UNKNOWN 문장에 쓸 설명. null이면 원인별 기본 문구
-     * @param missingField 보완 입력을 받을 프로필 필드(U1·U2·U4). 입력으로 풀 수 없으면 null
+     * @param missingField 보완 입력을 받을 프로필 필드(U1·U2·U4). 입력으로 풀 수 없거나 '응답 안 함'으로 답했으면 null
      */
     public record Evaluation(RuleResult result, UnknownReason unknownReason, String myValueSummary,
                              String explanation, String missingField) {
@@ -302,6 +397,10 @@ public class ConditionEvaluator {
         static Evaluation unknown(UnknownReason reason, String myValueSummary, String explanation, String missingField) {
             return new Evaluation(RuleResult.UNKNOWN, reason, myValueSummary, explanation, missingField);
         }
+
+        Evaluation withoutMissingField() {
+            return new Evaluation(result, unknownReason, myValueSummary, explanation, null);
+        }
     }
 
     /** 프로필 코드값의 표시 문구. 모르는 코드는 그대로 보여준다. */
@@ -310,13 +409,16 @@ public class ConditionEvaluator {
         private static final Map<String, String> LABELS = Map.ofEntries(
                 Map.entry("ENROLLED", "재학"),
                 Map.entry("ON_LEAVE", "휴학"),
+                Map.entry("GRADUATING", "졸업 예정"),
                 Map.entry("GRADUATED", "졸업"),
                 Map.entry("NOT_ENROLLED", "재학 안 함"),
+                Map.entry("NONE", "해당 없음"),
                 Map.entry("HIGH_SCHOOL", "고등학교"),
                 Map.entry("JUNIOR_COLLEGE", "전문대학"),
                 Map.entry("UNIVERSITY", "4년제 대학"),
                 Map.entry("GRADUATE_SCHOOL", "대학원"),
-                Map.entry("CYBER_UNIVERSITY", "원격대학"),
+                Map.entry("CYBER_UNIVERSITY", "사이버·방송통신대"),
+                Map.entry("OTHER", "기타"),
                 Map.entry("EMPLOYED", "재직"),
                 Map.entry("SEEKING", "구직 중"),
                 Map.entry("NOT_SEEKING", "구직 안 함"),
@@ -327,6 +429,10 @@ public class ConditionEvaluator {
                 Map.entry("JEONSE", "전세"),
                 Map.entry("OWNED", "자가"),
                 Map.entry("WITH_PARENTS", "부모님과 함께 거주"),
+                Map.entry("DORMITORY", "기숙사"),
+                Map.entry("RENT_FREE", "무상 거주"),
+                Map.entry("MALE", "남성"),
+                Map.entry("FEMALE", "여성"),
                 Map.entry("true", "예"),
                 Map.entry("false", "아니요"));
 
@@ -335,6 +441,11 @@ public class ConditionEvaluator {
 
         static String summary(List<String> values) {
             return String.join(", ", values.stream().map(value -> LABELS.getOrDefault(value, value)).toList());
+        }
+
+        /** 표시 문구가 정해진 코드만. */
+        static Optional<String> label(String code) {
+            return Optional.ofNullable(LABELS.get(code));
         }
     }
 }

@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.repository;
 import com.example.benefit.domain.collection.entity.CollectionRun;
 import com.example.benefit.domain.collection.entity.RunStatus;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,9 @@ public interface CollectionRunRepository extends Repository<CollectionRun, Strin
     CollectionRun save(CollectionRun run);
 
     boolean existsById(String runId);
+
+    /** 최근에 시작한 것부터. */
+    List<CollectionRun> findTop20ByOrderByStartedAtDescRunIdDesc();
 
     @Query("SELECT r.startedAt FROM CollectionRun r WHERE r.runId = :runId")
     Optional<LocalDateTime> findStartedAt(@Param("runId") String runId);

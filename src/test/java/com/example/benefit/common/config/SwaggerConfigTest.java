@@ -24,6 +24,8 @@ class SwaggerConfigTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.paths['/api/v1/me/segments'].get.tags[0]").value("생활 상황 분류"))
                 .andExpect(jsonPath("$.paths['/api/v1/me/segments'].get.summary").value("API-027 생활 상황 분류 결과 (회원)"))
                 .andExpect(jsonPath("$.paths['/api/v1/me/segments'].get.parameters").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/v1/policies/{policyId}/ai-summary'].get.responses.200.content..['$ref']",
+                        hasItem("#/components/schemas/ApiResponseAiSummaryResponse")))
                 .andExpect(jsonPath("$.paths['/api/v1/me/duplicate-analysis'].get.parameters[0].name").value("policyIds"))
                 .andExpect(jsonPath("$.paths['/api/v1/me/duplicate-analysis'].get.parameters[0].description",
                         containsString("최대 20개")));

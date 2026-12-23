@@ -4,18 +4,17 @@ import com.example.benefit.domain.aiexplanation.dto.CitedSpan;
 import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
 import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryRepository;
 import com.example.benefit.domain.aiexplanation.entity.SummaryStatus;
-import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
+import com.example.benefit.common.ai.AiDailyQuota;
 import com.example.benefit.common.ai.AiEffort;
 import com.example.benefit.common.ai.AiOutputGuard;
 import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.AiProperties;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.common.ai.StructuredAiClient;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,42 +41,43 @@ public class AiSummaryGenerator {
             작성 규칙:
             - 모든 문장은 해요체로 씁니다.
             - summary3Lines는 정확히 3줄입니다. 1줄: 무엇을 지원하는지, 2줄: 누가 대상인지, 3줄: 언제·어떻게 신청하는지.
+              원문에 신청 기간도 방법도 없으면 3줄에는 신청 전에 알아 두면 좋은 다른 내용을 원문에서 골라 씁니다.
             - 숫자·금액·날짜·비율은 원문에 적힌 값만 씁니다. 계산하거나 단위를 바꾸지 마세요.
-            - 자격을 단정하지 마세요. '받을 수 있습니다', '대상입니다', '확정', '무조건' 같은 표현 대신 '~라면 해당될 수 있어요'처럼 씁니다.
+            - 자격을 단정하지 마세요. '받을 수 있어요', '받을 수 있습니다', '대상입니다', '확정이에요', '무조건' 같은 표현은 쓰지 않습니다.
+              지원 내용은 '월 20만 원을 지원해요'처럼, 대상은 '~라면 해당될 수 있어요'처럼 씁니다.
             - citedSpans에는 요약 각 줄(1~3)의 근거가 되는 원문 구간을 줄마다 하나 이상 넣습니다.
               field는 원문 field의 name 값이고, text는 그 field 안의 글자를 그대로 복사합니다.
             - cautions에는 신청 전에 원문에서 꼭 확인할 점을 0~3개 넣습니다.
             """;
 
-    private final PolicyRepository policyRepository;
     private final PolicyAiSummaryRepository summaryRepository;
     private final MedianIncomeService medianIncomeService;
     private final StructuredAiClient aiClient;
+    private final AiDailyQuota quota;
+    private final AiProperties aiProperties;
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
-    /** 잡아 둔 해시로 생성한다. 그 사이 원문이 바뀌었으면 아무것도 하지 않는다(다음 조회가 다시 잡는다). */
-    public void generate(Long policyId, String claimedHash) {
-        Optional<Policy> policy = policyRepository.findById(policyId);
-        if (policy.isEmpty()) {
+    /** 잡아 둔 해시로 만들어 저장한다. 그사이 원문이 바뀌어 다른 해시로 다시 잡혔으면 저장되지 않는다. */
+    void generate(Long policyId, PolicySource source, String claimedHash) {
+        if (!quota.tryUse("summary", aiProperties.dailySummaryLimit())) {
+            log.warn("[OPS] AI summary for policy {} skipped: the daily limit is used up", policyId);
+            summaryRepository.finish(policyId, claimedHash, SummaryStatus.LLM_UNAVAILABLE, null, "하루 한도를 다 씀",
+                    LocalDateTime.now(clock));
             return;
         }
-        PolicySource source = PolicySource.of(policy.get());
-        if (!AiSummaryService.hashOf(source).equals(claimedHash)) {
-            return;
-        }
-        AiPrompt prompt = new AiPrompt(SYSTEM_PROMPT, source.toPromptBlock(), AiEffort.MEDIUM);
-        List<String> lastViolations = List.of();
+        List<String> violations = List.of();
         try {
             for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                AiPrompt prompt = new AiPrompt(SYSTEM_PROMPT, source.toPromptBlock() + AiOutputGuard.feedback(violations),
+                        AiEffort.MEDIUM);
                 SummaryContent content = aiClient.generate(prompt, SummaryContent.class);
-                List<String> violations = validate(content, source, medianIncomeService.publishedAmounts());
+                violations = validate(content, source, medianIncomeService.publishedAmounts());
                 if (violations.isEmpty()) {
                     summaryRepository.finish(policyId, claimedHash, SummaryStatus.READY,
                             jsonMapper.writeValueAsString(content), null, LocalDateTime.now(clock));
                     return;
                 }
-                lastViolations = violations;
                 log.info("AI summary for policy {} failed validation (attempt {}): {}", policyId, attempt, violations);
             }
         } catch (AiUnavailableException e) {
@@ -87,9 +87,9 @@ public class AiSummaryGenerator {
             return;
         }
         // 운영 로그: 원문만 노출 중인 정책. 운영자가 원문·프롬프트를 점검한다.
-        log.warn("[OPS] AI summary disabled for policy {} after {} attempts: {}", policyId, MAX_ATTEMPTS, lastViolations);
+        log.warn("[OPS] AI summary disabled for policy {} after {} attempts: {}", policyId, MAX_ATTEMPTS, violations);
         summaryRepository.finish(policyId, claimedHash, SummaryStatus.VALIDATION_FAILED, null,
-                truncate(String.join("; ", lastViolations)), LocalDateTime.now(clock));
+                truncate(String.join("; ", violations)), LocalDateTime.now(clock));
     }
 
     /** AI-04 검증. 위반 목록이 비어 있으면 통과. */
@@ -97,7 +97,7 @@ public class AiSummaryGenerator {
         if (content == null) {
             return List.of("빈 응답");
         }
-        AiOutputGuard guard = AiOutputGuard.against(source.fields().values(), referenceNumbers);
+        AiOutputGuard guard = AiOutputGuard.against(source.texts(), referenceNumbers);
         List<String> lines = content.summary3Lines() == null ? List.of() : content.summary3Lines();
         List<CitedSpan> spans = content.citedSpans() == null ? List.of() : content.citedSpans();
         guard.require(lines.size() == 3, "요약은 정확히 3줄이어야 함(현재 " + lines.size() + "줄)")

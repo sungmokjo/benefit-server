@@ -123,6 +123,24 @@ public class ConsentService {
         return consentRepository.findLatest(memberId, type).map(Consent::isAgreed).orElse(false);
     }
 
+    /**
+     * {@link #hasAgreed}와 같고, 동의 행을 트랜잭션이 끝날 때까지 잠근다. 개수 제한처럼 같은 회원의 요청을
+     * 하나씩 처리해야 할 때 쓴다(동시에 보내 제한을 넘기지 못하게).
+     */
+    public boolean lockAgreed(Long memberId, ConsentType type) {
+        return consentRepository.findTopByMemberIdAndConsentTypeOrderByIdDesc(memberId, type)
+                .map(Consent::isAgreed).orElse(false);
+    }
+
+    /** 필수 항목에 모두 동의했는지(버전 무관 — 새 약관의 재동의는 {@link #myConsents}가 따로 알린다). */
+    public boolean hasAgreedMandatory(Long memberId) {
+        Map<ConsentType, Consent> latest = consentRepository.findLatest(memberId);
+        return currentTerms().values().stream()
+                .filter(ConsentTerm::isMandatory)
+                .map(term -> latest.get(term.getConsentType()))
+                .allMatch(consent -> consent != null && consent.isAgreed());
+    }
+
     private void validateItems(List<ConsentUpdateRequest.Item> items, Map<ConsentType, ConsentTerm> current) {
         Set<ConsentType> seen = EnumSet.noneOf(ConsentType.class);
         for (int i = 0; i < items.size(); i++) {

@@ -1,0 +1,23 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "641000000138",
+  "policyName": "경기도청년기본소득",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002199&bnefType=all&svcId=641000000138",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "sigunguCode", "operator": "EQ", "value": "41", "core": true, "excerpt": "신청기간 기준 경기도에 현재 주민등록을 두고 있는(최근 3년 이상 계속 또는 합산 10년 이상 거주) 만 24세 청년"},
+      {"field": "age", "operator": "EQ", "value": 24, "core": false, "excerpt": "신청기간 기준 경기도에 현재 주민등록을 두고 있는(최근 3년 이상 계속 또는 합산 10년 이상 거주) 만 24세 청년"}
+    ]
+  },
+  "unstructured": [
+    {"name": "거주 기간", "excerpt": "최근 3년 이상 계속 또는 합산 10년 이상 거주", "note": "거주 기간은 회원 정보에 없다"},
+    {"name": "분기별 생년월일", "excerpt": "분기별 지급 대상자 생년월일 존재", "note": "분기마다 대상 생년월일이 따로 있어 오늘 만 나이와 다를 수 있다. 그래서 위 나이 조건을 core=false로 두었다"}
+  ],
+  "examples": [
+    {"profile": {"sigunguCode": "41110", "age": 24}, "expected": "NEEDS_INFO"},
+    {"profile": {"sigunguCode": "41110", "age": 25}, "expected": "PARTIAL"},
+    {"profile": {"sigunguCode": "11440", "age": 24}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

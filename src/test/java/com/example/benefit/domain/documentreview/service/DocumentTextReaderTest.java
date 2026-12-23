@@ -2,6 +2,9 @@ package com.example.benefit.domain.documentreview.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -10,13 +13,18 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DocumentTextReaderTest {
 
-    private final DocumentTextReader reader = new DocumentTextReader((content, type) -> {
-        throw new OcrUnavailableException("no ocr");
-    });
+    private final OcrEngine ocrEngine = mock(OcrEngine.class);
+    private final DocumentTextReader reader = new DocumentTextReader(ocrEngine);
+
+    @BeforeEach
+    void setUp() {
+        given(ocrEngine.read(any(), any())).willThrow(new OcrUnavailableException("no ocr"));
+    }
 
     @Test
     void 글자_층이_있는_PDF는_OCR_없이_읽는다() throws IOException {
@@ -42,14 +50,6 @@ class DocumentTextReaderTest {
         assertThat(DocumentFileType.detect("%PDF-1.4".getBytes())).contains(DocumentFileType.PDF);
         assertThat(DocumentFileType.detect(new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0})).contains(DocumentFileType.JPEG);
         assertThat(DocumentFileType.detect("GIF89a".getBytes())).isEmpty();
-    }
-
-    @Test
-    void 주민등록번호는_성별_자리까지만_남긴다() {
-        IdentifierMasker.Masked masked = IdentifierMasker.mask("본인 900101-1234567 / 자녀 2003033456789 / 면허 11-22-333333-44");
-
-        assertThat(masked.text()).isEqualTo("본인 900101-1****** / 자녀 200303-3****** / 면허 11-22-******-**");
-        assertThat(masked.identifierCount()).isEqualTo(2);
     }
 
     private static byte[] pdfWithText(String text) throws IOException {

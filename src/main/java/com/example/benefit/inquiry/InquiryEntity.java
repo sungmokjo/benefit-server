@@ -42,6 +42,10 @@ public class InquiryEntity {
     @Column(nullable = false, length = 20)
     private InquiryStatus status;
 
+    /** 답변을 메일로도 받을 주소. 없으면 null(알림함으로만 알림). */
+    @Column(name = "reply_email", length = 320)
+    private String replyEmail;
+
     @Column(columnDefinition = "TEXT")
     private String answer;
 
@@ -57,16 +61,26 @@ public class InquiryEntity {
     protected InquiryEntity() {
     }
 
-    private InquiryEntity(Long memberId, InquiryCategory category, String title, String content) {
+    private InquiryEntity(Long memberId, InquiryCategory category, String title, String content, String replyEmail) {
         this.memberId = memberId;
         this.category = category;
         this.title = title;
         this.content = content;
+        this.replyEmail = replyEmail;
         this.status = InquiryStatus.RECEIVED;
     }
 
     public static InquiryEntity create(Long memberId, InquiryCategory category, String title, String content) {
-        return new InquiryEntity(memberId, category, title, content);
+        return new InquiryEntity(memberId, category, title, content, null);
+    }
+
+    public static InquiryEntity create(Long memberId, InquiryCategory category, String title, String content,
+                                       String replyEmail) {
+        return new InquiryEntity(memberId, category, title, content, replyEmail);
+    }
+
+    public String getReplyEmail() {
+        return replyEmail;
     }
 
     @PrePersist

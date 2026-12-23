@@ -8,6 +8,7 @@ import com.example.benefit.domain.referencevalue.dto.ReferenceSource;
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.entity.ReferenceValue;
+import com.example.benefit.domain.referencevalue.entity.ReferenceValueRow;
 import com.example.benefit.domain.referencevalue.repository.ReferenceValueRepository;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
@@ -55,6 +56,12 @@ public class MedianIncomeService {
         return yearOf(activeMedianIncomes(), year, today)
                 .flatMap(value -> toMedianIncome(value, householdSize, today))
                 .orElseThrow(MedianIncomeService::notFound);
+    }
+
+    /** 그 연도 기준. 기준이나 그 가구원 수 값이 없으면 empty(판단 불가 처리용). */
+    public Optional<MedianIncome> findForYear(int year, int householdSize) {
+        LocalDate today = LocalDate.now(clock);
+        return yearOf(activeMedianIncomes(), year, today).flatMap(value -> toMedianIncome(value, householdSize, today));
     }
 
     /** 적용 중인 기준. 기준이나 그 가구원 수 값이 없으면 empty(예외 대신, 판단 불가 처리용). */
@@ -123,9 +130,14 @@ public class MedianIncomeService {
         List<Row> rows = value.getRows().stream()
                 .filter(row -> row.bracket() == null)
                 .sorted(Comparator.comparingInt(row -> row.householdSize()))
-                .map(row -> new Row(row.householdSize(), row.amount()))
+                .map(row -> new Row(row.householdSize(), row.amount(), halfOf(row)))
                 .toList();
         return new YearTable(value.getYear(), value.getEffectiveFrom(), rows);
+    }
+
+    /** 고시표의 50% 금액. 등록되지 않았으면 기준액의 절반을 반올림한다. */
+    static long halfOf(ReferenceValueRow row) {
+        return row.halfAmount() != null ? row.halfAmount() : (row.amount() + 1) / 2;
     }
 
     private static ApiException notFound() {

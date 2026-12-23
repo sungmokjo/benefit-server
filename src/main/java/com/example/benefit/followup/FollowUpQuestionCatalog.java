@@ -8,6 +8,8 @@ import com.example.benefit.followup.dto.FollowUpQuestionsResponse.Option;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +23,9 @@ import java.util.Map;
  *
  * <p>각 필드는 원래 입력 단계({@link OnboardingStep})와 저장 키도 함께 안다. 보완 답변을 그 단계·키에
  * 저장해야 나중에 내 정보에서 고친 값이 보완 답변을 덮어쓸 수 있다(저장 단계가 어긋나면 옛 답변이 계속 이긴다).
+ *
+ * <p>상황 입력(API-015) 질문도 BASIC 외 단계는 이 카탈로그에서 만든다({@link #onboardingFields}) — 키·선택지 값을
+ * 한 곳에서만 정해 상황 입력·보완 질문·판정이 어긋나지 않게 한다. 필드는 여기 적은 순서대로 묻는다.
  */
 @Component
 public class FollowUpQuestionCatalog {
@@ -50,7 +55,22 @@ public class FollowUpQuestionCatalog {
         return new Entry(OnboardingStep.OTHER, null, conditionName, AnswerType.SINGLE_SELECT, YES_NO, question, true);
     }
 
-    private static final Map<String, Entry> ENTRIES = Map.ofEntries(
+    /** 상황 입력 질문으로 보여 줄 필드. sensitive면 민감정보 처리 동의가 있어야 답할 수 있다. */
+    public record OnboardingField(String key, String label, AnswerType answerType, List<Option> options,
+                                  boolean sensitive) {
+    }
+
+    /** 적은 순서를 지키는 읽기 전용 맵(상황 입력 질문 순서). */
+    @SafeVarargs
+    private static Map<String, Entry> ordered(Map.Entry<String, Entry>... entries) {
+        Map<String, Entry> map = new LinkedHashMap<>();
+        for (Map.Entry<String, Entry> entry : entries) {
+            map.put(entry.getKey(), entry.getValue());
+        }
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static final Map<String, Entry> ENTRIES = ordered(
             Map.entry("birthYearMonth", structured(OnboardingStep.BASIC, "태어난 연월", AnswerType.YEAR_MONTH,
                     "태어난 연월을 알려주시면 나이 조건을 다시 확인해 드려요.")),
             // 거주 지역: 질문 키가 regionCode든 sigunguCode든 프로필에는 regionCode 하나로 저장한다.
@@ -60,31 +80,67 @@ public class FollowUpQuestionCatalog {
                     null, "거주 지역을 선택하면 지역 조건을 다시 확인해 드려요.", false)),
             Map.entry("householdSize", structured(OnboardingStep.HOUSEHOLD, "가구원 수", AnswerType.NUMBER,
                     "가구원 수를 입력하면 소득 기준을 다시 확인해 드려요.")),
+            Map.entry("householdType", select(OnboardingStep.HOUSEHOLD, "가구 형태",
+                    List.of(new Option("ONE_PERSON", "1인 가구"), new Option("SINGLE_PARENT", "한부모 가구"),
+                            new Option("MULTI_CHILD", "다자녀 가구"), new Option("GRANDPARENT", "조손 가구"),
+                            new Option("GENERAL", "일반 가구")),
+                    "가구 형태를 선택하면 가구 조건을 다시 확인해 드려요.")),
+            Map.entry("separateHousehold", select(OnboardingStep.HOUSEHOLD, "세대 분리 여부", YES_NO,
+                    "부모님과 세대가 분리되어 있는지 알려주시면 다시 확인해 드려요.")),
             Map.entry("householdMonthlyIncome", structured(OnboardingStep.ECONOMY, "가구 월소득", AnswerType.AMOUNT,
                     "가구 월소득을 입력하면 소득 조건을 다시 확인해 드려요.")),
             Map.entry("recognizedIncome", structured(OnboardingStep.ECONOMY, "소득인정액", AnswerType.AMOUNT,
                     "소득인정액을 입력하면 소득 조건을 다시 확인해 드려요.")),
+            Map.entry("assetRange", select(OnboardingStep.ECONOMY, "재산 범위",
+                    List.of(new Option("UNDER_50M", "5천만 원 미만"), new Option("FROM_50M_TO_100M", "5천만~1억 원"),
+                            new Option("FROM_100M_TO_200M", "1억~2억 원"), new Option("FROM_200M_TO_300M", "2억~3억 원"),
+                            new Option("OVER_300M", "3억 원 이상")),
+                    "가구 재산 범위를 선택하면 재산 조건을 다시 확인해 드려요.")),
             Map.entry("kosafBracket", select(OnboardingStep.ECONOMY, "학자금 지원구간",
                     List.of(new Option("GA", "가구간"), new Option("NA", "나구간"), new Option("DA", "다구간"),
                             new Option("RA", "라구간"), new Option("MA", "마구간")),
                     "학자금 지원구간을 알려주시면 다시 확인해 드려요.")),
+            Map.entry("educationLevel", select(OnboardingStep.EDUCATION, "최종 학력",
+                    List.of(new Option("MIDDLE_SCHOOL_OR_BELOW", "중학교 졸업 이하"), new Option("HIGH_SCHOOL", "고등학교 졸업"),
+                            new Option("JUNIOR_COLLEGE", "전문대학 졸업"), new Option("UNIVERSITY", "4년제 대학 졸업"),
+                            new Option("GRADUATE_SCHOOL", "대학원 졸업")),
+                    "최종 학력을 선택하면 학력 조건을 다시 확인해 드려요.")),
             Map.entry("enrollmentStatus", select(OnboardingStep.EDUCATION, "재학 상태",
                     List.of(new Option("ENROLLED", "재학"), new Option("ON_LEAVE", "휴학"),
-                            new Option("GRADUATED", "졸업"), new Option("NOT_ENROLLED", "재학 안 함")),
+                            new Option("GRADUATING", "졸업 예정"), new Option("GRADUATED", "졸업"),
+                            new Option("NOT_ENROLLED", "재학 안 함")),
                     "재학 상태를 선택하면 재학 조건을 다시 확인해 드려요.")),
+            // 학교 유형·학년은 재학·휴학·졸업 예정일 때만 의미가 있다(ConditionEvaluator, SegmentClassifier가 읽는다)
+            Map.entry("schoolType", select(OnboardingStep.EDUCATION, "학교 유형",
+                    List.of(new Option("HIGH_SCHOOL", "고등학교"), new Option("JUNIOR_COLLEGE", "전문대학"),
+                            new Option("UNIVERSITY", "4년제 대학"), new Option("GRADUATE_SCHOOL", "대학원"),
+                            new Option("CYBER_UNIVERSITY", "사이버·방송통신대"), new Option("OTHER", "기타")),
+                    "다니는 학교 유형을 선택하면 학교 조건을 다시 확인해 드려요.")),
+            Map.entry("grade", structured(OnboardingStep.EDUCATION, "학년", AnswerType.NUMBER,
+                    "학년을 입력하면 학년 조건을 다시 확인해 드려요.")),
             Map.entry("employmentStatus", select(OnboardingStep.EMPLOYMENT, "취업 상태",
                     List.of(new Option("EMPLOYED", "재직"), new Option("SEEKING", "구직 중"),
                             new Option("NOT_SEEKING", "구직 안 함"), new Option("SELF_EMPLOYED", "자영업")),
                     "취업 상태를 선택하면 취업 조건을 다시 확인해 드려요.")),
+            // 재직일 때만 의미가 있다(사회초년생 분류에 쓴다)
+            Map.entry("employmentStartYearMonth", structured(OnboardingStep.EMPLOYMENT, "취업 시작 연월",
+                    AnswerType.YEAR_MONTH, "지금 직장에서 일하기 시작한 연월을 알려주시면 다시 확인해 드려요.")),
             Map.entry("maritalStatus", select(OnboardingStep.OTHER, "혼인 상태",
                     List.of(new Option("SINGLE", "미혼"), new Option("MARRIED", "기혼")),
                     "혼인 상태를 선택하면 혼인 조건을 다시 확인해 드려요.")),
+            Map.entry("childCount", structured(OnboardingStep.OTHER, "자녀 수", AnswerType.NUMBER,
+                    "자녀 수를 입력하면 자녀 조건을 다시 확인해 드려요.")),
             Map.entry("housingType", select(OnboardingStep.HOUSING, "주거 형태",
                     List.of(new Option("MONTHLY_RENT", "월세"), new Option("JEONSE", "전세"),
                             new Option("OWNED", "자가"), new Option("WITH_PARENTS", "부모님과 함께 거주")),
                     "주거 형태를 선택하면 주거 조건을 다시 확인해 드려요.")),
             Map.entry("homeless", select(OnboardingStep.HOUSING, "무주택 여부", YES_NO,
                     "무주택 여부를 선택하면 무주택 조건을 다시 확인해 드려요.")),
+            // 월세일 때만 의미가 있다
+            Map.entry("monthlyRentRange", select(OnboardingStep.HOUSING, "월세 범위",
+                    List.of(new Option("UNDER_300K", "30만 원 미만"), new Option("FROM_300K_TO_500K", "30만~50만 원"),
+                            new Option("FROM_500K_TO_700K", "50만~70만 원"), new Option("OVER_700K", "70만 원 이상")),
+                    "월세 범위를 선택하면 주거 조건을 다시 확인해 드려요.")),
             Map.entry("disability", sensitiveYesNo("장애 여부",
                     "장애 여부를 선택하면 관련 조건을 다시 확인해 드려요.")),
             Map.entry("veteran", sensitiveYesNo("국가보훈 대상 여부",
@@ -93,6 +149,22 @@ public class FollowUpQuestionCatalog {
                     "다문화가정 여부를 선택하면 관련 조건을 다시 확인해 드려요.")),
             Map.entry("northKoreanDefector", sensitiveYesNo("북한이탈주민 여부",
                     "북한이탈주민 여부를 선택하면 관련 조건을 다시 확인해 드려요.")));
+
+    /**
+     * 상황 입력 단계의 질문 필드(BASIC 제외 — BASIC은 상황 입력이 따로 정한다).
+     * 다른 키로 저장되는 별칭(sigunguCode 등)은 빼고, 저장 키 그대로인 필드만 준다.
+     */
+    public List<OnboardingField> onboardingFields(OnboardingStep step) {
+        if (step == OnboardingStep.BASIC) {
+            return List.of();
+        }
+        return ENTRIES.entrySet().stream()
+                .filter(e -> e.getValue().step() == step)
+                .filter(e -> e.getValue().storageKey() == null || e.getValue().storageKey().equals(e.getKey()))
+                .map(e -> new OnboardingField(e.getKey(), e.getValue().conditionName(), e.getValue().answerType(),
+                        e.getValue().options(), e.getValue().sensitive()))
+                .toList();
+    }
 
     /** 보완 질문을 만들 수 있는(카탈로그에 정의된) 필드인지. */
     public boolean has(String field) {

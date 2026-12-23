@@ -16,6 +16,11 @@ public final class Josa {
         return word + pick(word, "이", "가");
     }
 
+    /** 과/와 */
+    public static String gwaWa(String word) {
+        return word + pick(word, "과", "와");
+    }
+
     /** 을/를 */
     public static String eulReul(String word) {
         return word + pick(word, "을", "를");

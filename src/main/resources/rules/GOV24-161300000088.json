@@ -1,0 +1,23 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "161300000088",
+  "policyName": "청년주택드림 청약통장",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999078&bnefType=all&svcId=161300000088",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": false, "excerpt": "연령 : 19세이상 ~ 34세이하(단, 병역기간 최대 6년 인정)"},
+      {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "19세이상 ~ 34세이하 연 5천만원 이하의 소득이 있는 무주택자"}
+    ]
+  },
+  "unstructured": [
+    {"name": "본인 소득", "field": "householdMonthlyIncome", "excerpt": "소득이 있는 자로 직전년도 소득이 5천만원 이하인 자(근로소득, 사업소득 및 기타소득 인정)", "note": "본인의 연 소득 기준이다. 회원 정보에는 가구 소득만 있다"},
+    {"name": "병역 기간", "excerpt": "단, 병역기간 최대 6년 인정", "note": "병역 기간은 회원 정보에 없다. 최대 40세까지 될 수 있어 나이 조건을 core=false로 두었다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 37, "homeless": true}, "expected": "PARTIAL"},
+    {"profile": {"age": 25, "homeless": false}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "YOUTH_CENTER",
+  "sourcePolicyId": "20260930005400113726",
+  "policyName": "청년 한부모 자립 지원(추가 아동 양육비 지원)",
+  "version": 1,
+  "sourceUrl": "https://www.mogef.go.kr/sp/fam/sp_fam_f006.do",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [25, 34], "core": true, "excerpt": "소득인정액이 기준 중위소득 65% 이하인 25세 이상 34세 이하 한부모가족의 18세 미만 아동"},
+      {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득 65% 이하인 25세 이상 34세 이하 한부모가족의 18세 미만 아동"}
+    ]
+  },
+  "unstructured": [
+    {"name": "한부모·자녀", "excerpt": "소득인정액이 기준 중위소득 65% 이하인 25세 이상 34세 이하 한부모가족의 18세 미만 아동 * 단, 고등학교 재학(고3 12월까지) 중인 경우 22세 미만 자녀", "note": "한부모 여부와 자녀 나이는 회원 정보에 없다"},
+    {"name": "제외 대상", "excerpt": "국민기초생활보장법에 의한 생계급여를 지원받는 경우", "note": "받고 있는 급여는 회원 정보에 없다"}
+  ],
+  "examples": [
+    {"profile": {"age": 30, "householdSize": 2, "recognizedIncome": 1000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 30, "householdSize": 2, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

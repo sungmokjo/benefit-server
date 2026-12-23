@@ -1,6 +1,9 @@
 package com.example.benefit.domain.documentreview.entity;
 
+import com.example.benefit.common.crypto.EncryptedTextConverter;
 import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,6 +37,8 @@ public class DocumentReview {
     private Long memberId;
     private Long policyId;
     private Long documentIdHint;
+    /** 목록에 보여줄 파일 이름(경로를 떼고 고유식별정보를 가린 값). 없으면 null. */
+    private String fileName;
     @Enumerated(EnumType.STRING)
     private ReviewStatus status;
     private Long documentId;
@@ -41,6 +46,9 @@ public class DocumentReview {
     @Enumerated(EnumType.STRING)
     private DocumentReviewResult reviewResult;
     private boolean masked;
+    /** 고유식별정보를 가린 텍스트(암호화해 저장). 같은 정책의 다른 서류와 성명이 같은지 볼 때 쓴다. */
+    @Convert(converter = EncryptedTextConverter.class)
+    @Column(columnDefinition = "MEDIUMTEXT")
     private String maskedText;
     private int retentionDays;
     private LocalDateTime createdAt;
@@ -52,12 +60,19 @@ public class DocumentReview {
     @OrderColumn(name = "finding_order")
     private List<DocumentReviewFinding> findings = new ArrayList<>();
 
+    /** 파일 이름 없이 접수한다. */
     public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, int retentionDays,
                                         LocalDateTime now) {
+        return submit(memberId, policyId, documentIdHint, null, retentionDays, now);
+    }
+
+    public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, String fileName,
+                                        int retentionDays, LocalDateTime now) {
         DocumentReview review = new DocumentReview();
         review.memberId = memberId;
         review.policyId = policyId;
         review.documentIdHint = documentIdHint;
+        review.fileName = fileName;
         review.status = ReviewStatus.PROCESSING;
         review.retentionDays = retentionDays;
         review.createdAt = now;
@@ -65,6 +80,9 @@ public class DocumentReview {
         return review;
     }
 
+    /**
+     * 검토를 마쳤다. 종류를 모르면(documentId가 null) 건강 정보 서류일 수도 있으니 글을 남기지 않는다.
+     */
     public void complete(Long documentId, BigDecimal confidence, String maskedText, List<DocumentReviewFinding> findings,
                          LocalDateTime now) {
         this.status = ReviewStatus.DONE;

@@ -25,6 +25,7 @@ public class SecurityConfig {
     public static final String ADMIN_ROLE = "ADMIN";
     public static final String ADMIN_EDITOR_ROLE = "ADMIN_EDITOR";
     public static final String ADMIN_APPROVER_ROLE = "ADMIN_APPROVER";
+    public static final String ADMIN_MANAGER_ROLE = "ADMIN_MANAGER";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, SecurityErrorResponder errorResponder,
@@ -41,11 +42,16 @@ public class SecurityConfig {
                                 "/api/v1/onboarding/questions",
                                 "/api/v1/codes/**"
                         ).permitAll()
-                        // 운영 API. 2인 검수: 승인은 승인 권한만, 승인할 초안을 찾는 목록은 검수·승인 권한 모두
+                        // 운영 API. 2인 검수: 승인은 승인 권한만, 승인할 초안을 찾고 금액을 확인하는 조회는 검수·승인 권한 모두
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/reference-values/*/approve")
                         .hasAnyRole(ADMIN_ROLE, ADMIN_APPROVER_ROLE)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/reference-values")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/reference-values",
+                                "/api/v1/admin/reference-values/*")
                         .hasAnyRole(ADMIN_ROLE, ADMIN_EDITOR_ROLE, ADMIN_APPROVER_ROLE)
+                        // 공지·FAQ·배너는 관리자(MANAGER)도 볼 수 있다. 고치는 것과 1:1 문의는 편집자(EDITOR)만
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/notices/**", "/api/v1/admin/faqs/**",
+                                "/api/v1/admin/banners/**")
+                        .hasAnyRole(ADMIN_ROLE, ADMIN_EDITOR_ROLE, ADMIN_MANAGER_ROLE)
                         .requestMatchers("/api/v1/admin/**").hasAnyRole(ADMIN_ROLE, ADMIN_EDITOR_ROLE)
                         // 회원 API
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/reauthenticate").authenticated()

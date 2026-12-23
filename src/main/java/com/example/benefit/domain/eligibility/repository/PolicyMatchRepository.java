@@ -3,26 +3,69 @@ package com.example.benefit.domain.eligibility.repository;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-/** 회원별 정책 판정 결과(user_policy_match). 판정할 때마다 덮어쓴다. */
+/** 회원별 정책 판정 결과(user_policy_match). 회원의 첫 판정은 판정 작업이 모든 정책을 한꺼번에 남긴다. */
 public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMatch.Key> {
 
     /** 같은 회원·정책 행이 있으면 덮어쓰고 없으면 넣는다(키를 직접 정하는 엔티티라 merge로 저장된다). */
     PolicyMatch save(PolicyMatch match);
 
-    /** 요약용: 판정 상태·빠진 필드·판정 시각과 정책 마감일. */
     @Query("""
-            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$MatchRow(
-                       m.status, m.missingFields, m.judgedAt, p.applyEndAt)
-              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$StatusCount(m.status, COUNT(m))
+              FROM PolicyMatch m WHERE m.memberId = :memberId GROUP BY m.status
             """)
-    List<MatchRow> findRows(@Param("memberId") Long memberId);
+    List<StatusCount> countByStatus(@Param("memberId") Long memberId);
+
+    /** 아직 마감 전이고 마감이 to보다 앞인 정책 수. 오늘 자정으로 저장된 마감은 오늘 끝까지다({@code ApplyEnd}). */
+    @Query("""
+            SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.status IN :statuses
+               AND (p.applyEndAt >= :now OR p.applyEndAt = :today) AND p.applyEndAt < :to
+            """)
+    long countEndingBefore(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
+                           @Param("now") LocalDateTime now, @Param("today") LocalDateTime today,
+                           @Param("to") LocalDateTime to);
+
+    /**
+     * 판정 결과 목록용: 정책 이름·기관과 판정 상태·근거(JSON). 신청 가능성 높음부터 대상 아님까지, 같은 상태 안에서는 정책 이름 순.
+     *
+     * @param anyPolicy true면 policyIds를 보지 않는다
+     */
+    @Query(value = """
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$JudgedRow(
+                       m.policyId, p.name, p.organization, m.status, m.reasonsJson)
+              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE OR m.policyId IN :policyIds)
+             ORDER BY CASE m.status
+                          WHEN com.example.benefit.common.enums.MatchStatus.LIKELY THEN 0
+                          WHEN com.example.benefit.common.enums.MatchStatus.DUPLICATE_CHECK THEN 1
+                          WHEN com.example.benefit.common.enums.MatchStatus.NEEDS_INFO THEN 2
+                          WHEN com.example.benefit.common.enums.MatchStatus.PARTIAL THEN 3
+                          WHEN com.example.benefit.common.enums.MatchStatus.UPCOMING THEN 4
+                          WHEN com.example.benefit.common.enums.MatchStatus.CLOSED THEN 5
+                          ELSE 6
+                      END, p.name, m.policyId
+            """, countQuery = """
+            SELECT COUNT(m) FROM PolicyMatch m
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE OR m.policyId IN :policyIds)
+            """)
+    Page<JudgedRow> findJudgedRows(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
+                                   @Param("anyPolicy") boolean anyPolicy, @Param("policyIds") Collection<Long> policyIds,
+                                   Pageable pageable);
+
+    boolean existsByMemberId(Long memberId);
+
+    Optional<PolicyMatch> findByMemberIdAndPolicyId(Long memberId, Long policyId);
+
+    List<PolicyMatch> findByMemberIdAndPolicyIdIn(Long memberId, Collection<Long> policyIds);
 
     /** 판정 결과가 있는 회원(매일 재판정 대상). */
     @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
@@ -31,12 +74,9 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     /** 회원 한 명의 모든 판정 결과(맞춤 혜택 목록용). */
     List<PolicyMatch> findByMemberId(Long memberId);
 
-    record MatchRow(MatchStatus status, List<String> missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
+    record JudgedRow(Long policyId, String policyName, String organization, MatchStatus status, String reasonsJson) {
+    }
 
-        /** 쿼리 결과용: 빠진 필드는 쉼표로 이어 저장돼 있다. */
-        public MatchRow(MatchStatus status, String missingFields, LocalDateTime judgedAt, LocalDateTime applyEndAt) {
-            this(status, missingFields == null || missingFields.isBlank() ? List.of() : Arrays.asList(missingFields.split(",")),
-                    judgedAt, applyEndAt);
-        }
+    record StatusCount(MatchStatus status, long count) {
     }
 }

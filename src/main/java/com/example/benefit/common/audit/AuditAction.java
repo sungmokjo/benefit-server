@@ -5,7 +5,19 @@ package com.example.benefit.common.audit;
  * 운영 알림 채널이 아직 없어 수집 운영 경보(COLLECTION_STOPPED, COLLECTION_KEY_ALERT)도 여기에 남긴다(행위자 system:collection).
  */
 public enum AuditAction {
+    NOTICE_CREATED,
+    NOTICE_UPDATED,
+    NOTICE_STATUS_CHANGED,
+    NOTICE_PINNED,
+    NOTICE_DELETED,
+    FILE_UPLOADED,
+    FILE_DELETED,
+    FAQ_CHANGED,
+    BANNER_CHANGED,
+    INQUIRY_VIEWED,
     REFERENCE_APPROVED,
+    /** 수집한 원문으로 정책 서류 목록을 한꺼번에 채웠다(DOC-01) */
+    POLICY_DOCUMENTS_FILLED,
     COLLECTION_RUN,
     /** 응답 형식이 바뀌어 원천 수집을 멈췄다(DAT-01) */
     COLLECTION_STOPPED,

@@ -1,0 +1,105 @@
+# 자격 판정 규칙 파일 (ADM-01)
+
+정책의 자격 조건을 JSON 파일로 적으면, 서버가 그 조건과 회원 정보를 비교해 "신청 가능성 높음", "대상 아님" 같은 판정을 냅니다.
+규칙 파일이 없는 정책은 "공식 공고 확인 필요"로 나옵니다(대상 지역이 다르면 "대상 아님").
+
+- 위치: `src/main/resources/rules/`. 정책 하나에 파일 하나.
+- 이름: `원천-원천 정책 ID.json`. 예: `YOUTH_CENTER-20250101005400210001.json`. 영문·숫자·`_`·`-`가 아닌 글자는 `_`로 바꿉니다.
+  DB의 정책 번호는 서버마다 달라서 쓰지 않습니다.
+
+## 순서
+
+1. **초안을 만듭니다.** 수집한 정책이 있는 DB를 환경 변수 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`로 알려주고 실행합니다. DB는 읽기만 합니다.
+
+   ```powershell
+   ./gradlew ruleDrafts --args="YOUTH_CENTER:20250101005400210001 GOV24:000000465790"
+   ```
+
+   `build/rule-drafts/`에 초안(`.json`)과 원문·확인할 것(`.txt`)이 생깁니다. 이 폴더는 git에 올라가지 않습니다.
+2. **원문과 대조해 채웁니다.** 초안은 정부24 지원조건 코드나 온통청년 나이만 옮긴 것이라 틀리거나 빠진 조건이 있을 수 있습니다.
+   조건마다 `excerpt`를 채우고, 코드에 없는 조건을 더하고, `examples`를 적어 `src/main/resources/rules/`에 넣습니다.
+3. **PR을 올립니다.** 작성자가 아닌 사람 1명이 원문과 대조해 승인합니다. AI로 만든 초안도 그대로 합치지 않습니다.
+4. **합치면 배포되면서 반영됩니다.** 서버가 시작할 때와 수집이 끝난 뒤 파일을 DB(`eligibility_rules`)에 맞추고, 규칙이 바뀐 정책만 다시 판정합니다.
+   되돌리려면 PR을 revert합니다. 파일을 지우면 그 정책의 규칙도 내려갑니다.
+
+## 형식
+
+```json
+{
+  "source": "YOUTH_CENTER",
+  "sourcePolicyId": "20250101005400210001",
+  "policyName": "청년 월세 지원",
+  "version": 1,
+  "sourceUrl": "https://공식 공고 주소",
+  "rules": { "logic": "AND", "conditions": [
+    { "field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19~39세" },
+    { "logic": "OR", "conditions": [
+      { "field": "employmentStatus", "operator": "EQ", "value": "SEEKING", "core": true, "excerpt": "미취업자 또는 대학생" },
+      { "field": "enrollmentStatus", "operator": "EQ", "value": "ENROLLED", "core": true, "excerpt": "미취업자 또는 대학생" }
+    ] },
+    { "field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "refYear": 2027,
+      "core": true, "excerpt": "기준중위소득 150% 이하" }
+  ] },
+  "unstructured": [
+    { "excerpt": "타 주거지원 사업 수혜자 제외", "note": "회원 정보에 없어 기관 확인 필요" }
+  ],
+  "examples": [
+    { "profile": { "age": 25, "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 1000000 },
+      "expected": "NEEDS_INFO" },
+    { "profile": { "age": 45 }, "expected": "NOT_ELIGIBLE" }
+  ]
+}
+```
+
+| 키 | 뜻 |
+|---|---|
+| `version` | 1부터. 내용을 고치면 1 올립니다. 화면에 판정 규칙 버전으로 나갑니다 |
+| `rules` | 맨 위는 `AND`입니다. "또는"은 `conditions` 안에 `OR` 묶음으로 넣고, 묶음 안에 묶음은 넣을 수 없습니다 |
+| `core` | `true`면 못 맞출 때 "대상 아님", `false`면 "일부 조건 미충족"입니다. 한 `OR` 묶음에서는 같아야 합니다 |
+| `excerpt` | 근거가 되는 원문. **수집한 원문(초안의 `.txt`)에서 그대로 옮깁니다.** 화면에 보이고, 원문이 바뀌었는지도 이것으로 압니다 |
+| `name` | 화면에 보일 조건 이름. 없으면 아래 표의 이름을 씁니다 |
+| `unstructured` | 회원 정보와 비교할 수 없는 조건. "확인 필요"로 나옵니다. 소득에 대한 조건이면 `field`에 소득 항목을 적습니다(안 적으면 비교표와 소득 비교 화면에 "소득 기준 없음"으로 나옵니다) |
+| `note` | 검수하는 사람에게 남기는 메모. 화면에는 나오지 않습니다 |
+| `examples` | 기대 판정표. 조건에 맞는 회원과 맞지 않는 회원을 하나씩은 적습니다. 신청 기간은 상시, 지역은 전국으로 보고 판정합니다 |
+
+`expected`에는 `LIKELY`(신청 가능성 높음), `NEEDS_INFO`(추가 정보 확인 필요), `PARTIAL`(일부 조건 미충족), `NOT_ELIGIBLE`(대상 아님)을 씁니다.
+`unstructured`가 하나라도 있으면 다른 조건을 다 맞춰도 `NEEDS_INFO`입니다.
+
+### 쓸 수 있는 항목
+
+| `field` | 이름 | `operator` | 값 |
+|---|---|---|---|
+| `age` | 나이 | EQ, IN, BETWEEN, GTE, LTE | 만 나이(정수) |
+| `gender` | 성별 | EQ, IN | MALE, FEMALE |
+| `sigunguCode` | 거주 지역 | EQ, IN | 시·도 두 자리(`"11"`)나 시·군·구 다섯 자리(`"11440"`). 적으면 정책의 대상 지역 대신 이것으로만 봅니다 |
+| `householdSize` | 가구원 수 | EQ, IN, BETWEEN, GTE, LTE | 정수 |
+| `householdMonthlyIncome` | 가구 소득 | LTE | 기준중위소득 대비 %. `unit`에 `MEDIAN_PERCENT`, 기준 연도가 있으면 `refYear` |
+| `recognizedIncome` | 소득인정액 | LTE | 위와 같음 |
+| `kosafBracket` | 학자금 지원구간 | EQ, IN, BETWEEN, GTE, LTE | GA, NA, DA, RA, MA(낮은 구간부터) |
+| `enrollmentStatus` | 재학 상태 | EQ, IN | ENROLLED, ON_LEAVE, GRADUATING, GRADUATED, NOT_ENROLLED |
+| `schoolType` | 학교 종류 | EQ, IN | HIGH_SCHOOL, JUNIOR_COLLEGE, UNIVERSITY, GRADUATE_SCHOOL, CYBER_UNIVERSITY |
+| `grade` | 학년 | EQ, IN, BETWEEN, GTE, LTE | 정수 |
+| `employmentStatus` | 취업 상태 | EQ, IN | EMPLOYED, SEEKING, NOT_SEEKING, SELF_EMPLOYED |
+| `maritalStatus` | 혼인 상태 | EQ, IN | SINGLE, MARRIED |
+| `housingType` | 주거 형태 | EQ, IN | MONTHLY_RENT, JEONSE, OWNED, WITH_PARENTS, DORMITORY, RENT_FREE |
+| `homeless`, `disability`, `veteran`, `multicultural`, `northKoreanDefector` | 무주택, 장애, 국가보훈, 다문화, 북한이탈주민 | EQ | true, false |
+
+### 원문을 옮길 때 자주 틀리는 것
+
+수집한 정부24 정책 약 1만 건의 지원조건 코드를 원문과 비교하고, 첫 규칙 20건을 쓰면서 확인한 것입니다.
+
+- **나이 코드는 믿을 수 없습니다.** 원문에 없는 나이가 많습니다. 그래서 초안 도구는 원문에 있는 나이만 옮기고, 나머지는 `.txt`에 적습니다.
+- **소득 코드는 구간이 넓습니다.** 60%도 75% 구간으로 나옵니다. 원문의 비율로 고칩니다.
+- 장애·보훈·한부모·다문화 같은 대상 코드는 대체로 맞지만(하나만 켜진 코드는 95% 이상), 무주택은 68%만 원문에 있었습니다.
+- **본인 소득과 가구 소득은 다릅니다.** 회원 정보에는 가구 소득만 있습니다. "연 소득 5천만원 이하"처럼 본인 소득이나 금액으로 된 기준은 `unstructured`에 넣습니다.
+- **예외가 있는 조건은 `core`를 `false`로 둡니다.** "단, 병역 기간 최대 6년 인정"처럼 못 맞춰도 될 수 있으면 "대상 아님"으로 끊지 않습니다.
+- **출생연도로 정한 나이**("1986년생~2007년생")는 만 나이와 최대 한 살 어긋납니다. `core`를 `false`로 두고 `unstructured`에 출생연도를 적습니다.
+- **대상 지역은 따로 적지 않아도 됩니다.** 정책의 대상 지역과 회원 거주지가 다르면 자동으로 "대상 아님"입니다. 수집한 지역이 틀렸을 때만 `sigunguCode`를 적습니다.
+
+## 검사와 운영
+
+- `RuleFilesTest`가 모든 규칙 파일의 형식과 기대 판정표를 검사합니다. PR의 CI에서도 돌기 때문에 틀린 파일은 합칠 수 없습니다.
+- 그래도 잘못된 파일이 서버에 들어가면 그 파일만 건너뛰고 `[ops-alert]` 로그를 남깁니다. 이미 넣어 둔 규칙은 그대로 씁니다.
+- 아직 수집하지 않은 정책의 파일은 건너뛰고, 수집이 끝나면 다시 맞춥니다.
+- 수집한 원문이 바뀌어 `excerpt`가 원문에 없으면, 그 규칙으로 계속 판정하되 화면에 재검수 중으로 표시하고 `[ops-alert]` 로그를 남깁니다.
+  원문과 다시 대조해 파일을 고치면 표시가 사라집니다.

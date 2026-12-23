@@ -1,0 +1,23 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "149200005033",
+  "policyName": "청년도전지원사업 안내",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149937&bnefType=all&svcId=149200005033",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [18, 34], "core": false, "excerpt": "구직단념청년 문답표 확인 결과 21점(30점 만점) 이상인 청년(만 18세 이상~34세 이하)"},
+      {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": false, "excerpt": "사업 신청일 이전 6개월간 취업 및 교육·직업훈련 참여 이력이 없고"}
+    ]
+  },
+  "unstructured": [
+    {"name": "구직단념 확인", "excerpt": "사업 신청일 이전 6개월간 취업 및 교육·직업훈련 참여 이력이 없고, 구직단념청년 문답표 확인 결과 21점(30점 만점) 이상인 청년", "note": "최근 6개월 이력과 문답표 점수는 회원 정보에 없다"},
+    {"name": "다른 지원 대상", "excerpt": "구직단념청년* , 자립준비청년, 청소년복지시설 입·퇴소 청년, 북한이탈청년,", "note": "구직단념청년이 아닌 대상은 나이·이력 기준이 원문에 없어 위 조건을 core=false로 두었다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "employmentStatus": "NOT_SEEKING"}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "PARTIAL"},
+    {"profile": {"age": 40, "employmentStatus": "NOT_SEEKING"}, "expected": "PARTIAL"}
+  ]
+}

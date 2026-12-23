@@ -26,6 +26,11 @@ public interface AiExampleCacheRepository extends Repository<AiExampleCache, AiE
     int refresh(@Param("memberId") Long memberId, @Param("policyId") Long policyId, @Param("hash") String inputHash,
                 @Param("content") String contentJson, @Param("cachedUntil") LocalDateTime cachedUntil);
 
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM AiExampleCache c WHERE c.cachedUntil <= :now")
+    void deleteExpired(@Param("now") LocalDateTime now);
+
     /** 입력이 같고 아직 유효한 캐시. */
     default Optional<AiExampleCache> findValid(Long memberId, Long policyId, String inputHash, LocalDateTime now) {
         return findByMemberIdAndPolicyIdAndInputHashAndCachedUntilAfter(memberId, policyId, inputHash, now);

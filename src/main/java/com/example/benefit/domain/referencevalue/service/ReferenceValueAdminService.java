@@ -5,11 +5,13 @@ import com.example.benefit.common.audit.AuditLogger;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.common.security.OperatorNames;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse.ReJudgmentQueued;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest.RowRequest;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateResponse;
+import com.example.benefit.domain.referencevalue.dto.ReferenceValueDetailResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueListResponse;
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
@@ -38,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReferenceValueAdminService {
 
     private final ReferenceValueRepository referenceValueRepository;
+    private final OperatorNames operatorNames;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogger auditLogger;
     private final Clock clock;
@@ -51,9 +54,18 @@ public class ReferenceValueAdminService {
                 .sorted(Comparator.comparing(ReferenceValue::getRefType)
                         .thenComparing(ReferenceValue::getYear, Comparator.reverseOrder())
                         .thenComparing(ReferenceValue::getId, Comparator.reverseOrder()))
-                .map(ReferenceValueListResponse.Item::from)
+                .map(value -> ReferenceValueListResponse.Item.from(value, operatorNames.of(value.getCreatedBy()),
+                        operatorNames.of(value.getApprovedBy())))
                 .toList();
         return new ReferenceValueListResponse(items);
+    }
+
+    @Transactional(readOnly = true)
+    public ReferenceValueDetailResponse get(Long referenceId) {
+        return referenceValueRepository.findById(referenceId)
+                .map(value -> ReferenceValueDetailResponse.from(value, operatorNames.of(value.getCreatedBy()),
+                        operatorNames.of(value.getApprovedBy())))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
     @Transactional
@@ -152,7 +164,11 @@ public class ReferenceValueAdminService {
                 throw ApiException.invalidField(field + ".householdSize", FieldErrorReason.DUPLICATE,
                         "같은 가구원 수가 두 번 들어 있어요");
             }
-            rows.add(new ReferenceValueRow(row.householdSize(), row.bracket(), row.amount()));
+            if (row.halfAmount() != null && (bracketed || Math.abs(row.halfAmount() * 2 - row.amount()) > 2)) {
+                throw ApiException.invalidField(field + ".halfAmount", FieldErrorReason.RANGE,
+                        "50% 금액은 기준중위소득 행에만, 기준액의 절반과 1원 안쪽으로 넣어 주세요");
+            }
+            rows.add(new ReferenceValueRow(row.householdSize(), row.bracket(), row.amount(), row.halfAmount()));
         }
         rows.sort(Comparator.comparing(ReferenceValueRow::bracket, Comparator.nullsFirst(Comparator.naturalOrder()))
                 .thenComparingInt(ReferenceValueRow::householdSize));

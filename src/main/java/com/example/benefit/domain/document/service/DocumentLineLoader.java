@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.service;
 
+import com.example.benefit.domain.consent.service.ConsentedProfileReader;
 import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.MemberDocumentCheck;
 import com.example.benefit.domain.document.entity.PolicyDocument;
@@ -7,7 +8,6 @@ import com.example.benefit.domain.document.repository.DocumentMasterRepository;
 import com.example.benefit.domain.document.repository.MemberDocumentCheckRepository;
 import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
-import com.example.benefit.domain.profile.service.MemberProfileReader;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -26,8 +26,8 @@ class DocumentLineLoader {
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentMasterRepository documentMasterRepository;
     private final MemberDocumentCheckRepository checkRepository;
-    private final MemberProfileReader memberProfileReader;
-    private final ConditionRuleCodec conditionRuleCodec;
+    private final ConsentedProfileReader profileReader;
+    private final DocumentNeedJudge documentNeedJudge;
 
     List<DocumentLine> load(Collection<Long> policyIds, Long memberId) {
         if (policyIds.isEmpty()) {
@@ -48,7 +48,7 @@ class DocumentLineLoader {
                     .toList();
         }
 
-        MemberProfile profile = memberProfileReader.read(memberId).orElse(null);
+        MemberProfile profile = profileReader.read(memberId).orElse(null);
         Map<String, Boolean> checks = checkRepository.findByMemberIdAndPolicyIdIn(memberId, policyIds).stream()
                 .collect(Collectors.toMap(
                         check -> key(check.getPolicyId(), check.getDocumentId()),
@@ -58,24 +58,9 @@ class DocumentLineLoader {
                 .map(document -> new DocumentLine(
                         document,
                         masters.get(document.getDocumentId()),
-                        myNeed(document, profile),
+                        documentNeedJudge.needs(document, profile),
                         checks.getOrDefault(key(document.getPolicyId(), document.getDocumentId()), false)))
                 .toList();
-    }
-
-    /**
-     * 필수는 필요, 선택은 불필요. 조건부는 규칙을 프로필과 비교해 '해당 안 됨'이 확실할 때만 불필요로 본다
-     * (규칙이 없거나 프로필 값을 모르면 놓치지 않도록 필요로 표시).
-     */
-    private boolean myNeed(PolicyDocument document, MemberProfile profile) {
-        return switch (document.getRequirement()) {
-            case REQUIRED -> true;
-            case OPTIONAL -> false;
-            case CONDITIONAL -> conditionRuleCodec.ruleOf(document)
-                    .filter(rule -> profile != null)
-                    .map(rule -> ConditionRuleEvaluator.evaluate(rule, profile.attributes()) != RuleOutcome.NO_MATCH)
-                    .orElse(true);
-        };
     }
 
     private static String key(Long policyId, Long documentId) {

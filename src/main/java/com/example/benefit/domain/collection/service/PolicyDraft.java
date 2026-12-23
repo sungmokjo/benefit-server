@@ -16,6 +16,7 @@ import lombok.Builder;
  *
  * @param supportConditions 정부24 지원조건(JA 코드 → 'Y' 또는 나이). 지원조건이 없는 원천이면 null이고, 그러면 지원조건 행을 건드리지 않는다
  * @param regionCode        대상 지역(policies.region_code, PolicyRegions). null이면 전국(알 수 없을 때도), 2자리면 시·도 전역, 5자리면 그 시·군·구
+ * @param regionCodes       regionCode 하나로 다 적을 수 없는 대상 지역 전체(policies.region_codes). regionCode로 충분하면 null
  */
 @Builder(toBuilder = true)
 public record PolicyDraft(
@@ -45,7 +46,8 @@ public record PolicyDraft(
         String documentsText,
         LocalDateTime sourceModifiedAt,
         Map<String, String> supportConditions,
-        String regionCode
+        String regionCode,
+        String regionCodes
 ) {
     /** TEXT 열(65,535바이트)에 4바이트 글자만 와도 들어가는 길이 */
     static final int TEXT_LIMIT = 16_000;
@@ -93,6 +95,13 @@ public record PolicyDraft(
             }
         }
         return builder.build();
+    }
+
+    /** 대상 지역(PolicyRegions)을 두 칸에 나눠 담는다. */
+    public static class PolicyDraftBuilder {
+        public PolicyDraftBuilder region(PolicyRegions.Target target) {
+            return regionCode(target.code()).regionCodes(target.codes());
+        }
     }
 
     static String cut(String text, int max) {

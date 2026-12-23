@@ -6,5 +6,8 @@ package com.example.benefit.domain.documentreview.service;
  */
 public interface OcrEngine {
 
+    /** 지금 읽을 수 있는지. 프로그램이 설치되지 않은 서버면 false이고, read는 항상 실패한다. */
+    boolean available();
+
     OcrResult read(byte[] content, DocumentFileType type);
 }

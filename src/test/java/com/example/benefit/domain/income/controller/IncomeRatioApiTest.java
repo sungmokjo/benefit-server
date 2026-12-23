@@ -87,6 +87,18 @@ class IncomeRatioApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 상한_없는_구간이면_하한_비율만_준다() throws Exception {
+        calculate("""
+                {"householdSize": 4, "monthlyIncome": {"mode": "RANGE", "min": 10000000}}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.results[0].ratio").value(nullValue()))
+                .andExpect(jsonPath("$.data.results[0].ratioMin").value(154.0))
+                .andExpect(jsonPath("$.data.results[0].ratioMax").value(nullValue()))
+                .andExpect(jsonPath("$.data.results[0].jaBracket").value(nullValue()));
+    }
+
+    @Test
     void 가구원_수가_범위_밖이면_400() throws Exception {
         calculate("""
                 {"householdSize": 11, "monthlyIncome": {"mode": "AMOUNT", "amount": 3200000}}

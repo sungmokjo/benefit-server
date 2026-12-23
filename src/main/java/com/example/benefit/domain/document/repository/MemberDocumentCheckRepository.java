@@ -14,7 +14,7 @@ public interface MemberDocumentCheckRepository extends JpaRepository<MemberDocum
 
     List<MemberDocumentCheck> findByMemberIdAndPolicyIdIn(Long memberId, Collection<Long> policyIds);
 
-    /** 서류 체크를 한 번이라도 저장한 정책. 관심 정책(NTF-01)·신청 이력(MY-01)이 생기면 거기에 합친다. */
+    /** 서류 체크를 한 번이라도 저장한 정책(API-044는 신청 진행 중인 정책, 관심 정책과 합친다). */
     @Query("SELECT DISTINCT c.policyId FROM MemberDocumentCheck c WHERE c.memberId = :memberId ORDER BY c.policyId")
     List<Long> findPolicyIdsByMemberId(@Param("memberId") Long memberId);
 

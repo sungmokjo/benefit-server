@@ -1,22 +1,28 @@
 package com.example.benefit.domain.eligibility.repository;
 
+import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.SourceStatus;
 import com.example.benefit.domain.comparison.entity.RelationStatus;
 import com.example.benefit.domain.comparison.entity.RelationType;
+import com.example.benefit.domain.consent.entity.ConsentType;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 /**
- * 판정에 필요한 다른 기능의 데이터(정책 관계·수집 상태·정책 수정일) 조회.
+ * 판정에 필요한 다른 기능의 데이터(정책 목록·관계·수정일, 수집 상태, 상황 입력·동의 변경 시각) 조회.
  * 여러 기능의 엔티티를 가로질러 읽기만 하므로 Spring Data 리포지토리 대신 JPQL로 조회한다.
  */
 @Repository
@@ -73,6 +79,49 @@ public class EligibilityQueryRepository {
                 .stream()
                 .map(row -> new StaleSourceRow(((CollectionSource) row[0]).name(), (LocalDateTime) row[1]))
                 .toList();
+    }
+
+    public List<Long> findPolicyIds() {
+        return entityManager.createQuery("SELECT p.id FROM Policy p ORDER BY p.id", Long.class).getResultList();
+    }
+
+    /** 원천이 붙인 정책 ID로 정책을 찾는다. 다른 원천의 같은 정책에 합쳐졌으면 그 정책. 아직 수집하지 않았으면 empty. */
+    public Optional<Long> findCollectedPolicyId(CollectionSource source, String sourcePolicyId) {
+        Optional<Long> collected = entityManager.createQuery(
+                        "SELECT p.id FROM Policy p WHERE p.source = :source AND p.sourcePolicyId = :sourcePolicyId", Long.class)
+                .setParameter("source", source)
+                .setParameter("sourcePolicyId", sourcePolicyId)
+                .getResultStream()
+                .findFirst();
+        return collected.or(() -> entityManager.createNativeQuery("""
+                        SELECT policy_id FROM policy_merged_sources
+                         WHERE source = :source AND source_policy_id = :sourcePolicyId
+                        """, Long.class)
+                .setParameter("source", source.name())
+                .setParameter("sourcePolicyId", sourcePolicyId)
+                .getResultStream()
+                .findFirst()
+                .map(Long.class::cast));
+    }
+
+    /** 판정에 쓰는 입력(상황 입력 답, 민감정보 동의)이 마지막으로 바뀐 시각(한국 시간). 입력한 적이 없으면 empty. */
+    public Optional<LocalDateTime> findInputChangedAt(Long memberId) {
+        LocalDateTime answered = entityManager.createQuery(
+                        "SELECT MAX(a.updatedAt) FROM MemberOnboardingAnswerEntity a WHERE a.memberId = :memberId",
+                        OffsetDateTime.class)
+                .setParameter("memberId", memberId)
+                .getResultStream()
+                .filter(Objects::nonNull)
+                .map(time -> time.atZoneSameInstant(KoreanTime.ZONE).toLocalDateTime())
+                .findFirst()
+                .orElse(null);
+        LocalDateTime consented = entityManager.createQuery(
+                        "SELECT MAX(c.createdAt) FROM Consent c WHERE c.memberId = :memberId AND c.consentType = :type",
+                        LocalDateTime.class)
+                .setParameter("memberId", memberId)
+                .setParameter("type", ConsentType.SENSITIVE)
+                .getSingleResult();
+        return Stream.of(answered, consented).filter(Objects::nonNull).max(Comparator.naturalOrder());
     }
 
     public Optional<LocalDate> findPolicyUpdatedAt(Long policyId) {

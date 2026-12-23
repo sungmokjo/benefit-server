@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +40,7 @@ public class CollectionRunExecutor {
     private final PolicyRawRepository rawRepository;
     private final CollectedPolicyWriter policyWriter;
     private final CollectionAlerts alerts;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     @Async
@@ -49,6 +51,7 @@ public class CollectionRunExecutor {
     /** 동기 실행(테스트·스케줄러 공용). 예외를 밖으로 던지지 않고 실행 결과로 남긴다. */
     public void run(PolicySourceAdapter adapter, String runId, RunMode mode, LocalDate since) {
         CollectionSource source = adapter.source();
+        boolean policiesChanged = false;
         try {
             Tally tally = new Tally();
             LocalDateTime collectedAt = LocalDateTime.now(clock);
@@ -62,6 +65,7 @@ public class CollectionRunExecutor {
             sourceStateRepository.release(source, runId, true, now);
             log.info("Collection {} succeeded: fetched={}, stored={}, policies created={}, updated={}, merged={}, unreadable={}",
                     runId, tally.fetched, tally.stored, tally.created, tally.updated, tally.merged, tally.unreadable);
+            policiesChanged = tally.created + tally.updated + tally.merged > 0;
         } catch (SourceFormatException e) {
             recordFailure(runId, e);
             sourceStateRepository.stop(source, runId);
@@ -72,6 +76,9 @@ public class CollectionRunExecutor {
             if (e instanceof SourceKeyException) {
                 alerts.keyRejected(source, e.getMessage());
             }
+        }
+        if (policiesChanged) {
+            eventPublisher.publishEvent(new PoliciesCollectedEvent(source));
         }
     }
 

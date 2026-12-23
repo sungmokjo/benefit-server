@@ -23,6 +23,8 @@ dependencies {
 	implementation 'org.springframework.security:spring-security-oauth2-jose'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+	// 1:1 문의 답변 메일(SMTP)
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
 	// 도커 헬스체크(docker-compose.yml)가 부르는 /actuator/health. 웹에는 health만 연다(application.yaml)
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	// Boot 4는 Flyway 자동 설정이 별도 모듈이라 flyway-core만으로는 마이그레이션이 돌지 않는다
@@ -50,4 +52,10 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+// 자격 판정 규칙 파일 초안 만들기(docs/eligibility-rules.md). DB는 읽기만 한다
+tasks.register('ruleDrafts', JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.example.benefit.domain.eligibility.service.RuleDraftTool'
 }

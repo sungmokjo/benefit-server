@@ -3,7 +3,9 @@ package com.example.benefit.domain.documentreview.service;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.document.entity.DocumentMaster;
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.document.repository.DocumentMasterRepository;
+import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
 import com.example.benefit.domain.documentreview.entity.DocumentReviewFinding;
 import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
@@ -44,10 +46,21 @@ public class DocumentReviewProcessor {
     private final ConsentService consentService;
     private final MemberProfileReader memberProfileReader;
     private final DocumentMasterRepository documentMasterRepository;
+    private final PolicyDocumentRepository policyDocumentRepository;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
     public void process(Long reviewId, byte[] content, DocumentFileType fileType) {
+        try {
+            review(reviewId, content, fileType);
+        } catch (RuntimeException e) {
+            // 그대로 두면 화면이 '검토 중'에 멈춘다. 원본이 남아 있지 않아 다시 올려 달라고 안내한다.
+            log.error("Document review {} failed", reviewId, e);
+            saveIfPresent(reviewId, null, current -> current.requireRetake(now()));
+        }
+    }
+
+    private void review(Long reviewId, byte[] content, DocumentFileType fileType) {
         Optional<DocumentReview> found = reviewRepository.findById(reviewId);
         if (found.isEmpty()) {
             return; // 처리 전에 삭제됨
@@ -59,11 +72,11 @@ public class DocumentReviewProcessor {
             ocr = textReader.read(content, fileType);
         } catch (OcrUnavailableException e) {
             log.warn("Document review {} could not be read: {}", reviewId, e.getMessage());
-            saveIfPresent(reviewId, current -> current.requireRetake(now()));
+            saveIfPresent(reviewId, null, current -> current.requireRetake(now()));
             return;
         }
         if (ocr.text() == null || ocr.text().isBlank() || ocr.confidence() < MIN_OCR_CONFIDENCE) {
-            saveIfPresent(reviewId, current -> current.requireRetake(now()));
+            saveIfPresent(reviewId, null, current -> current.requireRetake(now()));
             return;
         }
 
@@ -71,42 +84,59 @@ public class DocumentReviewProcessor {
         List<Candidate> candidates = candidates();
         Optional<Classification> classification = review.getDocumentIdHint() != null
                 ? Optional.of(new Classification(review.getDocumentIdHint(), HINT_CONFIDENCE))
-                : classifier.classify(masked.text(), candidates);
-        if (classification.isEmpty()) {
-            saveIfPresent(reviewId, current -> current.requireTypeSelection(now()));
+                : classifier.classify(review.getMemberId(), ocr.title(), masked.text(), candidates);
+        if (classification.isEmpty() && policyDocumentRepository.existsByPolicyId(review.getPolicyId())) {
+            saveIfPresent(reviewId, null, current -> current.requireTypeSelection(now()));
             return;
         }
-        Long documentId = classification.get().documentId();
-        if (isHealthRelated(documentId) && !consentService.hasAgreed(review.getMemberId(), ConsentType.SENSITIVE)) {
-            // 민감정보 동의 없이 건강 정보 서류가 올라왔다 — 검토하지 않고 바로 파기한다.
-            log.info("Document review {} purged: health-related document without sensitive consent", reviewId);
-            reviewRepository.deleteOwned(reviewId, review.getMemberId());
-            return;
-        }
-
+        // 화면은 정책의 서류 목록에서 종류를 고르게 한다. 목록이 없는 정책이면 고를 것이 없으니 종류를 모르는 채로 검토를 끝낸다.
+        Long documentId = classification.map(Classification::documentId).orElse(null);
+        BigDecimal confidence = classification.map(Classification::confidence).orElse(null);
         String documentName = candidates.stream()
                 .filter(candidate -> candidate.documentId().equals(documentId))
                 .map(Candidate::name)
                 .findFirst()
                 .orElse(null);
         Integer householdSize = memberProfileReader.read(review.getMemberId()).map(MemberProfile::householdSize).orElse(null);
-        String storedText = masked.text().length() > MAX_STORED_TEXT ? masked.text().substring(0, MAX_STORED_TEXT) : masked.text();
+        String storedText = documentId == null ? null : storedTextOf(masked);
         LocalDateTime now = now();
         List<DocumentReviewFinding> findings = checker.check(new DocumentReviewChecker.Subject(reviewId, review.getMemberId(),
                 review.getPolicyId(), documentId, documentName, masked.text(), masked.identifierCount(), householdSize, now));
-        saveIfPresent(reviewId, current -> current.complete(documentId, classification.get().confidence(), storedText, findings, now));
+        saveIfPresent(reviewId, documentId,
+                current -> current.complete(documentId, confidence, storedText, findings, now));
+    }
+
+    private static String storedTextOf(Masked masked) {
+        return masked.text().length() > MAX_STORED_TEXT ? masked.text().substring(0, MAX_STORED_TEXT) : masked.text();
     }
 
     /**
      * 결과를 남긴다. 처리는 트랜잭션 밖에서 오래 걸리므로, 저장할 때 짧은 트랜잭션에서 검토를 다시 읽어 고친다.
-     * 처리하는 동안 회원이 삭제했으면 다시 만들지 않는다.
+     * 처리하는 동안 회원이 삭제했으면 다시 만들지 않고, 필요한 동의가 없으면(처리하는 동안 철회 포함) 결과를 남기지 않고 파기한다.
+     *
+     * @param documentId 알아낸 서류 종류. 모르면 null
      */
-    private void saveIfPresent(Long reviewId, Consumer<DocumentReview> change) {
-        transactionTemplate.executeWithoutResult(status -> reviewRepository.findById(reviewId).ifPresent(change));
+    private void saveIfPresent(Long reviewId, Long documentId, Consumer<DocumentReview> change) {
+        transactionTemplate.executeWithoutResult(status -> reviewRepository.findForUpdateById(reviewId).ifPresent(review -> {
+            if (hasConsent(review.getMemberId(), documentId)) {
+                change.accept(review);
+            } else {
+                log.info("Document review {} purged: the member has not agreed to the processing", reviewId);
+                reviewRepository.delete(review);
+            }
+        }));
     }
 
+    /** 서류 업로드 동의. 건강 정보 서류면 민감정보 동의도 있어야 한다. */
+    private boolean hasConsent(Long memberId, Long documentId) {
+        return consentService.hasAgreed(memberId, ConsentType.DOCUMENT_UPLOAD)
+                && (documentId == null || !isHealthRelated(documentId) || consentService.hasAgreed(memberId, ConsentType.SENSITIVE));
+    }
+
+    /** 알아볼 수 있는 서류. '그 밖의 서류'는 정해진 서류가 아니라서 회원이 직접 고를 때만 쓴다. */
     private List<Candidate> candidates() {
         return documentMasterRepository.findAllByOrderByIdAsc().stream()
+                .filter(master -> !DocumentNames.OTHER.equals(master.getName()))
                 .map(master -> new Candidate(master.getId(), master.getName()))
                 .toList();
     }

@@ -1,5 +1,7 @@
 package com.example.benefit.domain.aiexplanation.entity;
 
+import com.example.benefit.common.crypto.EncryptedTextConverter;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
@@ -31,6 +33,8 @@ public class AiExampleCache {
     @JdbcTypeCode(SqlTypes.CHAR)
     private String inputHash;
 
+    /** 생활 예시(ExampleContent) JSON, 암호화해 저장한다. 검증을 통과한 예시를 만들지 못했으면 JSON null. */
+    @Convert(converter = EncryptedTextConverter.class)
     private String contentJson;
 
     private LocalDateTime cachedUntil;
