@@ -9,6 +9,7 @@ import com.example.benefit.followup.FollowUpQuestionCatalog;
 import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.InputType;
 import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.Option;
 import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.Question;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.ShowIf;
 import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.StepQuestions;
 import com.example.benefit.onboarding.dto.StepAnswersRequest;
 import com.example.benefit.profile.ProfileService;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -96,6 +98,65 @@ class OnboardingQuestionsTest {
         onboardingService.saveStep(memberId, OnboardingStep.OTHER,
                 new StepAnswersRequest(Map.of("maritalStatus", "SINGLE", "disability", "true")));
         assertThat(store.allAnswers(memberId).get(OnboardingStep.OTHER)).containsEntry("disability", "true");
+    }
+
+    /** 화면은 고른 답을 되돌릴 수 없다. 동의하지 않은 회원도 '응답 안 함'을 골라 다음 단계로 갈 수 있어야 한다. */
+    @Test
+    void sensitive_questions_offer_declined_which_is_saved_without_consent() {
+        for (String key : List.of("disability", "veteran", "multicultural", "northKoreanDefector")) {
+            assertThat(question(OnboardingStep.OTHER, key).options())
+                    .containsExactly(new Option("true", "예"), new Option("false", "아니요"),
+                            new Option("DECLINED", "응답 안 함"));
+        }
+        assertThat(question(OnboardingStep.HOUSING, "homeless").options()).extracting(Option::value)
+                .doesNotContain("DECLINED");
+
+        long memberId = 102L;
+        onboardingService.saveStep(memberId, OnboardingStep.OTHER, new StepAnswersRequest(
+                Map.of("maritalStatus", "SINGLE", "disability", "DECLINED", "veteran", "UNKNOWN")));
+        assertThat(store.allAnswers(memberId).get(OnboardingStep.OTHER))
+                .containsEntry("maritalStatus", "SINGLE").containsEntry("disability", "DECLINED");
+
+        profileService.updateProfile(memberId, new ProfileUpdateRequest(Map.of("OTHER", Map.of("veteran", "DECLINED"))));
+        assertThat(store.allAnswers(memberId).get(OnboardingStep.OTHER)).containsOnly(Map.entry("veteran", "DECLINED"));
+
+        // 실제 답이 섞여 있으면 그 항목만 짚어 거부한다
+        assertThatThrownBy(() -> onboardingService.saveStep(memberId, OnboardingStep.OTHER,
+                new StepAnswersRequest(Map.of("disability", "DECLINED", "multicultural", "false"))))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.errorCode()).isEqualTo(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
+                    assertThat(e.fieldErrors()).extracting(ApiException.FieldError::field).containsExactly("multicultural");
+                    assertThat(e.fieldErrors().getFirst().message()).contains("응답 안 함");
+                });
+    }
+
+    @Test
+    void conditional_questions_say_when_to_show_them() {
+        ShowIf studying = new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING"));
+        assertThat(question(OnboardingStep.EDUCATION, "schoolType").showIf()).isEqualTo(studying);
+        assertThat(question(OnboardingStep.EDUCATION, "grade").showIf()).isEqualTo(studying);
+        assertThat(question(OnboardingStep.EMPLOYMENT, "employmentStartYearMonth").showIf())
+                .isEqualTo(new ShowIf("employmentStatus", List.of("EMPLOYED")));
+        assertThat(question(OnboardingStep.HOUSING, "monthlyRentRange").showIf())
+                .isEqualTo(new ShowIf("housingType", List.of("MONTHLY_RENT")));
+
+        List<String> conditional = new ArrayList<>();
+        for (StepQuestions step : onboardingService.getQuestions().steps()) {
+            List<String> before = new ArrayList<>();
+            for (Question question : step.questions()) {
+                ShowIf showIf = question.showIf();
+                if (showIf != null) {
+                    conditional.add(question.key());
+                    // 기준 질문은 같은 단계에서 먼저 묻고, 조건 값은 그 질문에서 실제로 고를 수 있어야 한다
+                    assertThat(before).contains(showIf.field());
+                    assertThat(question(step.step(), showIf.field()).options()).extracting(Option::value)
+                            .containsAll(showIf.in());
+                }
+                before.add(question.key());
+            }
+        }
+        assertThat(conditional).containsExactlyInAnyOrder(
+                "schoolType", "grade", "employmentStartYearMonth", "monthlyRentRange");
     }
 
     private List<String> keys(OnboardingStep step) {
