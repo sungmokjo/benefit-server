@@ -38,7 +38,7 @@ public class PolicyController {
         return ApiResponse.of(policyService.getDetail(policyId, CurrentMember.idOrNull()));
     }
 
-    /** API-036: 전체 정책 검색(공개). 모든 필터는 선택. */
+    /** API-036: 전체 정책 검색(공개). 모든 필터는 선택. 정렬 기본값은 최신 등록순. */
     @GetMapping("/api/v1/policies")
     public ApiResponse<List<PolicyCard>> search(
             @RequestParam(required = false) String keyword,
@@ -46,12 +46,13 @@ public class PolicyController {
             @RequestParam(required = false) PolicyType policyType,
             @RequestParam(required = false) String regionCode,
             @RequestParam(required = false) Segment segment,
+            @RequestParam(defaultValue = "LATEST") PolicySort sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         int p = Math.max(page, 0);
         int s = Math.min(Math.max(size, 1), MAX_SIZE);
         PolicySearchQuery query = new PolicySearchQuery(keyword, category, policyType, regionCode, segment);
-        List<PolicyCard> items = policyService.search(query, CurrentMember.idOrNull(), p, s);
+        List<PolicyCard> items = policyService.search(query, CurrentMember.idOrNull(), sort, p, s);
         return ApiResponse.of(items, PageMeta.of(p, s, policyService.countSearch(query)));
     }
 

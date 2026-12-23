@@ -26,6 +26,7 @@ public record PolicyCard(
         String primaryReason,
         boolean isFavorite,
         boolean contentChanged,
-        SourceInfo source
+        SourceInfo source,
+        ReapplyGuide reapplyGuide
 ) {
 }

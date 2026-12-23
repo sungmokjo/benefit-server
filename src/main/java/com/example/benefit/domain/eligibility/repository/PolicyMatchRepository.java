@@ -69,6 +69,9 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
     List<Long> findMemberIds();
 
+    /** 회원 한 명의 모든 판정 결과(맞춤 혜택 목록용). */
+    List<PolicyMatch> findByMemberId(Long memberId);
+
     record JudgedRow(Long policyId, String policyName, String organization, MatchStatus status, String reasonsJson) {
     }
 

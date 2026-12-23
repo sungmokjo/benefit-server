@@ -53,6 +53,23 @@ public class OnboardingStore {
                 () -> answerRepo.save(MemberOnboardingAnswerEntity.create(memberId, step, enc)));
     }
 
+    /**
+     * 질문 key 하나를 해당 단계에 머지 저장한다(단계 전체를 교체하는 {@link #saveStep}과 달리 나머지 key는 보존).
+     * 보완 질문 응답(ONB-04)이 단일 필드만 되쓸 때 쓴다. 온보딩 진행 상태(헤더)는 건드리지 않는다.
+     */
+    @Transactional
+    public void putAnswer(Long memberId, OnboardingStep step, String key, Object value) {
+        answerRepo.findByMemberIdAndStep(memberId, step).ifPresentOrElse(
+                existing -> {
+                    Map<String, Object> answers = new LinkedHashMap<>(codec.decrypt(existing.getAnswersEnc()));
+                    answers.put(key, value);
+                    existing.replaceAnswers(codec.encrypt(answers));
+                    answerRepo.save(existing);
+                },
+                () -> answerRepo.save(MemberOnboardingAnswerEntity.create(
+                        memberId, step, codec.encrypt(new LinkedHashMap<>(Map.of(key, value))))));
+    }
+
     /** API-017: 완료로 전환. completed_at은 최초 1회만 기록(멱등). */
     @Transactional
     public void complete(Long memberId) {
