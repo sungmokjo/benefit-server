@@ -21,7 +21,10 @@ public record FollowUpQuestionsResponse(List<FollowUpQuestion> questions) {
             String question,
             AnswerType answerType,
             List<Option> options,
-            OffsetDateTime askedAt
+            OffsetDateTime askedAt,
+            // 민감정보(장애·보훈·다문화·북한이탈주민) 질문인데 아직 민감정보 처리 동의가 없을 때만 true.
+            // 이 경우 바로 답하지 말고 먼저 동의를 받아야 한다(answer는 저장을 막는다).
+            Boolean requiresSensitiveConsent
     ) {
     }
 
