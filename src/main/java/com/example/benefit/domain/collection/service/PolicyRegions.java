@@ -270,6 +270,11 @@ public final class PolicyRegions {
         return SigunguCodes.nameOf(code);
     }
 
+    /** 시도의 시군구 코드 → 이름(코드 순서). 구가 있는 시는 시와 구가 모두 있다. 세종이거나 모르는 시도면 비어 있다. */
+    public static Map<String, String> sigunguNames(String sido) {
+        return SigunguCodes.namesOf(sido);
+    }
+
     /** 옛 시군구 코드면 지금 코드, 아니면 그대로 */
     private static String current(String code) {
         return LEGACY_SIGUNGU_CODES.getOrDefault(code, code);

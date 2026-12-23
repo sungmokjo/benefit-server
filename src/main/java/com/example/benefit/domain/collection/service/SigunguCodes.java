@@ -93,6 +93,13 @@ final class SigunguCodes {
         return NAMES.get(code);
     }
 
+    /** 시도의 시·군·구와 구 전체. 코드 → 이름(코드 순서) */
+    static Map<String, String> namesOf(String sido) {
+        Map<String, String> names = new TreeMap<>(NAMES);
+        names.keySet().removeIf(code -> !code.startsWith(sido));
+        return names;
+    }
+
     /** 시도의 시·군·구. 구가 있는 시는 시만 들어 있다. */
     static List<String> of(String sido) {
         return NAMES.entrySet().stream()
