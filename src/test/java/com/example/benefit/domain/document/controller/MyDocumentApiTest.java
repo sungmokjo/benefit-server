@@ -143,6 +143,19 @@ class MyDocumentApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 시각_없이_날짜만_있는_마감은_그날_끝으로_준다() throws Exception {
+        long endsToday = insertPolicy("오늘 마감 정책 (예시)", null, null, LocalDateTime.of(2026, 12, 17, 0, 0));
+        replaceDocuments(endsToday, """
+                {"documents": [{"documentId": 1, "requirement": "REQUIRED", "govCheck": false, "sourceText": "주민등록등본"}]}
+                """);
+
+        myDocuments(7L, String.valueOf(endsToday))
+                .andExpect(jsonPath("$.data.groups[0].applyEndAt").value("2026-12-17T23:59:59+09:00"))
+                .andExpect(jsonPath("$.data.groups[0].daysLeft").value(0))
+                .andExpect(jsonPath("$.data.groups[0].deadlineSoon").value(true));
+    }
+
+    @Test
     void 정책을_지정하지_않으면_신청_중인_정책과_관심_정책도_모은다() throws Exception {
         long emptyPolicyId = insertPolicy("서류 없는 정책 (예시)");
         given(memberPolicyListReader.trackedPolicies(7L))

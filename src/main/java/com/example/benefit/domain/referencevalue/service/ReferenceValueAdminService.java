@@ -5,6 +5,7 @@ import com.example.benefit.common.audit.AuditLogger;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.common.security.OperatorNames;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse.ReJudgmentQueued;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest.RowRequest;
@@ -39,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReferenceValueAdminService {
 
     private final ReferenceValueRepository referenceValueRepository;
+    private final OperatorNames operatorNames;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogger auditLogger;
     private final Clock clock;
@@ -52,7 +54,8 @@ public class ReferenceValueAdminService {
                 .sorted(Comparator.comparing(ReferenceValue::getRefType)
                         .thenComparing(ReferenceValue::getYear, Comparator.reverseOrder())
                         .thenComparing(ReferenceValue::getId, Comparator.reverseOrder()))
-                .map(ReferenceValueListResponse.Item::from)
+                .map(value -> ReferenceValueListResponse.Item.from(value, operatorNames.of(value.getCreatedBy()),
+                        operatorNames.of(value.getApprovedBy())))
                 .toList();
         return new ReferenceValueListResponse(items);
     }
@@ -60,7 +63,8 @@ public class ReferenceValueAdminService {
     @Transactional(readOnly = true)
     public ReferenceValueDetailResponse get(Long referenceId) {
         return referenceValueRepository.findById(referenceId)
-                .map(ReferenceValueDetailResponse::from)
+                .map(value -> ReferenceValueDetailResponse.from(value, operatorNames.of(value.getCreatedBy()),
+                        operatorNames.of(value.getApprovedBy())))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 

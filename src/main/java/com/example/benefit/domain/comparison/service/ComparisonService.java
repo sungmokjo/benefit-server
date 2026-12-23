@@ -3,6 +3,7 @@ package com.example.benefit.domain.comparison.service;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.text.Josa;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.common.web.IdListParameter;
 import com.example.benefit.domain.comparison.dto.ComparisonResponse.PolicyRef;
@@ -242,13 +243,14 @@ public class ComparisonService {
         String text = policy.getApplyPeriodText() != null && !policy.getApplyPeriodText().isBlank()
                 ? policy.getApplyPeriodText().strip()
                 : periodText(policy);
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
         Map<String, Object> structured = null;
-        if (policy.getApplyEndAt() != null) {
+        if (end != null) {
             structured = new LinkedHashMap<>();
             structured.put("startAt", KoreanTime.toOffset(policy.getApplyStartAt()));
-            structured.put("endAt", KoreanTime.toOffset(policy.getApplyEndAt()));
-            structured.put("daysLeft", policy.getApplyEndAt().isBefore(now) ? null
-                    : ChronoUnit.DAYS.between(now.toLocalDate(), policy.getApplyEndAt().toLocalDate()));
+            structured.put("endAt", KoreanTime.toOffset(end));
+            structured.put("daysLeft", end.isBefore(now) ? null
+                    : ChronoUnit.DAYS.between(now.toLocalDate(), end.toLocalDate()));
         }
         boolean soonest = soonestDeadline.isPresent() && soonestDeadline.equals(openDeadline(policy, now));
         return new Value(policy.getId(), text, structured, soonest, null);
@@ -276,10 +278,11 @@ public class ComparisonService {
     }
 
     private static Optional<LocalDateTime> openDeadline(Policy policy, LocalDateTime now) {
-        if (policy.isApplyAlwaysOpen() || policy.getApplyEndAt() == null || policy.getApplyEndAt().isBefore(now)) {
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
+        if (policy.isApplyAlwaysOpen() || end == null || end.isBefore(now)) {
             return Optional.empty();
         }
-        return Optional.of(policy.getApplyEndAt());
+        return Optional.of(end);
     }
 
     /**

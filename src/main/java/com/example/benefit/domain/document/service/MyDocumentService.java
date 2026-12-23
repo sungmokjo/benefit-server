@@ -1,6 +1,7 @@
 package com.example.benefit.domain.document.service;
 
 import com.example.benefit.domain.document.dto.MyDocumentsResponse;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.document.dto.MyDocumentsResponse.GroupDocument;
 import com.example.benefit.domain.document.dto.MyDocumentsResponse.Item;
@@ -120,7 +121,7 @@ public class MyDocumentService {
     }
 
     private static PolicyGroup toGroup(Policy policy, List<DocumentLine> lines, LocalDateTime now) {
-        LocalDateTime end = policy.isApplyAlwaysOpen() ? null : policy.getApplyEndAt();
+        LocalDateTime end = policy.isApplyAlwaysOpen() ? null : ApplyEnd.effective(policy.getApplyEndAt());
         long days = end == null ? -1 : ChronoUnit.DAYS.between(now.toLocalDate(), end.toLocalDate());
         Long daysLeft = days < 0 ? null : days;
         int counted = (int) lines.stream().filter(DocumentLine::countsForReadiness).count();

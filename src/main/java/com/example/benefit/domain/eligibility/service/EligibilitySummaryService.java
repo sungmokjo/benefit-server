@@ -78,11 +78,12 @@ public class EligibilitySummaryService {
             return new EligibilitySummaryResponse(null, counts, 0, 0, null, staleSources, PolicyEligibilityResponse.DISCLAIMER);
         }
         LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime today = now.toLocalDate().atStartOfDay();
         EligibilityJob job = currentJob(memberId, now);
         matchRepository.countByStatus(memberId).forEach(row -> counts.computeIfPresent(row.status(), (status, zero) -> (int) row.count()));
         return new EligibilitySummaryResponse(Job.of(job), counts,
-                (int) matchRepository.countEndingBetween(memberId, DEADLINE_COUNTED, now,
-                        now.toLocalDate().plusDays(DEADLINE_SOON_DAYS + 1).atStartOfDay()),
+                (int) matchRepository.countEndingBefore(memberId, DEADLINE_COUNTED, now, today,
+                        today.plusDays(DEADLINE_SOON_DAYS + 1)),
                 followUpQuestions(memberId),
                 jobRepository.findLastFinishedAt(memberId).map(KoreanTime::toOffset).orElse(null),
                 staleSources, PolicyEligibilityResponse.DISCLAIMER);

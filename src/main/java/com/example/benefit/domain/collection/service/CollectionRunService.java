@@ -5,6 +5,7 @@ import com.example.benefit.common.audit.AuditLogger;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.domain.collection.dto.CollectionRunListResponse;
 import com.example.benefit.domain.collection.dto.CollectionRunRequest;
 import com.example.benefit.domain.collection.dto.CollectionRunResponse;
 import com.example.benefit.domain.collection.entity.CollectionRun;
@@ -42,6 +43,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class CollectionRunService {
 
     private static final DateTimeFormatter RUN_ID_TIME = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
+    /** 서버가 수집 중에 멈춰 끝을 남기지 못한 실행의 실패 이유 */
+    private static final String INTERRUPTED = "중단된 수집(잠금 만료)";
 
     private final Map<CollectionSource, PolicySourceAdapter> adapters;
     private final CollectionSourceStateRepository sourceStateRepository;
@@ -100,6 +103,15 @@ public class CollectionRunService {
         return new CollectionRunResponse(runId, RunStatus.RUNNING);
     }
 
+    /** 최근 수집 실행. 잠금이 풀릴 만큼 오래된 RUNNING은 다음 수집이 실패로 정리할 실행이라, 끝나길 계속 기다리지 않게 실패로 보여 준다. */
+    public CollectionRunListResponse recentRuns() {
+        return new CollectionRunListResponse(runRepository.findTop20ByOrderByStartedAtDescRunIdDesc().stream()
+                .map(run -> run.getStatus() == RunStatus.RUNNING && !holdsLock(run.getStartedAt())
+                        ? CollectionRunListResponse.Item.interrupted(run, INTERRUPTED)
+                        : CollectionRunListResponse.Item.from(run))
+                .toList());
+    }
+
     private String lockAndRecord(CollectionSource source, RunMode mode, LocalDate since, String actor) {
         CollectionSourceState locked = sourceStateRepository.findForUpdate(source).orElseThrow();
         if (isLockHeld(locked)) {
@@ -108,7 +120,7 @@ public class CollectionRunService {
         LocalDateTime now = LocalDateTime.now(clock);
         if (locked.getRunningRunId() != null) {
             // 서버가 수집 중에 멈춰 풀리지 않은 잠금
-            runRepository.finish(locked.getRunningRunId(), RunStatus.FAILED, null, null, "중단된 수집(잠금 만료)", now);
+            runRepository.finish(locked.getRunningRunId(), RunStatus.FAILED, null, null, INTERRUPTED, now);
         }
         String runId = newRunId(source, now);
         runRepository.save(CollectionRun.start(runId, source, mode, since, actor, now));
@@ -122,10 +134,14 @@ public class CollectionRunService {
         if (state.getRunningRunId() == null) {
             return false;
         }
-        LocalDateTime staleBefore = LocalDateTime.now(clock).minus(properties.staleLockAfter());
         return runRepository.findStartedAt(state.getRunningRunId())
-                .map(startedAt -> startedAt.isAfter(staleBefore))
+                .map(this::holdsLock)
                 .orElse(false);
+    }
+
+    /** 이때 시작한 실행의 잠금이 아직 유효한지. */
+    private boolean holdsLock(LocalDateTime startedAt) {
+        return startedAt.isAfter(LocalDateTime.now(clock).minus(properties.staleLockAfter()));
     }
 
     /** 지수 백오프로 재시도한다. 인증키 거부·응답 형식 변경이면 재시도하지 않고 운영 경보를 남긴다(형식 변경이면 수집도 멈춘다). */
