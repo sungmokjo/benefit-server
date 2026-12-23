@@ -26,6 +26,21 @@ spring:
       file-size-threshold: 11MB
   flyway:
     enabled: true
+  mail:
+    # 1:1 문의 답변 메일을 보낼 SMTP 서버. 비워 두면 메일은 보내지 않고 알림함에만 남긴다.
+    # 예) 네이버: smtp.naver.com / 587, Gmail: smtp.gmail.com / 587
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    # SMTP 계정(보통 보내는 메일 주소)
+    username: ${MAIL_USERNAME:}
+    # SMTP 비밀번호(Gmail·네이버는 계정 비밀번호가 아니라 "앱 비밀번호")
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 # API 문서. Swagger UI는 /swagger-ui/index.html, OpenAPI JSON은 /v3/api-docs. 감추려면 SWAGGER_ENABLED=false
 springdoc:
@@ -104,6 +119,9 @@ benefit:
     retry:
       max-attempts: 3
       initial-backoff: 1s
+  mail:
+    # 보내는 사람 주소(예: no-reply@도메인). 비우면 MAIL_USERNAME을 쓴다
+    from: ${MAIL_FROM:}
   scheduler:
     # 알림 생성(관심 정책 신청 시작·마감 D-n·내용 변경)·만료된 내보내기 파일 정리 같은 주기 작업.
     # 서버를 여러 대 띄우면 한 대만 true로 둔다(중복 기록은 막지만 같은 작업을 여러 번 돌 필요는 없다).
@@ -112,4 +130,11 @@ benefit:
     encryption:
       # 상황 입력 응답 암호화 키. AES-256이라 Base64로 디코딩하면 32바이트여야 한다. 운영에서는 반드시 새로 만들어 넣는다.
       # 만드는 법 예: openssl rand -base64 32
+
+
+
+
+
+
+
       key: ${ONBOARDING_ENC_KEY:YmVuZWZpdC1vbmJvYXJkaW5nLWRldi1rZXktMzJieXQ=}

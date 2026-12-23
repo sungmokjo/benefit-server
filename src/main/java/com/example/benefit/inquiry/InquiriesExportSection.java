@@ -17,7 +17,7 @@ class InquiriesExportSection implements PrivacyExportSection {
         this.inquiryRepository = inquiryRepository;
     }
 
-    public record Inquiry(String category, String title, String content, String status, String answer,
+    public record Inquiry(String category, String title, String content, String replyEmail, String status, String answer,
                    OffsetDateTime createdAt, OffsetDateTime answeredAt) {
     }
 
@@ -36,7 +36,7 @@ class InquiriesExportSection implements PrivacyExportSection {
         return inquiryRepository.findByMemberId(memberId, Pageable.unpaged()).getContent().stream()
                 .sorted(Comparator.comparing(InquiryEntity::getCreatedAt))
                 .map(i -> new Inquiry(String.valueOf(i.getCategory()), i.getTitle(), i.getContent(),
-                        String.valueOf(i.getStatus()), i.getAnswer(), i.getCreatedAt(), i.getAnsweredAt()))
+                        i.getReplyEmail(), String.valueOf(i.getStatus()), i.getAnswer(), i.getCreatedAt(), i.getAnsweredAt()))
                 .toList();
     }
 }
