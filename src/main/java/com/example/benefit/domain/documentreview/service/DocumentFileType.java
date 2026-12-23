@@ -6,7 +6,7 @@ import java.util.Optional;
 public enum DocumentFileType {
     PDF, JPEG, PNG;
 
-    static Optional<DocumentFileType> detect(byte[] content) {
+    public static Optional<DocumentFileType> detect(byte[] content) {
         if (startsWith(content, 0x25, 0x50, 0x44, 0x46)) {
             return Optional.of(PDF);
         }

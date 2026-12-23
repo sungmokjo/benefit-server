@@ -288,8 +288,8 @@ class ApplicationGuideApiTest extends ApiTestSupport {
         mockMvc.perform(put("/api/v1/admin/policies/{policyId}/application-steps", policyId)
                         .with(member(7L))
                         .contentType(MediaType.APPLICATION_JSON).content(STEPS_BODY))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -337,7 +337,7 @@ class ApplicationGuideApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId).with(member(7L)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     private ResultActions getSavedSteps(long policyId) throws Exception {

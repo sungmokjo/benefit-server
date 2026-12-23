@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
@@ -32,10 +33,13 @@ public class SecurityErrorResponder implements AuthenticationEntryPoint, AccessD
         write(response, error instanceof ErrorCode code ? code : ErrorCode.UNAUTHORIZED);
     }
 
+    /** 운영자 API에 회원 토큰으로 오면 운영자로 로그인하지 않은 것이라 401, 운영자인데 권한이 모자라면 403(ADM 공통 규칙). */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
-        write(response, ErrorCode.FORBIDDEN);
+        boolean memberOnAdminApi = request.getRequestURI().startsWith("/api/v1/admin/")
+                && !OperatorAuthentication.isOperator(SecurityContextHolder.getContext().getAuthentication());
+        write(response, memberOnAdminApi ? ErrorCode.UNAUTHORIZED : ErrorCode.FORBIDDEN);
     }
 
     private void write(HttpServletResponse response, ErrorCode errorCode) throws IOException {

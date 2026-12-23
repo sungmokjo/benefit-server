@@ -292,7 +292,7 @@ class PolicyDocumentApiTest extends ApiTestSupport {
     void 운영자_서류_조회는_운영자만_부를_수_있다() throws Exception {
         for (String path : List.of("/api/v1/admin/policies/" + policyId + "/documents", "/api/v1/admin/documents")) {
             mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
-            mockMvc.perform(get(path).with(member(7L))).andExpect(status().isForbidden());
+            mockMvc.perform(get(path).with(member(7L))).andExpect(status().isUnauthorized());
         }
     }
 

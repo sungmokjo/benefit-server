@@ -147,7 +147,7 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
 
         mockMvc.perform(get("/api/v1/admin/reference-values/{referenceId}", referenceId))
                 .andExpect(status().isUnauthorized());
-        detail(member(1L), referenceId).andExpect(status().isForbidden());
+        detail(member(1L), referenceId).andExpect(status().isUnauthorized());
         detail(approver("op_lee"), 999_999L)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
@@ -170,7 +170,7 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
         mockMvc.perform(get("/api/v1/admin/reference-values").with(member(1L)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
         create(approver("op_lee"), DRAFT_2028)
                 .andExpect(status().isForbidden());
     }
