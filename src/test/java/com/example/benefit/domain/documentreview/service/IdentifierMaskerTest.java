@@ -39,13 +39,46 @@ class IdentifierMaskerTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"900101 1234567", "900101  1234567", "900101\n1234567", "900101~1234567", "900101.1234567", "900101_1234567",
+            "900101=1234567", "900101\u00B71234567", "900101--1234567", "90 0101 1234567", "9001011234 567"})
+    void 하이픈이_사라지거나_다른_기호로_읽힌_번호도_가린다(String number) {
+        IdentifierMasker.Masked masked = IdentifierMasker.mask("본인 홍길동 " + number + " 세대주");
+
+        assertThat(masked.text()).isEqualTo("본인 홍길동 900101-1****** 세대주");
+        assertThat(masked.identifierCount()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"900101-123456", "900101-12345678"})
+    void 숫자를_하나_빠뜨리거나_더_읽은_번호도_가린다(String number) {
+        assertThat(IdentifierMasker.mask("본인 " + number).text()).isEqualTo("본인 900101-1******");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"90O101 l234567", "90O101~l234567", "900101-l23456"})
+    void 영문자로_바뀌고_하이픈도_달라진_번호는_통째로_가린다(String number) {
+        assertThat(IdentifierMasker.mask("본인 " + number).text()).isEqualTo("본인 ******-*******");
+    }
+
+    @Test
+    void 벌어지거나_하이픈이_사라진_면허번호와_여권번호도_가린다() {
+        assertThat(IdentifierMasker.mask("면허 11 22 333333 44").text()).isEqualTo("면허 11-22-******-**");
+        assertThat(IdentifierMasker.mask("면허 11-22-333 333-44").text()).isEqualTo("면허 11-22-******-**");
+        assertThat(IdentifierMasker.mask("면허 11  -  22  -  333333  -  44").text()).isEqualTo("면허 11-22-******-**");
+        assertThat(IdentifierMasker.mask("여권 M1234 5678").text()).isEqualTo("여권 M********");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"900101-1******", "900101-*******", "******-*******", "900101-1*****", "900101-********"})
     void 가려서_발급된_번호도_사람_수로_센다(String number) {
         assertThat(IdentifierMasker.mask("본인 홍길동 " + number + " 세대주").identifierCount()).isEqualTo(1);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"발급일 2026-12-17", "사업자등록번호 123-45-67890", "계좌 110-123-456789", "문서번호 ABCDEF-GHIJKLM", "전화 02-1234-5678"})
+    @ValueSource(strings = {"발급일 2026-12-17", "사업자등록번호 123-45-67890", "계좌 110-123-456789", "문서번호 ABCDEF-GHIJKLM", "전화 02-1234-5678",
+            "전화 010 1234 5678", "합계 250000 3000000", "금액 900101 1,234,567", "계좌 123456-12-123456", "문서확인번호 1605-0112-3456-7890",
+            "2026.12.17 1234567", "처리시각 20261217 123456",
+            "문서번호 A12345 20261217", "문서번호 LH2026 1234567"})
     void 다른_번호는_그대로_둔다(String text) {
         assertThat(IdentifierMasker.mask(text)).isEqualTo(new IdentifierMasker.Masked(text, 0));
     }
