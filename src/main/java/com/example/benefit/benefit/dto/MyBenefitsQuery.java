@@ -6,7 +6,7 @@ import com.example.benefit.common.enums.PolicyType;
 
 /**
  * API-034 내 맞춤 혜택 목록 필터. 모든 값은 선택(null이면 미적용).
- * category는 정책 분야 컬럼(DAT-02) 적재 전까지 매칭 대상이 없어, 값을 주면 빈 결과가 된다.
+ * status가 null이면 조건이 없어 판정하지 못한 정책(NOT_JUDGED)은 빠진다.
  */
 public record MyBenefitsQuery(
         MatchStatus status,
