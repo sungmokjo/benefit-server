@@ -3,6 +3,7 @@ package com.example.benefit.privacy.export;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.privacy.export.dto.ExportCreateRequest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -33,9 +34,11 @@ public class PrivacyExportServiceImpl implements PrivacyExportService {
     private final PrivacyExportRepository repository;
     private final PrivacyExportGenerator generator;
     private final ApplicationEventPublisher eventPublisher;
+    private final MemberRepository memberRepository;
 
     public PrivacyExportServiceImpl(PrivacyExportRepository repository, PrivacyExportGenerator generator,
-                                    ApplicationEventPublisher eventPublisher) {
+                                    ApplicationEventPublisher eventPublisher, MemberRepository memberRepository) {
+        this.memberRepository = memberRepository;
         this.repository = repository;
         this.generator = generator;
         this.eventPublisher = eventPublisher;
@@ -44,6 +47,7 @@ public class PrivacyExportServiceImpl implements PrivacyExportService {
     @Override
     public Snapshot request(Long memberId, ExportCreateRequest request, String idempotencyKey) {
         String key = normalizeKey(idempotencyKey);
+        memberRepository.lock(memberId);
         if (key != null) {
             Optional<PrivacyExportEntity> same = repository.findByMemberIdAndIdempotencyKey(memberId, key);
             if (same.isPresent()) {

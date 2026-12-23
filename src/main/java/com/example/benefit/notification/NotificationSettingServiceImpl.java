@@ -3,6 +3,7 @@ package com.example.benefit.notification;
 import com.example.benefit.common.enums.NotificationType;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.notification.dto.NotificationSettings;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest;
 import org.springframework.beans.factory.ObjectProvider;
@@ -25,11 +26,14 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
 
     private final NotificationSettingRepository repository;
     private final ObjectProvider<NotificationConsentReader> consentReader;
+    private final MemberRepository memberRepository;
 
     public NotificationSettingServiceImpl(NotificationSettingRepository repository,
-                                          ObjectProvider<NotificationConsentReader> consentReader) {
+                                          ObjectProvider<NotificationConsentReader> consentReader,
+                                          MemberRepository memberRepository) {
         this.repository = repository;
         this.consentReader = consentReader;
+        this.memberRepository = memberRepository;
     }
 
     @Override
@@ -40,6 +44,7 @@ public class NotificationSettingServiceImpl implements NotificationSettingServic
 
     @Override
     public NotificationSettings update(Long memberId, NotificationSettingsUpdateRequest request) {
+        memberRepository.lock(memberId);
         boolean consent = consent(memberId);
         NotificationSettingsUpdateRequest.Categories c = request.categories();
         boolean anyOn = c.applicationSchedule() || c.extraDeadline() || c.newMatch()

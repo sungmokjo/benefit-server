@@ -9,6 +9,7 @@ import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.collection.service.PolicyRegions;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
@@ -55,10 +56,12 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final NotificationSettingService settingService;
     private final MatchSummaries matchSummaries;
     private final MemberProfileReader memberProfileReader;
+    private final MemberRepository memberRepository;
 
     public FavoriteServiceImpl(FavoriteRepository favoriteRepository, PolicyRepository policyRepository,
                                NotificationSettingService settingService, MatchSummaries matchSummaries,
-                               MemberProfileReader memberProfileReader) {
+                               MemberProfileReader memberProfileReader, MemberRepository memberRepository) {
+        this.memberRepository = memberRepository;
         this.memberProfileReader = memberProfileReader;
         this.favoriteRepository = favoriteRepository;
         this.policyRepository = policyRepository;
@@ -103,6 +106,7 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     public FavoriteSaveResponse save(Long memberId, Long policyId) {
+        memberRepository.lock(memberId);
         Policy policy = policyRepository.getById(policyId);
         if (favoriteRepository.findByMemberIdAndPolicyId(memberId, policyId).isEmpty()) {
             favoriteRepository.save(FavoriteEntity.create(memberId, policyId, policy.getName(), policy.getUpdatedAt()));

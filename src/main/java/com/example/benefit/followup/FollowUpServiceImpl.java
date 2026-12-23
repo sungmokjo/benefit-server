@@ -9,6 +9,7 @@ import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.followup.dto.FollowUpAnswerResponse;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse;
@@ -44,17 +45,20 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final EligibilityJobService jobService;
     private final FollowUpQuestionCatalog catalog;
     private final ConsentService consentService;
+    private final MemberRepository memberRepository;
     private final Clock clock;
 
     public FollowUpServiceImpl(PolicyMatchRepository matchRepository, MemberFollowUpAnswerRepository answerRepository,
                                OnboardingStore onboardingStore, EligibilityJobService jobService,
-                               FollowUpQuestionCatalog catalog, ConsentService consentService, Clock clock) {
+                               FollowUpQuestionCatalog catalog, ConsentService consentService,
+                               MemberRepository memberRepository, Clock clock) {
         this.matchRepository = matchRepository;
         this.answerRepository = answerRepository;
         this.onboardingStore = onboardingStore;
         this.jobService = jobService;
         this.catalog = catalog;
         this.consentService = consentService;
+        this.memberRepository = memberRepository;
         this.clock = clock;
     }
 
@@ -94,6 +98,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Override
     @Transactional
     public FollowUpAnswerResponse answer(Long memberId, String questionId, FollowUpAnswerRequest request) {
+        memberRepository.lock(memberId);
         String field = catalog.fieldOf(questionId);
 
         FollowUpResolution resolution = resolve(request.value());

@@ -4,6 +4,7 @@ import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.privacy.dto.SuspensionRequest;
 import com.example.benefit.privacy.dto.SuspensionRequestCreateRequest;
 import com.example.benefit.privacy.dto.SuspensionRequestProcessRequest;
@@ -26,13 +27,17 @@ public class PrivacySuspensionServiceImpl implements PrivacySuspensionService {
     private static final Sort ADMIN_ORDER = Sort.by(Sort.Order.asc("createdAt"), Sort.Order.asc("id"));
 
     private final PrivacySuspensionRequestRepository repository;
+    private final MemberRepository memberRepository;
 
-    public PrivacySuspensionServiceImpl(PrivacySuspensionRequestRepository repository) {
+    public PrivacySuspensionServiceImpl(PrivacySuspensionRequestRepository repository,
+                                        MemberRepository memberRepository) {
         this.repository = repository;
+        this.memberRepository = memberRepository;
     }
 
     @Override
     public SuspensionRequest create(Long memberId, SuspensionRequestCreateRequest request) {
+        memberRepository.lock(memberId);
         if (repository.existsByMemberIdAndStatus(memberId, SuspensionRequestStatus.RECEIVED)) {
             throw new ApiException(ErrorCode.SUSPENSION_REQUEST_IN_PROGRESS);
         }
