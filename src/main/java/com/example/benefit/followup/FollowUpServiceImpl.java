@@ -1,8 +1,11 @@
 package com.example.benefit.followup;
 
 import com.example.benefit.common.enums.MatchStatus;
-import com.example.benefit.common.enums.OnboardingStep;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.consent.entity.ConsentType;
+import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
@@ -20,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -39,16 +43,18 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final OnboardingStore onboardingStore;
     private final EligibilityJobService jobService;
     private final FollowUpQuestionCatalog catalog;
+    private final ConsentService consentService;
     private final Clock clock;
 
     public FollowUpServiceImpl(PolicyMatchRepository matchRepository, MemberFollowUpAnswerRepository answerRepository,
                                OnboardingStore onboardingStore, EligibilityJobService jobService,
-                               FollowUpQuestionCatalog catalog, Clock clock) {
+                               FollowUpQuestionCatalog catalog, ConsentService consentService, Clock clock) {
         this.matchRepository = matchRepository;
         this.answerRepository = answerRepository;
         this.onboardingStore = onboardingStore;
         this.jobService = jobService;
         this.catalog = catalog;
+        this.consentService = consentService;
         this.clock = clock;
     }
 
@@ -62,21 +68,25 @@ public class FollowUpServiceImpl implements FollowUpService {
                 .collect(Collectors.toSet());
 
         // 필드별 첫 매치의 policyId를 대표로 삼아 중복 없이 모은다(판정 상태 NEEDS_INFO만).
+        // 카탈로그에 없는 필드는 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 질문에서 뺀다.
         Map<String, Long> fieldToPolicy = new LinkedHashMap<>();
         for (PolicyMatch match : matchRepository.findByMemberId(memberId)) {
             if (match.getStatus() != MatchStatus.NEEDS_INFO) {
                 continue;
             }
             for (String field : missingFields(match.getMissingFields())) {
-                if (!recentlyAnswered.contains(field)) {
+                if (!recentlyAnswered.contains(field) && catalog.has(field)) {
                     fieldToPolicy.putIfAbsent(field, match.getPolicyId());
                 }
             }
         }
 
+        // 민감정보(장애·보훈 등)는 동의가 있어야 묻는다. 동의가 없으면 답 대신 동의 안내를 받도록 플래그를 세운다.
+        boolean needsSensitiveConsent = !consentService.hasAgreed(memberId, ConsentType.SENSITIVE);
         OffsetDateTime askedAt = KstTime.now();
         List<FollowUpQuestion> questions = fieldToPolicy.entrySet().stream()
-                .map(entry -> catalog.question(entry.getKey(), entry.getValue(), askedAt))
+                .map(entry -> catalog.question(entry.getKey(), entry.getValue(), askedAt, needsSensitiveConsent))
+                .filter(Objects::nonNull)
                 .toList();
         return new FollowUpQuestionsResponse(questions);
     }
@@ -85,6 +95,12 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Transactional
     public FollowUpAnswerResponse answer(Long memberId, String questionId, FollowUpAnswerRequest request) {
         String field = catalog.fieldOf(questionId);
+
+        // 민감정보는 처리 동의 없이 묻지도 저장하지도 않는다(동의 먼저).
+        if (catalog.isSensitive(field) && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
+            throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
+        }
+
         FollowUpResolution resolution = resolve(request.value());
         LocalDateTime now = LocalDateTime.now(clock);
 
@@ -93,11 +109,24 @@ public class FollowUpServiceImpl implements FollowUpService {
                 () -> answerRepository.save(MemberFollowUpAnswer.of(memberId, field, resolution, now)));
 
         if (resolution == FollowUpResolution.ANSWERED) {
-            onboardingStore.putAnswer(memberId, OnboardingStep.OTHER, field, request.value());
+            writeToProfile(memberId, field, request.value());
         }
 
         String jobId = jobService.start(memberId, TRIGGER_REASON).getJobId();
         return new FollowUpAnswerResponse(questionId, jobId);
+    }
+
+    /**
+     * 보완 답변을 그 필드의 원래 단계·키에 저장한다. 다른 단계에 남은 같은 값(거주 지역은 regionCode·sigunguCode
+     * 둘 다)을 먼저 지워, 나중에 내 정보에서 고친 값이 보완 답변에 가려지지 않게 한다.
+     */
+    private void writeToProfile(Long memberId, String field, Object value) {
+        String storageKey = catalog.storageKeyOf(field);
+        onboardingStore.removeAnswer(memberId, field);
+        if (!storageKey.equals(field)) {
+            onboardingStore.removeAnswer(memberId, storageKey);
+        }
+        onboardingStore.putAnswer(memberId, catalog.stepOf(field), storageKey, value);
     }
 
     /** '모름'·'응답 안 함' 마커만 그 처리로, 그 밖의 값은 실제 응답으로 본다. */

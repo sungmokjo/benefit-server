@@ -2,6 +2,10 @@ package com.example.benefit.followup;
 
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.enums.OnboardingStep;
+import com.example.benefit.common.error.ApiException;
+import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.consent.entity.ConsentType;
+import com.example.benefit.domain.consent.repository.ConsentRepository;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
@@ -15,10 +19,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 보완 질문·재판정 (API-020/021, ONB-04). */
 @SpringBootTest
@@ -32,6 +38,7 @@ class FollowUpServiceTest {
     @Autowired MemberFollowUpAnswerRepository answerRepository;
     @Autowired EligibilityJobRepository jobRepository;
     @Autowired OnboardingStore onboardingStore;
+    @Autowired ConsentRepository consentRepository;
     @Autowired Clock clock;
 
     @Test
@@ -79,8 +86,58 @@ class FollowUpServiceTest {
         assertThat(response.jobId()).isNotBlank();
         assertThat(answerRepository.findByMemberIdAndField(MEMBER, "householdSize")).get()
                 .extracting(MemberFollowUpAnswer::getResolution).isEqualTo(FollowUpResolution.ANSWERED);
-        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.OTHER)).containsEntry("householdSize", 3);
+        // 보완 답변은 그 필드의 원래 단계(가구원 수 → HOUSEHOLD)에 저장해, 나중에 내 정보에서 고친 값이 덮어쓸 수 있게 한다.
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.HOUSEHOLD)).containsEntry("householdSize", 3);
         assertThat(jobRepository.findActive(MEMBER)).isPresent();
+    }
+
+    @Test
+    void region_answer_is_stored_at_basic_region_code_not_sigungu() {
+        // 이사 전: 보완 질문에 시·군·구로 답한 값이 OTHER 단계·sigunguCode로 남아 있었다면(옛 동작).
+        onboardingStore.putAnswer(MEMBER, OnboardingStep.OTHER, "sigunguCode", "11680");
+
+        followUpService.answer(MEMBER, "flup_sigunguCode", new FollowUpAnswerRequest("26110"));
+
+        // 거주 지역은 BASIC/regionCode 한 곳으로만 저장되고, 옛 sigunguCode는 모든 단계에서 지워진다.
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.BASIC)).containsEntry("regionCode", "26110");
+        assertThat(onboardingStore.allAnswers(MEMBER).values()).noneMatch(step -> step.containsKey("sigunguCode"));
+    }
+
+    @Test
+    void sensitive_question_is_flagged_and_blocked_without_consent() {
+        saveMatch(130L, MatchStatus.NEEDS_INFO, List.of("disability"));
+
+        // 동의 전: 질문은 나오되 '동의 먼저' 플래그가 서고, 답하려 하면 막힌다(저장 안 됨).
+        FollowUpQuestion question = followUpService.list(MEMBER).questions().stream()
+                .filter(q -> q.questionId().equals("flup_disability")).findFirst().orElseThrow();
+        assertThat(question.requiresSensitiveConsent()).isTrue();
+        assertThatThrownBy(() -> followUpService.answer(MEMBER, "flup_disability", new FollowUpAnswerRequest("true")))
+                .isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).errorCode())
+                .isEqualTo(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
+    }
+
+    @Test
+    void sensitive_question_is_answerable_after_consent() {
+        saveMatch(131L, MatchStatus.NEEDS_INFO, List.of("disability"));
+        consentRepository.append(MEMBER, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 1), true,
+                LocalDateTime.now(clock));
+
+        // 동의 후: 플래그가 사라지고 답이 프로필에 저장된다.
+        assertThat(followUpService.list(MEMBER).questions().stream()
+                .filter(q -> q.questionId().equals("flup_disability")).findFirst().orElseThrow()
+                .requiresSensitiveConsent()).isNull();
+        followUpService.answer(MEMBER, "flup_disability", new FollowUpAnswerRequest("true"));
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.OTHER)).containsEntry("disability", "true");
+    }
+
+    @Test
+    void list_excludes_fields_not_in_catalog() {
+        saveMatch(140L, MatchStatus.NEEDS_INFO, List.of("householdSize", "mysteryField"));
+
+        // 카탈로그에 정의된 필드만 질문이 된다 — 자유 입력이 판정을 깨뜨리는 미정의 필드는 뺀다.
+        assertThat(followUpService.list(MEMBER).questions())
+                .extracting(FollowUpQuestion::questionId).containsExactly("flup_householdSize");
     }
 
     @Test

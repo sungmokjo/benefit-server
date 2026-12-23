@@ -74,7 +74,13 @@ class RegionFilterTest {
 
         assertThat(regions).hasSize(17);
         assertThat(regions).extracting(RegionCode::code)
-                .contains("11", "26", "41", "50"); // 서울·부산·경기·제주
+                .contains("11", "26", "41", "50") // 서울·부산·경기·제주
+                .contains("51", "52")             // 강원·전북은 특별자치도 전환 코드
+                .doesNotContain("42", "45");      // 옛 코드는 쓰지 않는다
+
+        // 프론트가 거주지 저장 시 children에서 시·군·구 코드를 찾으므로 대표 구는 남겨 둔다.
+        RegionCode seoul = regions.stream().filter(r -> r.code().equals("11")).findFirst().orElseThrow();
+        assertThat(seoul.children()).extracting(RegionCode::code).contains("11680"); // 강남구
     }
 
     private static PolicySearchQuery region(String regionCode) {
