@@ -17,9 +17,13 @@ public interface DocumentReviewRepository extends JpaRepository<DocumentReview, 
     Optional<DocumentReview> findByIdAndMemberId(Long id, Long memberId);
 
     /** 같은 정책으로 올려 검토를 마친 다른 서류(보관 기간이 남은 것). */
-    List<DocumentReview> findByMemberIdAndPolicyIdAndIdNotAndStatusAndExpiresAtAfter(Long memberId, Long policyId,
-                                                                                    Long excludedId, ReviewStatus status,
-                                                                                    LocalDateTime now);
+    List<DocumentReview> findByMemberIdAndPolicyIdAndIdNotAndStatusAndExpiresAtAfter(Long memberId,
+                                                                                     Long policyId,
+                                                                                    Long excludedId,
+                                                                                     ReviewStatus status,
+                                                                                     LocalDateTime now);
+
+    List<DocumentReview> findByMemberIdOrderByCreatedAtDesc(Long memberId);
 
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)

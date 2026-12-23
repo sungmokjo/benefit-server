@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Tag(name = "서류 사전 검토", description = "서류를 올려 형식상 문제·누락을 미리 확인")
 @RestController
 @RequiredArgsConstructor
@@ -54,5 +56,10 @@ public class DocumentReviewController {
     @DeleteMapping("/api/v1/me/document-reviews/{reviewId}")
     public void delete(@CurrentMemberId Long memberId, @PathVariable Long reviewId) {
         documentReviewService.delete(memberId, reviewId);
+    }
+
+    @GetMapping("/api/v1/me/document-reivews")
+    public ApiResponse<List<DocumentReviewResponse>> getAll(@CurrentMemberId Long memberId){
+        return ApiResponse.of(documentReviewService.getAll(memberId));
     }
 }

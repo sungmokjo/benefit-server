@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -90,6 +91,37 @@ public class DocumentReviewService {
         return new DocumentReviewResponse(review.getId(), review.getStatus(), documentType, review.getReviewResult(),
                 review.getFindings().stream().map(f -> new Finding(f.checkType(), f.reviewResult(), f.message())).toList(),
                 review.isMasked(), KoreanTime.toOffset(review.getExpiresAt()));
+    }
+
+    public List<DocumentReviewResponse> getAll(Long memberId){
+        LocalDateTime now = LocalDateTime.now(clock);
+
+        return reviewRepository.findByMemberIdOrderByCreatedAtDesc(memberId).stream()
+                .filter(review -> !review.isExpired(now))
+                .map(review -> {
+                    DocumentType documentType = review.getDocumentId() == null ? null
+                            : new DocumentType(
+                                    review.getDocumentId(),
+                                    documentName(review.getDocumentId()),
+                                    review.getDocumentConfidence()
+                    );
+                    return new DocumentReviewResponse(
+                            review.getId(),
+                            review.getStatus(),
+                            documentType,
+                            review.getReviewResult(),
+                            review.getFindings().stream()
+                                    .map(f -> new Finding(
+                                            f.checkType(),
+                                            f.reviewResult(),
+                                            f.message()
+                                    ))
+                                    .toList(),
+                            review.isMasked(),
+                            KoreanTime.toOffset(review.getExpiresAt())
+                    );
+                })
+                .toList();
     }
 
     /** API-047 즉시 삭제. */
