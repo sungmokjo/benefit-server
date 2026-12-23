@@ -11,8 +11,9 @@ import com.example.benefit.domain.comparison.dto.ComparisonResponse.Value;
 import com.example.benefit.domain.comparison.dto.ComparisonResponse;
 import com.example.benefit.domain.comparison.entity.PolicyRelation;
 import com.example.benefit.domain.comparison.entity.RelationType;
+import com.example.benefit.domain.applicationguide.entity.ApplicationGuide;
+import com.example.benefit.domain.applicationguide.repository.ApplicationGuideRepository;
 import com.example.benefit.domain.applicationguide.service.OfficialSiteNames;
-import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository.ApplyMethod;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository.DocumentItem;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository.IncomeCriterion;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository;
@@ -77,6 +78,7 @@ public class ComparisonService {
 
     private final PolicyLoader policyLoader;
     private final ComparisonQueryRepository queryRepository;
+    private final ApplicationGuideRepository guideRepository;
     private final MemberPolicyListReader memberPolicyListReader;
     private final MemberPolicyJudge judge;
     private final EligibilityEngine engine;
@@ -108,8 +110,8 @@ public class ComparisonService {
                         Collectors.mapping(PolicyIncomeComparisonResponse.Item::result, Collectors.toList())));
         Map<Long, List<DocumentItem>> documents = queryRepository.findDocuments(policyIds).stream()
                 .collect(Collectors.groupingBy(DocumentItem::policyId));
-        Map<Long, ApplyMethod> applyMethods = queryRepository.findApplyMethods(policyIds).stream()
-                .collect(Collectors.toMap(ApplyMethod::policyId, Function.identity()));
+        Map<Long, ApplicationGuide> guides = guideRepository.findByPolicyIdIn(policyIds).stream()
+                .collect(Collectors.toMap(ApplicationGuide::getPolicyId, Function.identity()));
         List<PolicyRelation> relations = queryRepository.findVisibleRelationsOf(policyIds);
         Map<Long, String> names = policyLoader.names(relations.stream()
                 .flatMap(relation -> Stream.of(relation.getPolicyAId(), relation.getPolicyBId()))
@@ -143,7 +145,7 @@ public class ComparisonService {
                 row("DUPLICATE", "중복 수혜", policies,
                         policy -> duplicateValue(policy.getId(), relations, names, policyIds, mine)),
                 row("APPLY_METHOD", "신청 방법", policies,
-                        policy -> applyMethodValue(policy.getId(), applyMethods.get(policy.getId()))));
+                        policy -> applyMethodValue(policy, guides.get(policy.getId()))));
 
         return new ComparisonResponse(
                 policies.stream().map(policy -> policyRef(policy, rules.get(policy.getId()), context, now)).toList(),
@@ -373,21 +375,34 @@ public class ComparisonService {
         };
     }
 
-    /** 신청 방법: "복지로 온라인·방문". 사이트 이름은 온라인 신청 링크가 알려진 신청 사이트일 때만 붙인다. */
-    private static Value applyMethodValue(Long policyId, ApplyMethod method) {
-        if (method == null) {
-            return new Value(policyId, NEEDS_SOURCE, null, false, null);
-        }
-        boolean online = Boolean.TRUE.equals(method.onlineAvailable());
-        boolean offline = Boolean.TRUE.equals(method.offlineAvailable());
-        String siteName = online ? OfficialSiteNames.of(method.applyUrl()).orElse(null) : null;
+    /**
+     * 신청 방법. 운영자가 온라인·방문 여부를 등록했으면 "복지로 온라인·방문", 아니면 신청 방법 원문(수집한 값 포함),
+     * 원문도 없이 수집한 신청 링크만 있으면 "한국장학재단 온라인". 빈 값은 정책 상세의 신청 안내(API-041)와 같은 규칙으로 채운다.
+     * 사이트 이름은 온라인 신청 링크가 알려진 신청 사이트일 때만 붙인다.
+     *
+     * @param registered 등록된 신청 안내. 없으면 null
+     */
+    private static Value applyMethodValue(Policy policy, ApplicationGuide registered) {
+        boolean channelsRegistered = registered != null && (Boolean.TRUE.equals(registered.getOnlineAvailable())
+                || Boolean.TRUE.equals(registered.getOfflineAvailable()));
+        ApplicationGuide guide = (registered == null ? ApplicationGuide.forPolicy(policy.getId()) : registered)
+                .withCollected(policy);
+        boolean online = Boolean.TRUE.equals(guide.getOnlineAvailable());
+        boolean offline = Boolean.TRUE.equals(guide.getOfflineAvailable());
+        String siteName = online ? OfficialSiteNames.of(guide.getApplyUrl()).orElse(null) : null;
         String channels = online && offline ? "온라인·방문" : online ? "온라인" : offline ? "방문" : null;
         String text = channels == null ? NEEDS_SOURCE : siteName == null ? channels : siteName + " " + channels;
+        if (!channelsRegistered && guide.getRawApplyMethod() != null && !guide.getRawApplyMethod().isBlank()) {
+            text = guide.getRawApplyMethod().strip();
+        }
+        if (guide.getOnlineAvailable() == null && guide.getOfflineAvailable() == null) {
+            return new Value(policy.getId(), text, null, false, null);
+        }
         Map<String, Object> structured = new LinkedHashMap<>();
-        structured.put("online", method.onlineAvailable());
-        structured.put("offline", method.offlineAvailable());
+        structured.put("online", guide.getOnlineAvailable());
+        structured.put("offline", guide.getOfflineAvailable());
         structured.put("siteName", siteName);
-        return new Value(policyId, text, structured, false, null);
+        return new Value(policy.getId(), text, structured, false, null);
     }
 
     private static List<String> factSentences(List<Policy> policies, LocalDateTime now, boolean amountsComparable,

@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 /**
- * 비교표에 필요한 정책 부가 정보(소득 기준·서류·신청 방법·중복 관계)를 한 번에 읽는다.
+ * 비교표에 필요한 정책 부가 정보(소득 기준·서류·중복 관계)를 한 번에 읽는다.
  * 여러 기능의 엔티티를 가로질러 읽기만 하므로 Spring Data 리포지토리 대신 JPQL로 조회한다.
  */
 @Repository
@@ -76,24 +76,9 @@ public class ComparisonQueryRepository {
                 .getResultList();
     }
 
-    public List<ApplyMethod> findApplyMethods(Collection<Long> policyIds) {
-        if (policyIds.isEmpty()) {
-            return List.of();
-        }
-        return entityManager.createQuery("""
-                        SELECT g.policyId, g.onlineAvailable, g.offlineAvailable, g.applyUrl FROM ApplicationGuide g
-                         WHERE g.policyId IN :ids
-                        """, ApplyMethod.class)
-                .setParameter("ids", policyIds)
-                .getResultList();
-    }
-
     public record IncomeCriterion(Long policyId, String criterionText) {
     }
 
     public record DocumentItem(Long policyId, String name, DocumentRequirement requirement) {
-    }
-
-    public record ApplyMethod(Long policyId, Boolean onlineAvailable, Boolean offlineAvailable, String applyUrl) {
     }
 }

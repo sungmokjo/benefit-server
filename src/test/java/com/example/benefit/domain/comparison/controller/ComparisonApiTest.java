@@ -182,6 +182,29 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 신청_방법은_등록된_안내가_없으면_수집한_원문이나_신청_링크로_채운다() throws Exception {
+        long collected = insertPolicy("수집한 정책 (예시)");
+        long linkOnly = insertPolicy("링크만 수집한 정책 (예시)");
+        long registered = insertPolicy("안내를 등록한 정책 (예시)");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(collected, linkOnly, registered));
+        collectApplyInfo(collected, "복지로 또는 주민센터", "https://www.bokjiro.go.kr/apply");
+        collectApplyInfo(linkOnly, null, "https://www.kosaf.go.kr");
+        collectApplyInfo(registered, "수집한 원문", "https://www.bokjiro.go.kr/apply");
+        insertGuide(registered, true, true, "https://housing.seoul.go.kr/site/main/home");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L))
+                        .param("policyIds", collected + "," + linkOnly + "," + registered))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[7].item").value("APPLY_METHOD"))
+                .andExpect(jsonPath("$.data.rows[7].values[0].text").value("복지로 또는 주민센터"))
+                .andExpect(jsonPath("$.data.rows[7].values[0].structured.online").value(true))
+                .andExpect(jsonPath("$.data.rows[7].values[0].structured.offline").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[7].values[0].structured.siteName").value("복지로"))
+                .andExpect(jsonPath("$.data.rows[7].values[1].text").value("한국장학재단 온라인"))
+                .andExpect(jsonPath("$.data.rows[7].values[2].text").value("서울주거포털 온라인·방문"));
+    }
+
+    @Test
     void 받고_있는_정책과_중복_제한이_있으면_그_정책_이름으로_확인_필요를_준다() throws Exception {
         long received = insertPolicy("받고 있는 지원");
         long rent = insertPolicy("청년 월세 지원");
@@ -323,6 +346,14 @@ class ComparisonApiTest extends ApiTestSupport {
                 .param("operator", operator)
                 .param("value", value)
                 .param("criterion", criterion)
+                .update();
+    }
+
+    private void collectApplyInfo(long policyId, String method, String applyUrl) {
+        jdbcClient.sql("UPDATE policies SET apply_method_text = :method, apply_url = :applyUrl WHERE id = :id")
+                .param("method", method)
+                .param("applyUrl", applyUrl)
+                .param("id", policyId)
                 .update();
     }
 
