@@ -146,6 +146,7 @@ public class BenefitService {
                 match == null ? null : match.primaryReason(),
                 favorite,
                 false,
+                null,
                 null);
     }
 

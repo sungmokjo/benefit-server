@@ -172,6 +172,7 @@ public class PolicyService {
                 null,
                 false, // isFavorite: 로그인 회원 관심 여부 연동 시 채운다
                 false,
+                null,
                 null);
     }
 

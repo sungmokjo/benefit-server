@@ -157,7 +157,7 @@ public class FavoriteServiceImpl implements FavoriteService {
         OffsetDateTime savedAt = KstTime.of(favorite.getSavedAt());
         if (policy == null) {
             PolicyCard card = new PolicyCard(favorite.getPolicyId(), favorite.getPolicyName(), null, null, null,
-                    null, null, null, null, false, null, null, null, true, false, null);
+                    null, null, null, null, false, null, null, null, true, false, null, null);
             return new FavoriteItem(card, savedAt, false, false);
         }
         Integer dDay = dDay(policy, today);
@@ -178,6 +178,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 match == null ? null : match.primaryReason(),
                 true,
                 favorite.isChangedSince(policy.getUpdatedAt()),
+                null,
                 null);
         return new FavoriteItem(card, savedAt, false, true);
     }

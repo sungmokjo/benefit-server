@@ -3,6 +3,7 @@ package com.example.benefit.benefit;
 import com.example.benefit.benefit.dto.MissedBenefitsResponse;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.dto.ReapplyGuide;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
@@ -60,16 +61,16 @@ public class MissedBenefitService {
         List<PolicyCard> missed = cards(matches, policies, MatchStatus.CLOSED,
                 // 최근에 마감한 순(마감일 늦은 순).
                 Comparator.comparing((Policy p) -> p.getApplyEndAt(),
-                        Comparator.nullsLast(Comparator.reverseOrder())), memberId, today);
+                        Comparator.nullsLast(Comparator.reverseOrder())), memberId, today, true);
         List<PolicyCard> upcoming = cards(matches, policies, MatchStatus.UPCOMING,
                 // 모집 시작 빠른 순.
                 Comparator.comparing((Policy p) -> p.getApplyStartAt(),
-                        Comparator.nullsLast(Comparator.naturalOrder())), memberId, today);
+                        Comparator.nullsLast(Comparator.naturalOrder())), memberId, today, false);
         return new MissedBenefitsResponse(missed, upcoming);
     }
 
     private List<PolicyCard> cards(List<PolicyMatch> matches, Map<Long, Policy> policies, MatchStatus status,
-                                   Comparator<Policy> order, Long memberId, LocalDate today) {
+                                   Comparator<Policy> order, Long memberId, LocalDate today, boolean closed) {
         List<Long> policyIds = matches.stream()
                 .filter(m -> m.getStatus() == status)
                 .map(PolicyMatch::getPolicyId)
@@ -83,7 +84,7 @@ public class MissedBenefitService {
         Map<Long, MatchSummaries.Summary> summaries = matchSummaries.of(memberId, policyIds);
         Set<Long> favorites = favoriteService.favoritePolicyIds(memberId, policyIds);
         return policyIds.stream()
-                .map(id -> toCard(policies.get(id), summaries.get(id), favorites.contains(id), today))
+                .map(id -> toCard(policies.get(id), summaries.get(id), favorites.contains(id), today, closed))
                 .toList();
     }
 
@@ -96,7 +97,8 @@ public class MissedBenefitService {
                 .collect(Collectors.toMap(Policy::getId, Function.identity()));
     }
 
-    private static PolicyCard toCard(Policy policy, MatchSummaries.Summary match, boolean favorite, LocalDate today) {
+    private static PolicyCard toCard(Policy policy, MatchSummaries.Summary match, boolean favorite, LocalDate today,
+                                     boolean closed) {
         Integer dDay = dDay(policy, today);
         return new PolicyCard(
                 policy.getId(),
@@ -115,7 +117,8 @@ public class MissedBenefitService {
                 match == null ? null : match.primaryReason(),
                 favorite,
                 false,
-                null);
+                null,
+                closed ? ReapplyGuide.closed(policy.getSourceUrl()) : null);
     }
 
     /** 마감까지 남은 날(오늘 마감이면 0). 상시·마감일 없음·마감 지남이면 null. */

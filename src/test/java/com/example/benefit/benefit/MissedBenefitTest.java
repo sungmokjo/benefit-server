@@ -54,6 +54,27 @@ class MissedBenefitTest {
         assertThat(response.upcoming()).extracting(PolicyCard::policyId).containsExactly(203L, 202L);
     }
 
+    @Test
+    void missed_cards_carry_reapply_guide_upcoming_do_not() {
+        LocalDate today = LocalDate.now();
+        insertPolicyWithSource(300L, today.minusDays(5).atTime(18, 0), null, "https://x.kr/300");
+        saveMatch(300L, MatchStatus.CLOSED);
+        insertPolicyWithSource(301L, today.minusDays(3).atTime(18, 0), null, null); // 링크 없음
+        saveMatch(301L, MatchStatus.CLOSED);
+        insertPolicy(302L, today.plusDays(40).atTime(18, 0), today.plusDays(5).atTime(9, 0));
+        saveMatch(302L, MatchStatus.UPCOMING);
+
+        MissedBenefitsResponse r = missedBenefitService.getMissedBenefits(MEMBER);
+
+        PolicyCard c300 = r.missed().stream().filter(c -> c.policyId() == 300L).findFirst().orElseThrow();
+        assertThat(c300.reapplyGuide()).isNotNull();
+        assertThat(c300.reapplyGuide().sourceUrl()).isEqualTo("https://x.kr/300");
+        PolicyCard c301 = r.missed().stream().filter(c -> c.policyId() == 301L).findFirst().orElseThrow();
+        assertThat(c301.reapplyGuide()).isNotNull();
+        assertThat(c301.reapplyGuide().sourceUrl()).isNull();
+        assertThat(r.upcoming()).allSatisfy(c -> assertThat(c.reapplyGuide()).isNull());
+    }
+
     private void saveMatch(long policyId, MatchStatus status) {
         matchRepository.save(PolicyMatch.of(MEMBER, policyId, status, null, List.of(), 1, false,
                 KstTime.now().toLocalDateTime()));
@@ -64,5 +85,12 @@ class MissedBenefitTest {
                 INSERT INTO policies (id, name, apply_start_at, apply_end_at, apply_always_open, amount_exact, updated_at)
                 VALUES (?, ?, ?, ?, FALSE, FALSE, ?)
                 """, id, "정책" + id, applyStartAt, applyEndAt, KstTime.now().toLocalDateTime());
+    }
+
+    private void insertPolicyWithSource(long id, LocalDateTime applyEndAt, LocalDateTime applyStartAt, String sourceUrl) {
+        jdbcTemplate.update("""
+                INSERT INTO policies (id, name, apply_start_at, apply_end_at, apply_always_open, amount_exact, source_url, updated_at)
+                VALUES (?, ?, ?, ?, FALSE, FALSE, ?, ?)
+                """, id, "정책" + id, applyStartAt, applyEndAt, sourceUrl, KstTime.now().toLocalDateTime());
     }
 }
