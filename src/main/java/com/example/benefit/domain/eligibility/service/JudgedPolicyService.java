@@ -12,17 +12,17 @@ import com.example.benefit.domain.eligibility.entity.ConditionType;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository.JudgedRow;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
-
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 /** 판정한 정책 목록(맞춤 혜택 카드의 조건 표시, '조건이 맞지 않는 정책' 목록). 저장된 판정 결과를 읽기만 한다. */
 @Service
@@ -36,18 +36,13 @@ public class JudgedPolicyService {
     private final JsonMapper jsonMapper;
 
     /**
-     * @param rawStatuses  쉼표 구분 판정 상태(예: "PARTIAL,NOT_ELIGIBLE"). 비우면 모두
+     * @param rawStatuses  쉼표 구분 판정 상태(예: "PARTIAL,NOT_ELIGIBLE"). 비우면 조건을 맞춰 본 정책 모두(NOT_JUDGED 제외)
      * @param rawPolicyIds 쉼표 구분 정책 ID(최대 100개). 비우면 모두
      */
-    public JudgedPoliciesResponse judgedPolicies(Long memberId, String rawStatuses, String rawPolicyIds) {
-        Set<MatchStatus> statuses = statuses(rawStatuses);
-        Set<Long> policyIds = Set.copyOf(IdListParameter.parse(rawPolicyIds, "policyIds", MAX_POLICY_IDS));
-        return new JudgedPoliciesResponse(matchRepository.findJudgedRows(memberId).stream()
-                .filter(row -> statuses.contains(row.status()))
-                .filter(row -> policyIds.isEmpty() || policyIds.contains(row.policyId()))
-                .sorted(Comparator.comparingInt(row -> EligibilitySummaryService.COUNTED.indexOf(row.status())))
-                .map(this::item)
-                .toList());
+    public Page<Item> judgedPolicies(Long memberId, String rawStatuses, String rawPolicyIds, int page, int size) {
+        List<Long> policyIds = IdListParameter.parse(rawPolicyIds, "policyIds", MAX_POLICY_IDS);
+        return matchRepository.findJudgedRows(memberId, statuses(rawStatuses), policyIds.isEmpty(), policyIds,
+                PageRequest.of(page, size)).map(this::item);
     }
 
     private Item item(JudgedRow row) {
@@ -60,7 +55,7 @@ public class JudgedPolicyService {
                 reason(row.status(), reasons));
     }
 
-    /** 해당하지 않음은 미충족 핵심 조건(없으면 미충족 조건), 일부 조건 미충족은 미충족 조건을 "기준 (입력: 내 값)"으로. */
+    /** 대상 아님은 미충족 핵심 조건(없으면 미충족 조건), 일부 조건 미충족은 미충족 조건을 "기준 (입력: 내 값)"으로. */
     static String reason(MatchStatus status, List<EligibilityReason> reasons) {
         Optional<EligibilityReason> failed = reasons.stream().filter(reason -> reason.result() == RuleResult.FAIL).findFirst();
         Optional<EligibilityReason> cause = switch (status) {
@@ -79,20 +74,22 @@ public class JudgedPolicyService {
 
     private static Set<MatchStatus> statuses(String raw) {
         if (raw == null || raw.isBlank()) {
-            return EnumSet.allOf(MatchStatus.class);
+            return EnumSet.copyOf(EligibilitySummaryService.COUNTED);
         }
         Set<MatchStatus> statuses = EnumSet.noneOf(MatchStatus.class);
         for (String token : raw.split(",")) {
-            if (token.isBlank()) {
-                continue;
-            }
-            try {
-                statuses.add(MatchStatus.valueOf(token.strip()));
-            } catch (IllegalArgumentException e) {
-                throw ApiException.invalidField("statuses", FieldErrorReason.FORMAT,
-                        "판정 상태는 " + Arrays.toString(MatchStatus.values()) + " 중에서 쉼표로 구분해 넣어 주세요");
+            if (!token.isBlank()) {
+                statuses.add(status(token.strip()));
             }
         }
         return statuses;
+    }
+
+    private static MatchStatus status(String name) {
+        return EligibilitySummaryService.COUNTED.stream()
+                .filter(status -> status.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> ApiException.invalidField("statuses", FieldErrorReason.FORMAT,
+                        "판정 상태는 " + EligibilitySummaryService.COUNTED + " 중에서 쉼표로 구분해 넣어 주세요"));
     }
 }

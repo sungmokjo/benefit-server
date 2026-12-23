@@ -1,22 +1,20 @@
 package com.example.benefit.domain.eligibility.service;
 
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
-import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.JobStatus;
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
-import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
+import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
+import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
-import com.example.benefit.domain.policy.entity.Policy;
-import com.example.benefit.domain.policy.repository.PolicyRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** 판정 작업 실행: 모든 정책을 판정해 결과를 남기고 진행률을 갱신한다. */
 @Slf4j
@@ -24,40 +22,77 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EligibilityJobRunner {
 
-    static final int PROGRESS_INTERVAL = 20;
+    /** 한 번에 읽고 저장할 정책 수. */
+    static final int CHUNK_SIZE = 200;
 
+    private final EligibilityJobService jobService;
     private final EligibilityJobRepository jobRepository;
-    private final PolicyRepository policyRepository;
-    private final EligibilityRuleRepository ruleRepository;
+    private final EligibilityQueryRepository queryRepository;
+    private final PolicyMatchRepository matchRepository;
     private final MemberPolicyJudge judge;
+    private final EntityManager entityManager;
+    private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
+    /** 작업을 요청한 회원을 판정한다. 판정하는 동안 새로 줄 선 작업까지 이어서 한다. */
     public void run(String jobId) {
-        Optional<EligibilityJob> job = jobRepository.findById(jobId);
-        if (job.isEmpty() || job.get().getStatus() != JobStatus.QUEUED) {
+        Optional<Long> memberId = jobRepository.findById(jobId).map(EligibilityJob::getMemberId);
+        if (memberId.isEmpty()) {
             return;
         }
-        List<Policy> policies = policyRepository.findAll();
-        if (!jobRepository.markRunning(jobId, policies.size())) {
-            return;
+        Optional<EligibilityJob> job = jobService.claim(memberId.get());
+        while (job.isPresent()) {
+            judgeAll(job.get());
+            job = jobService.claim(memberId.get());
         }
+    }
+
+    private void judgeAll(EligibilityJob job) {
+        JobStatus result = JobStatus.FAILED;
         int processed = 0;
         try {
-            Map<Long, List<EligibilityRule>> rules = ruleRepository.findAllApproved();
-            MemberContext context = judge.context(job.get().getMemberId());
+            List<Long> policyIds = queryRepository.findPolicyIds();
+            int total = policyIds.size();
+            MemberContext context = judge.context(job.getMemberId());
             LocalDateTime judgedAt = LocalDateTime.now(clock);
-            for (Policy policy : policies) {
-                judge.judgeAndSave(context, policy, rules.getOrDefault(policy.getId(), List.of()), judgedAt,
-                        job.get().getTriggerReason());
-                processed++;
-                if (processed % PROGRESS_INTERVAL == 0) {
-                    jobRepository.updateProgress(jobId, processed);
+            // 첫 판정은 한 번에 커밋한다. 일부만 보이는 동안 '새 맞춤 정책' 알림이 돌면 나머지를 새로 생긴 정책으로 보내기 때문이다
+            int commitSize = matchRepository.existsByMemberId(job.getMemberId()) ? CHUNK_SIZE : total;
+            while (processed < total) {
+                int next = Math.min(processed + commitSize, total);
+                if (!judgeAndCommit(job, context, policyIds.subList(processed, next), judgedAt, next, total)) {
+                    log.info("Eligibility job {} stopped: the job is gone (member withdrawn)", job.getJobId());
+                    return;
                 }
+                processed = next;
             }
-            jobRepository.finish(jobId, JobStatus.DONE, processed, LocalDateTime.now(clock));
+            result = JobStatus.DONE;
         } catch (RuntimeException e) {
-            log.error("Eligibility job {} failed after {} policies", jobId, processed, e);
-            jobRepository.finish(jobId, JobStatus.FAILED, processed, LocalDateTime.now(clock));
+            log.error("Eligibility job {} failed after {} policies", job.getJobId(), processed, e);
+        } finally {
+            jobRepository.finish(job.getJobId(), result, processed, LocalDateTime.now(clock));
         }
+    }
+
+    /**
+     * 정책들을 판정해 진행률과 함께 한 트랜잭션으로 저장한다. 판정하는 동안 회원이 탈퇴해 작업 행이 지워졌으면
+     * 저장을 되돌리고 false(탈퇴한 회원의 결과를 다시 남기지 않는다).
+     */
+    private boolean judgeAndCommit(EligibilityJob job, MemberContext context, List<Long> policyIds, LocalDateTime judgedAt,
+                                   int processed, int total) {
+        return Boolean.TRUE.equals(transactionTemplate.execute(status -> {
+            for (int from = 0; from < policyIds.size(); from += CHUNK_SIZE) {
+                judge.judgeAndSave(context, policyIds.subList(from, Math.min(from + CHUNK_SIZE, policyIds.size())), judgedAt,
+                        job.getTriggerReason());
+                // 묶음마다 비워, 정책이 많아도 한 묶음만큼만 메모리에 둔다
+                entityManager.flush();
+                entityManager.clear();
+            }
+            // 결과를 쓴 다음 작업 행을 바꾼다: 탈퇴 정리와 같은 순서로 잠가 서로 기다리지 않게 한다
+            boolean alive = jobRepository.updateProgress(job.getJobId(), processed, total);
+            if (!alive) {
+                status.setRollbackOnly();
+            }
+            return alive;
+        }));
     }
 }

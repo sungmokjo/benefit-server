@@ -7,7 +7,7 @@ public enum ChangeDirection {
 
     /** 신청 가능성 높음이 됐다 — "새로 맞아요". */
     NEWLY_MATCHED,
-    /** 해당하지 않음이 됐다 — "더 이상 맞지 않아요". */
+    /** 대상 아님이 됐다 — "더 이상 맞지 않아요". */
     NO_LONGER_MATCHED,
     /** 그 밖의 변화(신청 기간 종료, 확인 필요로 바뀜 등). */
     OTHER;

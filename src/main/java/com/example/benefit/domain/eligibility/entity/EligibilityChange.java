@@ -1,6 +1,9 @@
 package com.example.benefit.domain.eligibility.entity;
 
+import com.example.benefit.common.crypto.EncryptedTextConverter;
 import com.example.benefit.common.enums.MatchStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -34,7 +37,9 @@ public class EligibilityChange {
     @Enumerated(EnumType.STRING)
     private MatchStatus toStatus;
 
-    /** 바뀐 상태를 만든 조건 문장. 모집 예정·신청 기간 종료·신청 가능성 높음처럼 상태 자체가 이유면 null */
+    /** 바뀐 상태를 만든 조건 문장(암호화해 저장). 모집 예정·신청 기간 종료·신청 가능성 높음처럼 상태 자체가 이유면 null */
+    @Convert(converter = EncryptedTextConverter.class)
+    @Column(columnDefinition = "TEXT")
     private String reasonSentence;
 
     /** 다시 판정한 계기(판정 작업의 trigger_reason, 상세 조회면 POLICY_VIEW) */

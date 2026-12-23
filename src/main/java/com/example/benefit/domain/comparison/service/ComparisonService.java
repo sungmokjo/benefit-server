@@ -152,7 +152,7 @@ public class ComparisonService {
         Judgment judgment = engine.judge(policy, rules, context.profile(),
                 context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
         return new PolicyRef(policy.getId(), policy.getName(), policy.getOrganization(), judgment.status(),
-                judgment.judged() ? judgment.status().label() : null);
+                judgment.status().label());
     }
 
     private static Row row(String key, String label, List<Policy> policies, Function<Policy, Value> value) {

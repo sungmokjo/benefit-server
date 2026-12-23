@@ -16,8 +16,8 @@ public record ComparisonResponse(List<PolicyRef> policies, List<Row> rows, List<
     /**
      * 비교표 열 머리.
      *
-     * @param status      지금 프로필로 다시 판정한 상태. 검수된 조건이 없어 판정하지 않으면 null(화면의 '판정 정보 없음')
-     * @param statusLabel 상태 문구. status가 null이면 null
+     * @param status      지금 프로필로 다시 판정한 상태. 검수된 조건이 없어 판정하지 않으면 NOT_JUDGED(화면의 '판정 정보 없음')
+     * @param statusLabel 상태 문구
      */
     public record PolicyRef(Long policyId, String name, String organization, MatchStatus status, String statusLabel) {
     }

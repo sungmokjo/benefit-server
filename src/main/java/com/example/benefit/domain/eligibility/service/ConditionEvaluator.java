@@ -61,6 +61,25 @@ public class ConditionEvaluator {
     private final MedianIncomeService medianIncomeService;
 
     public Evaluation evaluate(EligibilityRule rule, MemberProfile profile, LocalDate today) {
+        Evaluation evaluation = evaluateRule(rule, profile, today);
+        return evaluation.missingField() != null && declined(profile, evaluation.missingField())
+                ? evaluation.withoutMissingField() : evaluation;
+    }
+
+    /** '응답 안 함'으로 답한 항목인지. 다시 묻지 않는다(ONB-04). */
+    private static boolean declined(MemberProfile profile, String field) {
+        return switch (field) {
+            case MONTHLY_INCOME -> declined(profile.monthlyIncome());
+            case RECOGNIZED_INCOME -> declined(profile.recognizedIncome());
+            default -> AmountAnswer.Mode.DECLINED.name().equals(profile.attributes().get(field));
+        };
+    }
+
+    private static boolean declined(AmountAnswer answer) {
+        return answer != null && answer.mode() == AmountAnswer.Mode.DECLINED;
+    }
+
+    private Evaluation evaluateRule(EligibilityRule rule, MemberProfile profile, LocalDate today) {
         String field = rule.getProfileField();
         if (rule.getRuleOperator() == RuleOperator.UNSTRUCTURED) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, null, null, inputField(field));
@@ -331,7 +350,7 @@ public class ConditionEvaluator {
      * 조건 하나의 평가 결과.
      *
      * @param explanation  UNKNOWN 문장에 쓸 설명. null이면 원인별 기본 문구
-     * @param missingField 보완 입력을 받을 프로필 필드(U1·U2·U4). 입력으로 풀 수 없으면 null
+     * @param missingField 보완 입력을 받을 프로필 필드(U1·U2·U4). 입력으로 풀 수 없거나 '응답 안 함'으로 답했으면 null
      */
     public record Evaluation(RuleResult result, UnknownReason unknownReason, String myValueSummary,
                              String explanation, String missingField) {
@@ -342,6 +361,10 @@ public class ConditionEvaluator {
 
         static Evaluation unknown(UnknownReason reason, String myValueSummary, String explanation, String missingField) {
             return new Evaluation(RuleResult.UNKNOWN, reason, myValueSummary, explanation, missingField);
+        }
+
+        Evaluation withoutMissingField() {
+            return new Evaluation(result, unknownReason, myValueSummary, explanation, null);
         }
     }
 
@@ -371,6 +394,10 @@ public class ConditionEvaluator {
                 Map.entry("JEONSE", "전세"),
                 Map.entry("OWNED", "자가"),
                 Map.entry("WITH_PARENTS", "부모님과 함께 거주"),
+                Map.entry("DORMITORY", "기숙사"),
+                Map.entry("RENT_FREE", "무상 거주"),
+                Map.entry("MALE", "남성"),
+                Map.entry("FEMALE", "여성"),
                 Map.entry("true", "예"),
                 Map.entry("false", "아니요"));
 

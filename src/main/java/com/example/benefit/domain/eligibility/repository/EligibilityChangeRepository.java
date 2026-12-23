@@ -32,6 +32,17 @@ public interface EligibilityChangeRepository extends Repository<EligibilityChang
     @Query("DELETE FROM EligibilityChange c WHERE c.changedAt < :cutoff")
     int deleteOlderThan(@Param("cutoff") LocalDateTime cutoff);
 
+    /** 이유 문장만 지운다(회원이 지운 값이 문장에 남지 않게). */
+    @Transactional
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE EligibilityChange c SET c.reasonSentence = NULL WHERE c.memberId = :memberId")
+    int clearReasons(@Param("memberId") Long memberId);
+
+    @Transactional
+    @Modifying(flushAutomatically = true)
+    @Query("DELETE FROM EligibilityChange c WHERE c.memberId = :memberId")
+    int deleteByMemberId(@Param("memberId") Long memberId);
+
     /** since 이후에 바뀐 판정, 최근 순으로 limit건. */
     default List<ChangeRow> findRecent(Long memberId, LocalDateTime since, int limit) {
         return findRecentRows(memberId, since, PageRequest.of(0, limit));
