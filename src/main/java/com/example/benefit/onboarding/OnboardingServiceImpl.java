@@ -2,6 +2,7 @@ package com.example.benefit.onboarding;
 
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.followup.FollowUpQuestionCatalog;
 import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.onboarding.dto.OnboardingCompleteResponse;
 import com.example.benefit.onboarding.dto.OnboardingProgressResponse;
@@ -27,10 +28,17 @@ import java.util.UUID;
 @Service
 public class OnboardingServiceImpl implements OnboardingService {
 
-    private final OnboardingStore store;
+    static final String SENSITIVE_HELP = "민감정보 처리에 동의한 경우에만 답할 수 있어요";
 
-    public OnboardingServiceImpl(OnboardingStore store) {
+    private final OnboardingStore store;
+    private final FollowUpQuestionCatalog catalog;
+    private final SensitiveAnswerGuard sensitiveAnswerGuard;
+
+    public OnboardingServiceImpl(OnboardingStore store, FollowUpQuestionCatalog catalog,
+                                 SensitiveAnswerGuard sensitiveAnswerGuard) {
         this.store = store;
+        this.catalog = catalog;
+        this.sensitiveAnswerGuard = sensitiveAnswerGuard;
     }
 
     @Override
@@ -52,8 +60,19 @@ public class OnboardingServiceImpl implements OnboardingService {
                                     new Option("DECLINED", "응답 안 함")))
             );
         }
-        // 그 외 단계는 질문 상세(Notion 링크) 확정 후 채운다.
-        return List.of();
+        // 그 외 단계는 판정이 읽는 필드 카탈로그(FollowUpQuestionCatalog)에서 만든다 — 키·선택지 값이 판정·보완 질문과 같다.
+        return catalog.onboardingFields(step).stream()
+                .map(field -> new Question(
+                        "Q_" + field.key(),
+                        field.key(),
+                        field.label(),
+                        InputType.valueOf(field.answerType().name()),
+                        false,
+                        field.sensitive() ? SENSITIVE_HELP : null,
+                        field.options() == null ? null
+                                : field.options().stream().map(o -> new Option(o.value(), o.label())).toList(),
+                        field.sensitive()))
+                .toList();
     }
 
     @Override
@@ -83,6 +102,7 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     @Override
     public StepSaveResponse saveStep(Long memberId, OnboardingStep step, StepAnswersRequest request) {
+        sensitiveAnswerGuard.check(memberId, request.answers());
         store.saveStep(memberId, step, request.answers());
         return new StepSaveResponse(step, true, OffsetDateTime.now());
     }

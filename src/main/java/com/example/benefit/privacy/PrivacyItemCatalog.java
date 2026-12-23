@@ -16,11 +16,16 @@ import java.util.Optional;
 final class PrivacyItemCatalog {
 
     static final String RETENTION_UNTIL_WITHDRAWAL = "탈퇴 시 즉시 파기";
+    static final String RETENTION_SENSITIVE = "동의 철회 또는 탈퇴 시 즉시 파기";
 
     enum Source { ACCOUNT, PROFILE }
 
     /** keys의 첫 키가 항목 키(itemKey), 나머지는 같은 항목으로 보는 저장 키. */
-    record Item(List<String> keys, String label, String purpose, Source source, boolean required) {
+    record Item(List<String> keys, String label, String purpose, Source source, boolean required, String retention) {
+
+        Item(List<String> keys, String label, String purpose, Source source, boolean required) {
+            this(keys, label, purpose, source, required, RETENTION_UNTIL_WITHDRAWAL);
+        }
 
         String key() {
             return keys.get(0);
@@ -67,7 +72,12 @@ final class PrivacyItemCatalog {
             optional("monthlyRentRange", "월세 범위", "월세 조건 판정"),
             // 기타 (OTHER)
             optional("maritalStatus", "혼인 상태", "혼인 조건 판정"),
-            optional("childCount", "자녀 수", "자녀 수 조건 판정")
+            optional("childCount", "자녀 수", "자녀 수 조건 판정"),
+            // 민감정보 (OTHER) — 민감정보 처리 동의가 있어야 저장된다
+            sensitive("disability", "장애 여부", "장애 관련 조건 판정"),
+            sensitive("veteran", "국가보훈 대상 여부", "국가보훈 관련 조건 판정"),
+            sensitive("multicultural", "다문화가정 여부", "다문화가정 관련 조건 판정"),
+            sensitive("northKoreanDefector", "북한이탈주민 여부", "북한이탈주민 관련 조건 판정")
     );
 
     private static final Map<String, Item> BY_KEY = new LinkedHashMap<>();
@@ -95,6 +105,10 @@ final class PrivacyItemCatalog {
 
     private static Item required(List<String> keys, String label, String purpose) {
         return new Item(keys, label, purpose, Source.PROFILE, true);
+    }
+
+    private static Item sensitive(String key, String label, String purpose) {
+        return new Item(List.of(key), label, purpose, Source.PROFILE, false, RETENTION_SENSITIVE);
     }
 
     private static Item optional(String key, String label, String purpose) {

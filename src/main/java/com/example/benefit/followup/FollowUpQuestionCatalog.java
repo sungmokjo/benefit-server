@@ -8,6 +8,8 @@ import com.example.benefit.followup.dto.FollowUpQuestionsResponse.Option;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +23,9 @@ import java.util.Map;
  *
  * <p>각 필드는 원래 입력 단계({@link OnboardingStep})와 저장 키도 함께 안다. 보완 답변을 그 단계·키에
  * 저장해야 나중에 내 정보에서 고친 값이 보완 답변을 덮어쓸 수 있다(저장 단계가 어긋나면 옛 답변이 계속 이긴다).
+ *
+ * <p>상황 입력(API-015) 질문도 BASIC 외 단계는 이 카탈로그에서 만든다({@link #onboardingFields}) — 키·선택지 값을
+ * 한 곳에서만 정해 상황 입력·보완 질문·판정이 어긋나지 않게 한다. 필드는 여기 적은 순서대로 묻는다.
  */
 @Component
 public class FollowUpQuestionCatalog {
@@ -50,7 +55,22 @@ public class FollowUpQuestionCatalog {
         return new Entry(OnboardingStep.OTHER, null, conditionName, AnswerType.SINGLE_SELECT, YES_NO, question, true);
     }
 
-    private static final Map<String, Entry> ENTRIES = Map.ofEntries(
+    /** 상황 입력 질문으로 보여 줄 필드. sensitive면 민감정보 처리 동의가 있어야 답할 수 있다. */
+    public record OnboardingField(String key, String label, AnswerType answerType, List<Option> options,
+                                  boolean sensitive) {
+    }
+
+    /** 적은 순서를 지키는 읽기 전용 맵(상황 입력 질문 순서). */
+    @SafeVarargs
+    private static Map<String, Entry> ordered(Map.Entry<String, Entry>... entries) {
+        Map<String, Entry> map = new LinkedHashMap<>();
+        for (Map.Entry<String, Entry> entry : entries) {
+            map.put(entry.getKey(), entry.getValue());
+        }
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static final Map<String, Entry> ENTRIES = ordered(
             Map.entry("birthYearMonth", structured(OnboardingStep.BASIC, "태어난 연월", AnswerType.YEAR_MONTH,
                     "태어난 연월을 알려주시면 나이 조건을 다시 확인해 드려요.")),
             // 거주 지역: 질문 키가 regionCode든 sigunguCode든 프로필에는 regionCode 하나로 저장한다.
@@ -93,6 +113,22 @@ public class FollowUpQuestionCatalog {
                     "다문화가정 여부를 선택하면 관련 조건을 다시 확인해 드려요.")),
             Map.entry("northKoreanDefector", sensitiveYesNo("북한이탈주민 여부",
                     "북한이탈주민 여부를 선택하면 관련 조건을 다시 확인해 드려요.")));
+
+    /**
+     * 상황 입력 단계의 질문 필드(BASIC 제외 — BASIC은 상황 입력이 따로 정한다).
+     * 다른 키로 저장되는 별칭(sigunguCode 등)은 빼고, 저장 키 그대로인 필드만 준다.
+     */
+    public List<OnboardingField> onboardingFields(OnboardingStep step) {
+        if (step == OnboardingStep.BASIC) {
+            return List.of();
+        }
+        return ENTRIES.entrySet().stream()
+                .filter(e -> e.getValue().step() == step)
+                .filter(e -> e.getValue().storageKey() == null || e.getValue().storageKey().equals(e.getKey()))
+                .map(e -> new OnboardingField(e.getKey(), e.getValue().conditionName(), e.getValue().answerType(),
+                        e.getValue().options(), e.getValue().sensitive()))
+                .toList();
+    }
 
     /** 보완 질문을 만들 수 있는(카탈로그에 정의된) 필드인지. */
     public boolean has(String field) {

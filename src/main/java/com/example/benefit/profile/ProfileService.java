@@ -5,6 +5,7 @@ import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.onboarding.SensitiveAnswerGuard;
 import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.profile.dto.ProfileResponse;
 import com.example.benefit.profile.dto.ProfileUpdateRequest;
@@ -23,9 +24,11 @@ import java.util.UUID;
 public class ProfileService {
 
     private final OnboardingStore store;
+    private final SensitiveAnswerGuard sensitiveAnswerGuard;
 
-    public ProfileService(OnboardingStore store) {
+    public ProfileService(OnboardingStore store, SensitiveAnswerGuard sensitiveAnswerGuard) {
         this.store = store;
+        this.sensitiveAnswerGuard = sensitiveAnswerGuard;
     }
 
     /** API-018: 내 정보 조회. 저장된 단계 응답을 단계명 → (질문 key → 값)으로 돌려준다. */
@@ -46,6 +49,8 @@ public class ProfileService {
 
     /** API-019: 내 정보 수정. 전달된 단계만 통째로 교체 저장한다. */
     public ProfileUpdateResponse updateProfile(Long memberId, ProfileUpdateRequest request) {
+        // 민감 항목이 하나라도 동의 없이 들어오면 아무 단계도 저장하지 않는다
+        request.answers().values().forEach(values -> sensitiveAnswerGuard.check(memberId, values));
         request.answers().forEach((stepName, values) -> store.saveStep(memberId, parseStep(stepName), values));
 
         // TODO(SEG-01/ELG-01): 값 변경 후 세그먼트 재분류 + 판정 재요청. 현재는 자리표시자.
