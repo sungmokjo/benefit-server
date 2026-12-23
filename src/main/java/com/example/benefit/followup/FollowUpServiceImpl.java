@@ -9,10 +9,12 @@ import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.followup.dto.FollowUpAnswerResponse;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
+import com.example.benefit.onboarding.AnswerChecker;
 import com.example.benefit.onboarding.OnboardingStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,18 +45,23 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final OnboardingStore onboardingStore;
     private final EligibilityJobService jobService;
     private final FollowUpQuestionCatalog catalog;
+    private final AnswerChecker answerChecker;
     private final ConsentService consentService;
+    private final MemberRepository memberRepository;
     private final Clock clock;
 
     public FollowUpServiceImpl(PolicyMatchRepository matchRepository, MemberFollowUpAnswerRepository answerRepository,
                                OnboardingStore onboardingStore, EligibilityJobService jobService,
-                               FollowUpQuestionCatalog catalog, ConsentService consentService, Clock clock) {
+                               FollowUpQuestionCatalog catalog, AnswerChecker answerChecker,
+                               ConsentService consentService, MemberRepository memberRepository, Clock clock) {
         this.matchRepository = matchRepository;
         this.answerRepository = answerRepository;
         this.onboardingStore = onboardingStore;
         this.jobService = jobService;
         this.catalog = catalog;
+        this.answerChecker = answerChecker;
         this.consentService = consentService;
+        this.memberRepository = memberRepository;
         this.clock = clock;
     }
 
@@ -94,9 +101,15 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Override
     @Transactional
     public FollowUpAnswerResponse answer(Long memberId, String questionId, FollowUpAnswerRequest request) {
+        memberRepository.lock(memberId);
         String field = catalog.fieldOf(questionId);
-
+        if (!catalog.has(field)) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "없는 질문이에요");
+        }
         FollowUpResolution resolution = resolve(request.value());
+        if (resolution == FollowUpResolution.ANSWERED) {
+            answerChecker.checkAnswer("value", catalog.stepOf(field), catalog.storageKeyOf(field), request.value());
+        }
 
         // 민감정보는 처리 동의 없이 저장하지 않는다(동의 먼저). '모름'·'응답 안 함'에는 민감정보가 없어 그대로 받는다.
         if (resolution == FollowUpResolution.ANSWERED && catalog.isSensitive(field)

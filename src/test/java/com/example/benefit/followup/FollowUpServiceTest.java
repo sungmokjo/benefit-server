@@ -177,6 +177,30 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void unknown_question_is_not_found() {
+        assertThatThrownBy(() -> followUpService.answer(MEMBER, "flup_nope", new FollowUpAnswerRequest("UNKNOWN")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.NOT_FOUND));
+
+        assertThat(answerRepository.findByMemberId(MEMBER)).isEmpty();
+    }
+
+    /** 맞지 않는 답을 기록하면 30일 동안 다시 묻지 않아, 답할 수 있는데도 '확인 필요'로 남는다. */
+    @Test
+    void answer_that_does_not_fit_the_question_is_not_recorded() {
+        saveMatch(150L, MatchStatus.NEEDS_INFO, List.of("sigunguCode"));
+
+        assertThatThrownBy(() -> followUpService.answer(MEMBER, "flup_sigunguCode", new FollowUpAnswerRequest("99999")))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.errorCode()).isEqualTo(ErrorCode.INVALID_INPUT);
+                    assertThat(e.fieldErrors()).extracting(ApiException.FieldError::field).containsExactly("value");
+                });
+
+        assertThat(onboardingStore.allAnswers(MEMBER)).isEmpty();
+        assertThat(followUpService.list(MEMBER).questions())
+                .extracting(FollowUpQuestion::questionId).containsExactly("flup_sigunguCode");
+    }
+
+    @Test
     void consecutive_answers_share_one_rejudgment_job() {
         FollowUpAnswerResponse first = followUpService.answer(MEMBER, "flup_householdSize", new FollowUpAnswerRequest(3));
         FollowUpAnswerResponse second = followUpService.answer(MEMBER, "flup_kosafBracket", new FollowUpAnswerRequest("GA"));

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -24,6 +25,7 @@ public class EligibilityJobRunner {
 
     /** 한 번에 읽고 저장할 정책 수. */
     static final int CHUNK_SIZE = 200;
+    private static final int CLAIM_ATTEMPTS = 3;
 
     private final EligibilityJobService jobService;
     private final EligibilityJobRepository jobRepository;
@@ -40,10 +42,26 @@ public class EligibilityJobRunner {
         if (memberId.isEmpty()) {
             return;
         }
-        Optional<EligibilityJob> job = jobService.claim(memberId.get());
+        Optional<EligibilityJob> job = claim(memberId.get());
         while (job.isPresent()) {
             judgeAll(job.get());
-            job = jobService.claim(memberId.get());
+            job = claim(memberId.get());
+        }
+    }
+
+    /**
+     * 다음 작업을 가져온다. 같은 회원의 새 요청이 작업을 만드는 순간과 겹치면 서로 기다리다(교착) DB가 이쪽을 되돌릴 수 있다.
+     * 그대로 끝내면 작업이 대기에 남을 수 있어 다시 가져온다.
+     */
+    private Optional<EligibilityJob> claim(Long memberId) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return jobService.claim(memberId);
+            } catch (PessimisticLockingFailureException e) {
+                if (attempt == CLAIM_ATTEMPTS) {
+                    throw e;
+                }
+            }
         }
     }
 

@@ -55,10 +55,23 @@ class ProfileServiceTest {
         store.saveStep(10L, OnboardingStep.BASIC, Map.of("regionCode", "11110"));
 
         ProfileUpdateResponse u = service.updateProfile(10L,
-                new ProfileUpdateRequest(Map.of("HOUSEHOLD", Map.of("size", 3))));
+                new ProfileUpdateRequest(Map.of("HOUSEHOLD", Map.of("householdSize", 3))));
 
         assertThat(u.jobId()).startsWith("elg_");
         assertThat(service.getProfile(10L).answers()).containsKeys("BASIC", "HOUSEHOLD");
+    }
+
+    @Test
+    void wrong_answer_in_one_step_saves_no_step() {
+        assertThatThrownBy(() -> service.updateProfile(10L, new ProfileUpdateRequest(Map.of(
+                "BASIC", Map.of("regionCode", "11110"),
+                "HOUSEHOLD", Map.of("householdSize", 0)))))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.errorCode()).isEqualTo(ErrorCode.INVALID_INPUT);
+                    assertThat(e.fieldErrors()).extracting(ApiException.FieldError::field).containsExactly("householdSize");
+                });
+
+        assertThat(store.allAnswers(10L)).isEmpty();
     }
 
     @Test

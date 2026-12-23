@@ -3,6 +3,7 @@ package com.example.benefit.onboarding;
 import com.example.benefit.common.enums.OnboardingStatus;
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +24,15 @@ public class OnboardingStore {
     private final MemberOnboardingRepository headerRepo;
     private final MemberOnboardingAnswerRepository answerRepo;
     private final OnboardingAnswersCodec codec;
+    private final MemberRepository memberRepository;
 
     public OnboardingStore(MemberOnboardingRepository headerRepo,
                            MemberOnboardingAnswerRepository answerRepo,
-                           OnboardingAnswersCodec codec) {
+                           OnboardingAnswersCodec codec, MemberRepository memberRepository) {
         this.headerRepo = headerRepo;
         this.answerRepo = answerRepo;
         this.codec = codec;
+        this.memberRepository = memberRepository;
     }
 
     /** 진행 상태·세그먼트·갱신 시각. 헤더가 없으면 미시작/기본 세그먼트, segment가 NULL이면 DEFAULT로 보정. */
@@ -39,6 +42,7 @@ public class OnboardingStore {
     /** API-016/019: 단계 응답을 암호화해 통째로 교체 저장(upsert). 완료가 아니면 진행 중으로 올린다. */
     @Transactional
     public void saveStep(Long memberId, OnboardingStep step, Map<String, Object> answers) {
+        memberRepository.lock(memberId);
         MemberOnboardingEntity header = headerRepo.findById(memberId)
                 .orElseGet(() -> MemberOnboardingEntity.create(memberId));
         header.markInProgress();
@@ -59,6 +63,7 @@ public class OnboardingStore {
      */
     @Transactional
     public void putAnswer(Long memberId, OnboardingStep step, String key, Object value) {
+        memberRepository.lock(memberId);
         answerRepo.findByMemberIdAndStep(memberId, step).ifPresentOrElse(
                 existing -> {
                     Map<String, Object> answers = new LinkedHashMap<>(codec.decrypt(existing.getAnswersEnc()));
@@ -73,6 +78,7 @@ public class OnboardingStore {
     /** API-017: 완료로 전환. completed_at은 최초 1회만 기록(멱등). */
     @Transactional
     public void complete(Long memberId) {
+        memberRepository.lock(memberId);
         MemberOnboardingEntity header = headerRepo.findById(memberId)
                 .orElseGet(() -> MemberOnboardingEntity.create(memberId));
         header.markCompleted();
@@ -94,6 +100,7 @@ public class OnboardingStore {
      */
     @Transactional
     public boolean removeAnswer(Long memberId, String key) {
+        memberRepository.lock(memberId);
         boolean removed = false;
         for (MemberOnboardingAnswerEntity e : answerRepo.findByMemberId(memberId)) {
             Map<String, Object> answers = new LinkedHashMap<>(codec.decrypt(e.getAnswersEnc()));
