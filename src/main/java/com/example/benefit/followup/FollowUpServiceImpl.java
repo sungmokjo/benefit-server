@@ -96,12 +96,14 @@ public class FollowUpServiceImpl implements FollowUpService {
     public FollowUpAnswerResponse answer(Long memberId, String questionId, FollowUpAnswerRequest request) {
         String field = catalog.fieldOf(questionId);
 
-        // 민감정보는 처리 동의 없이 묻지도 저장하지도 않는다(동의 먼저).
-        if (catalog.isSensitive(field) && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
+        FollowUpResolution resolution = resolve(request.value());
+
+        // 민감정보는 처리 동의 없이 저장하지 않는다(동의 먼저). '모름'·'응답 안 함'에는 민감정보가 없어 그대로 받는다.
+        if (resolution == FollowUpResolution.ANSWERED && catalog.isSensitive(field)
+                && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
             throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
         }
 
-        FollowUpResolution resolution = resolve(request.value());
         LocalDateTime now = LocalDateTime.now(clock);
 
         answerRepository.findByMemberIdAndField(memberId, field).ifPresentOrElse(
