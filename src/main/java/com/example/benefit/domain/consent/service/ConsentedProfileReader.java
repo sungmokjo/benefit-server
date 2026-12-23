@@ -3,6 +3,7 @@ package com.example.benefit.domain.consent.service;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
+import com.example.benefit.domain.profile.service.ProfileAttributes;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,12 +28,16 @@ public class ConsentedProfileReader {
     }
 
     private static boolean hasSensitive(MemberProfile profile) {
-        return ConsentService.SENSITIVE_FIELDS.stream().anyMatch(profile.attributes()::containsKey);
+        ProfileAttributes answers = new ProfileAttributes(profile.attributes());
+        return ConsentService.SENSITIVE_FIELDS.stream().anyMatch(field -> answers.value(field).isPresent());
     }
 
     private static MemberProfile withoutSensitive(MemberProfile profile) {
+        ProfileAttributes answers = new ProfileAttributes(profile.attributes());
         Map<String, Object> attributes = new HashMap<>(profile.attributes());
-        ConsentService.SENSITIVE_FIELDS.forEach(attributes::remove);
+        // '모름'·'응답 안 함'은 남긴다. 빼면 판정이 '입력 안 함'으로 보고 다시 묻는다(ONB-04)
+        attributes.keySet().removeIf(field -> ConsentService.SENSITIVE_FIELDS.contains(field)
+                && answers.value(field).isPresent());
         return new MemberProfile(profile.sigunguCode(), attributes, profile.householdSize(), profile.monthlyIncome(),
                 profile.recognizedIncome(), profile.kosafBracket());
     }

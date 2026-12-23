@@ -4,6 +4,7 @@ import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
 import com.example.benefit.domain.segment.service.SegmentService;
 import com.example.benefit.followup.FollowUpQuestionCatalog;
+import com.example.benefit.followup.FollowUpQuestionCatalog.OnboardingField;
 import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.onboarding.dto.OnboardingCompleteResponse;
 import com.example.benefit.onboarding.dto.OnboardingProgressResponse;
@@ -21,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * 상황 입력(온보딩) 서비스 (ONB-03). 응답은 {@link OnboardingStore}에 암호화 저장한다.
@@ -29,7 +31,9 @@ import java.util.UUID;
 @Service
 public class OnboardingServiceImpl implements OnboardingService {
 
-    static final String SENSITIVE_HELP = "민감정보 처리에 동의한 경우에만 답할 수 있어요";
+    static final String SENSITIVE_HELP =
+            "민감정보 처리에 동의한 경우에만 답할 수 있어요. 동의하지 않으려면 '응답 안 함'을 골라 주세요";
+    private static final Option DECLINED = new Option("DECLINED", "응답 안 함");
 
     private final OnboardingStore store;
     private final FollowUpQuestionCatalog catalog;
@@ -60,7 +64,7 @@ public class OnboardingServiceImpl implements OnboardingService {
                             "지역 코드는 /api/v1/codes/regions 에서 조회", null),
                     new Question("Q_GENDER", "gender", "성별", InputType.SINGLE_SELECT, false, null,
                             List.of(new Option("MALE", "남성"), new Option("FEMALE", "여성"),
-                                    new Option("DECLINED", "응답 안 함")))
+                                    DECLINED))
             );
         }
         // 그 외 단계는 판정이 읽는 필드 카탈로그(FollowUpQuestionCatalog)에서 만든다 — 키·선택지 값이 판정·보완 질문과 같다.
@@ -72,10 +76,19 @@ public class OnboardingServiceImpl implements OnboardingService {
                         InputType.valueOf(field.answerType().name()),
                         false,
                         field.sensitive() ? SENSITIVE_HELP : null,
-                        field.options() == null ? null
-                                : field.options().stream().map(o -> new Option(o.value(), o.label())).toList(),
-                        field.sensitive()))
+                        optionsOf(field),
+                        field.sensitive(),
+                        field.showIf()))
                 .toList();
+    }
+
+    /** 민감 질문에는 '응답 안 함'을 더한다. 동의하지 않은 회원도 답을 고친 뒤 다음 단계로 갈 수 있어야 한다. */
+    private static List<Option> optionsOf(OnboardingField field) {
+        if (field.options() == null) {
+            return null;
+        }
+        Stream<Option> options = field.options().stream().map(o -> new Option(o.value(), o.label()));
+        return (field.sensitive() ? Stream.concat(options, Stream.of(DECLINED)) : options).toList();
     }
 
     @Override
