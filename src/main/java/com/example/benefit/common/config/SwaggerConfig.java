@@ -8,7 +8,6 @@ import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.ArrayList;
 import java.util.Map;
@@ -24,6 +23,7 @@ import org.springframework.core.annotation.Order;
 /**
  * API 문서. Swagger UI는 /swagger-ui/index.html, OpenAPI JSON은 /v3/api-docs (감추려면 SWAGGER_ENABLED=false).
  * API·필드 설명은 컨트롤러·DTO의 javadoc에서 가져온다(therapi-runtime-javadoc).
+ * javadoc이 없는 설명과 오류 응답·자물쇠는 {@link SwaggerDetailsConfig}가 채운다.
  */
 @Configuration
 public class SwaggerConfig {
@@ -81,6 +81,8 @@ public class SwaggerConfig {
                         .description("""
                                 - 성공 응답은 `data`(목록이면 `meta`도)에 담는다.
                                 - 실패 응답은 `error.code`·`error.message`(입력값 오류면 `error.fieldErrors`도)와 `traceId`를 준다.
+                                - API마다 적힌 오류 말고도, 서버에 문제가 생기면 500 `INTERNAL_ERROR`를 준다.
+                                - 자물쇠가 없는 API는 누구나 부를 수 있다. 자물쇠가 있어도 401이 적혀 있지 않으면 로그인은 선택이다.
                                 - 회원 API(`/api/v1/me/**`)는 Authorize에 로그인 응답의 `accessToken`을 넣고 부른다. \
                                 운영자 API(`/api/v1/admin/**`)는 운영자 권한이 있는 토큰이 있어야 한다.
                                 - 서버를 `AUTH_DEV_HEADER_ENABLED=true`로 띄웠다면 회원 API는 `X-Member-Id`에 회원 ID만 넣어도 된다."""))
@@ -94,10 +96,7 @@ public class SwaggerConfig {
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.HEADER)
                                 .name("X-Member-Id")
-                                .description("개발용 회원 ID. 서버를 AUTH_DEV_HEADER_ENABLED=true로 띄웠을 때만, 회원 API에만 된다")))
-                // 둘 중 하나로 로그인한다
-                .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH))
-                .addSecurityItem(new SecurityRequirement().addList(DEV_MEMBER_ID));
+                                .description("개발용 회원 ID. 서버를 AUTH_DEV_HEADER_ENABLED=true로 띄웠을 때만, 회원 API에만 된다")));
     }
 
     /** 영어 기본 태그 이름을 {@link #KOREAN_TAG_NAMES}의 한국어 이름으로 바꾼다(API별 태그와 태그 목록 둘 다). */
