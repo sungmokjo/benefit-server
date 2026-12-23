@@ -22,7 +22,9 @@ public class PolicyFilterService {
                 .map(c -> new FilterOption(c.name(), c.label())).toList();
         List<FilterOption> policyTypes = Arrays.stream(PolicyType.values())
                 .map(t -> new FilterOption(t.name(), t.label())).toList();
+        // DEFAULT는 세그먼트 분류가 하나도 안 걸린 회원의 폴백 값이라 '대상별' 필터에서는 뺀다(SEG-01).
         List<FilterOption> segments = Arrays.stream(Segment.values())
+                .filter(s -> s != Segment.DEFAULT)
                 .map(s -> new FilterOption(s.name(), s.label())).toList();
         return new PolicyFiltersResponse(categories, policyTypes, segments);
     }

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * - 판정 결과·판정 작업(user_policy_match, eligibility_jobs) — ELG-01
  * - 회원 맞춤 AI 예시(ai_example_cache) — AI-01
  * - 동의 이력(consents) — ONB-02 (팀 결정: 탈퇴하면 바로 지운다)
+ * - 보완 질문 응답 기록(member_followup_answers) — ONB-04
  */
 @Component
 public class MemberDataPurgeListener {
@@ -31,7 +32,8 @@ public class MemberDataPurgeListener {
             "DELETE FROM user_policy_match WHERE member_id = ?",
             "DELETE FROM eligibility_jobs WHERE member_id = ?",
             "DELETE FROM ai_example_cache WHERE member_id = ?",
-            "DELETE FROM consents WHERE member_id = ?"
+            "DELETE FROM consents WHERE member_id = ?",
+            "DELETE FROM member_followup_answers WHERE member_id = ?"
     };
 
     private final JdbcTemplate jdbcTemplate;
