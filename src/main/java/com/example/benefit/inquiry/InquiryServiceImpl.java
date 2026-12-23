@@ -33,8 +33,11 @@ public class InquiryServiceImpl implements InquiryService {
 
     @Override
     public Inquiry create(Long memberId, InquiryCreateRequest request) {
+        String replyEmail = request.replyEmail() == null || request.replyEmail().isBlank()
+                ? null : request.replyEmail().strip();
         InquiryEntity saved = repository.save(InquiryEntity.create(
-                memberId, InquiryCategory.from(request.category()), request.title().trim(), request.content()));
+                memberId, InquiryCategory.from(request.category()), request.title().trim(), request.content(),
+                replyEmail));
         return toDto(saved);
     }
 
@@ -82,6 +85,7 @@ public class InquiryServiceImpl implements InquiryService {
                 e.getCategory().label(),
                 e.getTitle(),
                 e.getContent(),
+                e.getReplyEmail(),
                 e.getStatus(),
                 e.getAnswer(),
                 KstTime.of(e.getAnsweredAt()),
