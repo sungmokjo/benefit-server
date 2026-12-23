@@ -499,7 +499,7 @@ class DocumentReviewApiTest extends ApiTestSupport {
                                    "conditionRule": {"field": "separateHousehold", "operator": "EQ", "value": true},
                                    "govCheck": false, "sourceText": "가족관계증명서(해당자에 한함)"},
                                   {"documentId": %d, "requirement": "CONDITIONAL", "conditionText": "신입생·편입생이 아닌 경우",
-                                   "conditionRule": {"field": "lastSemesterScore", "operator": "NE", "value": "NEW_STUDENT"},
+                                   "conditionRule": {"field": "grade", "operator": "NE", "value": 1},
                                    "govCheck": false, "sourceText": "성적증명서(신입생·편입생 제외)"}
                                 ]}
                                 """.formatted(documentId("주민등록등본"), documentId("가족관계증명서"), documentId("성적증명서"))))

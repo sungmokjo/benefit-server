@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PolicyDocumentAdminService {
 
     private final PolicyRepository policyRepository;
+    private final ConditionFields conditionFields;
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentMasterRepository documentMasterRepository;
     private final ConditionRuleCodec conditionRuleCodec;
@@ -96,7 +97,8 @@ public class PolicyDocumentAdminService {
         return new PolicyDocumentsSaveResponse(policyId, entities.size());
     }
 
-    private static void validate(List<DocumentRequest> documents) {
+    private void validate(List<DocumentRequest> documents) {
+        Set<String> conditionNames = conditionFields.names();
         Set<Long> seen = new HashSet<>();
         for (int i = 0; i < documents.size(); i++) {
             DocumentRequest document = documents.get(i);
@@ -111,6 +113,10 @@ public class PolicyDocumentAdminService {
             if (document.requirement() != DocumentRequirement.CONDITIONAL) {
                 throw ApiException.invalidField(path + ".conditionRule", FieldErrorReason.FORMAT,
                         "조건 규칙은 조건부 서류에만 넣을 수 있어요");
+            }
+            if (!conditionNames.contains(rule.field().strip())) {
+                throw ApiException.invalidField(path + ".conditionRule.field", FieldErrorReason.FORMAT,
+                        "없는 항목 이름이에요. 쓸 수 있는 이름: " + String.join(", ", conditionNames));
             }
             if (!isValueValidFor(rule.operator(), rule.value())) {
                 throw ApiException.invalidField(path + ".conditionRule.value", FieldErrorReason.FORMAT,

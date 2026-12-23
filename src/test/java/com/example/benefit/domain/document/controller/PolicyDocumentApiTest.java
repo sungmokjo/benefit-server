@@ -2,6 +2,7 @@ package com.example.benefit.domain.document.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
@@ -217,6 +218,15 @@ class PolicyDocumentApiTest extends ApiTestSupport {
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.fieldErrors[0].field").value("documents[0].conditionRule.value"));
+
+        // 잘못 적은 이름은 비교할 값이 늘 비어 모두에게 '내게 필요'가 된다. 쓸 수 있는 이름을 알려준다
+        replaceDocuments(policyId, """
+                {"documents": [{"documentId": 3, "requirement": "CONDITIONAL", "govCheck": false, "sourceText": "a",
+                  "conditionRule": {"field": "disabilty", "operator": "EQ", "value": true}}]}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("documents[0].conditionRule.field"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].message").value(containsString("disability")));
 
         replaceDocuments(policyId, """
                 {"documents": [{"documentId": 3, "requirement": "MAYBE", "govCheck": false, "sourceText": "a"}]}
