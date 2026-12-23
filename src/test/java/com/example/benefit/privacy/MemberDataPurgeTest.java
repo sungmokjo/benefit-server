@@ -60,7 +60,7 @@ class MemberDataPurgeTest {
         eventPublisher.publishEvent(new MemberWithdrawnEvent(LEAVING));
 
         for (String table : List.of("document_reviews", "member_document_checks", "user_policy_match",
-                "eligibility_jobs", "ai_example_cache", "consents")) {
+                "eligibility_jobs", "ai_example_cache", "consents", "member_followup_answers")) {
             assertThat(count(table, LEAVING)).as(table).isZero();
             assertThat(count(table, STAYING)).as(table).isEqualTo(1);
         }
@@ -79,6 +79,10 @@ class MemberDataPurgeTest {
         jobRepository.save(EligibilityJob.queued(jobId, memberId, "TEST", now));
         aiCacheRepository.save(AiExampleCache.of(memberId, 1L, "h".repeat(64), "{}", now.plusDays(1)));
         consentRepository.append(memberId, ConsentType.NOTIFICATION, LocalDate.of(2026, 12, 1), true, now);
+        jdbcTemplate.update("""
+                INSERT INTO member_followup_answers (member_id, field, resolution, answered_at)
+                VALUES (?, 'householdSize', 'ANSWERED', ?)
+                """, memberId, now);
     }
 
     private int count(String table, long memberId) {

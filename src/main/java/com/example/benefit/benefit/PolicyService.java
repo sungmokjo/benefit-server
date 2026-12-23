@@ -5,9 +5,11 @@ import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
+import com.example.benefit.favorite.FavoriteService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +19,7 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 정책 조회 서비스 (BEN-02, 혜택 탐색).
@@ -32,18 +35,21 @@ public class PolicyService {
     static final int DEADLINE_SOON_DAYS = 7;
 
     private final PolicyRepository policyRepository;
+    private final FavoriteService favoriteService;
 
-    public PolicyService(PolicyRepository policyRepository) {
+    public PolicyService(PolicyRepository policyRepository, FavoriteService favoriteService) {
         this.policyRepository = policyRepository;
+        this.favoriteService = favoriteService;
     }
 
     /**
-     * API-035: 정책 상세. memberId가 있으면 내 판정을 함께 준다(없으면 null).
+     * API-035: 정책 상세. memberId가 있으면 내 판정·관심 여부를 함께 준다(없으면 null·false).
      * 없는 정책이면 404(POLICY_NOT_FOUND).
      */
     public PolicyDetailResponse getDetail(Long policyId, Long memberId) {
         Policy policy = policyRepository.getById(policyId); // 없으면 POLICY_NOT_FOUND(404)
-        PolicyCard card = toCard(policy, KstTime.today());
+        boolean favorite = favoriteService.favoritePolicyIds(memberId, List.of(policyId)).contains(policyId);
+        PolicyCard card = toCard(policy, KstTime.today(), favorite);
         // TODO: description(AI 설명)·reasons(판정 근거 ELG-01)·applyUrl( APG-01) 연동
         return new PolicyDetailResponse(card, null, List.of(), null, DISCLAIMER);
     }
@@ -60,38 +66,60 @@ public class PolicyService {
 
     /**
      * API-036: 전체 정책 검색(공개). keyword는 이름·기관·지원 내용·대상에서 공백 무시하고 찾는다.
-     * category·regionCode·segment 필터는 정책에 해당 컬럼/매핑이 아직 없어 적용할 수 없다.
-     * 그 필터가 오면 걸러진 척 전체를 돌려주지 않고 빈 결과를 준다(홈 분야 카드 수가 틀리지 않도록).
+     * category·policyType·regionCode 필터는 리포지토리에서 건다.
+     * segment만 아직 정책에 매핑(SEG-01)이 없어 거를 수 없으므로, 오면 빈 결과를 준다
+     * (걸러진 척 전체를 돌려주면 홈의 대상별 수가 틀리게 나오므로).
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
-        if (hasUnsupportedFilter(query)) {
+        if (query.segment() != null) {
             return List.of();
         }
-        List<Policy> matched = policyRepository.search(normalizeKeyword(query.keyword()), query.policyType());
+        String region = normalizeRegion(query.regionCode());
+        List<Policy> matched = policyRepository.search(
+                normalizeKeyword(query.keyword()), query.policyType(), query.category(),
+                region, regionLike(region), regionParent(region));
         LocalDateTime now = KstTime.now().toLocalDateTime();
         LocalDate today = now.toLocalDate();
-        return matched.stream()
+        List<Policy> paged = matched.stream()
                 .sorted(order(sort, now))
                 .skip((long) Math.max(page, 0) * size)
                 .limit(size)
-                .map(p -> toCard(p, today))
+                .toList();
+        // 화면에 보여줄 정책만 관심 여부 조회(비로그인이면 빈 값).
+        Set<Long> favorites = favoriteService.favoritePolicyIds(
+                memberId, paged.stream().map(Policy::getId).toList());
+        return paged.stream()
+                .map(p -> toCard(p, today, favorites.contains(p.getId())))
                 .toList();
     }
 
     public long countSearch(PolicySearchQuery query) {
-        if (hasUnsupportedFilter(query)) {
+        if (query.segment() != null) {
             return 0;
         }
-        return policyRepository.countSearch(normalizeKeyword(query.keyword()), query.policyType());
+        String region = normalizeRegion(query.regionCode());
+        return policyRepository.countSearch(
+                normalizeKeyword(query.keyword()), query.policyType(), query.category(),
+                region, regionLike(region), regionParent(region));
     }
 
-    /**
-     * 아직 리포지토리가 거를 수 없는 필터가 들어왔는지. category·regionCode·segment는
-     * 정책 테이블에 컬럼/매핑이 생기면(#50 이후) 연결한다. 그 전엔 이 필터가 오면
-     * 전체를 걸러진 척 돌려주는 대신 빈 결과를 줘야 한다(BEN-03, API-036).
-     */
-    private static boolean hasUnsupportedFilter(PolicySearchQuery query) {
-        return query.category() != null || query.segment() != null || query.regionCode() != null;
+    /** 공백 제거 후 비면 null(미적용). */
+    private static String normalizeRegion(String regionCode) {
+        if (regionCode == null) {
+            return null;
+        }
+        String trimmed = regionCode.strip();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /** 하위 지역 포함용: {@code 코드%}. 시·도 '11'이면 '11%'(그 시도·그 안 시군구), 시군구면 자기 자신만. */
+    private static String regionLike(String region) {
+        return region == null ? null : region + "%";
+    }
+
+    /** 상위 시·도(앞 2자리). 시·도 코드면 자기 자신. 시군구 '11680'이면 '11'(상위 시도 전역 정책 포함). */
+    private static String regionParent(String region) {
+        return region == null ? null : (region.length() > 2 ? region.substring(0, 2) : region);
     }
 
     /** 공백 제거·소문자화 후 LIKE 와일드카드를 escape(!)하고 {@code %...%}로 감싼다. 비면 null(미적용). */
@@ -143,25 +171,26 @@ public class PolicyService {
         return 0;
     }
 
-    private static PolicyCard toCard(Policy policy, LocalDate today) {
+    private static PolicyCard toCard(Policy policy, LocalDate today, boolean isFavorite) {
         Integer dDay = dDay(policy, today);
         return new PolicyCard(
                 policy.getId(),
                 policy.getName(),
                 policy.getPolicyType(),
-                null, // category: 정책 분야 컬럼(DAT-02) 생기면 채운다
+                policy.getCategory(), // category(#50): 수집이 원천 분야·정책명으로 정한다
                 policy.getOrganization(),
                 policy.getAmountText(),
                 policy.getSupportPeriodText(),
-                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(policy.getApplyEndAt()),
+                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(ApplyEnd.effective(policy.getApplyEndAt())),
                         policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
                 dDay,
                 dDay != null && dDay <= DEADLINE_SOON_DAYS,
                 null,  // status: 판정 결과(ELG-01) 연동 시 채운다
                 null,
                 null,
-                false, // isFavorite: 로그인 회원 관심 여부 연동 시 채운다
+                isFavorite,
                 false,
+                null,
                 null);
     }
 

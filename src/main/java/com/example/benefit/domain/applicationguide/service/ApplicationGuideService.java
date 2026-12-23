@@ -44,15 +44,17 @@ public class ApplicationGuideService {
 
     public ApplicationGuideResponse getGuide(Long policyId, Long memberId) {
         Policy policy = policyRepository.getById(policyId);
-        ApplicationGuide guide = guideRepository.findByPolicyId(policyId).orElse(null);
+        ApplicationGuide guide = guideRepository.findByPolicyId(policyId)
+                .orElseGet(() -> ApplicationGuide.forPolicy(policyId))
+                .withCollected(policy);
 
-        boolean published = guide != null && guide.hasPublishedSteps();
-        String rawApplyMethod = guide == null || published ? null : blankToNull(guide.getRawApplyMethod());
+        boolean published = guide.hasPublishedSteps();
+        String rawApplyMethod = published ? null : blankToNull(guide.getRawApplyMethod());
 
         return new ApplicationGuideResponse(
                 policyId,
-                guide == null ? null : guide.getOnlineAvailable(),
-                guide == null ? null : guide.getOfflineAvailable(),
+                guide.getOnlineAvailable(),
+                guide.getOfflineAvailable(),
                 officialSite(guide),
                 agency(policy, guide, memberId),
                 schedules(policy),
@@ -64,7 +66,7 @@ public class ApplicationGuideService {
     }
 
     private OfficialSite officialSite(ApplicationGuide guide) {
-        if (guide == null || blankToNull(guide.getApplyUrl()) == null) {
+        if (blankToNull(guide.getApplyUrl()) == null) {
             return null;
         }
         return new OfficialSite(
@@ -76,7 +78,7 @@ public class ApplicationGuideService {
     }
 
     private Agency agency(Policy policy, ApplicationGuide guide, Long memberId) {
-        if (guide != null && guide.choosesAgencyByRegion() && memberId != null) {
+        if (guide.choosesAgencyByRegion() && memberId != null) {
             Optional<Agency> regional = memberProfileReader.read(memberId)
                     .map(MemberProfile::sigunguCode)
                     .flatMap(code -> regionalAgencyRepository
@@ -86,9 +88,8 @@ public class ApplicationGuideService {
                 return regional.get();
             }
         }
-        String name = guide != null && guide.getAgencyName() != null ? guide.getAgencyName() : policy.getOrganization();
-        String contact = guide == null ? null : guide.getAgencyContact();
-        return new Agency(name, contact, null, false);
+        String name = guide.getAgencyName() != null ? guide.getAgencyName() : policy.getOrganization();
+        return new Agency(name, guide.getAgencyContact(), null, false);
     }
 
     private List<Schedule> schedules(Policy policy) {
