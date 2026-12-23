@@ -16,6 +16,8 @@ public enum AuditAction {
     BANNER_CHANGED,
     INQUIRY_VIEWED,
     REFERENCE_APPROVED,
+    /** 수집한 원문으로 정책 서류 목록을 한꺼번에 채웠다(DOC-01) */
+    POLICY_DOCUMENTS_FILLED,
     COLLECTION_RUN,
     /** 응답 형식이 바뀌어 원천 수집을 멈췄다(DAT-01) */
     COLLECTION_STOPPED,

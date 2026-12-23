@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.repository;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.PolicyMergeKeys;
+import com.example.benefit.domain.document.service.PolicyDocumentFiller;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -18,6 +19,7 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -27,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       source_modified_at('원천 수정')은 우리가 보여 주는 원문이 바뀔 때만 움직인다.</li>
  *   <li>원문에서 뽑은 열(분야·금액·병합 키·대상 지역)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
  *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
+ *   <li>서류 원문(documents_text)은 서류 목록(policy_documents)으로도 나눠 둔다(PolicyDocumentFiller). 운영자가 저장한 목록은 건드리지 않는다.
+ *       원문이 그대로여도 맞춰 보므로, 나누는 규칙을 고치면 다음 수집 때 반영된다.</li>
  *   <li>다른 원천에 정책명·기관(병합 키, PolicyMergeKeys)이 같은 정책이 딱 하나 있으면 새 행을 만들지 않고 그 정책에 합친다
  *       (policy_merged_sources). 합친 원천은 정책 내용을 바꾸지 않고, 원문은 policy_raw에 남는다.
  *       한 정책에는 원천마다 하나만 합치고, 후보가 둘 이상이면 어느 쪽인지 모르므로 합치지 않는다.</li>
@@ -78,9 +82,10 @@ public class CollectedPolicyWriter {
     private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
 
     private final JdbcClient jdbcClient;
+    private final PolicyDocumentFiller documentFiller;
     private final Clock clock;
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result upsert(CollectionSource source, String sourcePolicyId, PolicyDraft draft) {
         Optional<Stored> stored = find(source, sourcePolicyId);
         long id;
@@ -114,6 +119,10 @@ public class CollectedPolicyWriter {
         }
         if (draft.supportConditions() != null) {
             syncConditions(id, draft.supportConditions());
+        }
+        if (stored.isPresent() || result == Result.CREATED) {
+            // 다른 원천의 정책에 합친 것이면 그 정책의 원문이 따로 있어 채우지 않는다
+            documentFiller.fill(id, draft.documentsText());
         }
         return result;
     }
