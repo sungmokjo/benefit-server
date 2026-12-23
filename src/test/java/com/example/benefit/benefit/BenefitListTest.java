@@ -10,6 +10,9 @@ import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.favorite.FavoriteService;
 import com.example.benefit.notification.NotificationConsentReader;
+import jakarta.persistence.EntityManager;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -46,9 +49,10 @@ class BenefitListTest {
     @Autowired PolicyMatchRepository matchRepository;
     @Autowired FavoriteService favoriteService;
     @Autowired JdbcTemplate jdbcTemplate;
+    @Autowired EntityManager entityManager;
 
     @Test
-    void orders_by_status_and_excludes_not_eligible_and_null_status() {
+    void orders_by_status_and_excludes_not_eligible_not_judged_and_null_status() {
         LocalDate today = LocalDate.now();
         LocalDateTime future = today.plusDays(10).atTime(18, 0);
         LocalDateTime past = today.minusDays(3).atTime(18, 0);
@@ -76,8 +80,48 @@ class BenefitListTest {
         List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
 
         assertThat(cards).extracting(PolicyCard::policyId)
-                .containsExactly(1L, 2L, 3L, 4L, 5L, 6L, 7L);
-        assertThat(benefitService.count(MEMBER)).isEqualTo(7);
+                .containsExactly(1L, 2L, 3L, 4L, 5L, 6L);
+        assertThat(benefitService.count(MEMBER)).isEqualTo(6);
+        assertThat(benefitService.count(MEMBER, new MyBenefitsQuery(MatchStatus.NOT_ELIGIBLE, null, null))).isZero();
+    }
+
+    @Test
+    void 조건이_없어_판정하지_못한_정책은_그_상태를_골랐을_때만_준다() {
+        insertPolicy(201L, null);
+        saveMatch(201L, MatchStatus.NOT_JUDGED);
+        insertPolicy(202L, null);
+        saveMatch(202L, MatchStatus.NEEDS_INFO);
+
+        MyBenefitsQuery notJudged = new MyBenefitsQuery(MatchStatus.NOT_JUDGED, null, null);
+
+        assertThat(benefitService.myBenefits(MEMBER, 0, 20)).extracting(PolicyCard::policyId).containsExactly(202L);
+        assertThat(benefitService.count(MEMBER)).isEqualTo(1);
+        assertThat(benefitService.myBenefits(MEMBER, notJudged, BenefitSort.RECOMMENDED, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactly(201L);
+        assertThat(benefitService.count(MEMBER, notJudged)).isEqualTo(1);
+    }
+
+    @Test
+    void 정책이_많아도_보여_줄_쪽의_정책만_통째로_읽는다() {
+        LocalDateTime future = LocalDate.now().plusDays(10).atTime(18, 0);
+        for (long id = 301L; id <= 340L; id++) {
+            insertPolicy(id, future);
+            saveMatch(id, MatchStatus.LIKELY);
+        }
+        entityManager.flush();
+        entityManager.clear();
+        Statistics statistics = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        try {
+            assertThat(benefitService.myBenefits(MEMBER, 0, 5)).hasSize(5);
+            assertThat(benefitService.count(MEMBER)).isEqualTo(40);
+
+            // 정책 5건과 그 판정 결과 5건
+            assertThat(statistics.getEntityLoadCount()).isLessThanOrEqualTo(10);
+        } finally {
+            statistics.setStatisticsEnabled(false);
+        }
     }
 
     @Test
@@ -106,7 +150,7 @@ class BenefitListTest {
         insertPolicy(23L, today.minusDays(1).atTime(18, 0)); // 마감 지남
         saveMatch(23L, MatchStatus.CLOSED);
         insertPolicy(24L, null); // 마감일 없음
-        saveMatch(24L, MatchStatus.NOT_JUDGED);
+        saveMatch(24L, MatchStatus.NEEDS_INFO);
 
         List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
 
@@ -212,16 +256,21 @@ class BenefitListTest {
     }
 
     @Test
-    void category_filter_is_empty_until_category_column_exists() {
-        LocalDate today = LocalDate.now();
-        insertPolicy(101L, today.plusDays(10).atTime(18, 0));
+    void 정책의_분야를_카드에_담고_분야로_거른다() {
+        LocalDateTime future = LocalDate.now().plusDays(10).atTime(18, 0);
+        insertPolicy(101L, future);
+        jdbcTemplate.update("UPDATE policies SET category = 'HOUSING' WHERE id = 101");
         saveMatch(101L, MatchStatus.LIKELY);
+        insertPolicy(102L, future); // 분야를 정하지 못한 정책
+        saveMatch(102L, MatchStatus.LIKELY);
 
-        MyBenefitsQuery query = new MyBenefitsQuery(null, null, Category.HOUSING);
-        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, query, BenefitSort.RECOMMENDED, 0, 20);
+        MyBenefitsQuery housing = new MyBenefitsQuery(null, null, Category.HOUSING);
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, housing, BenefitSort.RECOMMENDED, 0, 20);
 
-        assertThat(cards).isEmpty();
-        assertThat(benefitService.count(MEMBER, query)).isZero();
+        assertThat(cards).extracting(PolicyCard::policyId).containsExactly(101L);
+        assertThat(cards.get(0).category()).isEqualTo(Category.HOUSING);
+        assertThat(benefitService.count(MEMBER, housing)).isEqualTo(1);
+        assertThat(benefitService.count(MEMBER)).isEqualTo(2);
     }
 
     @Test
