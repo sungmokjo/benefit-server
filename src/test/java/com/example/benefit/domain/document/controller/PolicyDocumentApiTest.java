@@ -1,5 +1,7 @@
 package com.example.benefit.domain.document.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
@@ -10,12 +12,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.support.ApiTestSupport;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
+import tools.jackson.databind.json.JsonMapper;
 
 class PolicyDocumentApiTest extends ApiTestSupport {
 
@@ -34,6 +40,9 @@ class PolicyDocumentApiTest extends ApiTestSupport {
               ]
             }
             """;
+
+    @Autowired
+    private JsonMapper jsonMapper;
 
     private long policyId;
 
@@ -217,6 +226,85 @@ class PolicyDocumentApiTest extends ApiTestSupport {
 
         mockMvc.perform(get("/api/v1/policies/{policyId}/documents", policyId))
                 .andExpect(jsonPath("$.data.items", hasSize(4)));
+    }
+
+    @Test
+    void 운영자는_저장된_서류를_조건_규칙까지_저장_요청과_같은_모양으로_본다() throws Exception {
+        getSavedDocuments(policyId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policyId").value(policyId))
+                .andExpect(jsonPath("$.data.documents", hasSize(4)))
+                .andExpect(jsonPath("$.data.documents[*].documentId", contains(11, 12, 3, 1)))
+                .andExpect(jsonPath("$.data.documents[1].validityText").value("최근 3개월"))
+                .andExpect(jsonPath("$.data.documents[1].conditionRule").value(nullValue()))
+                .andExpect(jsonPath("$.data.documents[2].name").value("가족관계증명서"))
+                .andExpect(jsonPath("$.data.documents[2].requirement").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.documents[2].conditionText").value("부모와 주민등록이 분리된 경우"))
+                .andExpect(jsonPath("$.data.documents[2].conditionRule.field").value("separateHousehold"))
+                .andExpect(jsonPath("$.data.documents[2].conditionRule.operator").value("EQ"))
+                .andExpect(jsonPath("$.data.documents[2].conditionRule.value").value(true))
+                .andExpect(jsonPath("$.data.documents[2].needsAgencyCheck").value(false))
+                .andExpect(jsonPath("$.data.documents[3].govCheck").value(true))
+                .andExpect(jsonPath("$.data.documents[3].sourceText").value("주민등록등본(행정정보 공동이용 동의 시 생략)"));
+    }
+
+    @Test
+    void 조회한_서류를_그대로_저장해도_조건_규칙이_지워지지_않는다() throws Exception {
+        replaceDocuments(policyId, """
+                {"documents": [
+                  {"documentId": 3, "requirement": "CONDITIONAL", "govCheck": false, "sourceText": "a",
+                   "conditionRule": {"field": "employmentStatus", "operator": "IN", "value": ["EMPLOYED", "STUDENT"]}},
+                  {"documentId": 11, "requirement": "CONDITIONAL", "govCheck": false, "sourceText": "b",
+                   "needsAgencyCheck": true,
+                   "conditionRule": {"field": "householdSize", "operator": "GTE", "value": 3}}
+                ]}
+                """).andExpect(status().isOk());
+        String before = savedDocuments(policyId);
+
+        replaceDocuments(policyId, before).andExpect(status().isOk());
+
+        assertThat(savedDocuments(policyId)).isEqualTo(before)
+                .contains("[\"EMPLOYED\",\"STUDENT\"]", "\"GTE\"", "\"needsAgencyCheck\":true");
+    }
+
+    @Test
+    void 저장된_서류가_없으면_빈_목록이고_없는_정책은_404() throws Exception {
+        getSavedDocuments(insertPolicy("서류 없는 정책 (예시)"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.documents", hasSize(0)));
+
+        getSavedDocuments(999_999L)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("POLICY_NOT_FOUND"));
+    }
+
+    @Test
+    void 운영자는_고를_수_있는_서류_목록을_본다() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/documents").with(editor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.documents[0].documentId").value(1))
+                .andExpect(jsonPath("$.data.documents[0].name").value("주민등록등본"))
+                .andExpect(jsonPath("$.data.documents[0].issuer").isNotEmpty())
+                .andExpect(jsonPath("$.data.documents[?(@.documentId == 13)].name", contains("통장 사본")));
+    }
+
+    @Test
+    void 운영자_서류_조회는_운영자만_부를_수_있다() throws Exception {
+        for (String path : List.of("/api/v1/admin/policies/" + policyId + "/documents", "/api/v1/admin/documents")) {
+            mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+            mockMvc.perform(get(path).with(member(7L))).andExpect(status().isForbidden());
+        }
+    }
+
+    private ResultActions getSavedDocuments(long policyId) throws Exception {
+        return mockMvc.perform(get("/api/v1/admin/policies/{policyId}/documents", policyId).with(editor()));
+    }
+
+    /** 조회 응답의 data(JSON 그대로). 저장 요청 본문으로 다시 쓸 수 있어야 한다. */
+    private String savedDocuments(long policyId) throws Exception {
+        String body = getSavedDocuments(policyId).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        return jsonMapper.readTree(body).get("data").toString();
     }
 
     private ResultActions replaceDocuments(long policyId, String body) throws Exception {

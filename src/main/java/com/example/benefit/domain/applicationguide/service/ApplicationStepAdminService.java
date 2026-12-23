@@ -3,8 +3,10 @@ package com.example.benefit.domain.applicationguide.service;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest.StepRequest;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsRequest;
+import com.example.benefit.domain.applicationguide.dto.ApplicationStepsResponse;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsSaveResponse;
 import com.example.benefit.domain.applicationguide.entity.AfterApplyStep;
 import com.example.benefit.domain.applicationguide.entity.ApplicationGuide;
@@ -18,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +32,21 @@ public class ApplicationStepAdminService {
     private final PolicyRepository policyRepository;
     private final ApplicationGuideRepository guideRepository;
     private final Clock clock;
+
+    @Transactional(readOnly = true)
+    public ApplicationStepsResponse getSteps(Long policyId) {
+        policyRepository.verifyExists(policyId);
+        ApplicationGuide guide = guideRepository.findByPolicyId(policyId)
+                .orElseGet(() -> ApplicationGuide.forPolicy(policyId));
+
+        List<ApplicationStep> saved = guide.getSteps();
+        List<ApplicationStepsResponse.Step> steps = IntStream.range(0, saved.size())
+                .mapToObj(i -> new ApplicationStepsResponse.Step(i + 1, saved.get(i).content(), saved.get(i).sourceUrl()))
+                .toList();
+        return new ApplicationStepsResponse(policyId, steps,
+                guide.getAfterApplySteps().stream().map(AfterApplyStep::content).toList(),
+                guide.isStepsVerified(), KoreanTime.toOffset(guide.getStepsUpdatedAt()));
+    }
 
     @Transactional
     public ApplicationStepsSaveResponse saveSteps(Long policyId, ApplicationStepsRequest request) {

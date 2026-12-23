@@ -3,9 +3,11 @@ package com.example.benefit.domain.document.service;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
+import com.example.benefit.domain.document.dto.DocumentMastersResponse;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest.ConditionRuleRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest.DocumentRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest;
+import com.example.benefit.domain.document.dto.PolicyDocumentsResponse;
 import com.example.benefit.domain.document.dto.PolicyDocumentsSaveResponse;
 import com.example.benefit.domain.document.entity.ConditionOperator;
 import com.example.benefit.domain.document.entity.DocumentMaster;
@@ -33,6 +35,35 @@ public class PolicyDocumentAdminService {
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentMasterRepository documentMasterRepository;
     private final ConditionRuleCodec conditionRuleCodec;
+
+    @Transactional(readOnly = true)
+    public DocumentMastersResponse getDocumentMasters() {
+        return new DocumentMastersResponse(documentMasterRepository.findAllByOrderByIdAsc().stream()
+                .map(master -> new DocumentMastersResponse.Item(master.getId(), master.getName(), master.getIssuer(),
+                        master.getIssueUrl()))
+                .toList());
+    }
+
+    @Transactional(readOnly = true)
+    public PolicyDocumentsResponse getDocuments(Long policyId) {
+        policyRepository.verifyExists(policyId);
+        List<PolicyDocument> documents = policyDocumentRepository.findByPolicyIdOrderBySortOrderAsc(policyId);
+        Map<Long, String> names = documentMasterRepository
+                .findByIdIn(documents.stream().map(PolicyDocument::getDocumentId).toList()).stream()
+                .collect(Collectors.toMap(DocumentMaster::getId, DocumentMaster::getName));
+        return new PolicyDocumentsResponse(policyId, documents.stream()
+                .map(document -> toItem(document, names.get(document.getDocumentId())))
+                .toList());
+    }
+
+    private PolicyDocumentsResponse.Item toItem(PolicyDocument document, String name) {
+        PolicyDocumentsResponse.Rule rule = conditionRuleCodec.ruleOf(document)
+                .map(saved -> new PolicyDocumentsResponse.Rule(saved.field(), saved.operator(), saved.value()))
+                .orElse(null);
+        return new PolicyDocumentsResponse.Item(document.getDocumentId(), name, document.getRequirement(),
+                document.getConditionText(), rule, document.isGovCheck(), document.getValidityText(),
+                document.getSourceText(), document.isNeedsAgencyCheck());
+    }
 
     @Transactional
     public PolicyDocumentsSaveResponse replaceDocuments(Long policyId, PolicyDocumentsRequest request) {

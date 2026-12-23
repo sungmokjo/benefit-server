@@ -292,6 +292,58 @@ class ApplicationGuideApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
     }
 
+    @Test
+    void 운영자는_사용자에게_숨긴_초안도_단계_번호와_출처까지_본다() throws Exception {
+        long policyId = insertPolicy("초안 있는 정책 (예시)");
+        saveSteps(policyId, STEPS_BODY.replace("\"verified\": true", "\"verified\": false"))
+                .andExpect(status().isOk());
+
+        getSavedSteps(policyId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policyId").value(policyId))
+                .andExpect(jsonPath("$.data.verified").value(false))
+                .andExpect(jsonPath("$.data.steps", hasSize(2)))
+                .andExpect(jsonPath("$.data.steps[0].no").value(1))
+                .andExpect(jsonPath("$.data.steps[0].text").value("한국장학재단 누리집에서 신청서 작성"))
+                .andExpect(jsonPath("$.data.steps[0].sourceUrl").value("https://www.kosaf.go.kr"))
+                .andExpect(jsonPath("$.data.steps[1].no").value(2))
+                .andExpect(jsonPath("$.data.afterApply", contains("소득·재산 조사", "심사 결과 확인")))
+                .andExpect(jsonPath("$.data.updatedAt").value("2026-12-17T10:00:00+09:00"));
+    }
+
+    @Test
+    void 저장한_단계가_없으면_빈_초안이고_없는_정책은_404() throws Exception {
+        long collectedOnly = insertPolicy("수집만 된 정책 (예시)");
+        insertGuide(collectedOnly, null, null, null, "원문 신청 방법");
+
+        for (long policyId : new long[]{insertPolicy("신청 안내 없는 정책 (예시)"), collectedOnly}) {
+            getSavedSteps(policyId)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.steps", hasSize(0)))
+                    .andExpect(jsonPath("$.data.afterApply", hasSize(0)))
+                    .andExpect(jsonPath("$.data.verified").value(false))
+                    .andExpect(jsonPath("$.data.updatedAt").value(nullValue()));
+        }
+
+        getSavedSteps(999_999L)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("POLICY_NOT_FOUND"));
+    }
+
+    @Test
+    void 저장된_단계_조회는_운영자만_부를_수_있다() throws Exception {
+        long policyId = insertPolicy("조회 권한 확인 정책 (예시)");
+
+        mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId).with(member(7L)))
+                .andExpect(status().isForbidden());
+    }
+
+    private ResultActions getSavedSteps(long policyId) throws Exception {
+        return mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId).with(editor()));
+    }
+
     private ResultActions getGuide(long policyId) throws Exception {
         return mockMvc.perform(get("/api/v1/policies/{policyId}/application-guide", policyId));
     }

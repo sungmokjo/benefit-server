@@ -10,6 +10,7 @@ import com.example.benefit.domain.referencevalue.dto.ReferenceValueApproveRespon
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest.RowRequest;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateRequest;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueCreateResponse;
+import com.example.benefit.domain.referencevalue.dto.ReferenceValueDetailResponse;
 import com.example.benefit.domain.referencevalue.dto.ReferenceValueListResponse;
 import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
@@ -54,6 +55,13 @@ public class ReferenceValueAdminService {
                 .map(ReferenceValueListResponse.Item::from)
                 .toList();
         return new ReferenceValueListResponse(items);
+    }
+
+    @Transactional(readOnly = true)
+    public ReferenceValueDetailResponse get(Long referenceId) {
+        return referenceValueRepository.findById(referenceId)
+                .map(ReferenceValueDetailResponse::from)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
     @Transactional
