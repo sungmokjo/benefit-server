@@ -14,7 +14,7 @@ ALTER TABLE policies ADD COLUMN apply_url VARCHAR(1000) NULL;         -- 온라�
 ALTER TABLE policies ADD COLUMN contact_text VARCHAR(500) NULL;       -- 문의처. 원천에 없으면 NULL
 ALTER TABLE policies ADD COLUMN law_basis VARCHAR(1000) NULL;         -- 근거 법령. 원천에 없으면 NULL
 ALTER TABLE policies ADD COLUMN documents_text TEXT NULL;             -- 구비서류 원문. 원천에 없으면 NULL
-ALTER TABLE policies ADD COLUMN source_modified_at TIMESTAMP(6) NULL; -- 원천이 밝힌 마지막 수정 시각(한국 시간, 화면의 '원천 수정'). 원천에 없으면 NULL
+ALTER TABLE policies ADD COLUMN source_modified_at DATETIME(6) NULL;  -- 원천이 밝힌 마지막 수정 시각(한국 시간, 화면의 '원천 수정'). 원천에 없으면 NULL
 ALTER TABLE policies ADD COLUMN merge_key VARCHAR(255) NULL;          -- 원천 간 같은 정책을 알아보는 병합 키(띄어쓰기·기호를 뺀 정책명|기관, PolicyMergeKeys). 정책명·기관이 없거나 수집하지 않은 정책이면 NULL
 ALTER TABLE policies ADD COLUMN region_code VARCHAR(10) NULL;         -- 대상 지역(정책 검색 지역 필터, API-036): NULL=전국, 2자리=시·도 전역, 5자리=시·군·구(법정동 코드 앞자리). 원천에서 알 수 없거나 여러 시·도에 걸쳐도 NULL
 ALTER TABLE policies ADD CONSTRAINT uk_policies_source_policy UNIQUE (source, source_policy_id);
