@@ -3,6 +3,7 @@ package com.example.benefit.domain.collection.repository;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.PolicyMergeKeys;
+import com.example.benefit.domain.collection.service.PolicyTexts;
 import com.example.benefit.domain.document.service.PolicyDocumentFiller;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -10,6 +11,7 @@ import java.sql.Types;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>내용 열(원천 원문)이 하나도 안 바뀌었으면 행을 건드리지 않는다. 그래서 updated_at('내용 변경'·POLICY_CHANGED 기준)과
  *       source_modified_at('원천 수정')은 우리가 보여 주는 원문이 바뀔 때만 움직인다.</li>
  *   <li>원문에서 뽑은 열(분야·금액·병합 키·대상 지역)만 바뀌면 그 열만 고치고 updated_at은 그대로 둔다(뽑는 규칙을 고쳐도 '내용 변경' 알림이 가지 않게).</li>
+ *   <li>글을 다듬는 규칙(PolicyTexts)이 바뀌면 저장된 글을 따로 고치고(tidyAfter) updated_at은 그대로 둔다. 다음 수집은 같은 글로 본다.</li>
  *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
  *   <li>서류 원문(documents_text)은 서류 목록(policy_documents)으로도 나눠 둔다(PolicyDocumentFiller). 운영자가 저장한 목록은 건드리지 않는다.
  *       원문이 그대로여도 맞춰 보므로, 나누는 규칙을 고치면 다음 수집 때 반영된다.</li>
@@ -81,6 +84,7 @@ public class CollectedPolicyWriter {
 
     private static final List<Column> ALL = Stream.concat(CONTENT.stream(), DERIVED.stream()).toList();
     private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
+    private static final int TIDY_CHUNK_SIZE = 500;
 
     private final JdbcClient jdbcClient;
     private final PolicyDocumentFiller documentFiller;
@@ -126,6 +130,45 @@ public class CollectedPolicyWriter {
             documentFiller.fill(id, draft.documentsText());
         }
         return result;
+    }
+
+    /**
+     * 이 ID 다음 정책 한 묶음의 저장된 글을 지금 규칙({@link PolicyTexts})으로 다시 다듬는다. 이미 다듬은 글이면 아무것도 쓰지 않는다.
+     * 원천의 내용이 바뀐 것이 아니므로 updated_at은 그대로 둔다. 읽은 뒤 수집이 고친 정책(updated_at이 달라진 정책)은 이미 지금 규칙으로
+     * 저장됐으니 건너뛴다.
+     *
+     * @return 남은 정책이 없으면 empty
+     */
+    public Optional<TidiedChunk> tidyAfter(long policyId) {
+        List<StoredTexts> policies = jdbcClient.sql("SELECT id, updated_at, " + COLUMN_LIST
+                        + " FROM policies WHERE id > :policyId AND source IS NOT NULL ORDER BY id LIMIT :limit")
+                .param("policyId", policyId)
+                .param("limit", TIDY_CHUNK_SIZE)
+                .query(CollectedPolicyWriter::storedTexts)
+                .list();
+        if (policies.isEmpty()) {
+            return Optional.empty();
+        }
+        int tidied = 0;
+        for (StoredTexts policy : policies) {
+            if (!policy.tidied().isEmpty() && updateTexts(policy)) {
+                tidied++;
+                if (policy.tidied().containsKey("documents_text")) {
+                    documentFiller.fill(policy.id(), policy.tidied().get("documents_text"));
+                }
+            }
+        }
+        return Optional.of(new TidiedChunk(policies.getLast().id(), tidied));
+    }
+
+    private boolean updateTexts(StoredTexts policy) {
+        String assignments = policy.tidied().keySet().stream().map(name -> name + " = :" + name).collect(Collectors.joining(", "));
+        return jdbcClient.sql("UPDATE policies SET " + assignments
+                        + ", updated_at = updated_at WHERE id = :id AND updated_at = :updatedAt")
+                .params(policy.tidied())
+                .param("id", policy.id())
+                .param("updatedAt", policy.updatedAt(), Types.TIMESTAMP)
+                .update() > 0;
     }
 
     private Optional<Stored> find(CollectionSource source, String sourcePolicyId) {
@@ -259,6 +302,37 @@ public class CollectedPolicyWriter {
 
     private static Stored stored(ResultSet rs, int rowNum) throws SQLException {
         return new Stored(rs.getLong("id"), read(rs, CONTENT), read(rs, DERIVED));
+    }
+
+    /** @param tidied 다시 다듬으면 달라지는 열과 그 글. 없으면 고칠 것이 없는 정책 */
+    private record StoredTexts(long id, LocalDateTime updatedAt, Map<String, String> tidied) {
+    }
+
+    private static StoredTexts storedTexts(ResultSet rs, int rowNum) throws SQLException {
+        Map<String, String> tidied = new LinkedHashMap<>();
+        for (Column column : ALL) {
+            if (column.kind() == Kind.TEXT) {
+                String text = rs.getString(column.name());
+                String tidy = PolicyTexts.tidy(text);
+                if (tidy != null && !tidy.equals(text)) {
+                    tidied.put(column.name(), tidy);
+                }
+            }
+        }
+        if (tidied.containsKey("name") || tidied.containsKey("organization")) {
+            tidied.put("merge_key", PolicyMergeKeys.of(tidied.getOrDefault("name", rs.getString("name")),
+                    tidied.getOrDefault("organization", rs.getString("organization"))));
+        }
+        return new StoredTexts(rs.getLong("id"), rs.getObject("updated_at", LocalDateTime.class), tidied);
+    }
+
+    /**
+     * 다시 다듬은 한 묶음의 결과.
+     *
+     * @param lastPolicyId 마지막으로 본 정책
+     * @param tidied       글을 고친 정책 수
+     */
+    public record TidiedChunk(long lastPolicyId, int tidied) {
     }
 
     private static List<Object> read(ResultSet rs, List<Column> columns) throws SQLException {
