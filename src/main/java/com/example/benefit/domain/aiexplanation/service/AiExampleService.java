@@ -15,7 +15,6 @@ import com.example.benefit.domain.aiexplanation.dto.FollowUpQuestion;
 import com.example.benefit.domain.aiexplanation.entity.AiExampleCache;
 import com.example.benefit.domain.aiexplanation.repository.AiExampleCacheRepository;
 import com.example.benefit.domain.income.dto.JaIncomeBracket;
-import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
@@ -50,7 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RequiredArgsConstructor
 public class AiExampleService {
 
-    static final String PROMPT_VERSION = "example-v1";
+    static final String PROMPT_VERSION = "example-v2";
     static final Duration CACHE_TTL = Duration.ofHours(24);
     static final int MAX_ATTEMPTS = 2;
     static final int MIN_HOUSEHOLD_SIZE = 1;
@@ -63,13 +62,14 @@ public class AiExampleService {
 
             작성 규칙:
             - 모든 문장은 해요체로 씁니다.
-            - 이 사람이 자격이 있는지 판정하지 마세요. '받을 수 있습니다', '대상입니다', '확정', '무조건' 같은 표현을 쓰지 않고 '~라면 ~할 수 있어요'처럼 씁니다.
+            - 이 사람이 자격이 있는지 판정하지 마세요. '받을 수 있어요', '받을 수 있습니다', '대상입니다', '확정이에요', '무조건' 같은 표현을 쓰지 않고
+              '~라면 월세 부담을 덜 수 있어요'처럼 생활이 어떻게 달라지는지를 씁니다.
             - 숫자·금액·날짜·비율은 원문이나 <person>에 적힌 값만 씁니다. 계산하지 마세요.
             - 이름을 지어내지 마세요.
             - cautions에는 확인이 필요한 점을 0~3개 넣습니다.
             """;
 
-    private final PolicyRepository policyRepository;
+    private final PolicySourceReader sourceReader;
     private final MemberProfileReader memberProfileReader;
     private final MedianIncomeService medianIncomeService;
     private final AiExampleCacheRepository cacheRepository;
@@ -82,7 +82,7 @@ public class AiExampleService {
     private final Set<Long> generating = ConcurrentHashMap.newKeySet();
 
     public AiExampleResponse examples(Long memberId, Long policyId) {
-        PolicySource source = PolicySource.of(policyRepository.getById(policyId));
+        PolicySource source = sourceReader.read(policyId);
         Optional<MemberProfile> profile = memberProfileReader.read(memberId);
         Optional<Integer> householdSize = profile.map(MemberProfile::householdSize)
                 .filter(size -> size >= MIN_HOUSEHOLD_SIZE && size <= MAX_HOUSEHOLD_SIZE);
@@ -139,11 +139,12 @@ public class AiExampleService {
     /** 검증을 통과한 예시. 다시 만들어도 통과하지 못하면 null. */
     private ExampleContent generate(Long policyId, PolicySource source, List<String> basedOn) {
         String user = source.toPromptBlock() + "\n<person>\n" + String.join("\n", basedOn) + "\n</person>";
-        AiPrompt prompt = new AiPrompt(SYSTEM_PROMPT, user, AiEffort.LOW, 8_000L);
         List<Long> referenceNumbers = medianIncomeService.publishedAmounts();
+        List<String> violations = List.of();
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            AiPrompt prompt = new AiPrompt(SYSTEM_PROMPT, user + AiOutputGuard.feedback(violations), AiEffort.LOW, 8_000L);
             ExampleContent content = aiClient.generate(prompt, ExampleContent.class);
-            List<String> violations = validate(content, source, basedOn, referenceNumbers);
+            violations = validate(content, source, basedOn, referenceNumbers);
             if (violations.isEmpty()) {
                 return content;
             }
@@ -157,7 +158,7 @@ public class AiExampleService {
             return List.of("빈 응답");
         }
         List<String> examples = content.examples() == null ? List.of() : content.examples();
-        List<String> allowedSources = Stream.concat(source.fields().values().stream(), basedOn.stream()).toList();
+        List<String> allowedSources = Stream.concat(source.texts().stream(), basedOn.stream()).toList();
         return AiOutputGuard.against(allowedSources, referenceNumbers)
                 .require(examples.size() >= 2 && examples.size() <= 3, "예시는 2~3개(현재 " + examples.size() + "개)")
                 .require(content.cautions() == null || content.cautions().size() <= 3, "주의사항은 3개 이하")

@@ -71,6 +71,8 @@ public class DocumentReviewService {
     static final int MAX_IN_PROGRESS = 20;
     static final String PROCESSING_NOTE = "검토 중이에요. 잠시 뒤 결과가 표시돼요.";
     static final String RETAKE_NOTE = "글자를 읽지 못했어요. 밝은 곳에서 서류 전체가 보이게 다시 찍어 올려 주세요.";
+    /** 글자 인식 프로그램이 없는 서버. 다시 찍어도 읽을 수 없으므로 읽을 수 있는 방법을 알려 준다. */
+    static final String PDF_ONLY_NOTE = "지금은 사진 속 글자를 읽을 수 없어요. 발급받은 PDF 파일로 올려 주세요.";
     static final String TYPE_SELECTION_NOTE = "어떤 서류인지 알아보지 못했어요. 서류 종류를 골라 다시 올려 주세요.";
     static final String NO_FINDING_NOTE = "점검할 수 있는 항목에서 이상을 찾지 못했어요.";
     /** 발급처 칸이 '본인 보관'처럼 끝나면 발급처가 아니라서 '발급'을 붙이지 않는다. */
@@ -84,6 +86,7 @@ public class DocumentReviewService {
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentNeedJudge documentNeedJudge;
     private final ConsentedProfileReader profileReader;
+    private final OcrEngine ocrEngine;
     private final Clock clock;
 
     /**
@@ -239,7 +242,8 @@ public class DocumentReviewService {
         return new DocumentReviewResponse(review.getId(), review.getPolicyId(), review.getFileName(), review.getStatus(),
                 documentType, result, noteOf(review.getStatus(), result, findings),
                 findings.stream().map(f -> new Finding(f.checkType(), f.reviewResult(), f.message())).toList(),
-                review.isMasked(), KoreanTime.toOffset(review.getCreatedAt()), KoreanTime.toOffset(review.getExpiresAt()));
+                review.getStatus() != ReviewStatus.PROCESSING, KoreanTime.toOffset(review.getCreatedAt()),
+                KoreanTime.toOffset(review.getExpiresAt()));
     }
 
     /**
@@ -258,14 +262,14 @@ public class DocumentReviewService {
     }
 
     /** 확인할 점 한 줄: 결과와 같은 등급의 검사 문장을 잇는다. */
-    static String noteOf(ReviewStatus status, DocumentReviewResult result, List<DocumentReviewFinding> findings) {
+    private String noteOf(ReviewStatus status, DocumentReviewResult result, List<DocumentReviewFinding> findings) {
         return switch (status) {
             case PROCESSING -> PROCESSING_NOTE;
-            case RETAKE_REQUIRED -> RETAKE_NOTE;
+            case RETAKE_REQUIRED -> ocrEngine.available() ? RETAKE_NOTE : PDF_ONLY_NOTE;
             case TYPE_SELECTION_REQUIRED -> TYPE_SELECTION_NOTE;
             case DONE -> {
                 String joined = findings.stream().filter(finding -> finding.reviewResult() == result)
-                        .map(DocumentReviewFinding::message).collect(Collectors.joining(" · "));
+                        .map(DocumentReviewFinding::message).collect(Collectors.joining(" · ")).replace(". · ", " · ");
                 yield joined.isEmpty() ? NO_FINDING_NOTE : joined;
             }
         };

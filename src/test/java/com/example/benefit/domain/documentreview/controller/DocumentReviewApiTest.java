@@ -149,8 +149,7 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.documentType.confidence").value(0.9))
                 .andExpect(jsonPath("$.data.masked").value(true))
                 .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"))
-                .andExpect(jsonPath("$.data.note").value(
-                        "발급일이 원문 유효기간(발급일로부터 3개월 이내) 안에 있어요 · 등본 세대원 수와 입력한 가구원 수가 같아요"))
+                .andExpect(jsonPath("$.data.note").value("발급일 2026.12.10 · 가구원 3명이 입력 정보와 같아요"))
                 .andExpect(jsonPath("$.data.findings", hasSize(2)))
                 .andExpect(jsonPath("$.data.findings[0].check").value("ISSUE_DATE"))
                 .andExpect(jsonPath("$.data.findings[0].result").value("NO_ISSUE_FOUND"))
@@ -239,15 +238,43 @@ class DocumentReviewApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
                 .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
                 .andExpect(jsonPath("$.data.findings[0].result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.findings[0].message").value(
+                        "발급일이 3일을 넘었어요(2026.12.10). 공고의 유효기간을 확인하세요."))
                 .andExpect(jsonPath("$.data.findings[1].message").value(
-                        "등본 세대원 수(3명)와 입력한 가구원 수(4명)가 달라요. 정책마다 가구원 기준이 다를 수 있으니 확인해 주세요"))
+                        "등본 세대원 수(3명)와 입력한 가구원 수(4명)가 달라요. 정책마다 가구원 기준이 다를 수 있으니 확인해 주세요."))
                 .andExpect(jsonPath("$.data.findings", hasSize(2)))
                 .andExpect(jsonPath("$.data.note", containsString(" · 등본 세대원 수(3명)와 입력한 가구원 수(4명)가 달라요")));
     }
 
     @Test
+    void 같은_정책에_올린_다른_서류와_성명이_다르면_확인_필요다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        given(ocrEngine.read(any(), any())).willReturn(new OcrResult(RESIDENT_COPY, 0.95),
+                new OcrResult("재학증명서\n성 명 : 홍 철 수\n위와 같이 재학하고 있음을 증명합니다.", 0.95),
+                new OcrResult("성적증명서\n성명 이몽룡", 0.95));
+        long residentCopy = pendingReview(1L, policyId, null);
+        processor.process(residentCopy, PNG, DocumentFileType.PNG);
+
+        long sameFamily = pendingReview(1L, policyId, null);
+        processor.process(sameFamily, PNG, DocumentFileType.PNG);
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", sameFamily).with(member(1L)))
+                .andExpect(jsonPath("$.data.documentType.name").value("재학증명서"))
+                .andExpect(jsonPath("$.data.findings[0].check").value("NAME_MATCH"))
+                .andExpect(jsonPath("$.data.findings[0].result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.findings[0].message").value("다른 서류와 성명이 같아요"));
+
+        long another = pendingReview(1L, policyId, null);
+        processor.process(another, PNG, DocumentFileType.PNG);
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", another).with(member(1L)))
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.findings[0].message").value(
+                        "다른 서류와 성명이 달라요. 신청인 본인의 서류인지 확인해 주세요."));
+    }
+
+    @Test
     void 글자를_읽지_못하면_재촬영_요청이다() throws Exception {
         long policyId = insertPolicy("청년 월세 지원");
+        given(ocrEngine.available()).willReturn(true);
         given(ocrEngine.read(any(), any())).willReturn(new OcrResult("흐릿", 0.3));
         long reviewId = pendingReview(1L, policyId, null);
 
@@ -258,11 +285,17 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.documentType").value(nullValue()))
                 .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
                 .andExpect(jsonPath("$.data.note").value("글자를 읽지 못했어요. 밝은 곳에서 서류 전체가 보이게 다시 찍어 올려 주세요."));
+
+        // 글자 인식 프로그램이 없는 서버면 다시 찍어도 읽을 수 없다
+        given(ocrEngine.available()).willReturn(false);
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
+                .andExpect(jsonPath("$.data.note").value("지금은 사진 속 글자를 읽을 수 없어요. 발급받은 PDF 파일로 올려 주세요."));
     }
 
     @Test
     void 유형을_알_수_없으면_유형_선택을_요청한다() throws Exception {
         long policyId = insertPolicy("청년 월세 지원");
+        insertPolicyDocument(policyId, documentId("주민등록등본"), "REQUIRED", null, 1);
         given(ocrEngine.read(any(), any())).willReturn(new OcrResult("무엇인지 알 수 없는 문서입니다. 내용 없음.", 0.9));
         long reviewId = pendingReview(1L, policyId, null);
 
@@ -272,6 +305,25 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.status").value("TYPE_SELECTION_REQUIRED"))
                 .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
                 .andExpect(jsonPath("$.data.note").value("어떤 서류인지 알아보지 못했어요. 서류 종류를 골라 다시 올려 주세요."));
+    }
+
+    @Test
+    void 고를_서류_목록이_없는_정책이면_유형을_몰라도_검토를_끝내고_글은_남기지_않는다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        given(ocrEngine.read(any(), any())).willReturn(new OcrResult("성명: 홍길동\n무엇인지 알 수 없는 문서입니다.", 0.9));
+        long reviewId = pendingReview(1L, policyId, null);
+
+        processor.process(reviewId, PNG, DocumentFileType.PNG);
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.documentType").value(nullValue()))
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.findings", hasSize(1)))
+                .andExpect(jsonPath("$.data.findings[0].check").value("MISSING_FROM_CHECKLIST"))
+                .andExpect(jsonPath("$.data.findings[0].message").value(
+                        "어떤 서류인지 알아보지 못했어요. 이 정책에 내는 서류가 맞는지 공고에서 확인해 주세요."));
+        assertThat(reviewRepository.findById(reviewId).orElseThrow().getMaskedText()).isNull();
     }
 
     @Test

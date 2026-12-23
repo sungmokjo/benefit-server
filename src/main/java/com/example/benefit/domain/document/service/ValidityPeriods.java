@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.service;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -15,7 +16,8 @@ import java.util.regex.Pattern;
  */
 public final class ValidityPeriods {
 
-    private static final Pattern PERIOD = Pattern.compile("(\\d+)\\s*(일|주|개월|달|년)");
+    /** '2026년 1월 1일 이후 발급분'의 날짜는 기간이 아니다. */
+    private static final Pattern PERIOD = Pattern.compile("(?<!\\d)(?<!월\\s?)(\\d{1,3})\\s*(일|주|개월|달|년)");
 
     private ValidityPeriods() {
     }
@@ -36,6 +38,28 @@ public final class ValidityPeriods {
             default -> 365;
         };
         return OptionalInt.of(amount * unitDays);
+    }
+
+    /** 문구에 적힌 기간. 예: "발급일로부터 3개월 이내" → "3개월" */
+    public static Optional<String> periodOf(String text) {
+        return find(text).map(matcher -> matcher.group(1) + matcher.group(2));
+    }
+
+    /** 그날 발급한 서류를 쓸 수 있는 마지막 날(달력 기준). 문구에서 기간을 읽을 수 없으면 empty. */
+    public static Optional<LocalDate> validUntil(String text, LocalDate issuedOn) {
+        return find(text).map(matcher -> {
+            int amount = Integer.parseInt(matcher.group(1));
+            return switch (matcher.group(2)) {
+                case "일" -> issuedOn.plusDays(amount);
+                case "주" -> issuedOn.plusWeeks(amount);
+                case "개월", "달" -> issuedOn.plusMonths(amount);
+                default -> issuedOn.plusYears(amount);
+            };
+        });
+    }
+
+    private static Optional<Matcher> find(String text) {
+        return Optional.ofNullable(text).map(PERIOD::matcher).filter(Matcher::find);
     }
 
     /** 정책마다 유효기간 문구가 다르면 경고 문구. 같거나 모두 없으면 empty. */

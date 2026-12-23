@@ -18,6 +18,8 @@ public interface PolicyDocumentRepository extends JpaRepository<PolicyDocument, 
 
     Optional<PolicyDocument> findByPolicyIdAndDocumentId(Long policyId, Long documentId);
 
+    boolean existsByPolicyId(Long policyId);
+
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM PolicyDocument d WHERE d.policyId = :policyId")

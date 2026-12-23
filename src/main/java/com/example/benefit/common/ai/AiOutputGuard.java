@@ -7,18 +7,24 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * AI 출력 검증 가드레일(AI-04). 게시 전에 서버에서 검사하고, 위반이 하나라도 있으면 쓰지 않는다.
  * <ul>
  *   <li>출력의 숫자·날짜·%는 원문 또는 기준값 표에 있어야 한다(숫자 정규화 후 대조).</li>
- *   <li>단정 표현을 쓰지 않는다.</li>
+ *   <li>자격을 단정하지 않는다. '받을 수 있어요'는 '~라면'처럼 조건이 있는 문장에서만 쓴다.</li>
  *   <li>근거 인용은 원문에 실제로 있어야 한다.</li>
  * </ul>
  */
 public final class AiOutputGuard {
 
-    public static final List<String> DEFINITIVE_PHRASES = List.of("받을 수 있습니다", "대상입니다", "확정", "무조건");
+    private static final Pattern DEFINITIVE = Pattern.compile("대상자?입니다|무조건|확정(?:적|이에요|입니다|돼요|됩니다|됐|되었)");
+    /** 문장을 끝맺는 말만 본다. '받을 수 있는 금액', '받을 수 있는지'는 단정이 아니다. */
+    private static final Pattern PROMISE = Pattern.compile("받(?:을|으실)\\s*수\\s*있(?:어요|습니다|답니다|네요|지요|죠|음|다(?![면고는]))");
+    private static final Pattern CONDITION = Pattern.compile("[가-힣]면(?=[\\s,])|경우");
+    private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?\\n])");
 
     private final Set<BigDecimal> allowedNumbers = new HashSet<>();
     private final List<String> violations = new ArrayList<>();
@@ -42,9 +48,13 @@ public final class AiOutputGuard {
         if (text == null || text.isBlank()) {
             return this;
         }
-        for (String phrase : DEFINITIVE_PHRASES) {
-            if (text.contains(phrase)) {
-                violations.add(label + ": 단정 표현 '" + phrase + "'");
+        for (String sentence : SENTENCE_END.split(text)) {
+            Matcher definitive = DEFINITIVE.matcher(sentence);
+            Matcher promise = PROMISE.matcher(sentence);
+            if (definitive.find()) {
+                violations.add(label + ": 단정 표현 '" + definitive.group() + "'");
+            } else if (promise.find() && !CONDITION.matcher(sentence).find()) {
+                violations.add(label + ": 단정 표현 '" + promise.group() + "'");
             }
         }
         for (BigDecimal number : NumberTokens.of(text)) {
@@ -89,6 +99,12 @@ public final class AiOutputGuard {
 
     public List<String> violations() {
         return List.copyOf(violations);
+    }
+
+    /** 다시 만들 때 요청 끝에 붙이는 글. 지난번에 무엇이 걸렸는지 알려 줘야 같은 문제를 되풀이하지 않는다. 위반이 없으면 빈 글. */
+    public static String feedback(List<String> violations) {
+        return violations.isEmpty() ? "" : "\n<rejected>\n방금 쓴 글은 아래 문제가 있어 쓰지 못했습니다. 이 문제가 없도록 처음부터 다시 쓰세요.\n- "
+                + String.join("\n- ", violations) + "\n</rejected>";
     }
 
     private static String squash(String text) {
