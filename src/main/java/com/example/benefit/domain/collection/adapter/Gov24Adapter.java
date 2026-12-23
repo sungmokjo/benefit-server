@@ -174,7 +174,7 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(organization)
-                .regionCode(PolicyRegions.ofOrganization(organization))
+                .region(PolicyRegions.ofOrganization(organization))
                 .policyType(SourceTexts.policyType(first(text(detail, "지원유형"), text(list, "지원유형"))))
                 .sourceCategory(text(list, "서비스분야"))
                 .applyStartAt(period.start())

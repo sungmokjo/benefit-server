@@ -257,7 +257,7 @@ class BokjiroAdapterTest {
 
         assertThat(raw.payload()).doesNotContain("inqNum");
         assertThat(draft.organization()).isEqualTo("서울특별시 강남구");
-        assertThat(draft.regionCode()).isEqualTo("11");
+        assertThat(draft.regionCode()).isEqualTo("11680");
         assertThat(draft.policyType()).isEqualTo(PolicyType.CASH);
         assertThat(draft.sourceCategory()).isEqualTo("주거");
         assertThat(draft.applyMethodText()).isEqualTo("주민센터 방문 신청");

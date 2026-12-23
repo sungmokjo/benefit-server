@@ -76,7 +76,8 @@ public class CollectedPolicyWriter {
             new Column("amount_cycle", Kind.TEXT, d -> d.amountCycle() == null ? null : d.amountCycle().name()),
             new Column("amount_exact", Kind.BOOLEAN, PolicyDraft::amountExact),
             new Column("merge_key", Kind.TEXT, d -> PolicyMergeKeys.of(d.name(), d.organization())),
-            new Column("region_code", Kind.TEXT, PolicyDraft::regionCode));
+            new Column("region_code", Kind.TEXT, PolicyDraft::regionCode),
+            new Column("region_codes", Kind.TEXT, PolicyDraft::regionCodes));
 
     private static final List<Column> ALL = Stream.concat(CONTENT.stream(), DERIVED.stream()).toList();
     private static final String COLUMN_LIST = ALL.stream().map(Column::name).collect(Collectors.joining(", "));
