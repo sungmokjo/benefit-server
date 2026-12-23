@@ -16,7 +16,7 @@ class EncryptedTextConverterTest {
     void 평문을_남기지_않고_저장하고_그대로_읽는다() {
         String stored = converter.convertToDatabaseColumn("기준중위소득 약 46%");
 
-        assertThat(stored).startsWith("enc:").doesNotContain("46");
+        assertThat(stored).startsWith("enc:").doesNotContain("기준중위소득");
         assertThat(converter.convertToEntityAttribute(stored)).isEqualTo("기준중위소득 약 46%");
         assertThat(converter.convertToDatabaseColumn("기준중위소득 약 46%")).as("같은 글도 매번 다르게 저장한다").isNotEqualTo(stored);
     }

@@ -1,0 +1,24 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "GES000000120",
+  "policyName": "국가근로장학금",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=726472&bnefType=all&svcId=GES000000120",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "GRADUATING"], "core": true, "excerpt": "사업 참여대학의 재학생 중 성적 및 소득기준을 모두 충족한 학생"},
+      {"field": "schoolType", "operator": "IN", "value": ["JUNIOR_COLLEGE", "UNIVERSITY", "CYBER_UNIVERSITY", "GRADUATE_SCHOOL"], "core": true, "excerpt": "사업 참여대학의 재학생 중 성적 및 소득기준을 모두 충족한 학생"}
+    ]
+  },
+  "unstructured": [
+    {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "(소득기준) 학자금 지원 9구간 이하", "note": "회원 정보는 2027학년도부터 쓰는 가~마구간이라 9구간과 바로 비교할 수 없다. 새 공고가 나오면 고칠 것"},
+    {"name": "성적", "excerpt": "(성적기준) C0 수준(70점/100점) 이상", "note": "성적은 회원 정보에 없다"},
+    {"name": "국적·참여 대학", "excerpt": "대한민국 국적을 소지한 사업 참여대학의 재학생", "note": "국적과 참여 대학은 회원 정보에 없다. 대학원생이 되는지도 확인할 것"}
+  ],
+  "examples": [
+    {"profile": {"enrollmentStatus": "ENROLLED", "schoolType": "UNIVERSITY"}, "expected": "NEEDS_INFO"},
+    {"profile": {"enrollmentStatus": "ENROLLED", "schoolType": "HIGH_SCHOOL"}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"enrollmentStatus": "ON_LEAVE", "schoolType": "UNIVERSITY"}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

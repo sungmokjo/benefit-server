@@ -1,0 +1,27 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "161300000099",
+  "policyName": "청년월세 지원",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=805687&bnefType=all&svcId=161300000099",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": false, "excerpt": "｢청년기본법｣상 청년(만 19~34세 이하*)으로 부모님과 별도 거주하는 무주택자"},
+      {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "제외대상 : ▲주택 소유자(분양권, 입주권 포함)"},
+      {"name": "월세 거주", "field": "housingType", "operator": "IN", "value": ["MONTHLY_RENT", "DORMITORY"], "core": true, "excerpt": "실제 임차료 지급사실(계좌입금 확인서 등, 최근 3개월 내) 확인을 위한 임차료 계좌입금 증빙내역 제출(전입신고 필수)"}
+    ]
+  },
+  "unstructured": [
+    {"name": "소득", "field": "householdMonthlyIncome", "excerpt": "청년 원가구*의 소득이 기준 중위소득 100% 이하이면서 청년 독립가구 소득이 기준 중위소득 60% 이하", "note": "원가구(부모)와 독립가구의 소득을 따로 본다. 회원 정보의 가구 소득은 하나뿐이다"},
+    {"name": "출생연도", "excerpt": "월세지원 신청연령은 신청년도의 출생년을 기준(만 19〜34세가 되는 해의 1.1〜12.31일)으로 하고", "note": "만 나이가 아니라 출생연도로 본다. 올해 19세가 되는 18세는 신청할 수 있다. 그래서 위 나이 조건을 core=false로 두었다"},
+    {"name": "보증금·월세", "excerpt": "임차보증금 5천만원 + 월세 60만원 이하 주택**에 거주하는 무주택자", "note": "보증금과 월세는 회원 정보에 없다"},
+    {"name": "제외 대상", "excerpt": "▲직계존속·형제·자매 등 2촌 이내 주택 임차 ▲공공주택특별법에 따른 공공임대주택 거주", "note": "임대인과의 관계, 공공임대 거주 여부는 회원 정보에 없다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "homeless": true, "housingType": "MONTHLY_RENT"}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 25, "homeless": true, "housingType": "WITH_PARENTS"}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 25, "homeless": false, "housingType": "MONTHLY_RENT"}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 18, "homeless": true, "housingType": "MONTHLY_RENT"}, "expected": "PARTIAL"}
+  ]
+}

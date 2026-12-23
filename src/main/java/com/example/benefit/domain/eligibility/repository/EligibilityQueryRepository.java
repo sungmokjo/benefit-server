@@ -85,6 +85,25 @@ public class EligibilityQueryRepository {
         return entityManager.createQuery("SELECT p.id FROM Policy p ORDER BY p.id", Long.class).getResultList();
     }
 
+    /** 원천이 붙인 정책 ID로 정책을 찾는다. 다른 원천의 같은 정책에 합쳐졌으면 그 정책. 아직 수집하지 않았으면 empty. */
+    public Optional<Long> findCollectedPolicyId(CollectionSource source, String sourcePolicyId) {
+        Optional<Long> collected = entityManager.createQuery(
+                        "SELECT p.id FROM Policy p WHERE p.source = :source AND p.sourcePolicyId = :sourcePolicyId", Long.class)
+                .setParameter("source", source)
+                .setParameter("sourcePolicyId", sourcePolicyId)
+                .getResultStream()
+                .findFirst();
+        return collected.or(() -> entityManager.createNativeQuery("""
+                        SELECT policy_id FROM policy_merged_sources
+                         WHERE source = :source AND source_policy_id = :sourcePolicyId
+                        """, Long.class)
+                .setParameter("source", source.name())
+                .setParameter("sourcePolicyId", sourcePolicyId)
+                .getResultStream()
+                .findFirst()
+                .map(Long.class::cast));
+    }
+
     /** 판정에 쓰는 입력(상황 입력 답, 민감정보 동의)이 마지막으로 바뀐 시각(한국 시간). 입력한 적이 없으면 empty. */
     public Optional<LocalDateTime> findInputChangedAt(Long memberId) {
         LocalDateTime answered = entityManager.createQuery(
