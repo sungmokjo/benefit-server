@@ -2,6 +2,7 @@ package com.example.benefit.domain.documentreview.service;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * 고유식별정보 마스킹. 읽은 직후 저장 전에 적용한다(DOC-02 처리 로직 2).
@@ -24,6 +25,17 @@ final class IdentifierMasker {
     /** 뒷자리 숫자를 하나 빠뜨리거나 더 읽은 주민등록번호. */
     private static final Pattern RRN_MISCOUNTED = Pattern.compile(
             "(?<!\\d)" + BIRTH_DATE + DASH + "([1-8])(?:\\d{5}|\\d{7})(?!\\d)");
+    /**
+     * 앞자리 숫자를 하나 빠뜨리거나 한두 개 더 읽은 주민등록번호(2008303-3456789). 그만큼 넣거나 빼서 생년월일이 될 때만 가린다.
+     * 앞이 다섯 자리나 여덟 자리면 우편번호·날짜 같은 다른 숫자가 많아, 사이에 기호가 있을 때만 본다.
+     */
+    private static final Pattern RRN_FRONT_MISCOUNTED = Pattern.compile(
+            "(?<!\\d)(?<!\\d-)(\\d{7}|(?:\\d{5}|\\d{8})(?!\\s+\\d))" + GAP + "{1,3}[1-8]\\d{6}(?!\\d|-\\d)");
+    /** 위와 같은데 사이가 빈칸인 번호. 우편번호·날짜와 구분할 수 없어, 주민등록번호가 나오는 서류에서만 본다. */
+    private static final Pattern RRN_FRONT_MISCOUNTED_SPACED = Pattern.compile(
+            "(?<!\\d)(?<!\\d-)(\\d{5}|\\d{8})\\s{1,3}[1-8]\\d{6}(?!\\d|-\\d)");
+    private static final Pattern BIRTH_DATE_ONLY = Pattern.compile(BIRTH_DATE);
+    private static final String HIDDEN_RRN = "******-*******";
     /** 숫자 몇 개가 영문자로 바뀐 주민등록번호 꼴(O4O3O3-32345G7). 숫자가 {@link #MIN_DIGITS}개 이상일 때만 가린다. */
     private static final Pattern MISREAD_RRN = Pattern.compile(
             "(?<![0-9A-Za-z])[0-9A-Za-z|!]{6}" + DASH + "[0-9A-Za-z|!]{7}(?![0-9A-Za-z])");
@@ -55,6 +67,10 @@ final class IdentifierMasker {
         String masked = keepBirthDate(RRN, text);
         masked = keepBirthDate(RRN_NO_HYPHEN, masked);
         masked = keepBirthDate(RRN_MISCOUNTED, masked);
+        masked = hideNearBirthDate(RRN_FRONT_MISCOUNTED, masked);
+        if (DocumentTitles.squash(text).contains("주민등록") || RRN_SHAPE.matcher(masked).find()) {
+            masked = hideNearBirthDate(RRN_FRONT_MISCOUNTED_SPACED, masked);
+        }
         masked = hideMisread(MISREAD_RRN, masked);
         masked = hideMisread(MISREAD_RRN_NO_HYPHEN, masked);
         masked = DRIVER_LICENSE.matcher(masked).replaceAll("$1-$2-******-**");
@@ -66,9 +82,27 @@ final class IdentifierMasker {
         return pattern.matcher(text).replaceAll(match -> match.group(1).replace(" ", "") + "-" + match.group(2) + "******");
     }
 
+    private static String hideNearBirthDate(Pattern pattern, String text) {
+        return pattern.matcher(text).replaceAll(match -> nearBirthDate(match.group(1))
+                ? HIDDEN_RRN : Matcher.quoteReplacement(match.group()));
+    }
+
+    /** 숫자를 넣거나 빼서 여섯 자리로 맞추면 생년월일이 되는지. */
+    private static boolean nearBirthDate(String digits) {
+        if (digits.length() == 6) {
+            return BIRTH_DATE_ONLY.matcher(digits).matches();
+        }
+        if (digits.length() > 6) {
+            return IntStream.range(0, digits.length())
+                    .anyMatch(i -> nearBirthDate(digits.substring(0, i) + digits.substring(i + 1)));
+        }
+        return IntStream.rangeClosed(0, digits.length()).anyMatch(i -> IntStream.rangeClosed(0, 9)
+                .anyMatch(digit -> nearBirthDate(digits.substring(0, i) + digit + digits.substring(i))));
+    }
+
     private static String hideMisread(Pattern pattern, String text) {
         return pattern.matcher(text).replaceAll(match -> match.group().chars().filter(Character::isDigit).count() >= MIN_DIGITS
-                ? "******-*******" : Matcher.quoteReplacement(match.group()));
+                ? HIDDEN_RRN : Matcher.quoteReplacement(match.group()));
     }
 
     /** @param identifierCount 주민등록번호 꼴의 개수(등본이면 세대원 수) */

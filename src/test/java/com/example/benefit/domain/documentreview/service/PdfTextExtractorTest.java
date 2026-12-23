@@ -20,6 +20,8 @@ import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Timeout;
 
 /** 회원이 올린 PDF가 서버 메모리나 시간을 다 쓰지 못하는지 본다. 압축 폭탄은 풀면 300MB라, 막지 못하면 메모리가 부족해지거나 오래 걸린다. */
@@ -84,6 +86,21 @@ class PdfTextExtractorTest {
         assertThat(PdfTextExtractor.extract(withCharacterMap("<0041> <0042> <0058>"))).contains("XY");
         assertThat(PdfTextExtractor.extract(withCharacterMap(ranges.toString()))).doesNotContain("XY");
         assertThat(PdfTextExtractor.extract(withCharacterMap("<0041> <0042> <0058> %"))).as("셀 수 없는 형식").doesNotContain("XY");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0000", "00A0", "3000", "2003"})
+    void 띄어쓰기가_특수한_공백_문자인_PDF는_보통_띄어쓰기로_읽는다(String space) throws IOException {
+        byte[] pdf = withCharacterMap("<0001> <0001> <" + space + ">\n<0002> <0002> <0041>", "000200010002");
+
+        assertThat(PdfTextExtractor.extract(pdf).strip()).isEqualTo("A A");
+    }
+
+    @Test
+    void 하이픈이_줄바꿈용_하이픈인_PDF는_보통_하이픈으로_읽는다() throws IOException {
+        byte[] pdf = withCharacterMap("<0001> <0001> <00AD>\n<0002> <0002> <0041>", "000200010002");
+
+        assertThat(PdfTextExtractor.extract(pdf).strip()).isEqualTo("A-A");
     }
 
     @Test
@@ -165,6 +182,11 @@ class PdfTextExtractorTest {
 
     /** 글자 코드 0x0041, 0x0042를 쓴 쪽. 어떤 글자인지는 문자표의 bfrange로만 알 수 있다. */
     private static byte[] withCharacterMap(String ranges) throws IOException {
+        return withCharacterMap(ranges, "00410042");
+    }
+
+    /** @param codes 쪽에 쓴 글자 코드(16진수 네 자리씩) */
+    private static byte[] withCharacterMap(String ranges, String codes) throws IOException {
         String cmap = "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def\n"
                 + "1 begincodespacerange <0000> <FFFF> endcodespacerange\n"
                 + "3000 beginbfrange\n" + ranges + "\nendbfrange\nendcmap end end";
@@ -175,7 +197,7 @@ class PdfTextExtractorTest {
                 CATALOG.getBytes(),
                 "<</Type/Pages/Kids[3 0 R]/Count 1>>".getBytes(),
                 ("<</Type/Page/Parent 2 0 R/MediaBox[0 0 99 99]/Resources<</Font<</F1 " + font + ">>>>/Contents 4 0 R>>").getBytes(),
-                stream("", null, "BT /F1 12 Tf 10 10 Td <00410042> Tj ET".getBytes()),
+                stream("", null, ("BT /F1 12 Tf 10 10 Td <" + codes + "> Tj ET").getBytes()),
                 stream("", "/FlateDecode", deflate(cmap, " ", 1))));
     }
 

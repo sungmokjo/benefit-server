@@ -55,6 +55,23 @@ class IdentifierMaskerTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"2008303-3456789", "2003033-3456789", "20303-3456789", "2008303 - 3456789", "2008303~3456789", "20303.3456789",
+            "2008303 3456789", "20083083-3456789"})
+    void 앞자리_숫자를_빠뜨리거나_더_읽은_번호는_통째로_가리고_사람_수로_센다(String number) {
+        IdentifierMasker.Masked masked = IdentifierMasker.mask("3 자녀 홍보기 " + number + " 전입");
+
+        assertThat(masked.text()).isEqualTo("3 자녀 홍보기 ******-******* 전입");
+        assertThat(masked.identifierCount()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"주민등록표 (등본)\n자녀 홍보기 20083083 3456789", "주 민 등 록 표\n자녀 홍보기 20303 3456789",
+            "본인 홍길동 900101-1234567\n자녀 홍보기 20083083  3456789"})
+    void 주민등록번호가_나오는_서류에서는_자릿수가_다르고_하이픈이_빈칸으로_바뀐_번호도_가린다(String text) {
+        assertThat(IdentifierMasker.mask(text).text()).doesNotContain("3456789").endsWith("자녀 홍보기 ******-*******");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"90O101 l234567", "90O101~l234567", "900101-l23456"})
     void 영문자로_바뀌고_하이픈도_달라진_번호는_통째로_가린다(String number) {
         assertThat(IdentifierMasker.mask("본인 " + number).text()).isEqualTo("본인 ******-*******");
@@ -78,7 +95,8 @@ class IdentifierMaskerTest {
     @ValueSource(strings = {"발급일 2026-12-17", "사업자등록번호 123-45-67890", "계좌 110-123-456789", "문서번호 ABCDEF-GHIJKLM", "전화 02-1234-5678",
             "전화 010 1234 5678", "합계 250000 3000000", "금액 900101 1,234,567", "계좌 123456-12-123456", "문서확인번호 1605-0112-3456-7890",
             "2026.12.17 1234567", "처리시각 20261217 123456",
-            "문서번호 A12345 20261217", "문서번호 LH2026 1234567"})
+            "문서번호 A12345 20261217", "문서번호 LH2026 1234567", "문서번호 2026123-1234567", "관리번호 12345-1234567",
+            "계좌 1002345-1234567", "계좌 3333-2008303-3456789", "우편번호 04524 1234567", "20261217 1234567", "합계 2500000 3000000"})
     void 다른_번호는_그대로_둔다(String text) {
         assertThat(IdentifierMasker.mask(text)).isEqualTo(new IdentifierMasker.Masked(text, 0));
     }
