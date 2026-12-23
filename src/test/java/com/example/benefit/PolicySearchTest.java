@@ -126,15 +126,28 @@ class PolicySearchTest {
     }
 
     @Test
-    void segment_filter_returns_empty_until_mapping_exists() {
-        // 세그먼트는 아직 정책에 매핑(SEG-01)이 없어 거를 수 없으므로, 오면 전체가 아니라 빈 결과·0을 준다
-        // (안 그러면 홈 대상별 수가 전체 정책 수로 틀리게 나온다).
-        insert(73L, "현금 지원", "기관", "CASH", "내용");
+    void segment_filter_keeps_segment_categories_and_puts_mentioning_policies_first() {
+        jdbcTemplate.update("INSERT INTO segment_category_priorities (segment, category, priority) VALUES ('YOUTH', 'EMPLOYMENT', 1), ('YOUTH', 'HOUSING', 2)");
+        insertCategory(73L, "청년 월세 지원", "HOUSING");
+        insertCategory(75L, "어르신 일자리", "EMPLOYMENT");
+        insertCategory(76L, "청년 건강검진", "HEALTH"); // 청년의 분야가 아님
+        insert(77L, "청년 분야 없음", "기관", "CASH", "내용"); // category NULL
 
-        PolicySearchQuery bySegment =
-                new PolicySearchQuery(null, null, null, null, Segment.YOUTH);
-        assertThat(policyService.search(bySegment, null, PolicySort.LATEST, 0, 20)).isEmpty();
-        assertThat(policyService.countSearch(bySegment)).isZero();
+        PolicySearchQuery bySegment = new PolicySearchQuery(null, null, null, null, Segment.YOUTH);
+        assertThat(policyService.search(bySegment, null, PolicySort.LATEST, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactly(73L, 75L);
+        assertThat(policyService.countSearch(bySegment)).isEqualTo(2);
+
+        PolicySearchQuery withCategory = new PolicySearchQuery(null, Category.HOUSING, null, null, Segment.YOUTH);
+        assertThat(policyService.search(withCategory, null, PolicySort.LATEST, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactly(73L);
+        PolicySearchQuery otherCategory = new PolicySearchQuery(null, Category.HEALTH, null, null, Segment.YOUTH);
+        assertThat(policyService.search(otherCategory, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(otherCategory)).isZero();
+        // 매핑된 분야가 없는 대상이면 전체가 아니라 빈 결과
+        PolicySearchQuery unmapped = new PolicySearchQuery(null, null, null, null, Segment.DEFAULT);
+        assertThat(policyService.search(unmapped, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(unmapped)).isZero();
     }
 
     @Test

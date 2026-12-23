@@ -13,6 +13,7 @@ import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.favorite.MatchSummaries;
 import com.example.benefit.favorite.FavoriteService;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,6 +40,10 @@ import java.util.stream.Collectors;
 public class BenefitService {
 
     static final int DEADLINE_SOON_DAYS = 7;
+    /** 목록 뒤에 붙이는 '대상 아님' 정책 수의 상한. */
+    static final int EXCLUDED_MAX = 50;
+    /** 이보다 조금 부르면 추천 자리로 보고 '대상 아님'을 붙이지 않는다(기본 쪽 크기). */
+    static final int EXCLUDED_MIN_SIZE = 20;
     /** 상태를 고르지 않았을 때 넣는 상태와 노출 순서(요약 서비스 COUNTED와 동일, '대상 아님' 제외). */
     static final List<MatchStatus> ORDER = List.of(MatchStatus.LIKELY, MatchStatus.DUPLICATE_CHECK,
             MatchStatus.NEEDS_INFO, MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED);
@@ -74,11 +80,41 @@ public class BenefitService {
             return List.of();
         }
 
+        return cards(memberId, orderedPolicyIds, now.toLocalDate());
+    }
+
+    /**
+     * API-034 화면용: 맞춤 혜택 목록 뒤에 '조건이 맞지 않는 정책'(대상 아님)을 이어 붙인다. 화면이 이유와 함께 따로 접어서 보여 준다.
+     * 상태를 골랐거나 추천 자리처럼 조금만 부르면(size < {@value #EXCLUDED_MIN_SIZE}) 붙이지 않는다.
+     */
+    public BenefitPage page(Long memberId, MyBenefitsQuery query, BenefitSort sort, int page, int size) {
+        List<PolicyCard> matched = myBenefits(memberId, query, sort, page, size);
+        long matchedCount = count(memberId, query);
+        if (query.status() != null || size < EXCLUDED_MIN_SIZE) {
+            return new BenefitPage(matched, matchedCount);
+        }
+        List<Long> excluded = matchRepository.findExcludedPolicyIds(memberId, query.policyType(), query.category(),
+                Limit.of(EXCLUDED_MAX));
+        List<Long> onPage = excluded.stream()
+                .skip(Math.max((long) page * size - matchedCount, 0))
+                .limit(size - matched.size())
+                .toList();
+        List<PolicyCard> items = new ArrayList<>(matched);
+        items.addAll(cards(memberId, onPage, KstTime.today()));
+        return new BenefitPage(items, matchedCount + excluded.size());
+    }
+
+    public record BenefitPage(List<PolicyCard> items, long total) {
+    }
+
+    private List<PolicyCard> cards(Long memberId, List<Long> orderedPolicyIds, LocalDate today) {
+        if (orderedPolicyIds.isEmpty()) {
+            return List.of();
+        }
         Map<Long, Policy> policies = policyRepository.findByIdIn(orderedPolicyIds).stream()
                 .collect(Collectors.toMap(Policy::getId, Function.identity()));
         Map<Long, MatchSummaries.Summary> summaries = matchSummaries.of(memberId, orderedPolicyIds);
         Set<Long> favorites = favoriteService.favoritePolicyIds(memberId, orderedPolicyIds);
-        LocalDate today = now.toLocalDate();
         return orderedPolicyIds.stream()
                 .map(policyId -> toCard(policies.get(policyId), summaries.get(policyId), favorites.contains(policyId), today))
                 .toList();

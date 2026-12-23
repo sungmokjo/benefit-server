@@ -3,6 +3,8 @@ package com.example.benefit.dashboard;
 import com.example.benefit.application.ApplicationRepository;
 import com.example.benefit.application.ApplicationRepository.StatusCount;
 import com.example.benefit.benefit.BenefitService;
+import com.example.benefit.common.enums.Segment;
+import com.example.benefit.domain.segment.service.SegmentService;
 import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.dashboard.dto.DashboardResponse;
 import com.example.benefit.dashboard.dto.DashboardResponse.ApplicationSummary;
@@ -17,7 +19,7 @@ import java.util.Map;
 
 /**
  * 마이페이지 요약 서비스 (API-059, MY-01).
- * <p>세그먼트·상황 입력 상태는 {@link OnboardingStore}, 신청 집계는 {@link ApplicationRepository},
+ * <p>세그먼트는 {@link SegmentService}, 상황 입력 상태는 {@link OnboardingStore}, 신청 집계는 {@link ApplicationRepository},
  * 맞춤 혜택 수는 {@link BenefitService}에서 모은다.
  * 관심(NTF-01)·서류(DOC-01) 집계는 해당 도메인 미구현이라 현재 0으로 둔다.
  */
@@ -28,10 +30,13 @@ public class DashboardService {
     private final OnboardingStore onboardingStore;
     private final ApplicationRepository applicationRepository;
     private final BenefitService benefitService;
+    private final SegmentService segmentService;
 
     public DashboardService(OnboardingStore onboardingStore,
                             ApplicationRepository applicationRepository,
-                            BenefitService benefitService) {
+                            BenefitService benefitService,
+                            SegmentService segmentService) {
+        this.segmentService = segmentService;
         this.onboardingStore = onboardingStore;
         this.applicationRepository = applicationRepository;
         this.benefitService = benefitService;
@@ -39,10 +44,11 @@ public class DashboardService {
 
     public DashboardResponse getDashboard(Long memberId) {
         Header header = onboardingStore.header(memberId);
+        Segment segment = segmentService.primary(memberId);
 
         return new DashboardResponse(
-                header.segment(),
-                header.segment().label(),
+                segment,
+                segment.label(),
                 header.status(),
                 (int) benefitService.count(memberId),
                 // TODO(NTF-01): 관심 정책 도메인 연동 시 집계. 현재 0.

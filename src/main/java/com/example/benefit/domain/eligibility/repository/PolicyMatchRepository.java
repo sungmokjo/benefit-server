@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -99,6 +100,21 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
             """)
     long countListed(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
                      @Param("policyType") PolicyType policyType, @Param("category") Category category);
+
+    /**
+     * 검토한 규칙으로 맞춰 보고 '대상 아님'이 된 정책(이름 순). 규칙 없이 사는 지역만 달라 빠진 정책은
+     * 수천 건이라 넣지 않는다. policyType·category가 null이면 거르지 않는다.
+     */
+    @Query("""
+            SELECT m.policyId FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.ruleVersion IS NOT NULL
+               AND m.status = com.example.benefit.common.enums.MatchStatus.NOT_ELIGIBLE
+               AND (:policyType IS NULL OR p.policyType = :policyType)
+               AND (:category IS NULL OR p.category = :category)
+             ORDER BY p.name, m.policyId
+            """)
+    List<Long> findExcludedPolicyIds(@Param("memberId") Long memberId, @Param("policyType") PolicyType policyType,
+                                     @Param("category") Category category, Limit limit);
 
     record ListedRow(Long policyId, MatchStatus status, LocalDateTime applyEndAt, boolean applyAlwaysOpen,
                      LocalDateTime createdAt) {

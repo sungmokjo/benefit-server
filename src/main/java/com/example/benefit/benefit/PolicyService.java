@@ -4,15 +4,18 @@ import com.example.benefit.benefit.dto.PolicyDetailResponse;
 import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
+import com.example.benefit.domain.segment.repository.SegmentCategoryRepository;
 import com.example.benefit.favorite.FavoriteService;
 import com.example.benefit.favorite.FavoriteServiceImpl;
 import com.example.benefit.favorite.MatchSummaries;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +24,9 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -43,9 +48,11 @@ public class PolicyService {
     private final PolicyRepository policyRepository;
     private final FavoriteService favoriteService;
     private final MatchSummaries matchSummaries;
+    private final SegmentCategoryRepository segmentCategoryRepository;
 
     public PolicyService(PolicyRepository policyRepository, FavoriteService favoriteService,
-                         MatchSummaries matchSummaries) {
+                         MatchSummaries matchSummaries, SegmentCategoryRepository segmentCategoryRepository) {
+        this.segmentCategoryRepository = segmentCategoryRepository;
         this.policyRepository = policyRepository;
         this.matchSummaries = matchSummaries;
         this.favoriteService = favoriteService;
@@ -80,53 +87,107 @@ public class PolicyService {
         return text == null || text.isBlank() ? null : "[" + title + "]\n" + text.strip();
     }
 
-    /** API-116: 대상(세그먼트)별 정책 목록. */
+    /**
+     * API-116: 대상(세그먼트)별 정책 목록. 그 대상을 직접 말하는 정책, 신청할 수 있는 정책,
+     * 대상별 분야 우선순위, 최신 순으로 준다.
+     */
     public List<PolicyCard> bySegment(Segment segment, Long memberId, int page, int size) {
-        // TODO: 세그먼트 매핑(SEG-01) 기준 정책 조회 — 정책에 분야 컬럼이 생겨야 한다.
-        return List.of();
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+        List<Category> priority = categories(null, segment);
+        Comparator<Policy> order = mentionedFirst(segment)
+                .thenComparing(p -> deadlineGroup(p, now) == 2)
+                .thenComparingInt(p -> priority.indexOf(p.getCategory()))
+                .thenComparing(order(PolicySort.LATEST, now));
+        return cards(find(ofSegment(segment)), order, memberId, now.toLocalDate(), page, size);
     }
 
     public long countBySegment(Segment segment) {
-        return 0;
+        return countSearch(ofSegment(segment));
     }
 
     /**
      * API-036: 전체 정책 검색(공개). keyword는 이름·기관·지원 내용·대상에서 공백 무시하고 찾는다.
-     * category·policyType·regionCode 필터는 리포지토리에서 건다.
-     * segment만 아직 정책에 매핑(SEG-01)이 없어 거를 수 없으므로, 오면 빈 결과를 준다
-     * (걸러진 척 전체를 돌려주면 홈의 대상별 수가 틀리게 나오므로).
+     * category·policyType·regionCode·segment 필터는 리포지토리에서 건다.
+     * 정책에는 대상 정보가 없어 segment는 대상별 분야(SEG-01)로 거르고, 그 대상을 직접 말하는 정책을 앞에 둔다.
+     * 로그인하면 내 판정과 관심 여부를 함께 준다.
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
-        if (query.segment() != null) {
-            return List.of();
-        }
-        String region = normalizeRegion(query.regionCode());
-        List<Policy> matched = policyRepository.search(
-                normalizeKeyword(query.keyword()), query.policyType(), query.category(),
-                regionCity(region), regionLike(region), regionParent(region));
         LocalDateTime now = KstTime.now().toLocalDateTime();
-        LocalDate today = now.toLocalDate();
-        List<Policy> paged = matched.stream()
-                .sorted(order(sort, now))
-                .skip((long) Math.max(page, 0) * size)
-                .limit(size)
-                .toList();
-        // 화면에 보여줄 정책만 관심 여부 조회(비로그인이면 빈 값).
-        Set<Long> favorites = favoriteService.favoritePolicyIds(
-                memberId, paged.stream().map(Policy::getId).toList());
-        return paged.stream()
-                .map(p -> toCard(p, today, favorites.contains(p.getId()), null))
-                .toList();
+        Comparator<Policy> order = order(sort, now);
+        if (query.segment() != null) {
+            order = mentionedFirst(query.segment()).thenComparing(order);
+        }
+        return cards(find(query), order, memberId, now.toLocalDate(), page, size);
     }
 
     public long countSearch(PolicySearchQuery query) {
-        if (query.segment() != null) {
-            return 0;
-        }
+        List<Category> categories = categories(query.category(), query.segment());
         String region = normalizeRegion(query.regionCode());
         return policyRepository.countSearch(
-                normalizeKeyword(query.keyword()), query.policyType(), query.category(),
+                normalizeKeyword(query.keyword()), query.policyType(), categories == null, orEmpty(categories),
                 regionCity(region), regionLike(region), regionParent(region));
+    }
+
+    /** 신청을 받고 있고 7일 안에 마감하는 정책(홈). 마감 빠른 순. */
+    public List<PolicyCard> closingSoon(int size) {
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+        LocalDate today = now.toLocalDate();
+        return policyRepository.findClosing(now, today.atStartOfDay(),
+                        today.plusDays(DEADLINE_SOON_DAYS + 1L).atStartOfDay(), Limit.of(size)).stream()
+                .map(p -> toCard(p, today, false, null))
+                .toList();
+    }
+
+    private List<Policy> find(PolicySearchQuery query) {
+        List<Category> categories = categories(query.category(), query.segment());
+        String region = normalizeRegion(query.regionCode());
+        return policyRepository.search(
+                normalizeKeyword(query.keyword()), query.policyType(), categories == null, orEmpty(categories),
+                regionCity(region), regionLike(region), regionParent(region));
+    }
+
+    /** 정렬한 뒤 보여줄 쪽만 카드로 만든다. 판정과 관심 여부도 그 쪽의 정책만 조회한다(비로그인이면 빈 값). */
+    private List<PolicyCard> cards(List<Policy> matched, Comparator<Policy> order, Long memberId, LocalDate today,
+                                   int page, int size) {
+        List<Policy> paged = matched.stream()
+                .sorted(order)
+                .skip((long) Math.max(page, 0) * size)
+                .limit(size)
+                .toList();
+        List<Long> ids = paged.stream().map(Policy::getId).toList();
+        Set<Long> favorites = favoriteService.favoritePolicyIds(memberId, ids);
+        Map<Long, MatchSummaries.Summary> matches = memberId == null ? Map.of() : matchSummaries.of(memberId, ids);
+        return paged.stream()
+                .map(p -> toCard(p, today, favorites.contains(p.getId()), matches.get(p.getId())))
+                .toList();
+    }
+
+    private static PolicySearchQuery ofSegment(Segment segment) {
+        return new PolicySearchQuery(null, null, null, null, segment);
+    }
+
+    /**
+     * 거를 분야(우선순위 순). 분야도 대상도 고르지 않았으면 null(거르지 않음).
+     * 대상에 매핑된 분야가 없으면(기본) 빈 목록이라 결과도 비운다. 걸러진 척 전체를 주면 수가 틀리게 나온다.
+     */
+    private List<Category> categories(Category category, Segment segment) {
+        if (segment == null) {
+            return category == null ? null : List.of(category);
+        }
+        List<Category> ofSegment = segmentCategoryRepository.findAll().getOrDefault(segment, List.of());
+        return category == null ? ofSegment : ofSegment.stream().filter(c -> c == category).toList();
+    }
+
+    private static List<Category> orEmpty(List<Category> categories) {
+        return categories == null ? List.of() : categories;
+    }
+
+    /** 그 대상을 직접 말하는 정책이 앞. 정렬 중에 원문을 거듭 훑지 않게 정책마다 한 번만 본다. */
+    private static Comparator<Policy> mentionedFirst(Segment segment) {
+        Map<Long, Boolean> mentioned = new HashMap<>();
+        return Comparator.comparing(
+                p -> mentioned.computeIfAbsent(p.getId(), id -> SegmentWords.mentionedIn(p, segment)),
+                Comparator.reverseOrder());
     }
 
     /** 공백 제거 후 비면 null(미적용). 옛 코드(광주 29·전남 46 등)는 지금 코드로 바꾼다. 모르는 코드는 그대로 둔다(전국 정책만 나온다). */

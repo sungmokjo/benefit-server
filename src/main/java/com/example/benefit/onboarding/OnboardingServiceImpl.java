@@ -2,6 +2,7 @@ package com.example.benefit.onboarding;
 
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.domain.segment.service.SegmentService;
 import com.example.benefit.followup.FollowUpQuestionCatalog;
 import com.example.benefit.onboarding.OnboardingStore.Header;
 import com.example.benefit.onboarding.dto.OnboardingCompleteResponse;
@@ -23,7 +24,7 @@ import java.util.UUID;
 
 /**
  * 상황 입력(온보딩) 서비스 (ONB-03). 응답은 {@link OnboardingStore}에 암호화 저장한다.
- * 세그먼트 분류(SEG-01)·판정 엔진(ELG-01)은 미구현이라 세그먼트는 DEFAULT, 판정 job id는 자리표시자다.
+ * 판정 job id는 자리표시자다.
  */
 @Service
 public class OnboardingServiceImpl implements OnboardingService {
@@ -33,9 +34,11 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingStore store;
     private final FollowUpQuestionCatalog catalog;
     private final SensitiveAnswerGuard sensitiveAnswerGuard;
+    private final SegmentService segmentService;
 
     public OnboardingServiceImpl(OnboardingStore store, FollowUpQuestionCatalog catalog,
-                                 SensitiveAnswerGuard sensitiveAnswerGuard) {
+                                 SensitiveAnswerGuard sensitiveAnswerGuard, SegmentService segmentService) {
+        this.segmentService = segmentService;
         this.store = store;
         this.catalog = catalog;
         this.sensitiveAnswerGuard = sensitiveAnswerGuard;
@@ -110,9 +113,9 @@ public class OnboardingServiceImpl implements OnboardingService {
     @Override
     public OnboardingCompleteResponse complete(Long memberId, String idempotencyKey) {
         store.complete(memberId);
-        // TODO(ELG-01/SEG-01): 실제 비동기 판정 job 생성·세그먼트 분류. 현재는 자리표시자.
+        // TODO(ELG-01): 실제 비동기 판정 job 생성. 현재는 자리표시자.
         String jobId = "elg_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        Segment segment = store.header(memberId).segment();
+        Segment segment = segmentService.primary(memberId);
         return new OnboardingCompleteResponse(jobId, segment, segment.label());
     }
 }
