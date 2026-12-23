@@ -29,7 +29,9 @@ class NextActionTextTest {
                 .isEqualTo("학자금 지원구간만 확인되면 신청할 수 있어요");
         assertThat(NextActionText.byStatus(needsInfo(EligibilityEngine.PERIOD_CONDITION)))
                 .isEqualTo("신청 기간은 공고에서 확인해 주세요");
-        assertThat(NextActionText.byStatus(needsInfo(EligibilityEngine.DUPLICATE_CONDITION)))
+        assertThat(NextActionText.byStatus(needsInfo("소득", EligibilityEngine.DUPLICATE_CONDITION)))
+                .isEqualTo("소득 등 2개 조건을 확인하면 신청할 수 있어요");
+        assertThat(NextActionText.byStatus(judgment(MatchStatus.DUPLICATE_CHECK)))
                 .isEqualTo("중복 수혜 여부만 확인되면 신청할 수 있어요");
         assertThat(NextActionText.byStatus(needsInfo("나이", "소득", "나이")))
                 .isEqualTo("나이 등 2개 조건을 확인하면 신청할 수 있어요");

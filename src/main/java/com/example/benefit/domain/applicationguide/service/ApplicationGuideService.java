@@ -133,7 +133,7 @@ public class ApplicationGuideService {
         }
         List<ApplicationStep> steps = guide.getSteps();
         List<Step> items = IntStream.range(0, steps.size())
-                .mapToObj(i -> new Step(i + 1, steps.get(i).title(), steps.get(i).description(), steps.get(i).sourceUrl()))
+                .mapToObj(i -> new Step(i + 1, steps.get(i).content(), steps.get(i).sourceUrl()))
                 .toList();
         return new Steps(true, items);
     }

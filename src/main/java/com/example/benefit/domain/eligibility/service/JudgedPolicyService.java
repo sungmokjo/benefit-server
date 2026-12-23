@@ -36,7 +36,7 @@ public class JudgedPolicyService {
     private final JsonMapper jsonMapper;
 
     /**
-     * @param rawStatuses  쉼표 구분 판정 상태(예: "PARTIAL,INELIGIBLE"). 비우면 모두
+     * @param rawStatuses  쉼표 구분 판정 상태(예: "PARTIAL,NOT_ELIGIBLE"). 비우면 모두
      * @param rawPolicyIds 쉼표 구분 정책 ID(최대 100개). 비우면 모두
      */
     public JudgedPoliciesResponse judgedPolicies(Long memberId, String rawStatuses, String rawPolicyIds) {
@@ -64,7 +64,7 @@ public class JudgedPolicyService {
     static String reason(MatchStatus status, List<EligibilityReason> reasons) {
         Optional<EligibilityReason> failed = reasons.stream().filter(reason -> reason.result() == RuleResult.FAIL).findFirst();
         Optional<EligibilityReason> cause = switch (status) {
-            case INELIGIBLE -> reasons.stream()
+            case NOT_ELIGIBLE -> reasons.stream()
                     .filter(reason -> reason.result() == RuleResult.FAIL && reason.conditionType() == ConditionType.CORE)
                     .findFirst()
                     .or(() -> failed);

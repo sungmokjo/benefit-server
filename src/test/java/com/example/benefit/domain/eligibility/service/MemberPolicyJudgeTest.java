@@ -22,7 +22,7 @@ class MemberPolicyJudgeTest {
 
     @Test
     void 대상_아님은_미충족_핵심_조건이_이유다() {
-        assertThat(MemberPolicyJudge.changeReason(judgment(MatchStatus.INELIGIBLE, INCOME_UNKNOWN, GRADE_FAIL, AGE_FAIL)))
+        assertThat(MemberPolicyJudge.changeReason(judgment(MatchStatus.NOT_ELIGIBLE, INCOME_UNKNOWN, GRADE_FAIL, AGE_FAIL)))
                 .isEqualTo("[미충족] 나이: 만 30세 — 기준 '만 25세 이하'");
     }
 

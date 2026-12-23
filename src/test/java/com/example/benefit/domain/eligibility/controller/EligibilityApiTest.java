@@ -149,7 +149,7 @@ class EligibilityApiTest extends ApiTestSupport {
         student(1L);
 
         eligibility(1L, policyId)
-                .andExpect(jsonPath("$.data.status").value("INELIGIBLE"))
+                .andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"))
                 .andExpect(jsonPath("$.data.statusLabel").value("해당하지 않음"))
                 .andExpect(jsonPath("$.data.reasons", hasSize(1)))
                 .andExpect(jsonPath("$.data.reasons[0].sentence").value("[미충족] 나이: 만 22세 — 기준 '만 35~39세'"));
@@ -318,7 +318,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.job.progress").value(0))
                 .andExpect(jsonPath("$.data.checkedPolicies").value(0))
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(0))
-                .andExpect(jsonPath("$.data.counts.INELIGIBLE").value(0))
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(0))
                 .andExpect(jsonPath("$.data.counts.NOT_JUDGED").doesNotExist())
                 .andExpect(jsonPath("$.data.deadlineSoon").value(0))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(0))
@@ -353,7 +353,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.counts.LIKELY").value(1))
                 .andExpect(jsonPath("$.data.counts.NEEDS_INFO").value(1))
                 .andExpect(jsonPath("$.data.counts.PARTIAL").value(0))
-                .andExpect(jsonPath("$.data.counts.INELIGIBLE").value(1))
+                .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(1))
                 .andExpect(jsonPath("$.data.deadlineSoon").value(1))
                 .andExpect(jsonPath("$.data.followUpQuestions").value(1))
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
@@ -445,7 +445,7 @@ class EligibilityApiTest extends ApiTestSupport {
 
         given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
                 Map.of("birthYearMonth", "1996-03"), 4, AmountAnswer.exact(3_000_000L))));
-        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("INELIGIBLE"));
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"));
 
         changes(1L)
                 .andExpect(jsonPath("$.data.items", hasSize(1)))
@@ -485,10 +485,10 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[0].conditions[*].criterion", contains("만 34세 이하", "지원구간별 차등")))
                 .andExpect(jsonPath("$.data.items[0].conditions[*].result", contains("PASS", "UNKNOWN")))
                 .andExpect(jsonPath("$.data.items[0].reason").value(nullValue()))
-                .andExpect(jsonPath("$.data.items[1].status").value("INELIGIBLE"))
+                .andExpect(jsonPath("$.data.items[1].status").value("NOT_ELIGIBLE"))
                 .andExpect(jsonPath("$.data.items[1].reason").value("만 40세 이상 (입력: 만 22세)"));
 
-        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("statuses", "PARTIAL,INELIGIBLE").with(member(1L)))
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("statuses", "PARTIAL,NOT_ELIGIBLE").with(member(1L)))
                 .andExpect(jsonPath("$.data.items[*].policyId", contains((int) ineligible)));
         mockMvc.perform(get("/api/v1/me/eligibility/policies").param("policyIds", String.valueOf(likely)).with(member(1L)))
                 .andExpect(jsonPath("$.data.items[*].policyId", contains((int) likely)));

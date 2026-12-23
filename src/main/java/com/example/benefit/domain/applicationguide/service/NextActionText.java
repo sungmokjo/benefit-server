@@ -60,10 +60,12 @@ final class NextActionText {
                 yield unknown.size() == 1 ? unknown.getFirst() + "만 확인되면 신청할 수 있어요"
                         : unknown.getFirst() + " 등 " + unknown.size() + "개 조건을 확인하면 신청할 수 있어요";
             }
+            case DUPLICATE_CHECK -> DUPLICATE_SUBJECT + "만 확인되면 신청할 수 있어요";
             case PARTIAL -> "맞지 않는 조건이 있어요. 공고에서 예외가 있는지 확인해 주세요";
             case UPCOMING -> "모집이 시작되면 신청할 수 있어요";
             case CLOSED -> "이번 신청 기간은 끝났어요";
-            case INELIGIBLE -> "입력한 정보로는 대상이 아니에요. 조건을 다시 확인해 주세요";
+            case NOT_ELIGIBLE -> "입력한 정보로는 대상이 아니에요. 조건을 다시 확인해 주세요";
+            case NOT_JUDGED -> PERIOD_UNKNOWN;
         };
     }
 }

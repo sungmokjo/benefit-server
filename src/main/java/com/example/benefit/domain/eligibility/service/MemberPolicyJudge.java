@@ -87,7 +87,7 @@ public class MemberPolicyJudge {
      */
     static String changeReason(Judgment judgment) {
         List<Predicate<EligibilityReason>> causes = switch (judgment.status()) {
-            case INELIGIBLE -> List.of(
+            case NOT_ELIGIBLE -> List.of(
                     reason -> reason.result() == RuleResult.FAIL && reason.conditionType() == ConditionType.CORE,
                     reason -> reason.result() == RuleResult.FAIL);
             case PARTIAL -> List.of(reason -> reason.result() == RuleResult.FAIL);

@@ -38,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsentService {
 
     /** 민감정보 동의가 없으면 비활성화하는 입력 필드(ONB-03 질문 key). */
-    public static final List<String> SENSITIVE_FIELDS = List.of("disability", "veteran", "multicultural", "northKoreanDefector");
+    static final List<String> SENSITIVE_FIELDS = List.of("disability", "veteran", "multicultural", "northKoreanDefector");
 
     private final ConsentTermRepository consentTermRepository;
     private final ConsentRepository consentRepository;
@@ -50,9 +50,7 @@ public class ConsentService {
     public TermsResponse terms() {
         List<TermsResponse.Item> items = currentTerms().values().stream()
                 .map(term -> new TermsResponse.Item(term.getConsentType(), term.getTitle(), term.isMandatory(), term.getVersion(),
-                        term.getVersionLabel(), term.getSummary(), term.getLeadText(),
-                        term.rows().stream().map(row -> new TermsResponse.Row(row.items(), row.purpose(), row.retention())).toList(),
-                        term.getNoticeTitle() == null ? null : new TermsResponse.Notice(term.getNoticeTitle(), term.getNoticeBody()),
+                        term.getSummary(), term.getPurpose(), term.collectedItemList(), term.getRetention(),
                         "/terms/" + term.getConsentType() + "/" + term.getVersion()))
                 .toList();
         return new TermsResponse(items);
@@ -66,15 +64,11 @@ public class ConsentService {
         List<ConsentState> states = current.values().stream()
                 .map(term -> stateOf(term, latest.get(term.getConsentType())))
                 .toList();
-        // 예전 버전에 동의한 필수 항목이 있거나, 이미 가입한 회원에게 새 필수 항목(예: 만 14세 이상 확인)이 생겼으면 재동의
         boolean reconsentRequired = current.values().stream()
                 .filter(ConsentTerm::isMandatory)
                 .anyMatch(term -> {
                     Consent consent = latest.get(term.getConsentType());
-                    if (consent == null) {
-                        return !latest.isEmpty();
-                    }
-                    return consent.isAgreed() && consent.getVersion().isBefore(term.getVersion());
+                    return consent != null && consent.isAgreed() && consent.getVersion().isBefore(term.getVersion());
                 });
         return new MyConsentsResponse(states, reconsentRequired, disabledFields(latest.get(ConsentType.SENSITIVE)));
     }
@@ -104,9 +98,7 @@ public class ConsentService {
                 consentRepository.append(memberId, item.type(), item.version(), item.agreed(), now);
             }
             LocalDateTime agreedAt = item.agreed() ? (changed ? now : previous.getCreatedAt()) : null;
-            ConsentTerm term = current.get(item.type());
-            states.add(new ConsentState(item.type(), term.getTitle(), term.isMandatory(), item.agreed(), item.version(),
-                    term.getVersionLabel(), KoreanTime.toOffset(agreedAt)));
+            states.add(new ConsentState(item.type(), item.agreed(), item.version(), KoreanTime.toOffset(agreedAt)));
 
             if (previous != null && previous.isAgreed() && !item.agreed()) {
                 withdrawn.add(item.type());
@@ -166,14 +158,11 @@ public class ConsentService {
         }
     }
 
-    /** 화면 표시 버전은 동의한 버전이 현재 버전일 때만 준다. */
     private static ConsentState stateOf(ConsentTerm term, Consent consent) {
         if (consent == null) {
-            return new ConsentState(term.getConsentType(), term.getTitle(), term.isMandatory(), false, term.getVersion(),
-                    term.getVersionLabel(), null);
+            return new ConsentState(term.getConsentType(), false, term.getVersion(), null);
         }
-        return new ConsentState(term.getConsentType(), term.getTitle(), term.isMandatory(), consent.isAgreed(),
-                consent.getVersion(), consent.getVersion().equals(term.getVersion()) ? term.getVersionLabel() : null,
+        return new ConsentState(term.getConsentType(), consent.isAgreed(), consent.getVersion(),
                 consent.isAgreed() ? KoreanTime.toOffset(consent.getCreatedAt()) : null);
     }
 

@@ -58,17 +58,6 @@ public class MedianIncomeService {
                 .orElseThrow(MedianIncomeService::notFound);
     }
 
-    /** 적용 중인 기준과 고시된 다음 기준 중 그 가구원 수 값이 있는 것. 없으면 빈 목록(예외 없음). */
-    public List<MedianIncome> publishedFor(int householdSize) {
-        LocalDate today = LocalDate.now(clock);
-        List<ReferenceValue> active = activeMedianIncomes();
-        return Stream.of(currentOf(active, today), nextOf(active, today))
-                .flatMap(Optional::stream)
-                .map(value -> toMedianIncome(value, householdSize, today))
-                .flatMap(Optional::stream)
-                .toList();
-    }
-
     /** 그 연도 기준. 기준이나 그 가구원 수 값이 없으면 empty(판단 불가 처리용). */
     public Optional<MedianIncome> findForYear(int year, int householdSize) {
         LocalDate today = LocalDate.now(clock);

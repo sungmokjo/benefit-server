@@ -104,7 +104,7 @@ public class EligibilityEngine {
         boolean anyUnknown = period == PeriodState.UNSTRUCTURED
                 || outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.UNKNOWN);
         if (coreFail) {
-            return MatchStatus.INELIGIBLE;
+            return MatchStatus.NOT_ELIGIBLE;
         }
         if (period == PeriodState.UPCOMING) {
             return MatchStatus.UPCOMING;

@@ -21,6 +21,7 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
+    /** API-059: 마이페이지 요약(관심·서류·신청 집계). */
     @GetMapping
     public ApiResponse<DashboardResponse> getDashboard() {
         return ApiResponse.of(dashboardService.getDashboard(CurrentMember.id()));

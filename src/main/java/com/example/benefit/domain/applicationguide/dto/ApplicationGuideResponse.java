@@ -48,11 +48,7 @@ public record ApplicationGuideResponse(
     public record Steps(boolean verified, List<Step> items) {
     }
 
-    /**
-     * @param title       단계 이름("장학금 신청")
-     * @param description 보조 설명("1.7(목) 18:00까지"). 없으면 null
-     */
-    public record Step(int no, String title, String description, String sourceUrl) {
+    public record Step(int no, String text, String sourceUrl) {
     }
 
     /**

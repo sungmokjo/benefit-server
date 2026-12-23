@@ -18,8 +18,7 @@ public record ApplicationStepsRequest(
 
     public record StepRequest(
             @NotNull @Min(1) Integer no,
-            @NotBlank @Size(max = 200) String title,
-            @Size(max = 500) String description,
+            @NotBlank @Size(max = 1000) String text,
             @Size(max = 1000) String sourceUrl
     ) {
     }

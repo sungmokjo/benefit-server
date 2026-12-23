@@ -54,6 +54,12 @@ public class DocumentReview {
     @OrderColumn(name = "finding_order")
     private List<DocumentReviewFinding> findings = new ArrayList<>();
 
+    /** 파일 이름 없이 접수한다. */
+    public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, int retentionDays,
+                                        LocalDateTime now) {
+        return submit(memberId, policyId, documentIdHint, null, retentionDays, now);
+    }
+
     public static DocumentReview submit(Long memberId, Long policyId, Long documentIdHint, String fileName,
                                         int retentionDays, LocalDateTime now) {
         DocumentReview review = new DocumentReview();

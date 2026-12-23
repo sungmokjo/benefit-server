@@ -9,11 +9,13 @@ import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.security.CurrentMemberId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "약관·동의", description = "약관·동의 항목과 내 동의 현황·변경")
 @RestController
 @RequiredArgsConstructor
 public class ConsentController {

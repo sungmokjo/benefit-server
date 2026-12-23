@@ -37,7 +37,7 @@ public class EligibilitySummaryService {
      * (맞춤 혜택 화면의 '조건이 맞지 않는 정책 N개'는 일부 조건 미충족 + 해당하지 않음).
      */
     static final List<MatchStatus> COUNTED = List.of(MatchStatus.LIKELY, MatchStatus.NEEDS_INFO, MatchStatus.PARTIAL,
-            MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.INELIGIBLE);
+            MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_ELIGIBLE);
 
     private final EligibilityJobRepository jobRepository;
     private final EligibilityJobService jobService;
@@ -68,7 +68,7 @@ public class EligibilitySummaryService {
     private static int deadlineSoon(List<MatchRow> rows, LocalDateTime now) {
         LocalDate lastDay = now.toLocalDate().plusDays(DEADLINE_SOON_DAYS);
         return (int) rows.stream()
-                .filter(row -> row.status() != MatchStatus.INELIGIBLE && row.status() != MatchStatus.CLOSED)
+                .filter(row -> row.status() != MatchStatus.NOT_ELIGIBLE && row.status() != MatchStatus.CLOSED)
                 .map(MatchRow::applyEndAt)
                 .filter(end -> end != null && !end.isBefore(now) && !end.toLocalDate().isAfter(lastDay))
                 .count();

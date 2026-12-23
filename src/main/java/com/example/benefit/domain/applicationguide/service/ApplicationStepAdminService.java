@@ -36,9 +36,7 @@ public class ApplicationStepAdminService {
         List<StepRequest> ordered = validateAndOrder(request);
 
         List<ApplicationStep> steps = ordered.stream()
-                .map(step -> new ApplicationStep(step.title().strip(),
-                        step.description() == null || step.description().isBlank() ? null : step.description().strip(),
-                        step.sourceUrl().strip()))
+                .map(step -> new ApplicationStep(step.text().strip(), step.sourceUrl().strip()))
                 .toList();
         List<AfterApplyStep> afterApply = request.afterApply() == null ? List.of()
                 : request.afterApply().stream().map(text -> new AfterApplyStep(text.strip())).toList();
@@ -58,12 +56,6 @@ public class ApplicationStepAdminService {
         }
 
         Set<Integer> seen = new HashSet<>();
-        for (int i = 0; i < steps.size(); i++) {
-            if (!seen.add(steps.get(i).no())) {
-                throw ApiException.invalidField("steps[" + i + "].no", FieldErrorReason.DUPLICATE, "단계 번호가 겹쳐요");
-            }
-        }
-
         List<ApiException.FieldError> missingEvidence = new ArrayList<>();
         for (int i = 0; i < steps.size(); i++) {
             String sourceUrl = steps.get(i).sourceUrl();
@@ -74,6 +66,13 @@ public class ApplicationStepAdminService {
         }
         if (!missingEvidence.isEmpty()) {
             throw new ApiException(ErrorCode.EVIDENCE_REQUIRED, missingEvidence);
+        }
+
+        for (int i = 0; i < steps.size(); i++) {
+            if (OfficialSiteDomainPolicy.httpHostOf(steps.get(i).sourceUrl()) == null) {
+                throw ApiException.invalidField("steps[" + i + "].sourceUrl", FieldErrorReason.FORMAT,
+                        "출처 URL은 http 또는 https 주소로 넣어 주세요");
+            }
         }
 
         return steps.stream().sorted(Comparator.comparing(StepRequest::no)).toList();

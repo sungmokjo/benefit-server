@@ -26,7 +26,7 @@ class EligibilityEngineTest {
     @Test
     void 상태는_ELG_02_순서대로_처음_해당하는_것이다() {
         assertThat(EligibilityEngine.classify(List.of(new GroupOutcome(ConditionType.CORE, RuleResult.FAIL)), PeriodState.UPCOMING, true))
-                .isEqualTo(MatchStatus.INELIGIBLE);
+                .isEqualTo(MatchStatus.NOT_ELIGIBLE);
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.UPCOMING, false))
                 .isEqualTo(MatchStatus.UPCOMING);
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.CLOSED, false))
@@ -40,7 +40,7 @@ class EligibilityEngineTest {
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.UNSTRUCTURED, false))
                 .isEqualTo(MatchStatus.NEEDS_INFO);
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.ALWAYS, true))
-                .isEqualTo(MatchStatus.NEEDS_INFO);
+                .isEqualTo(MatchStatus.DUPLICATE_CHECK);
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.OPEN, false))
                 .isEqualTo(MatchStatus.LIKELY);
     }

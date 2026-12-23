@@ -17,7 +17,7 @@ public enum ChangeDirection {
         if (to == MatchStatus.LIKELY) {
             return NEWLY_MATCHED;
         }
-        if (to == MatchStatus.INELIGIBLE) {
+        if (to == MatchStatus.NOT_ELIGIBLE) {
             return NO_LONGER_MATCHED;
         }
         return OTHER;

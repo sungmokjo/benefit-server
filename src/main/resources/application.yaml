@@ -27,6 +27,28 @@ spring:
   flyway:
     enabled: true
 
+# API 문서. Swagger UI는 /swagger-ui/index.html, OpenAPI JSON은 /v3/api-docs. 감추려면 SWAGGER_ENABLED=false
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    # 기능 묶음(태그)을 이름순으로
+    tags-sorter: alpha
+    # 새로 고침해도 Authorize에 넣은 값(토큰·X-Member-Id)을 유지
+    persist-authorization: true
+
+# 도커 헬스체크(docker-compose.yml)가 /actuator/health를 부른다. DB에 붙지 못하면 DOWN(503)이 된다.
+# 웹에는 health만 열고, 응답에는 상태(UP/DOWN)만 담는다.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
 benefit:
   auth:
     jwt:

@@ -1,11 +1,12 @@
 package com.example.benefit.schedule;
 
-import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
+import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
+import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
-import com.example.benefit.favorite.FavoriteService;
 import com.example.benefit.schedule.dto.ScheduleResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +23,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * {@link ScheduleService} 구현체. 관심 정책과 신청 중(준비 중·신청 완료·심사 중) 정책의 신청 시작·마감을 모은다.
+ * {@link ScheduleService} 구현체. 관심 정책과 신청 중(준비 중·신청 완료·심사 중 — MemberPolicyListReader의 APPLYING) 정책의
+ * 신청 시작·마감을 모은다.
  * 원천에서 사라진 정책은 일정이 없어 뺀다.
  * TODO(정책별 추가 마감·결과 발표일 데이터가 생기면): EXTRA_DEADLINE·RESULT_ANNOUNCEMENT를 더한다.
  */
@@ -32,18 +34,13 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     static final int MAX_DAYS = 93;
     static final String UNKNOWN_TEXT = "공식 일정 확인 필요";
-    static final Set<ApplicationStatus> IN_PROGRESS =
-            EnumSet.of(ApplicationStatus.PREPARING, ApplicationStatus.APPLIED, ApplicationStatus.UNDER_REVIEW);
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
-    private final FavoriteService favoriteService;
-    private final ScheduleApplicationReader applicationReader;
+    private final MemberPolicyListReader memberPolicyListReader;
     private final PolicyRepository policyRepository;
 
-    public ScheduleServiceImpl(FavoriteService favoriteService, ScheduleApplicationReader applicationReader,
-                               PolicyRepository policyRepository) {
-        this.favoriteService = favoriteService;
-        this.applicationReader = applicationReader;
+    public ScheduleServiceImpl(MemberPolicyListReader memberPolicyListReader, PolicyRepository policyRepository) {
+        this.memberPolicyListReader = memberPolicyListReader;
         this.policyRepository = policyRepository;
     }
 
@@ -54,10 +51,13 @@ public class ScheduleServiceImpl implements ScheduleService {
 
         Set<Long> policyIds = new LinkedHashSet<>();
         if (sources.contains(ScheduleInclude.FAVORITES)) {
-            policyIds.addAll(favoriteService.policyIds(memberId));
+            policyIds.addAll(memberPolicyListReader.favoritePolicyIds(memberId));
         }
         if (sources.contains(ScheduleInclude.APPLICATIONS)) {
-            policyIds.addAll(applicationReader.findPolicyIds(memberId, IN_PROGRESS));
+            memberPolicyListReader.trackedPolicies(memberId).stream()
+                    .filter(tracked -> tracked.origin() == PolicyOrigin.APPLYING)
+                    .map(TrackedPolicy::policyId)
+                    .forEach(policyIds::add);
         }
         if (policyIds.isEmpty()) {
             return new ScheduleResponse(List.of(), List.of());
