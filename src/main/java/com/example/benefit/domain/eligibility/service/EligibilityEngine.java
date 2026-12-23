@@ -2,6 +2,7 @@ package com.example.benefit.domain.eligibility.service;
 
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.ConditionType;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
@@ -216,7 +217,8 @@ public class EligibilityEngine {
             if (policy.getApplyStartAt() != null && policy.getApplyStartAt().isAfter(now)) {
                 return UPCOMING;
             }
-            if (policy.getApplyEndAt() != null && policy.getApplyEndAt().isBefore(now)) {
+            LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
+            if (end != null && end.isBefore(now)) {
                 return CLOSED;
             }
             return OPEN;

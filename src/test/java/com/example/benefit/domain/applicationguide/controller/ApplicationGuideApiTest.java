@@ -123,6 +123,22 @@ class ApplicationGuideApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 시각_없이_날짜만_있는_마감은_그날_끝까지로_본다() throws Exception {
+        long policyId = insertPolicy("오늘 마감 정책 (예시)", "OO시청", LocalDateTime.of(2026, 12, 1, 0, 0),
+                LocalDateTime.of(2026, 12, 17, 0, 0));
+
+        getGuide(policyId)
+                .andExpect(jsonPath("$.data.schedules[0].start").value("2026-12-01T00:00:00+09:00"))
+                .andExpect(jsonPath("$.data.schedules[0].end").value("2026-12-17T23:59:59+09:00"))
+                .andExpect(jsonPath("$.data.nextAction.title").value("12월 17일(목)까지 신청할 수 있어요"));
+
+        insertSchedule(policyId, "DOCUMENT", "서류 제출", null, LocalDateTime.of(2026, 12, 17, 0, 0), 1);
+        getGuide(policyId)
+                .andExpect(jsonPath("$.data.schedules[0].end").value("2026-12-17T23:59:59+09:00"))
+                .andExpect(jsonPath("$.data.nextAction.steps[0].title").value("12월 17일(목)까지 서류 제출"));
+    }
+
+    @Test
     void 검수본이_없으면_원문과_일반_순서_예시를_주고_일정은_정책_신청기간을_쓴다() throws Exception {
         long policyId = insertPolicy("청년 월세 지원 (예시)", "국토교통부",
                 LocalDateTime.of(2026, 12, 1, 9, 0), LocalDateTime.of(2027, 2, 28, 18, 0));

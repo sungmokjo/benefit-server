@@ -46,6 +46,18 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 시각_없이_날짜만_있는_마감은_그날_끝까지로_본다() throws Exception {
+        long endsToday = cashPolicy("오늘 마감 정책", 200_000L, "MONTHLY", true, LocalDateTime.of(2026, 12, 17, 0, 0));
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(endsToday));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", String.valueOf(endsToday)))
+                .andExpect(jsonPath("$.data.rows[4].values[0].text").value("~ 2026.12.17(목)"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].structured.endAt").value("2026-12-17T23:59:59+09:00"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].structured.daysLeft").value(0))
+                .andExpect(jsonPath("$.data.factSentences", contains("오늘 마감 정책은 오늘 신청이 끝나요.")));
+    }
+
+    @Test
     void 관심_정책이_아니면_409다() throws Exception {
         long a = insertPolicy("A 지원");
         long b = insertPolicy("B 지원");

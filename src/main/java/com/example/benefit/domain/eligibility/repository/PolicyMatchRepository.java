@@ -24,13 +24,15 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
             """)
     List<StatusCount> countByStatus(@Param("memberId") Long memberId);
 
-    /** 마감이 from부터 to 전까지인 정책 수. */
+    /** 아직 마감 전이고 마감이 to보다 앞인 정책 수. 오늘 자정으로 저장된 마감은 오늘 끝까지다({@code ApplyEnd}). */
     @Query("""
             SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.status IN :statuses AND p.applyEndAt >= :from AND p.applyEndAt < :to
+             WHERE m.memberId = :memberId AND m.status IN :statuses
+               AND (p.applyEndAt >= :now OR p.applyEndAt = :today) AND p.applyEndAt < :to
             """)
-    long countEndingBetween(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
-                            @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+    long countEndingBefore(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
+                           @Param("now") LocalDateTime now, @Param("today") LocalDateTime today,
+                           @Param("to") LocalDateTime to);
 
     /**
      * 판정 결과 목록용: 정책 이름·기관과 판정 상태·근거(JSON). 신청 가능성 높음부터 대상 아님까지, 같은 상태 안에서는 정책 이름 순.
