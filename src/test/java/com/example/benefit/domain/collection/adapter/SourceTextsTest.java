@@ -19,6 +19,13 @@ class SourceTextsTest {
     }
 
     @Test
+    void 글과_링크에_섞인_HTML_표기를_푼다() {
+        assertThat(SourceTexts.text("시&middot;군&middot;구에 문의")).isEqualTo("시·군·구에 문의");
+        assertThat(SourceTexts.url("https://www.gjtp.or.kr/home/business.cs?act=view&amp;bsnssId=2258"))
+                .isEqualTo("https://www.gjtp.or.kr/home/business.cs?act=view&bsnssId=2258");
+    }
+
+    @Test
     void 날짜_두_개가_기간으로_이어지면_시작과_마감이고_원문은_남기지_않는다() {
         ApplyPeriod period = SourceTexts.applyPeriod("2026.03.02 ~ 2026.03.31");
 

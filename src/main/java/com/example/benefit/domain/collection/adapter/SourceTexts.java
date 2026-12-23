@@ -1,6 +1,7 @@
 package com.example.benefit.domain.collection.adapter;
 
 import com.example.benefit.common.enums.PolicyType;
+import com.example.benefit.domain.collection.service.PolicyTexts;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -35,8 +36,6 @@ final class SourceTexts {
 
     private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd");
     private static final LocalTime END_OF_DAY = LocalTime.of(23, 59, 59);
-    private static final Pattern TRAILING_SPACES = Pattern.compile("[ \\t]+\\n");
-    private static final Pattern MANY_NEWLINES = Pattern.compile("\\n{3,}");
     private static final Pattern DOMAIN = Pattern.compile("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(:\\d+)?([/?#].*)?$");
     /** 2026.03.01 / 2026-3-1 / 2026/03/01 / 2026년 3월 1일 / 20260301 */
     private static final Pattern DATE = Pattern.compile("(?<!\\d)(?:(\\d{4})\\s*(?:[./-]|년)\\s*(\\d{1,2})\\s*(?:[./-]|월)\\s*"
@@ -53,15 +52,13 @@ final class SourceTexts {
     private SourceTexts() {
     }
 
-    /** 줄바꿈을 \n으로 맞추고 앞뒤·줄 끝 공백과 빈 줄 여럿을 정리한다. 내용이 없으면(빈 글, '-', 'null') null. */
+    /** 화면에 그대로 보여줄 수 있게 다듬는다({@link PolicyTexts}). 내용이 없으면(빈 글, '-', 'null') null. */
     static String text(Object value) {
         if (value == null || value instanceof Map<?, ?> || value instanceof List<?>) {
             return null;
         }
-        String text = value.toString().replace("\r\n", "\n").replace('\r', '\n').replace('\u00A0', ' ');
-        text = TRAILING_SPACES.matcher(text).replaceAll("\n");
-        text = MANY_NEWLINES.matcher(text).replaceAll("\n\n").strip();
-        return text.isEmpty() || "-".equals(text) || "null".equalsIgnoreCase(text) ? null : text;
+        String text = PolicyTexts.tidy(value.toString());
+        return "-".equals(text) || "null".equalsIgnoreCase(text) ? null : text;
     }
 
     static String text(Map<String, Object> record, String key) {
