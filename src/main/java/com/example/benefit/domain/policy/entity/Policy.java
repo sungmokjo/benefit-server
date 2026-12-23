@@ -127,4 +127,9 @@ public class Policy {
             texts.put(key, value.strip());
         }
     }
+
+    /** 대상 지역 코드(여럿이면 쉼표로 이음). null이면 전국. 회원 거주지와 비교할 때는 regionCode 대신 이것을 쓴다. */
+    public String getTargetRegions() {
+        return regionCodes != null ? regionCodes : regionCode;
+    }
 }

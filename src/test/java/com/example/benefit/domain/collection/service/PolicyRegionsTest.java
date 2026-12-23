@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.benefit.domain.collection.service.PolicyRegions.Target;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -125,6 +126,19 @@ class PolicyRegionsTest {
         assertThat(PolicyRegions.ofCodes("11000,12000,26000,28000,30000,31000,36110,41000,43000,44000,47000,48000,50000,51000,"
                 + "52000", PolicyRegions.ofOrganization("대구광역시 청년정책과")))
                 .isEqualTo(new Target(null, "11,12,26,28,30,31,36,41,43,44,47,48,50,51,52"));
+    }
+
+    @Test
+    void 구가_있는_시의_앞자리는_그_시와_구에만_맞는다() {
+        assertThat(PolicyRegions.prefixOf("41110")).isEqualTo("4111");
+        assertThat(PolicyRegions.prefixOf("43740")).isEqualTo("43740"); // 영동군. 증평군(43745)과 앞 네 자리가 같다
+        assertThat(PolicyRegions.cityOf("41111")).isEqualTo("41110");
+        for (String sido : List.of("11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52")) {
+            Map<String, String> names = PolicyRegions.sigunguNames(sido);
+            names.forEach((code, name) -> assertThat(names.keySet().stream().filter(it -> it.startsWith(PolicyRegions.prefixOf(code))))
+                    .as(name)
+                    .allMatch(it -> it.equals(code) || PolicyRegions.cityOf(it).equals(code)));
+        }
     }
 
     /** 그 시도의 시군구 가운데 excluded만 뺀 코드 */

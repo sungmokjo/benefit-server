@@ -108,6 +108,13 @@ final class SigunguCodes {
                 .toList();
     }
 
+    /** 구가 있는 시의 코드(장안구 41111 → 수원시 41110). 구가 아니면 그대로 */
+    static String cityOf(String code) {
+        String name = NAMES.get(code);
+        int space = name == null ? -1 : name.indexOf(' ');
+        return space < 0 ? code : CODES.get(code.substring(0, 2) + name.substring(0, space));
+    }
+
     /** 시에 있는 구. 구가 없는 시·군·구거나 모르는 코드면 빈 목록 */
     static List<String> districtsOf(String city) {
         String name = NAMES.get(city);
