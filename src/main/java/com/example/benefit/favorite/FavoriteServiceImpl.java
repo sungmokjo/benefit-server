@@ -3,6 +3,7 @@ package com.example.benefit.favorite;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.response.PageMeta;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
@@ -168,7 +169,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 policy.getOrganization(),
                 policy.getAmountText(),
                 policy.getSupportPeriodText(),
-                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(policy.getApplyEndAt()),
+                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(ApplyEnd.effective(policy.getApplyEndAt())),
                         policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
                 dDay,
                 dDay != null && dDay <= DEADLINE_SOON_DAYS,

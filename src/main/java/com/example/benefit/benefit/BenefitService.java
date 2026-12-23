@@ -3,6 +3,7 @@ package com.example.benefit.benefit;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
@@ -136,7 +137,7 @@ public class BenefitService {
                 policy.getOrganization(),
                 policy.getAmountText(),
                 policy.getSupportPeriodText(),
-                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(policy.getApplyEndAt()),
+                new ApplyPeriod(toKst(policy.getApplyStartAt()), toKst(ApplyEnd.effective(policy.getApplyEndAt())),
                         policy.isApplyAlwaysOpen(), policy.getApplyPeriodText()),
                 dDay,
                 dDay != null && dDay <= DEADLINE_SOON_DAYS,

@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -143,6 +144,21 @@ class BenefitListTest {
 
         assertThat(card(cards, 41L).isFavorite()).isTrue();
         assertThat(card(cards, 42L).isFavorite()).isFalse();
+    }
+
+    @Test
+    void apply_period_end_defaults_to_end_of_day_when_deadline_has_no_time() {
+        LocalDate today = LocalDate.now();
+        insertPolicy(61L, today.plusDays(10).atStartOfDay()); // 자정 마감 = 시각 없음
+        saveMatch(61L, MatchStatus.LIKELY);
+        insertPolicy(62L, today.plusDays(10).atTime(18, 0)); // 시각 있음
+        saveMatch(62L, MatchStatus.LIKELY);
+
+        List<PolicyCard> cards = benefitService.myBenefits(MEMBER, 0, 20);
+
+        assertThat(card(cards, 61L).applyPeriod().end().toLocalDate()).isEqualTo(today.plusDays(10));
+        assertThat(card(cards, 61L).applyPeriod().end().toLocalTime()).isEqualTo(LocalTime.of(23, 59, 59));
+        assertThat(card(cards, 62L).applyPeriod().end().toLocalTime()).isEqualTo(LocalTime.of(18, 0));
     }
 
     private static PolicyCard card(List<PolicyCard> cards, long id) {
