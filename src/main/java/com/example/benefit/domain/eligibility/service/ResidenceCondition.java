@@ -42,11 +42,7 @@ final class ResidenceCondition {
     /** 이 정책에 쓸 거주 지역 조건의 평가. 조건이 없으면(전국 정책, 검수된 거주지 규칙 있음) empty */
     static Optional<Evaluation> evaluate(Policy policy, List<EligibilityRule> rules, MemberProfile profile) {
         boolean reviewed = rules.stream().anyMatch(rule -> ConditionEvaluator.SIGUNGU_CODE.equals(rule.getProfileField()));
-        return reviewed ? Optional.empty() : evaluate(targets(policy), profile.sigunguCode());
-    }
-
-    private static String targets(Policy policy) {
-        return policy.getRegionCodes() != null ? policy.getRegionCodes() : policy.getRegionCode();
+        return reviewed ? Optional.empty() : evaluate(policy.getTargetRegions(), profile.sigunguCode());
     }
 
     /** policyRegions는 쉼표로 이은 대상 지역 코드(하나여도 된다) */
@@ -74,7 +70,7 @@ final class ResidenceCondition {
     }
 
     static EligibilityReason reason(Policy policy, Evaluation evaluation) {
-        String criterion = area(targets(policy)) + " 거주";
+        String criterion = area(policy.getTargetRegions()) + " 거주";
         return new EligibilityReason(CONDITION_NAME, ConditionType.CORE, evaluation.result(), evaluation.unknownReason(),
                 evaluation.myValueSummary(), criterion, EligibilityEngine.sentence(CONDITION_NAME, criterion, evaluation),
                 null, policy.getSourceUrl());

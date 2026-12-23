@@ -118,6 +118,54 @@ class RegionFilterTest {
                 .extracting(PolicyCard::policyId).containsExactlyInAnyOrder(30L, 31L);
     }
 
+    @Test
+    void search_looks_at_every_target_area() {
+        insert(40L, "대구·경북 정책", null, "27,47");
+        insert(41L, "광주 동구·서구 정책", "12", "12210,12240");
+        insert(42L, "전국 정책", null);
+        insert(43L, "전남광주 전역 정책", "12");
+
+        assertThat(found("27")).containsExactlyInAnyOrder(40L, 42L);
+        assertThat(found("47130")).containsExactlyInAnyOrder(40L, 42L);      // 경북 경주시
+        assertThat(found("11")).containsExactly(42L);                         // 대구·경북 정책은 서울에 안 나온다
+        assertThat(found("12")).containsExactlyInAnyOrder(41L, 42L, 43L);
+        assertThat(found("12210")).containsExactlyInAnyOrder(41L, 42L, 43L); // 동구
+        assertThat(found("12110")).containsExactlyInAnyOrder(42L, 43L);      // 목포시
+    }
+
+    @Test
+    void search_knows_cities_with_districts() {
+        insert(50L, "수원시 정책", "41", "41110");
+        insert(51L, "용인시 정책", "41", "41460");
+        insert(52L, "장안구 정책", "41111");
+        insert(53L, "영동군 정책", "43740");
+        insert(54L, "증평군 정책", "43745");
+
+        assertThat(found("41110")).containsExactlyInAnyOrder(50L, 52L); // 수원시 → 그 안의 구까지
+        assertThat(found("41111")).containsExactlyInAnyOrder(50L, 52L); // 장안구 → 수원시 전체 정책도
+        assertThat(found("41113")).containsExactly(50L);                // 권선구
+        assertThat(found("41")).containsExactlyInAnyOrder(50L, 51L, 52L);
+        assertThat(found("43740")).containsExactly(53L);                // 코드가 비슷해도 다른 군이다
+    }
+
+    @Test
+    void search_accepts_former_codes() {
+        insert(60L, "광주 북구 정책", "12300");
+        insert(61L, "목포시 정책", "12110");
+
+        assertThat(found("29170")).containsExactly(60L);
+        assertThat(found("46")).containsExactlyInAnyOrder(60L, 61L);
+        assertThat(found("99")).isEmpty(); // 모르는 코드는 전국 정책만
+    }
+
+    /** 검색 결과의 정책 id. 목록과 개수(countSearch)가 같은지도 본다. */
+    private List<Long> found(String regionCode) {
+        List<Long> ids = policyService.search(region(regionCode), null, PolicySort.LATEST, 0, 20).stream()
+                .map(PolicyCard::policyId).toList();
+        assertThat(policyService.countSearch(region(regionCode))).isEqualTo(ids.size());
+        return ids;
+    }
+
     private RegionCode sido(String code) {
         return regionCodeService.getRegions().stream()
                 .filter(region -> region.code().equals(code)).findFirst().orElseThrow();
@@ -125,6 +173,11 @@ class RegionFilterTest {
 
     private static PolicySearchQuery region(String regionCode) {
         return new PolicySearchQuery(null, null, null, regionCode, null);
+    }
+
+    private void insert(long id, String name, String regionCode, String regionCodes) {
+        insert(id, name, regionCode);
+        jdbcTemplate.update("UPDATE policies SET region_codes = ? WHERE id = ?", regionCodes, id);
     }
 
     private void insert(long id, String name, String regionCode) {

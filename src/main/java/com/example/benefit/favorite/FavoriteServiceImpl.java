@@ -8,6 +8,7 @@ import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
@@ -191,7 +192,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 favorite.isChangedSince(policy.getUpdatedAt()),
                 sourceInfo(policy),
                 isClosed(policy, match, now) ? ReapplyGuide.closed(policy.getSourceUrl()) : null);
-        return new FavoriteItem(card, savedAt, outOfRegion(policy.getRegionCode(), memberRegion), true);
+        return new FavoriteItem(card, savedAt, outOfRegion(policy.getTargetRegions(), memberRegion), true);
     }
 
     /** 출처(DAT-02): 수집한 정책만. 운영자 직접 입력·수집 전 정책은 null. */
@@ -204,14 +205,15 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     /**
-     * 대상 지역 밖인지. 정책 지역이 없으면 전국, 2자리는 시·도 전역, 5자리는 시·군·구.
-     * 회원 거주 지역을 모르면 판단하지 않는다(false).
+     * 대상 지역 밖인지. 정책 지역이 없으면 전국, 2자리는 시·도 전역, 5자리는 시·군·구이고 쉼표로 여럿일 수 있다.
+     * 옛 코드(광주 29·전남 46)는 지금 코드로 바꿔 비교한다. 회원 거주 지역을 모르거나, 시·도(구가 있는 시는 시)까지만 알아
+     * 가를 수 없으면 판단하지 않는다(false). 자격 판정(ELG-01)의 거주 지역 조건이 미충족일 때와 같다.
      */
-    static boolean outOfRegion(String policyRegion, String memberRegion) {
-        if (policyRegion == null || policyRegion.isBlank() || memberRegion == null || memberRegion.isBlank()) {
-            return false;
-        }
-        return !memberRegion.strip().startsWith(policyRegion.strip());
+    static boolean outOfRegion(String policyRegions, String memberRegion) {
+        List<String> targets = PolicyRegions.normalizeAll(policyRegions);
+        String mine = PolicyRegions.normalize(memberRegion);
+        return mine != null && !targets.isEmpty()
+                && targets.stream().noneMatch(target -> PolicyRegions.overlaps(target, mine));
     }
 
     /** 신청이 끝났는지: 판정이 '신청 기간 종료'이거나 마감 시각이 지났으면. 상시 신청은 아님. */
