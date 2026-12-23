@@ -56,13 +56,11 @@ public class FollowUpQuestionCatalog {
         return new Entry(OnboardingStep.OTHER, null, conditionName, AnswerType.SINGLE_SELECT, YES_NO, question, true);
     }
 
-    private static final ShowIf WHILE_STUDYING =
-            new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING"));
-
     /** 상황 입력에서 다른 질문의 답에 따라 보여 줄 필드. 여기 없는 필드는 항상 보여 준다. */
     private static final Map<String, ShowIf> SHOW_IF = Map.of(
-            "schoolType", WHILE_STUDYING,
-            "grade", WHILE_STUDYING,
+            // 판정(ConditionEvaluator)이 학교 유형은 졸업까지, 학년은 아직 다니는 중일 때만 쓴다
+            "schoolType", new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED")),
+            "grade", new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING")),
             "employmentStartYearMonth", new ShowIf("employmentStatus", List.of("EMPLOYED")),
             "monthlyRentRange", new ShowIf("housingType", List.of("MONTHLY_RENT")));
 
@@ -124,7 +122,7 @@ public class FollowUpQuestionCatalog {
                             new Option("GRADUATING", "졸업 예정"), new Option("GRADUATED", "졸업"),
                             new Option("NOT_ENROLLED", "재학 안 함")),
                     "재학 상태를 선택하면 재학 조건을 다시 확인해 드려요.")),
-            // 학교 유형·학년은 재학·휴학·졸업 예정일 때만 의미가 있다(ConditionEvaluator, SegmentClassifier가 읽는다)
+            // 언제 묻는지는 SHOW_IF에 있다(ConditionEvaluator, SegmentClassifier가 읽는다)
             Map.entry("schoolType", select(OnboardingStep.EDUCATION, "학교 유형",
                     List.of(new Option("HIGH_SCHOOL", "고등학교"), new Option("JUNIOR_COLLEGE", "전문대학"),
                             new Option("UNIVERSITY", "4년제 대학"), new Option("GRADUATE_SCHOOL", "대학원"),
