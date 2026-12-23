@@ -2,6 +2,7 @@ package com.example.benefit.benefit;
 
 import com.example.benefit.benefit.dto.MissedBenefitsResponse;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
@@ -31,7 +32,7 @@ class MissedBenefitTest {
 
     @Test
     void splits_closed_into_missed_and_upcoming_and_ignores_the_rest() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         // 마감 지남 두 건 → missed, 최근 마감 순.
         insertPolicy(200L, today.minusDays(10).atTime(18, 0), null);
         saveMatch(200L, MatchStatus.CLOSED);
@@ -56,8 +57,9 @@ class MissedBenefitTest {
 
     @Test
     void missed_cards_carry_reapply_guide_upcoming_do_not() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.now().toLocalDate();
         insertPolicyWithSource(300L, today.minusDays(5).atTime(18, 0), null, "https://x.kr/300");
+        jdbcTemplate.update("UPDATE policies SET category = 'HOUSING' WHERE id = 300");
         saveMatch(300L, MatchStatus.CLOSED);
         insertPolicyWithSource(301L, today.minusDays(3).atTime(18, 0), null, null); // 링크 없음
         saveMatch(301L, MatchStatus.CLOSED);
@@ -68,6 +70,7 @@ class MissedBenefitTest {
 
         PolicyCard c300 = r.missed().stream().filter(c -> c.policyId() == 300L).findFirst().orElseThrow();
         assertThat(c300.reapplyGuide()).isNotNull();
+        assertThat(c300.category()).isEqualTo(Category.HOUSING);
         assertThat(c300.reapplyGuide().sourceUrl()).isEqualTo("https://x.kr/300");
         PolicyCard c301 = r.missed().stream().filter(c -> c.policyId() == 301L).findFirst().orElseThrow();
         assertThat(c301.reapplyGuide()).isNotNull();

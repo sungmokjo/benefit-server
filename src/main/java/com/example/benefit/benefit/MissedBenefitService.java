@@ -54,7 +54,8 @@ public class MissedBenefitService {
 
     /** API-037: 놓친 혜택(마감 지남)·모집 예정 정책. */
     public MissedBenefitsResponse getMissedBenefits(Long memberId) {
-        List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
+        List<PolicyMatch> matches = matchRepository.findByMemberIdAndStatusIn(memberId,
+                List.of(MatchStatus.CLOSED, MatchStatus.UPCOMING));
         Map<Long, Policy> policies = policies(matches);
         LocalDate today = KstTime.now().toLocalDateTime().toLocalDate();
 
@@ -104,7 +105,7 @@ public class MissedBenefitService {
                 policy.getId(),
                 policy.getName(),
                 policy.getPolicyType(),
-                null, // category: 정책 분야 컬럼(DAT-02) 생기면 채운다
+                policy.getCategory(),
                 policy.getOrganization(),
                 policy.getAmountText(),
                 policy.getSupportPeriodText(),

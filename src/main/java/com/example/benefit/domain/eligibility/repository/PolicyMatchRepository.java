@@ -1,6 +1,8 @@
 package com.example.benefit.domain.eligibility.repository;
 
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.PolicyType;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -71,8 +73,36 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
     List<Long> findMemberIds();
 
-    /** 회원 한 명의 모든 판정 결과(맞춤 혜택 목록용). */
+    /** 회원 한 명의 모든 판정 결과. 조건이 없어 판정하지 못한 정책까지 들어 있어 정책 수만큼 많다. */
     List<PolicyMatch> findByMemberId(Long memberId);
+
+    List<PolicyMatch> findByMemberIdAndStatusIn(Long memberId, Collection<MatchStatus> statuses);
+
+    /** 맞춤 혜택 목록에 넣을 정책과 정렬에 쓸 값. 정책 원문과 판정 근거는 길어서 읽지 않는다. policyType·category가 null이면 거르지 않는다. */
+    @Query("""
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$ListedRow(
+                       m.policyId, m.status, p.applyEndAt, p.applyAlwaysOpen, p.createdAt)
+              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.status IN :statuses
+               AND (:policyType IS NULL OR p.policyType = :policyType)
+               AND (:category IS NULL OR p.category = :category)
+            """)
+    List<ListedRow> findListedRows(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
+                                   @Param("policyType") PolicyType policyType, @Param("category") Category category);
+
+    /** {@link #findListedRows}가 주는 정책 수. */
+    @Query("""
+            SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.status IN :statuses
+               AND (:policyType IS NULL OR p.policyType = :policyType)
+               AND (:category IS NULL OR p.category = :category)
+            """)
+    long countListed(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
+                     @Param("policyType") PolicyType policyType, @Param("category") Category category);
+
+    record ListedRow(Long policyId, MatchStatus status, LocalDateTime applyEndAt, boolean applyAlwaysOpen,
+                     LocalDateTime createdAt) {
+    }
 
     record JudgedRow(Long policyId, String policyName, String organization, MatchStatus status, String reasonsJson) {
     }

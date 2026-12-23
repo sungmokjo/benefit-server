@@ -4,12 +4,11 @@ import com.example.benefit.benefit.dto.MyBenefitsQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.dto.ReapplyGuide;
-import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
-import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
+import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository.ListedRow;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.favorite.MatchSummaries;
@@ -27,22 +26,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * 맞춤 혜택 서비스 (BEN-01/ELG-02, 혜택 탐색).
- * 회원 판정 결과(user_policy_match)에서 '대상 아님'·미판정(status null)을 뺀 목록을
+ * 회원 판정 결과(user_policy_match)에서 '대상 아님'과 조건이 없어 판정하지 못한 정책(NOT_JUDGED)을 뺀 목록을
  * 상태 표시 순서 → 마감 임박순으로 정렬해 돌려준다. 상태 라벨·근거·dDay는 판정 요약/검색과 같은 규칙.
- * TODO(DAT-02): category·source를 채운다.
+ * TODO(DAT-02): source를 채운다.
  */
 @Service
 @Transactional(readOnly = true)
 public class BenefitService {
 
     static final int DEADLINE_SOON_DAYS = 7;
-    /** 목록 노출 순서(요약 서비스 COUNTED와 동일, '대상 아님' 제외). */
+    /** 상태를 고르지 않았을 때 넣는 상태와 노출 순서(요약 서비스 COUNTED와 동일, '대상 아님' 제외). */
     static final List<MatchStatus> ORDER = List.of(MatchStatus.LIKELY, MatchStatus.DUPLICATE_CHECK,
-            MatchStatus.NEEDS_INFO, MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_JUDGED);
+            MatchStatus.NEEDS_INFO, MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED);
 
     private final PolicyMatchRepository matchRepository;
     private final PolicyRepository policyRepository;
@@ -65,12 +63,10 @@ public class BenefitService {
     /** API-034: 내 맞춤 혜택 목록(판정 반영) — 상태·유형·분야 필터와 정렬 적용. */
     public List<PolicyCard> myBenefits(Long memberId, MyBenefitsQuery query, BenefitSort sort, int page, int size) {
         LocalDateTime now = KstTime.now().toLocalDateTime();
-        List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
-        Map<Long, Policy> policies = policies(matches);
-
-        List<Long> orderedPolicyIds = included(matches, policies, query)
-                .sorted(comparator(sort, policies, now))
-                .map(PolicyMatch::getPolicyId)
+        List<Long> orderedPolicyIds = matchRepository
+                .findListedRows(memberId, statuses(query), query.policyType(), query.category()).stream()
+                .sorted(comparator(sort, now))
+                .map(ListedRow::policyId)
                 .skip((long) page * size)
                 .limit(size)
                 .toList();
@@ -78,6 +74,8 @@ public class BenefitService {
             return List.of();
         }
 
+        Map<Long, Policy> policies = policyRepository.findByIdIn(orderedPolicyIds).stream()
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
         Map<Long, MatchSummaries.Summary> summaries = matchSummaries.of(memberId, orderedPolicyIds);
         Set<Long> favorites = favoriteService.favoritePolicyIds(memberId, orderedPolicyIds);
         LocalDate today = now.toLocalDate();
@@ -91,83 +89,47 @@ public class BenefitService {
     }
 
     public long count(Long memberId, MyBenefitsQuery query) {
-        List<PolicyMatch> matches = matchRepository.findByMemberId(memberId);
-        return included(matches, policies(matches), query).count();
+        return matchRepository.countListed(memberId, statuses(query), query.policyType(), query.category());
     }
 
-    /** 회원 판정 결과 중 노출 대상: status가 있고 '대상 아님'이 아니며 정책이 존재. 필터 적용. */
-    private static Stream<PolicyMatch> included(List<PolicyMatch> matches, Map<Long, Policy> policies,
-                                                MyBenefitsQuery query) {
-        return matches.stream()
-                .filter(m -> m.getStatus() != null && m.getStatus() != MatchStatus.NOT_ELIGIBLE)
-                .filter(m -> policies.containsKey(m.getPolicyId()))
-                .filter(m -> matchesQuery(m, policies.get(m.getPolicyId()), query));
-    }
-
-    /** 필터와 맞는지. 지정하지 않은(null) 조건은 통과. */
-    private static boolean matchesQuery(PolicyMatch match, Policy policy, MyBenefitsQuery query) {
-        if (query.status() != null && match.getStatus() != query.status()) {
-            return false;
+    /** 목록에 넣을 상태. '대상 아님'은 골라도 주지 않고, 판정하지 못한 정책은 골랐을 때만 준다. */
+    private static List<MatchStatus> statuses(MyBenefitsQuery query) {
+        if (query.status() == null) {
+            return ORDER;
         }
-        if (query.policyType() != null && policy.getPolicyType() != query.policyType()) {
-            return false;
-        }
-        // category: 정책 분야 컬럼(DAT-02)이 생기면 categoryOf를 채운다. 그 전까지 값이 오면 매칭 없음.
-        return query.category() == null || query.category() == categoryOf(policy);
+        return query.status() == MatchStatus.NOT_ELIGIBLE ? List.of() : List.of(query.status());
     }
 
-    /** 정책 분야. 분야 컬럼(DAT-02) 적재 전까지 null. */
-    private static Category categoryOf(Policy policy) {
-        return null;
-    }
-
-    private static Comparator<PolicyMatch> comparator(BenefitSort sort, Map<Long, Policy> policies, LocalDateTime now) {
+    private static Comparator<ListedRow> comparator(BenefitSort sort, LocalDateTime now) {
+        Comparator<ListedRow> byDeadline = Comparator.<ListedRow>comparingInt(row -> deadlineGroup(row, now))
+                .thenComparingLong(row -> deadlineKey(row, now))
+                .thenComparing(ListedRow::policyId);
         return switch (sort) {
-            case DEADLINE -> Comparator
-                    .<PolicyMatch>comparingInt(m -> deadlineGroup(policies.get(m.getPolicyId()), now))
-                    .thenComparingLong(m -> deadlineKey(policies.get(m.getPolicyId()), now))
-                    .thenComparing(PolicyMatch::getPolicyId);
-            case LATEST -> Comparator
-                    .<PolicyMatch, LocalDateTime>comparing(m -> policies.get(m.getPolicyId()).getCreatedAt(),
-                            Comparator.nullsLast(Comparator.reverseOrder()))
-                    .thenComparing(PolicyMatch::getPolicyId);
-            case RECOMMENDED -> order(policies, now);
+            case DEADLINE -> byDeadline;
+            case LATEST -> Comparator.comparing(ListedRow::createdAt, Comparator.nullsLast(Comparator.reverseOrder()))
+                    .thenComparing(ListedRow::policyId);
+            case RECOMMENDED -> Comparator.<ListedRow>comparingInt(row -> ORDER.indexOf(row.status()))
+                    .thenComparing(byDeadline);
         };
     }
 
-    private Map<Long, Policy> policies(List<PolicyMatch> matches) {
-        List<Long> policyIds = matches.stream().map(PolicyMatch::getPolicyId).toList();
-        if (policyIds.isEmpty()) {
-            return Map.of();
-        }
-        return policyRepository.findByIdIn(policyIds).stream()
-                .collect(Collectors.toMap(Policy::getId, Function.identity()));
-    }
-
-    private static Comparator<PolicyMatch> order(Map<Long, Policy> policies, LocalDateTime now) {
-        return Comparator.<PolicyMatch>comparingInt(m -> ORDER.indexOf(m.getStatus()))
-                .thenComparingInt(m -> deadlineGroup(policies.get(m.getPolicyId()), now))
-                .thenComparingLong(m -> deadlineKey(policies.get(m.getPolicyId()), now))
-                .thenComparing(PolicyMatch::getPolicyId);
-    }
-
     /** 0: 마감 전(마감일 있음), 1: 상시·마감일 없음, 2: 마감 지남. */
-    private static int deadlineGroup(Policy policy, LocalDateTime now) {
-        LocalDateTime end = policy.getApplyEndAt();
-        if (policy.isApplyAlwaysOpen() || end == null) {
+    private static int deadlineGroup(ListedRow row, LocalDateTime now) {
+        LocalDateTime end = row.applyEndAt();
+        if (row.applyAlwaysOpen() || end == null) {
             return 1;
         }
         return end.isBefore(now) ? 2 : 0;
     }
 
     /** 같은 묶음 안 순서: 마감 전은 마감 빠른 순, 마감 지남은 최근 마감 순. */
-    private static long deadlineKey(Policy policy, LocalDateTime now) {
-        int group = deadlineGroup(policy, now);
+    private static long deadlineKey(ListedRow row, LocalDateTime now) {
+        int group = deadlineGroup(row, now);
         if (group == 0) {
-            return ChronoUnit.MINUTES.between(now, policy.getApplyEndAt());
+            return ChronoUnit.MINUTES.between(now, row.applyEndAt());
         }
         if (group == 2) {
-            return ChronoUnit.MINUTES.between(policy.getApplyEndAt(), now);
+            return ChronoUnit.MINUTES.between(row.applyEndAt(), now);
         }
         return 0;
     }
@@ -178,7 +140,7 @@ public class BenefitService {
                 policy.getId(),
                 policy.getName(),
                 policy.getPolicyType(),
-                null, // category: 정책 분야 컬럼(DAT-02) 생기면 채운다
+                policy.getCategory(),
                 policy.getOrganization(),
                 policy.getAmountText(),
                 policy.getSupportPeriodText(),
