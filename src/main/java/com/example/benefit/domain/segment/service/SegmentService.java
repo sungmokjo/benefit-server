@@ -45,6 +45,12 @@ public class SegmentService {
     private final SegmentCategoryRepository categoryRepository;
     private final Clock clock;
 
+    /** 대표 세그먼트 하나(분류 순서에서 첫 번째). 해당하는 것이 없으면 기본. */
+    public Segment primary(Long memberId) {
+        Map<String, Object> attributes = memberProfileReader.read(memberId).map(MemberProfile::attributes).orElse(Map.of());
+        return SegmentClassifier.classify(attributes, LocalDate.now(clock)).segments().getFirst();
+    }
+
     public SegmentResponse segments(Long memberId) {
         Optional<MemberProfile> profile = memberProfileReader.read(memberId);
         Map<String, Object> attributes = profile.map(MemberProfile::attributes).orElse(Map.of());

@@ -6,6 +6,7 @@ import com.example.benefit.application.dto.ApplicationUpdateRequest;
 import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.policy.repository.PolicyRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -22,8 +23,10 @@ import java.util.List;
 public class ApplicationServiceImpl implements ApplicationService {
 
     private final ApplicationRepository repository;
+    private final PolicyRepository policyRepository;
 
-    public ApplicationServiceImpl(ApplicationRepository repository) {
+    public ApplicationServiceImpl(ApplicationRepository repository, PolicyRepository policyRepository) {
+        this.policyRepository = policyRepository;
         this.repository = repository;
     }
 
@@ -44,6 +47,9 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     public ApplicationResponse create(Long memberId, ApplicationCreateRequest request) {
+        if (!policyRepository.existsById(request.policyId())) {
+            throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
+        }
         ApplicationStatus status = request.status() != null ? request.status() : ApplicationStatus.PREPARING;
         ApplicationEntity saved = repository.save(ApplicationEntity.create(
                 memberId, request.policyId(), status, request.appliedAt(), request.memo()));

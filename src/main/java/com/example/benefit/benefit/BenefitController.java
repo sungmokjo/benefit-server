@@ -1,5 +1,6 @@
 package com.example.benefit.benefit;
 
+import com.example.benefit.benefit.BenefitService.BenefitPage;
 import com.example.benefit.benefit.dto.MyBenefitsQuery;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Category;
@@ -31,7 +32,7 @@ public class BenefitController {
         this.benefitService = benefitService;
     }
 
-    /** API-034: 내 맞춤 혜택 목록. 상태·유형·분야 필터와 정렬은 모두 선택(기본 추천순). */
+    /** API-034: 내 맞춤 혜택 목록. 상태·유형·분야 필터와 정렬은 모두 선택(기본 추천순). 조건이 맞지 않는 정책은 맨 뒤에 준다. */
     @GetMapping
     public ApiResponse<List<PolicyCard>> myBenefits(
             @RequestParam(required = false) MatchStatus status,
@@ -44,7 +45,7 @@ public class BenefitController {
         int s = Math.min(Math.max(size, 1), MAX_SIZE);
         Long memberId = CurrentMember.id();
         MyBenefitsQuery query = new MyBenefitsQuery(status, policyType, category);
-        List<PolicyCard> items = benefitService.myBenefits(memberId, query, sort, p, s);
-        return ApiResponse.of(items, PageMeta.of(p, s, benefitService.count(memberId, query)));
+        BenefitPage result = benefitService.page(memberId, query, sort, p, s);
+        return ApiResponse.of(result.items(), PageMeta.of(p, s, result.total()));
     }
 }
