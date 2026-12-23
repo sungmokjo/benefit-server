@@ -1,7 +1,14 @@
 package com.example.benefit.common.audit;
 
-/** 운영 감사 로그 행위(명세 공통 규칙). 필요한 행위가 생기면 여기에 더한다. */
+/**
+ * 운영 감사 로그 행위(명세 공통 규칙). 필요한 행위가 생기면 여기에 더한다.
+ * 운영 알림 채널이 아직 없어 수집 운영 경보(COLLECTION_STOPPED, COLLECTION_KEY_ALERT)도 여기에 남긴다(행위자 system:collection).
+ */
 public enum AuditAction {
     REFERENCE_APPROVED,
-    COLLECTION_RUN
+    COLLECTION_RUN,
+    /** 응답 형식이 바뀌어 원천 수집을 멈췄다(DAT-01) */
+    COLLECTION_STOPPED,
+    /** 원천이 인증키를 받지 않았거나 인증키 만료가 가깝다(DAT-01) */
+    COLLECTION_KEY_ALERT
 }

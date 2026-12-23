@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("benefit.application-guide")
 public record ApplicationGuideProperties(
-        @DefaultValue({"go.kr", "or.kr"}) List<String> allowedDomains,
+        @DefaultValue({"go.kr", "or.kr", "gov.kr"}) List<String> allowedDomains,
         @DefaultValue LinkHealthCheck linkHealthCheck
 ) {
 

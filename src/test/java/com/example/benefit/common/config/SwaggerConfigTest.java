@@ -4,6 +4,10 @@ import com.example.benefit.support.ApiTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.in;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,6 +40,18 @@ class SwaggerConfigTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.components.schemas.ComparisonResponse.type").value("object"))
                 .andExpect(jsonPath("$.components.schemas.ComparisonResponse.properties.factSentences.description",
                         containsString("원문 값만으로 만든 사실 문장")));
+    }
+
+    @Test
+    void 태그를_달지_않은_컨트롤러도_한국어_이름으로_묶고_설명은_그대로_둔다() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/v1/me/favorites'].get.tags[0]").value("관심 정책"))
+                .andExpect(jsonPath("$.paths['/api/v1/auth/token/refresh'].post.tags[0]").value("로그인·인증"))
+                .andExpect(jsonPath("$.paths['/api/v1/admin/inquiries'].get.tags[0]").value("운영자 - 1:1 문의"))
+                .andExpect(jsonPath("$.tags[?(@.name == '회원 탈퇴')].description", hasItem(containsString("API-026"))))
+                .andExpect(jsonPath("$.tags[*].name", everyItem(not(in(SwaggerConfig.KOREAN_TAG_NAMES.keySet())))))
+                .andExpect(jsonPath("$.paths..tags[*]", everyItem(not(in(SwaggerConfig.KOREAN_TAG_NAMES.keySet())))));
     }
 
     @Test

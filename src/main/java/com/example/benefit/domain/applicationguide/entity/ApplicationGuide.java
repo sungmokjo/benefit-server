@@ -1,5 +1,6 @@
 package com.example.benefit.domain.applicationguide.entity;
 
+import com.example.benefit.domain.policy.entity.Policy;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -57,6 +58,40 @@ public class ApplicationGuide {
         ApplicationGuide guide = new ApplicationGuide();
         guide.policyId = policyId;
         return guide;
+    }
+
+    /**
+     * 비어 있는 값을 수집한 정책의 신청 링크·신청 방법·신청처·문의처로 채운 사본. 화면에 보여줄 때만 쓰고 저장하지 않는다.
+     * 수집한 링크는 연결을 확인하지 않으므로 확인 결과(applyUrlHealthy)가 없다.
+     */
+    public ApplicationGuide withCollected(Policy policy) {
+        ApplicationGuide guide = new ApplicationGuide();
+        guide.id = id;
+        guide.policyId = policyId;
+        guide.offlineAvailable = offlineAvailable;
+        if (isBlank(applyUrl) && !isBlank(policy.getApplyUrl())) {
+            guide.applyUrl = policy.getApplyUrl();
+            guide.onlineAvailable = onlineAvailable == null ? Boolean.TRUE : onlineAvailable;
+        } else {
+            guide.applyUrl = applyUrl;
+            guide.applyUrlHealthy = applyUrlHealthy;
+            guide.applyUrlCheckedAt = applyUrlCheckedAt;
+            guide.onlineAvailable = onlineAvailable;
+        }
+        guide.agencyName = isBlank(agencyName) ? policy.getApplyPlaceText() : agencyName;
+        guide.agencyContact = isBlank(agencyContact) ? policy.getContactText() : agencyContact;
+        guide.agencyHomepageUrl = agencyHomepageUrl;
+        guide.regionalAgencyType = regionalAgencyType;
+        guide.rawApplyMethod = isBlank(rawApplyMethod) ? policy.getApplyMethodText() : rawApplyMethod;
+        guide.stepsVerified = stepsVerified;
+        guide.stepsUpdatedAt = stepsUpdatedAt;
+        guide.steps = new ArrayList<>(steps);
+        guide.afterApplySteps = new ArrayList<>(afterApplySteps);
+        return guide;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     public void replaceSteps(List<ApplicationStep> steps, List<AfterApplyStep> afterApplySteps,
