@@ -11,6 +11,7 @@ import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.PolicyRegions;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.document.parser.DocumentSections;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -190,8 +191,8 @@ public class Gov24Adapter extends AbstractOdcloudAdapter {
                 .contactText(first(text(detail, "문의처"), join(" ", text(list, "부서명"), text(list, "전화문의"))))
                 .lawBasis(join("\n", text(detail, "법령"), text(detail, "자치법규"), text(detail, "행정규칙")))
                 .documentsText(join("\n\n", text(detail, "구비서류"),
-                        labeled("담당 공무원이 확인하는 서류", text(detail, "공무원확인구비서류")),
-                        labeled("본인 확인이 필요한 서류", text(detail, "본인확인필요구비서류"))))
+                        labeled(DocumentSections.OFFICIAL_CHECK, text(detail, "공무원확인구비서류")),
+                        labeled(DocumentSections.IDENTITY_CHECK, text(detail, "본인확인필요구비서류"))))
                 .sourceModifiedAt(Optional.ofNullable(SourceTexts.dateTime(text(list, "수정일시")))
                         .orElseGet(() -> SourceTexts.dateTime(text(detail, "수정일시"))))
                 .supportConditions(supportConditions(payload.get("conditions")))

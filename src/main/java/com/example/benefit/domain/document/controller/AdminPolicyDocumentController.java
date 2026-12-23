@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.controller;
 
+import com.example.benefit.domain.document.dto.PolicyDocumentsFillResponse;
 import com.example.benefit.domain.document.dto.PolicyDocumentsRequest;
 import com.example.benefit.domain.document.dto.PolicyDocumentsSaveResponse;
 import com.example.benefit.domain.document.service.PolicyDocumentAdminService;
@@ -7,10 +8,12 @@ import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.domain.document.dto.DocumentMastersResponse;
 import com.example.benefit.domain.document.dto.PolicyDocumentsResponse;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,5 +43,14 @@ public class AdminPolicyDocumentController {
             @PathVariable Long policyId,
             @Valid @RequestBody PolicyDocumentsRequest request) {
         return ApiResponse.of(policyDocumentAdminService.replaceDocuments(policyId, request));
+    }
+
+    /**
+     * 정책 서류 목록 한꺼번에 자동으로 채우기 (운영자). 수집한 원문의 서류 문구를 나눠 모든 정책의 목록을 다시 만든다.
+     * 운영자가 저장한 목록은 바꾸지 않고, 여러 번 불러도 결과가 같다. 정책이 많으면 수십 초 걸릴 수 있고, 그사이 연결이 끊겨도 끝까지 채운다
+     */
+    @PostMapping("/api/v1/admin/policy-documents/auto-fill")
+    public ApiResponse<PolicyDocumentsFillResponse> fillDocuments(Principal principal) {
+        return ApiResponse.of(policyDocumentAdminService.fillDocuments(principal.getName()));
     }
 }

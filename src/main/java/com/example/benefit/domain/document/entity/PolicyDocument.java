@@ -12,7 +12,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * 정책별 서류(운영자 정규화본). 원문 문구를 서류 마스터에 연결하고 필수·선택·조건부를 정한다.
+ * 정책별 서류. 원문 문구를 서류 마스터에 연결하고 필수·선택·조건부를 정한다.
+ * 수집한 원문에서 자동으로 나눈 것(PolicyDocumentFiller)이거나, 운영자가 고쳐 저장한 것(API-088)이다.
  */
 @Getter
 @Entity
