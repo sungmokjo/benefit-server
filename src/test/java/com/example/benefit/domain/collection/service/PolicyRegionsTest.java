@@ -12,6 +12,10 @@ class PolicyRegionsTest {
         assertThat(PolicyRegions.ofSido(" 경기도 ")).isEqualTo("41");
         assertThat(PolicyRegions.ofSido("강원도")).isEqualTo("51");
         assertThat(PolicyRegions.ofSido("전라북도")).isEqualTo("52");
+        // 2026-07-01 광주·전남 통합: 옛 이름도 전남광주통합특별시(12)
+        assertThat(PolicyRegions.ofSido("전남광주통합특별시")).isEqualTo("12");
+        assertThat(PolicyRegions.ofSido("광주광역시")).isEqualTo("12");
+        assertThat(PolicyRegions.ofSido("전라남도")).isEqualTo("12");
         assertThat(PolicyRegions.ofSido("어딘가")).isNull();
         assertThat(PolicyRegions.ofSido(null)).isNull();
     }
@@ -38,6 +42,10 @@ class PolicyRegionsTest {
         assertThat(PolicyRegions.ofCodes("11000,11440", null)).isEqualTo("11");
         // 옛 강원(42)·전북(45) 코드는 지금 시도 전역으로
         assertThat(PolicyRegions.ofCodes("42110", null)).isEqualTo("51");
+        // 옛 광주(29)·전남(46) 코드는 전남광주통합특별시 전역으로, 새 코드(12xxx)는 그대로
+        assertThat(PolicyRegions.ofCodes("29110", null)).isEqualTo("12");
+        assertThat(PolicyRegions.ofCodes("46150", null)).isEqualTo("12");
+        assertThat(PolicyRegions.ofCodes("12150", null)).isEqualTo("12150");
     }
 
     @Test

@@ -69,18 +69,30 @@ class RegionFilterTest {
     }
 
     @Test
-    void regions_list_has_17_sido() {
+    void regions_list_has_all_sido_and_sigungu() {
         List<RegionCode> regions = regionCodeService.getRegions();
 
-        assertThat(regions).hasSize(17);
+        assertThat(regions).hasSize(16);
         assertThat(regions).extracting(RegionCode::code)
                 .contains("11", "26", "41", "50") // 서울·부산·경기·제주
                 .contains("51", "52")             // 강원·전북은 특별자치도 전환 코드
-                .doesNotContain("42", "45");      // 옛 코드는 쓰지 않는다
+                .contains("12")                   // 전남광주통합특별시(2026-07-01)
+                .doesNotContain("42", "45", "29", "46"); // 옛 코드는 쓰지 않는다
+        assertThat(regions.stream().mapToInt(r -> r.children().size()).sum()).isEqualTo(256);
+        assertThat(regions).allSatisfy(r -> assertThat(r.children()).isNotEmpty()
+                .allSatisfy(c -> assertThat(c.code()).hasSize(5).startsWith(r.code())));
 
         // 프론트가 거주지 저장 시 children에서 시·군·구 코드를 찾으므로 대표 구는 남겨 둔다.
         RegionCode seoul = regions.stream().filter(r -> r.code().equals("11")).findFirst().orElseThrow();
         assertThat(seoul.children()).extracting(RegionCode::code).contains("11680"); // 강남구
+        assertThat(children(regions, "12")).extracting(RegionCode::name).contains("서구", "순천시", "광산구");
+        assertThat(children(regions, "28")).extracting(RegionCode::name).contains("제물포구", "검단구");
+        assertThat(children(regions, "41")).extracting(RegionCode::name).contains("수원시 장안구", "화성시 동탄구");
+        assertThat(children(regions, "27")).extracting(RegionCode::name).contains("군위군");
+    }
+
+    private static List<RegionCode> children(List<RegionCode> regions, String sido) {
+        return regions.stream().filter(r -> r.code().equals(sido)).findFirst().orElseThrow().children();
     }
 
     private static PolicySearchQuery region(String regionCode) {
