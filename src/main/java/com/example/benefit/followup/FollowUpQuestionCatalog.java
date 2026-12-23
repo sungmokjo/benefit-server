@@ -5,6 +5,7 @@ import com.example.benefit.common.enums.UnknownReason;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.AnswerType;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.Option;
+import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.ShowIf;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
@@ -55,9 +56,22 @@ public class FollowUpQuestionCatalog {
         return new Entry(OnboardingStep.OTHER, null, conditionName, AnswerType.SINGLE_SELECT, YES_NO, question, true);
     }
 
-    /** 상황 입력 질문으로 보여 줄 필드. sensitive면 민감정보 처리 동의가 있어야 답할 수 있다. */
+    private static final ShowIf WHILE_STUDYING =
+            new ShowIf("enrollmentStatus", List.of("ENROLLED", "ON_LEAVE", "GRADUATING"));
+
+    /** 상황 입력에서 다른 질문의 답에 따라 보여 줄 필드. 여기 없는 필드는 항상 보여 준다. */
+    private static final Map<String, ShowIf> SHOW_IF = Map.of(
+            "schoolType", WHILE_STUDYING,
+            "grade", WHILE_STUDYING,
+            "employmentStartYearMonth", new ShowIf("employmentStatus", List.of("EMPLOYED")),
+            "monthlyRentRange", new ShowIf("housingType", List.of("MONTHLY_RENT")));
+
+    /**
+     * 상황 입력 질문으로 보여 줄 필드. sensitive면 민감정보 처리 동의가 있어야 답할 수 있다.
+     * showIf는 이 필드를 보여 줄 조건이고, 항상 보여 주면 null이다.
+     */
     public record OnboardingField(String key, String label, AnswerType answerType, List<Option> options,
-                                  boolean sensitive) {
+                                  boolean sensitive, ShowIf showIf) {
     }
 
     /** 적은 순서를 지키는 읽기 전용 맵(상황 입력 질문 순서). */
@@ -162,7 +176,7 @@ public class FollowUpQuestionCatalog {
                 .filter(e -> e.getValue().step() == step)
                 .filter(e -> e.getValue().storageKey() == null || e.getValue().storageKey().equals(e.getKey()))
                 .map(e -> new OnboardingField(e.getKey(), e.getValue().conditionName(), e.getValue().answerType(),
-                        e.getValue().options(), e.getValue().sensitive()))
+                        e.getValue().options(), e.getValue().sensitive(), SHOW_IF.get(e.getKey())))
                 .toList();
     }
 

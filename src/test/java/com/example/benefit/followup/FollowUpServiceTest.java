@@ -118,6 +118,19 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void sensitive_question_can_be_declined_without_consent() {
+        // '모름'·'응답 안 함'에는 민감정보가 없으므로 동의 없이도 받는다. 프로필에는 아무것도 쓰지 않는다.
+        followUpService.answer(MEMBER, "flup_disability", new FollowUpAnswerRequest("UNKNOWN"));
+        followUpService.answer(MEMBER, "flup_veteran", new FollowUpAnswerRequest("DECLINED"));
+
+        assertThat(answerRepository.findByMemberIdAndField(MEMBER, "disability")).get()
+                .extracting(MemberFollowUpAnswer::getResolution).isEqualTo(FollowUpResolution.UNKNOWN);
+        assertThat(answerRepository.findByMemberIdAndField(MEMBER, "veteran")).get()
+                .extracting(MemberFollowUpAnswer::getResolution).isEqualTo(FollowUpResolution.DECLINED);
+        assertThat(onboardingStore.allAnswers(MEMBER)).isEmpty();
+    }
+
+    @Test
     void sensitive_question_is_answerable_after_consent() {
         saveMatch(131L, MatchStatus.NEEDS_INFO, List.of("disability"));
         consentRepository.append(MEMBER, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 1), true,
