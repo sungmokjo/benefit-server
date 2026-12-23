@@ -5,9 +5,12 @@ import com.example.benefit.benefit.PolicySort;
 import com.example.benefit.benefit.dto.PolicyDetailResponse;
 import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
+import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.time.KstTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -68,7 +71,7 @@ class PolicySearchTest {
 
     @Test
     void deadline_sort_puts_open_soonest_first_then_undated_then_closed() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.today(); // 서비스가 한국 날짜로 계산하므로 테스트도 같은 기준
         insertDeadline(30L, "곧 마감", today.plusDays(3).atTime(18, 0), false); // 열림, D-3
         insertDeadline(31L, "여유 마감", today.plusDays(30).atTime(18, 0), false); // 열림, D-30
         insertDeadline(32L, "상시", null, true); // 상시
@@ -82,7 +85,7 @@ class PolicySearchTest {
 
     @Test
     void dday_is_null_for_not_started_future_end_counts_down_and_closed_is_null() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = KstTime.today(); // UTC로 도는 CI에서도 서비스와 같은 한국 날짜로 비교
         // 아직 시작 전이지만 마감일이 미래 → dDay는 마감까지 남은 일수(시작 전 여부는 구분하지 않음)
         insertPeriod(40L, "시작 전", today.plusDays(2).atTime(9, 0), today.plusDays(10).atTime(18, 0), false);
         insertDeadline(41L, "마감 지남", today.minusDays(1).atTime(18, 0), false);
@@ -106,6 +109,42 @@ class PolicySearchTest {
 
         assertThat(policyService.search(onlyCash, null, PolicySort.LATEST, 0, 20))
                 .extracting(PolicyCard::policyId).containsExactly(50L);
+    }
+
+    @Test
+    void filters_by_category() {
+        insertCategory(70L, "주거 지원 A", "HOUSING");
+        insertCategory(71L, "주거 지원 B", "HOUSING");
+        insert(72L, "분야 없음", "기관", "CASH", "내용"); // category NULL
+
+        PolicySearchQuery onlyHousing =
+                new PolicySearchQuery(null, Category.HOUSING, null, null, null);
+
+        assertThat(policyService.search(onlyHousing, null, PolicySort.LATEST, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactlyInAnyOrder(70L, 71L);
+        assertThat(policyService.countSearch(onlyHousing)).isEqualTo(2);
+    }
+
+    @Test
+    void segment_filter_returns_empty_until_mapping_exists() {
+        // 세그먼트는 아직 정책에 매핑(SEG-01)이 없어 거를 수 없으므로, 오면 전체가 아니라 빈 결과·0을 준다
+        // (안 그러면 홈 대상별 수가 전체 정책 수로 틀리게 나온다).
+        insert(73L, "현금 지원", "기관", "CASH", "내용");
+
+        PolicySearchQuery bySegment =
+                new PolicySearchQuery(null, null, null, null, Segment.YOUTH);
+        assertThat(policyService.search(bySegment, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(bySegment)).isZero();
+    }
+
+    @Test
+    void keyword_ignores_newlines_in_collected_text() {
+        // 수집은 원문 줄바꿈을 남긴다 — 지원 내용에 줄바꿈이 있어도 "청년 월세"로 잡혀야 한다.
+        insert(74L, "사회초년생 지원", "기관", "CASH", "청년\n월세\t지원");
+
+        assertThat(policyService.search(withKeyword("청년 월세"), null, PolicySort.LATEST, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactly(74L);
+        assertThat(policyService.countSearch(withKeyword("청년 월세"))).isEqualTo(1);
     }
 
     @Test
@@ -141,6 +180,14 @@ class PolicySearchTest {
                                       support_content, amount_exact, created_at, updated_at)
                 VALUES (?, ?, ?, ?, TRUE, ?, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 """, id, name, org, type, content);
+    }
+
+    private void insertCategory(long id, String name, String category) {
+        jdbcTemplate.update("""
+                INSERT INTO policies (id, name, category, apply_always_open, amount_exact,
+                                      created_at, updated_at)
+                VALUES (?, ?, ?, TRUE, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, id, name, category);
     }
 
     private void insertAt(long id, String name, LocalDateTime createdAt) {
