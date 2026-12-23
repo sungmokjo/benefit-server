@@ -317,6 +317,16 @@ class PolicyDocumentApiTest extends ApiTestSupport {
         return jsonMapper.readTree(body).get("data").toString();
     }
 
+    @Test
+    void 서류_목록을_바꾼_운영자가_감사_로그에_남는다() {
+        assertThat(jdbcClient.sql("""
+                        SELECT actor, detail FROM audit_logs
+                        WHERE action = 'POLICY_DOCUMENTS_REPLACED' AND target_type = 'POLICY' AND target_id = :id
+                        """).param("id", String.valueOf(policyId)).query().listOfRows())
+                .singleElement().satisfies(log -> assertThat(log)
+                        .containsEntry("actor", "operator-1").containsEntry("detail", "documents=4"));
+    }
+
     private ResultActions replaceDocuments(long policyId, String body) throws Exception {
         return mockMvc.perform(put("/api/v1/admin/policies/{policyId}/documents", policyId)
                 .with(editor())

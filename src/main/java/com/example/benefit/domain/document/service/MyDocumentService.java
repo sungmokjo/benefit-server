@@ -38,6 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class MyDocumentService {
 
     static final int DEADLINE_SOON_DAYS = 7;
+    /** 정책을 지정하지 않았을 때 모으는 정책 수. 관심 정책은 담는 개수에 제한이 없어, 모두 읽으면 한 회원이 서버 메모리를 다 쓸 수 있다. */
+    static final int MAX_DEFAULT_POLICIES = 200;
     static final String GOV_CHECK_NOTE = "행정정보 공동이용에 동의하면 담당 공무원이 확인해요";
     static final String AGENCY_CHECK_NOTE = "기관 확인 필요";
 
@@ -49,7 +51,7 @@ public class MyDocumentService {
 
     /**
      * @param requestedPolicyIds 없으면(null) 신청 진행 중인 정책, 관심 정책(API-044 명세), 서류를 체크한 정책 순으로 모은다.
-     *                           이미 받는 중인 정책은 신청 서류가 필요 없어 넣지 않는다
+     *                           이미 받는 중인 정책은 신청 서류가 필요 없어 넣지 않는다. 앞에서부터 {@value #MAX_DEFAULT_POLICIES}개까지만 본다
      */
     public MyDocumentsResponse getMyDocuments(Long memberId, List<Long> requestedPolicyIds) {
         List<Long> policyIds = requestedPolicyIds == null
@@ -106,7 +108,7 @@ public class MyDocumentService {
                 .forEach(ids::add);
         ids.addAll(memberPolicyListReader.favoritePolicyIds(memberId));
         ids.addAll(checkRepository.findPolicyIdsByMemberId(memberId));
-        return List.copyOf(ids);
+        return ids.stream().limit(MAX_DEFAULT_POLICIES).toList();
     }
 
     /** 정책별 묶음: 정책 순서대로, 서류가 등록된 정책만. */

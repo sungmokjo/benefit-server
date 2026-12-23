@@ -12,7 +12,9 @@ import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
 import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -92,6 +94,20 @@ class MyDocumentApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items", hasSize(2)))
                 .andExpect(jsonPath("$.data.items[0].policies[0].policyId").value(transitPolicyId))
                 .andExpect(jsonPath("$.data.warnings", hasSize(0)));
+    }
+
+    /** 관심 정책은 담는 개수에 제한이 없어, 모두 읽으면 한 회원이 서버 메모리를 다 쓸 수 있다. */
+    @Test
+    void 정책을_지정하지_않으면_앞에서부터_200개까지만_모은다() throws Exception {
+        List<Long> favorites = new ArrayList<>(LongStream.rangeClosed(900_001, 900_199).boxed().toList());
+        favorites.add(rentPolicyId);
+        favorites.add(transitPolicyId);
+        given(memberPolicyListReader.favoritePolicyIds(7L)).willReturn(favorites);
+
+        myDocuments(7L, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.groups", hasSize(1)))
+                .andExpect(jsonPath("$.data.groups[0].policyId").value(rentPolicyId));
     }
 
     @Test

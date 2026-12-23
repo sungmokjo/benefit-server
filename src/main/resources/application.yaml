@@ -65,6 +65,11 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      # 켜 두면 누구나 부를 수 있는 /actuator/health가 부를 때마다 메일 서버에 로그인하고,
+      # 메일 서버가 비어 있거나 잠깐 안 되는 것만으로 DOWN이 돼 배포가 멈춘다
+      enabled: false
 
 logging:
   level:
@@ -100,6 +105,9 @@ benefit:
   cors:
     # 브라우저에서 API를 직접 부르는 프론트엔드 주소(쉼표로 여러 개, 경로 없이). 예: https://benefit-client-dusky.vercel.app
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  security:
+    # true면 저장소에 적힌 개발용 JWT 키로는 서버가 켜지지 않는다. 배포 서버의 .env에 넣는다(JWT_SECRET을 새로 만든 뒤에)
+    refuse-dev-jwt-secret: ${REFUSE_DEV_JWT_SECRET:false}
   application-guide:
     # 신청 링크로 노출해도 되는 공식 도메인(하위 도메인 포함)
     allowed-domains:

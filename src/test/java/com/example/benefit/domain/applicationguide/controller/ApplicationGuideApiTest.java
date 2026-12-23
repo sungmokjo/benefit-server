@@ -1,5 +1,6 @@
 package com.example.benefit.domain.applicationguide.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
@@ -358,6 +359,20 @@ class ApplicationGuideApiTest extends ApiTestSupport {
 
     private ResultActions getSavedSteps(long policyId) throws Exception {
         return mockMvc.perform(get("/api/v1/admin/policies/{policyId}/application-steps", policyId).with(editor()));
+    }
+
+    @Test
+    void 신청_단계를_저장한_운영자가_감사_로그에_남는다() throws Exception {
+        long policyId = insertPolicy("국가장학금 (예시)");
+
+        saveSteps(policyId, STEPS_BODY).andExpect(status().isOk());
+
+        assertThat(jdbcClient.sql("""
+                        SELECT actor, detail FROM audit_logs
+                        WHERE action = 'APPLICATION_STEPS_SAVED' AND target_type = 'POLICY' AND target_id = :id
+                        """).param("id", String.valueOf(policyId)).query().listOfRows())
+                .singleElement().satisfies(log -> assertThat(log)
+                        .containsEntry("actor", "operator-1").containsEntry("detail", "steps=2, verified=true"));
     }
 
     private ResultActions getGuide(long policyId) throws Exception {
