@@ -26,7 +26,7 @@ class YouthCenterAdapterTest {
             {"plcyNo":"20261201005400110001","plcyNm":"청년 월세 한시 특별지원","inqCnt":999,"lclsfNm":"주거","mclsfNm":"주거비 지원",
              "sprvsnInstCdNm":"국토교통부","plcySprtCn":"월 최대 20만 원, 최대 24개월","plcyAplyMthdCn":"복지로 온라인 신청",
              "aplyUrlAddr":"https://www.bokjiro.go.kr","refUrlAddr1":"","refUrlAddr2":"www.molit.go.kr","sbmsnDcmntCn":"임대차계약서",
-             "srngMthdCn":"소득·재산 조사","aplyPrdSeCd":"0057001","aplyYmd":"20261201 ~ 20261231","sprtTrgtAgeLmtYn":"Y",
+             "srngMthdCn":"소득·재산 조사","aplyPrdSeCd":"0057001","aplyYmd":"20261201 ~ 20261231","sprtTrgtAgeLmtYn":"N",
              "sprtTrgtMinAge":"19","sprtTrgtMaxAge":"34","addAplyQlfcCndCn":"무주택 청년","ptcpPrpTrgtCn":"주거급여 수급자",
              "bizPrdBgngYmd":"20260101","bizPrdEndYmd":"20261231","lastMdfcnDt":"2026-12-10 14:20:00"}""";
 
@@ -104,6 +104,37 @@ class YouthCenterAdapterTest {
         assertThat(draft.supportPeriodText()).isEqualTo("사업 기간 2026.01.01 ~ 2026.12.31");
         assertThat(draft.documentsText()).isEqualTo("임대차계약서");
         assertThat(draft.sourceModifiedAt()).isEqualTo(LocalDateTime.of(2026, 12, 10, 14, 20));
+    }
+
+    /** sprtTrgtAgeLmtYn은 온통청년 상세 화면과 같이 읽는다: Y가 '제한없음'이고, 그 밖에는 sprtTrgtMinAge~sprtTrgtMaxAge가 대상 나이다. */
+    @Test
+    void 나이_제한없음이면_나이가_적혀_있어도_나이_조건을_쓰지_않는다() {
+        assertThat(ageText("Y", "19", "39")).isNull();
+        assertThat(ageText("Y", "0", "0")).isNull();
+        assertThat(ageText("Y", "", "")).isNull();
+    }
+
+    @Test
+    void 나이_제한이_있으면_최소_최대_나이를_쓴다() {
+        assertThat(ageText("N", "19", "39")).isEqualTo("연령: 만 19세 ~ 39세");
+        assertThat(ageText("", "19", "39")).isEqualTo("연령: 만 19세 ~ 39세");
+    }
+
+    @Test
+    void 나이가_한쪽만_있으면_이상이나_이하로_쓰고_0세나_빈_값은_없는_것으로_본다() {
+        assertThat(ageText("N", "0", "34")).isEqualTo("연령: 만 34세 이하");
+        assertThat(ageText("N", "", "34")).isEqualTo("연령: 만 34세 이하");
+        assertThat(ageText("N", "19", "0")).isEqualTo("연령: 만 19세 이상");
+        assertThat(ageText("N", "19", "")).isEqualTo("연령: 만 19세 이상");
+        assertThat(ageText("N", "0", "0")).isNull();
+        assertThat(ageText("N", "", "")).isNull();
+    }
+
+    /** 나이 말고는 대상 글이 없는 정책의 대상 글 */
+    private String ageText(String unlimited, String min, String max) {
+        String payload = "{\"plcyNo\":\"P1\",\"plcyNm\":\"청년 정책\",\"sprtTrgtAgeLmtYn\":\"" + unlimited
+                + "\",\"sprtTrgtMinAge\":\"" + min + "\",\"sprtTrgtMaxAge\":\"" + max + "\"}";
+        return adapter.normalize(new RawPolicy("P1", payload)).orElseThrow().targetText();
     }
 
     @Test

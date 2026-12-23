@@ -166,9 +166,9 @@ public class YouthCenterAdapter extends AbstractSourceAdapter {
         return SourceTexts.applyPeriod(text);
     }
 
-    /** 연령 조건. 제한 없음(N)이거나 0이면 뺀다. */
+    /** 연령 조건. sprtTrgtAgeLmtYn은 'Y'가 제한 없음이다(온통청년 상세 화면과 같은 뜻). 제한 없음이거나 나이가 0·빈 값이면 뺀다. */
     private static String age(Map<String, Object> policy) {
-        if ("N".equals(text(policy, "sprtTrgtAgeLmtYn"))) {
+        if ("Y".equals(text(policy, "sprtTrgtAgeLmtYn"))) {
             return null;
         }
         long min = SourceTexts.number(policy.get("sprtTrgtMinAge"));
