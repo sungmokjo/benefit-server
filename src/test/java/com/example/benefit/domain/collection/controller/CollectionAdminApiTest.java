@@ -168,7 +168,7 @@ class CollectionAdminApiTest extends ApiTestSupport {
 
     @Test
     void 회원은_수집을_요청할_수_없다() throws Exception {
-        run(member(1L), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isForbidden());
+        run(member(1L), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isUnauthorized());
     }
 
     @Test

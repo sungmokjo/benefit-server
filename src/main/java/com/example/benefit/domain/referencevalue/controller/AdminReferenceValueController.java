@@ -8,6 +8,7 @@ import com.example.benefit.domain.referencevalue.entity.ReferenceStatus;
 import com.example.benefit.domain.referencevalue.entity.ReferenceType;
 import com.example.benefit.domain.referencevalue.service.ReferenceValueAdminService;
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.domain.referencevalue.dto.ReferenceValueDetailResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,12 @@ public class AdminReferenceValueController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) ReferenceStatus status) {
         return ApiResponse.of(referenceValueAdminService.list(refType, year, status));
+    }
+
+    /** 기준값 상세 (운영자, 승인 담당 포함). 가구원 수별 금액까지 준다. 승인은 되돌릴 수 없으니 먼저 확인한다 */
+    @GetMapping("/api/v1/admin/reference-values/{referenceId}")
+    public ApiResponse<ReferenceValueDetailResponse> getReferenceValue(@PathVariable Long referenceId) {
+        return ApiResponse.of(referenceValueAdminService.get(referenceId));
     }
 
     /** API-077 기준값 등록 (운영자) */

@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AuditLogger {
 
+    /** 운영자가 아니라 주기 작업이 한 일의 행위자 */
+    public static final String SCHEDULER = "system:scheduler";
+
     private final AuditLogRepository auditLogRepository;
     private final Clock clock;
 

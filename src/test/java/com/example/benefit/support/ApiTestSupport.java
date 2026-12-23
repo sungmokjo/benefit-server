@@ -93,9 +93,24 @@ public abstract class ApiTestSupport {
         return operator(operatorId, "ROLE_ADMIN_APPROVER");
     }
 
+    protected static RequestPostProcessor manager(String operatorId) {
+        return operator(operatorId, "ROLE_ADMIN_MANAGER");
+    }
+
     private static RequestPostProcessor operator(String operatorId, String role) {
         return authentication(new UsernamePasswordAuthenticationToken(operatorId, null,
                 List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    /** 그 대상에 남은 감사 로그를 "행위자 행위" 꼴로, 남은 순서대로 준다. */
+    protected List<String> auditLogs(String targetType, Object targetId) {
+        return jdbcClient.sql("""
+                        SELECT CONCAT(actor, ' ', action) FROM audit_logs
+                        WHERE target_type = :type AND target_id = :id ORDER BY id
+                        """)
+                .param("type", targetType)
+                .param("id", targetId.toString())
+                .query(String.class).list();
     }
 
     protected long insertPolicy(String name) {

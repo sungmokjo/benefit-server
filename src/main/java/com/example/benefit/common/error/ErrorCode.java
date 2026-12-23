@@ -28,6 +28,12 @@ public enum ErrorCode {
     REFERENCE_PERIOD_OVERLAP(HttpStatus.CONFLICT, "같은 유형의 활성 기준과 적용 기간이 겹쳐요"),
     REFERENCE_NOT_DRAFT(HttpStatus.CONFLICT, "승인 대기 중인 기준값만 승인할 수 있어요"),
 
+    // 운영자 콘텐츠 관리 (ADM-04, API-131~148)
+    VERSION_CONFLICT(HttpStatus.CONFLICT, "다른 운영자가 먼저 고쳤어요. 새로 불러온 뒤 다시 저장해 주세요"),
+    INVALID_STATUS_TRANSITION(HttpStatus.CONFLICT, "지금 상태에서는 그 상태로 바꿀 수 없어요"),
+    PIN_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "공지는 3개까지 상단에 고정할 수 있어요"),
+    FILE_IN_USE(HttpStatus.CONFLICT, "공지나 배너에서 쓰고 있는 파일이에요"),
+
     // 인증·계정 (ONB-01, API-005~009·112)
     UNDER_AGE_14(HttpStatus.FORBIDDEN, "만 14세 미만은 가입할 수 없어요"),
     ALREADY_SIGNED_UP(HttpStatus.CONFLICT, "이미 가입된 소셜 계정이에요. 로그인해 주세요"),

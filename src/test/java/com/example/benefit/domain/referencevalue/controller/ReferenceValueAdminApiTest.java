@@ -100,6 +100,60 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 승인_담당자는_승인하기_전에_초안의_금액을_본다() throws Exception {
+        long referenceId = createdId(editor("op_kim"),
+                DRAFT_2028.replace("\"amount\": 2900000", "\"amount\": 2900000, \"halfAmount\": 1450000"));
+
+        detail(approver("op_lee"), referenceId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.referenceId").value(referenceId))
+                .andExpect(jsonPath("$.data.refType").value("MEDIAN_INCOME"))
+                .andExpect(jsonPath("$.data.year").value(2028))
+                .andExpect(jsonPath("$.data.status").value("DRAFT"))
+                .andExpect(jsonPath("$.data.effectiveFrom").value("2028-01-01"))
+                .andExpect(jsonPath("$.data.effectiveTo").value("2028-12-31"))
+                .andExpect(jsonPath("$.data.sourceUrl").value("https://www.mohw.go.kr"))
+                .andExpect(jsonPath("$.data.announcedAt").value("2027-08-01"))
+                .andExpect(jsonPath("$.data.createdBy").value("op_kim"))
+                .andExpect(jsonPath("$.data.createdAt").value("2026-12-17T10:00:00+09:00"))
+                .andExpect(jsonPath("$.data.approvedBy").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows", hasSize(2)))
+                .andExpect(jsonPath("$.data.rows[0].householdSize").value(1))
+                .andExpect(jsonPath("$.data.rows[0].amount").value(2900000))
+                .andExpect(jsonPath("$.data.rows[0].halfAmount").value(1450000))
+                .andExpect(jsonPath("$.data.rows[1].householdSize").value(4))
+                .andExpect(jsonPath("$.data.rows[1].amount").value(7300000))
+                .andExpect(jsonPath("$.data.rows[1].halfAmount").value(nullValue()));
+    }
+
+    @Test
+    void 학자금_지원구간_경곗값은_구간과_함께_본다() throws Exception {
+        long referenceId = createdId(editor("op_kim"), """
+                {"refType": "KOSAF_BRACKET_BOUNDARY", "year": 2028,
+                 "rows": [{"householdSize": 4, "bracket": "GA", "amount": 2100000}],
+                 "effectiveFrom": "2028-01-01", "effectiveTo": "2028-12-31",
+                 "sourceUrl": "https://www.kosaf.go.kr", "announcedAt": "2027-08-01"}
+                """);
+
+        detail(editor("op_kim"), referenceId)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[0].bracket").value("GA"))
+                .andExpect(jsonPath("$.data.rows[0].amount").value(2100000));
+    }
+
+    @Test
+    void 기준값_상세는_운영자만_보고_없는_기준값은_404() throws Exception {
+        long referenceId = createdId(editor("op_kim"), DRAFT_2028);
+
+        mockMvc.perform(get("/api/v1/admin/reference-values/{referenceId}", referenceId))
+                .andExpect(status().isUnauthorized());
+        detail(member(1L), referenceId).andExpect(status().isUnauthorized());
+        detail(approver("op_lee"), 999_999L)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
+    }
+
+    @Test
     void 등록자가_직접_승인하면_403_SAME_REVIEWER_NOT_ALLOWED() throws Exception {
         long referenceId = createdId(editor("op_kim"), DRAFT_2028);
 
@@ -116,7 +170,7 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
         mockMvc.perform(get("/api/v1/admin/reference-values").with(member(1L)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
         create(approver("op_lee"), DRAFT_2028)
                 .andExpect(status().isForbidden());
     }
@@ -225,6 +279,10 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(response, "$.data.referenceId")).longValue();
+    }
+
+    private ResultActions detail(RequestPostProcessor who, long referenceId) throws Exception {
+        return mockMvc.perform(get("/api/v1/admin/reference-values/{referenceId}", referenceId).with(who));
     }
 
     private ResultActions approve(RequestPostProcessor approver, long referenceId) throws Exception {
