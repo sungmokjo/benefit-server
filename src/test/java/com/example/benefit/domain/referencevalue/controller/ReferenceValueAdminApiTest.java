@@ -188,6 +188,10 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.fieldErrors[0].field").value("effectiveTo"));
 
+        create(editor(), DRAFT_2028.replace("\"amount\": 2900000", "\"amount\": 2900000, \"halfAmount\": 1400000"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("rows[1].halfAmount"));
+
         create(editor(), DRAFT_2028.replace("https://www.mohw.go.kr", "mohw.go.kr"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.fieldErrors[0].field").value("sourceUrl"));

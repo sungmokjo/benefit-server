@@ -1,7 +1,9 @@
 package com.example.benefit.domain.documentreview.service;
 
+import com.example.benefit.common.ai.AiDailyQuota;
 import com.example.benefit.common.ai.AiEffort;
 import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.AiProperties;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 서류 유형 분류(DOC-02 처리 로직 3). 서류 제목 키워드로 먼저 찾고, 못 찾으면 AI에 맡긴다.
- * AI에는 고유식별정보를 가린 텍스트 중 제목 부분(앞 {@value #HEAD_LENGTH}자)만 보낸다.
+ * AI에는 고유식별정보를 가린 텍스트 중 제목 부분(앞 {@value #HEAD_LENGTH}자)만 보내고, 회원마다 하루에 부르는 횟수를 제한한다.
  */
 @Slf4j
 @Component
@@ -43,11 +45,14 @@ class DocumentTypeClassifier {
             """;
 
     private final StructuredAiClient aiClient;
+    private final AiDailyQuota quota;
+    private final AiProperties aiProperties;
 
-    Optional<Classification> classify(String maskedText, List<Candidate> candidates) {
+    Optional<Classification> classify(Long memberId, String maskedText, List<Candidate> candidates) {
         String head = maskedText.length() > HEAD_LENGTH ? maskedText.substring(0, HEAD_LENGTH) : maskedText;
         Optional<Classification> byKeyword = byKeyword(head, candidates);
-        if (byKeyword.isPresent() || !aiClient.available()) {
+        if (byKeyword.isPresent() || !aiClient.available()
+                || !quota.tryUse("document:" + memberId, aiProperties.dailyDocumentLimitPerMember())) {
             return byKeyword;
         }
         return byAi(head, candidates);

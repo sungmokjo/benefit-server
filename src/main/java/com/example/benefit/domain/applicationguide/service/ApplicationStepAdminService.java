@@ -74,6 +74,13 @@ public class ApplicationStepAdminService {
             throw new ApiException(ErrorCode.EVIDENCE_REQUIRED, missingEvidence);
         }
 
+        for (int i = 0; i < steps.size(); i++) {
+            if (OfficialSiteDomainPolicy.httpHostOf(steps.get(i).sourceUrl()) == null) {
+                throw ApiException.invalidField("steps[" + i + "].sourceUrl", FieldErrorReason.FORMAT,
+                        "출처 URL은 http 또는 https 주소로 넣어 주세요");
+            }
+        }
+
         return steps.stream().sorted(Comparator.comparing(StepRequest::no)).toList();
     }
 }

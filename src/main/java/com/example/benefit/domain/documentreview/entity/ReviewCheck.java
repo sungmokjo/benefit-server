@@ -7,6 +7,6 @@ public enum ReviewCheck {
     HOUSEHOLD_SIZE,
     /** 같은 정책으로 올린 서류 간 성명 일치 */
     NAME_MATCH,
-    /** 정책 체크리스트 대비 누락 */
+    /** 정책 서류 목록에 없는 서류(아직 올리지 않은 필수 서류는 검토 목록의 누락 행으로 따로 준다) */
     MISSING_FROM_CHECKLIST
 }

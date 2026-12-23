@@ -30,6 +30,8 @@ import java.util.Set;
  *     그룹끼리는 AND로 본다. 그룹에 핵심(CORE) 조건이 하나라도 있으면 그 그룹은 핵심 조건이다.</li>
  *     <li>상태는 ELG-02 순서대로 처음 해당하는 것: 대상 아님 → 모집 예정 → 신청 기간 종료 → 일부 조건 미충족
  *     → 추가 정보 확인 필요 → 중복 수혜 제한 확인 필요 → 신청 가능성 높음.</li>
+ *     <li>수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 근거에 '중복 수혜'(확인 필요)를 붙인다.
+ *     상태가 중복 수혜 제한 확인 필요면 그 근거를 맨 앞에 둔다.</li>
  *     <li>신청 기간이 정형화되지 않았으면 기간 조건은 UNKNOWN, 상시면 PASS.</li>
  * </ul>
  */
@@ -37,7 +39,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class EligibilityEngine {
 
-    static final String PERIOD_CONDITION = "신청 기간";
+    public static final String PERIOD_CONDITION = "신청 기간";
+    public static final String DUPLICATE_CONDITION = "중복 수혜";
 
     private final ConditionEvaluator evaluator;
 
@@ -81,8 +84,12 @@ public class EligibilityEngine {
         }
         PeriodState period = PeriodState.of(policy, now);
         periodReason(policy, period, today).ifPresent(reasons::add);
+        MatchStatus status = classify(outcomes, period, duplicateRestricted);
+        if (duplicateRestricted) {
+            reasons.add(status == MatchStatus.DUPLICATE_CHECK ? 0 : reasons.size(), duplicateReason(policy));
+        }
         return new Judgment(
-                classify(outcomes, period, duplicateRestricted),
+                status,
                 List.copyOf(reasons),
                 List.copyOf(missingFields),
                 rules.stream().map(EligibilityRule::getRuleVersion).max(Integer::compare).orElse(null),
@@ -175,6 +182,14 @@ public class EligibilityEngine {
         };
     }
 
+    /** 중복 수혜 제한: 함께 받을 수 있는지는 기관이 정하므로 확인 필요로 둔다. */
+    private static EligibilityReason duplicateReason(Policy policy) {
+        return new EligibilityReason(DUPLICATE_CONDITION, ConditionType.EXTRA, RuleResult.UNKNOWN, null,
+                "받고 있거나 신청한 정책 있음", "중복 수혜 제한",
+                "[확인 필요] " + DUPLICATE_CONDITION + ": 받고 있거나 신청한 정책과 함께 받지 못할 수 있어요. 공식 공고에서 중복 수혜 기준을 확인해 주세요.",
+                null, policy.getSourceUrl());
+    }
+
     private static EligibilityReason periodReason(Policy policy, RuleResult result, UnknownReason unknownReason,
                                                   String myValue, String criterion, String sentence) {
         return new EligibilityReason(PERIOD_CONDITION, ConditionType.EXTRA, result, unknownReason, myValue, criterion,
@@ -217,6 +232,7 @@ public class EligibilityEngine {
     /**
      * 정책 하나의 판정 결과.
      *
+     * @param status      판정 상태. 검수된 규칙이 없어 판정하지 않았으면 NOT_JUDGED
      * @param ruleVersion 판정에 쓴 규칙 버전(승인된 규칙 중 가장 높은 값). 규칙이 없으면 null
      * @param ruleRecheck 원문이 바뀌어 재검수 전인 규칙으로 판정했으면 true
      */
@@ -225,5 +241,9 @@ public class EligibilityEngine {
 
         /** 검수된 규칙이 없어 판정하지 않음 — "공식 공고 확인 필요". */
         static final Judgment NOT_JUDGED = new Judgment(MatchStatus.NOT_JUDGED, List.of(), List.of(), null, false);
+
+        public boolean judged() {
+            return status != MatchStatus.NOT_JUDGED;
+        }
     }
 }

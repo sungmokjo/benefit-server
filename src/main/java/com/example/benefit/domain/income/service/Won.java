@@ -21,6 +21,9 @@ final class Won {
         if (amount.exact()) {
             return "월 " + format(amount.min());
         }
+        if (amount.openEnded()) {
+            return "월 " + format(amount.min()) + " 이상";
+        }
         return "월 " + format(amount.min()).replace(" 원", "").replace("원", "") + "~" + format(amount.max());
     }
 

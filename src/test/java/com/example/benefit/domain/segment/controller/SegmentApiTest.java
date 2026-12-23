@@ -80,6 +80,24 @@ class SegmentApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/segments")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void 분류_결과_화면_태그는_세그먼트_이름_가구원_수_주거_형태_순이다() throws Exception {
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
+                Map.of("birthYearMonth", "2004-03", "enrollmentStatus", "ENROLLED", "schoolType", "UNIVERSITY",
+                        "housingType", "MONTHLY_RENT"),
+                4, null)));
+
+        mockMvc.perform(get("/api/v1/me/segments").with(member(1L)))
+                .andExpect(jsonPath("$.data.tags", contains("대학생", "청년", "4인 가구", "월세 거주")));
+    }
+
+    @Test
+    void 정보가_없으면_태그도_없다() throws Exception {
+        mockMvc.perform(get("/api/v1/me/segments").with(member(1L)))
+                .andExpect(jsonPath("$.data.segments[*].code", contains("DEFAULT")))
+                .andExpect(jsonPath("$.data.tags", empty()));
+    }
+
     private void profile(Map<String, Object> attributes) {
         given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440", attributes)));
     }

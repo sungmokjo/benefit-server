@@ -78,7 +78,7 @@ public class IncomeRatioService {
 
         BigDecimal ratio = income.exact() ? ratio(income.min(), medianAmount) : null;
         BigDecimal ratioMin = income.exact() ? null : ratio(income.min(), medianAmount);
-        BigDecimal ratioMax = income.exact() ? null : ratio(income.max(), medianAmount);
+        BigDecimal ratioMax = income.exact() || income.openEnded() ? null : ratio(income.max(), medianAmount);
         return new Result(median.year(), median.effectiveFrom(), median.householdSize(), medianAmount,
                 ratio, ratioMin, ratioMax, bracket, bracket == null ? null : bracket.getLabel(), median.current());
     }

@@ -10,6 +10,7 @@ import java.util.List;
  * @param rawApplyMethod 검수본이 없을 때만 원문 신청 방법
  * @param generalOrderExample 정책별 절차가 없을 때만 '일반적인 순서 예시'
  * @param notice 원문에도 신청 방법이 없으면 "공식 공고 확인 필요"
+ * @param nextAction 다음 할 일(정책 상세 맨 위)
  */
 public record ApplicationGuideResponse(
         Long policyId,
@@ -22,7 +23,8 @@ public record ApplicationGuideResponse(
         String rawApplyMethod,
         List<String> afterApply,
         GeneralOrderExample generalOrderExample,
-        String notice
+        String notice,
+        NextAction nextAction
 ) {
 
     /**
@@ -47,6 +49,20 @@ public record ApplicationGuideResponse(
     }
 
     public record Step(int no, String text, String sourceUrl) {
+    }
+
+    /**
+     * @param title 한 줄 요약. 로그인 회원이면 지금 판정 상태로("학자금 지원구간만 확인되면 신청할 수 있어요"),
+     *              아니거나 판정할 조건이 없으면 일정으로("1월 7일(목) 18시까지 신청할 수 있어요")
+     * @param steps 마감이 남은 일정을 마감 순으로("1월 7일(목) 18시까지 학생 신청"), 그다음 신청 후 첫 과정. 최대 3개
+     */
+    public record NextAction(String title, List<NextStep> steps) {
+    }
+
+    /**
+     * @param description 신청처 등 보조 설명. 없으면 null
+     */
+    public record NextStep(String title, String description) {
     }
 
     public record GeneralOrderExample(@JsonProperty("isExample") boolean isExample, List<String> steps) {

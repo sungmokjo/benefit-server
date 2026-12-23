@@ -3,9 +3,6 @@ package com.example.benefit.domain.documentreview.service;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
 /**
@@ -32,10 +29,10 @@ class DocumentTextReader {
     }
 
     private static String pdfText(byte[] content) {
-        try (PDDocument document = Loader.loadPDF(content)) {
-            return new PDFTextStripper().getText(document);
-        } catch (IOException e) {
-            // 암호화·손상 PDF — OCR로 넘긴다
+        try {
+            return PdfTextExtractor.extract(content);
+        } catch (IOException | RuntimeException e) {
+            // 암호화·손상됐거나 너무 큰 PDF — OCR로 넘긴다
             log.info("PDF text extraction failed: {}", e.getClass().getSimpleName());
             return null;
         }

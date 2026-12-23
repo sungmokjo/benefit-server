@@ -6,11 +6,18 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * AI 설명(AI-01~04)·서류 유형 분류(DOC-02)에 쓰는 Claude 설정. API 키는 설정 파일이 아니라 서버 환경 변수 ANTHROPIC_API_KEY로만 받는다.
+ *
+ * @param dailySummaryLimit           하루에 새로 만드는 정책 설명 수(서비스 전체)
+ * @param dailyExampleLimitPerMember  하루에 새로 만드는 생활 예시 수(회원 한 명)
+ * @param dailyDocumentLimitPerMember 하루에 AI로 종류를 알아보는 서류 수(회원 한 명)
  */
 @ConfigurationProperties("benefit.ai")
 public record AiProperties(
         @DefaultValue("false") boolean enabled,
         @DefaultValue("claude-opus-5-5") String model,
-        @DefaultValue("60s") Duration timeout
+        @DefaultValue("60s") Duration timeout,
+        @DefaultValue("100") int dailySummaryLimit,
+        @DefaultValue("20") int dailyExampleLimitPerMember,
+        @DefaultValue("20") int dailyDocumentLimitPerMember
 ) {
 }

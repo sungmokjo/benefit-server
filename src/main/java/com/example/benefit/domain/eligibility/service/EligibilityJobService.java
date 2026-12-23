@@ -1,23 +1,29 @@
 package com.example.benefit.domain.eligibility.service;
 
+import com.example.benefit.common.enums.OnboardingStatus;
 import com.example.benefit.domain.consent.dto.ConsentUpdateResponse.ReJudgment;
 import com.example.benefit.domain.consent.service.ReJudgmentRequester;
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
+import com.example.benefit.domain.eligibility.entity.JobStatus;
+import com.example.benefit.domain.eligibility.repository.EligibilityChangeRepository;
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
+import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
+import com.example.benefit.onboarding.OnboardingStore;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Optional;
-import java.util.UUID;
-
 /**
- * 회원 한 명의 전체 정책 판정 작업을 만든다(ELG-01 트리거: 상황 입력 완료, 프로필·동의 변경, 매일 갱신).
- * 이미 대기·실행 중인 작업이 있으면 새로 만들지 않고 그 작업을 돌려준다.
+ * 회원 한 명의 전체 정책 판정 작업을 만들고 나눠 준다(ELG-01 트리거: 상황 입력 완료, 프로필·동의 변경, 매일 갱신).
+ * 아직 시작하지 않은 작업이 있으면 새로 만들지 않고 합친다. 이미 판정 중이면 그 뒤에 바뀐 입력을 놓치지 않게 하나를 더
+ * 줄 세우고, 한 회원의 작업은 한 번에 하나만 돌린다(먼저 시작한 판정이 나중 결과를 덮어쓰지 않게).
  */
 @Service
 @RequiredArgsConstructor
@@ -26,27 +32,64 @@ public class EligibilityJobService implements ReJudgmentRequester {
     private static final DateTimeFormatter JOB_DATE = DateTimeFormatter.BASIC_ISO_DATE;
 
     private final EligibilityJobRepository jobRepository;
+    private final EligibilityChangeRepository changeRepository;
+    private final EligibilityQueryRepository queryRepository;
+    private final OnboardingStore onboardingStore;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     @Transactional
     public EligibilityJob start(Long memberId, String triggerReason) {
-        Optional<EligibilityJob> active = jobRepository.findActive(memberId);
-        if (active.isPresent()) {
-            return active.get();
-        }
         LocalDateTime now = LocalDateTime.now(clock);
-        String jobId = "jdg_" + now.format(JOB_DATE) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        EligibilityJob job = jobRepository.save(EligibilityJob.queued(jobId, memberId, triggerReason, now));
-        eventPublisher.publishEvent(new EligibilityJobRequestedEvent(jobId));
+        // 합치면 작업 행이 이 트랜잭션이 끝날 때까지 잠겨서, 지금 바꾼 입력이 커밋된 뒤에 판정이 시작된다
+        EligibilityJob job = jobRepository.findQueued(memberId)
+                .filter(queued -> jobRepository.joinQueued(queued.getJobId(), triggerReason, now))
+                .orElseGet(() -> jobRepository.save(EligibilityJob.queued(newJobId(now), memberId, triggerReason, now)));
+        eventPublisher.publishEvent(new EligibilityJobRequestedEvent(job.getJobId()));
         return job;
     }
 
-    /** 민감정보 동의 철회 등으로 다시 판정한다. */
+    private static String newJobId(LocalDateTime now) {
+        return "jdg_" + now.format(JOB_DATE) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+    }
+
+    /**
+     * 민감정보 동의 철회·정보 항목 삭제로 다시 판정한다. 변경 이력의 이유 문장에는 방금 지운 값이 들어 있을 수 있어
+     * 문장만 바로 지운다(어떤 정책이 어떻게 바뀌었는지는 남는다).
+     */
     @Override
     @Transactional
     public Optional<ReJudgment> request(Long memberId, String reason) {
+        changeRepository.clearReasons(memberId);
         EligibilityJob job = start(memberId, reason);
         return Optional.of(new ReJudgment(job.getJobId(), job.getStatus().name()));
+    }
+
+    /**
+     * 이 회원의 다음 작업을 실행 중으로 바꿔 가져간다. 다른 판정이 돌고 있으면 가져가지 않는다
+     * (그 판정이 끝나면서 이어서 가져간다). 함께 기다리던 작업은 이번 판정에 합쳐 지운다.
+     * 상황 입력을 마친 회원만 판정한다: 탈퇴하면 입력이 지워지므로, 탈퇴와 겹쳐 뒤늦게 생긴 작업도 여기서 버린다.
+     */
+    @Transactional
+    public Optional<EligibilityJob> claim(Long memberId) {
+        List<EligibilityJob> active = jobRepository.lockActive(memberId);
+        if (active.isEmpty() || active.stream().anyMatch(job -> job.getStatus() == JobStatus.RUNNING)) {
+            return Optional.empty();
+        }
+        if (onboardingStore.header(memberId).status() != OnboardingStatus.COMPLETED) {
+            active.forEach(jobRepository::delete);
+            return Optional.empty();
+        }
+        EligibilityJob job = active.getLast();
+        active.stream().filter(other -> other != job).forEach(jobRepository::delete);
+        job.run(queryRepository.findInputChangedAt(memberId).orElse(null));
+        return Optional.of(job);
+    }
+
+    /** 서버가 꺼지면서 끊긴 작업을 처음부터 다시 돌린다(서버 한 대 기준). */
+    @Transactional
+    public void resumeInterrupted() {
+        jobRepository.requeueRunning();
+        jobRepository.findAllQueued().forEach(job -> eventPublisher.publishEvent(new EligibilityJobRequestedEvent(job.getJobId())));
     }
 }

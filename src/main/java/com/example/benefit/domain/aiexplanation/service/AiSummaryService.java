@@ -31,6 +31,8 @@ public class AiSummaryService {
     static final String PROMPT_VERSION = "summary-v1";
     /** GENERATING이 이보다 오래되면(서버 재시작 등) 다시 잡는다. LLM_UNAVAILABLE도 이 간격으로 재시도한다. */
     static final Duration RETRY_AFTER = Duration.ofMinutes(10);
+    /** 동시에 만드는 설명 수. 누구나 볼 수 있는 화면이라, 한꺼번에 열려도 판정·서류 검토가 쓸 스레드를 남겨 둔다. */
+    static final int MAX_GENERATING = 3;
 
     private final PolicyRepository policyRepository;
     private final PolicyAiSummaryRepository summaryRepository;
@@ -67,13 +69,16 @@ public class AiSummaryService {
             return AiSummaryResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE);
         }
         LocalDateTime now = LocalDateTime.now(clock);
-        if (summaryRepository.claim(policyId, hash, now, now.minus(RETRY_AFTER))) {
-            eventPublisher.publishEvent(new AiSummaryRequestedEvent(policyId, hash));
-            return AiSummaryResponse.unavailable(AiFallbackReason.GENERATING);
+        LocalDateTime retryBefore = now.minus(RETRY_AFTER);
+        if (cached.isPresent() && !cached.get().getUpdatedAt().isBefore(retryBefore)) {
+            return AiSummaryResponse.unavailable(cached.get().getStatus() == SummaryStatus.GENERATING
+                    ? AiFallbackReason.GENERATING : AiFallbackReason.LLM_UNAVAILABLE);
         }
-        return cached.filter(summary -> summary.getStatus() == SummaryStatus.LLM_UNAVAILABLE)
-                .map(summary -> AiSummaryResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE))
-                .orElseGet(() -> AiSummaryResponse.unavailable(AiFallbackReason.GENERATING));
+        if (summaryRepository.countByStatusAndUpdatedAtAfter(SummaryStatus.GENERATING, retryBefore) < MAX_GENERATING
+                && summaryRepository.claim(policyId, hash, now, retryBefore)) {
+            eventPublisher.publishEvent(new AiSummaryRequestedEvent(policyId, hash));
+        }
+        return AiSummaryResponse.unavailable(AiFallbackReason.GENERATING);
     }
 
     static String hashOf(PolicySource source) {

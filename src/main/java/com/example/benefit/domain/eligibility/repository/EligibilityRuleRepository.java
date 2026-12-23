@@ -2,6 +2,7 @@ package com.example.benefit.domain.eligibility.repository;
 
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.RuleStatus;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -12,15 +13,16 @@ public interface EligibilityRuleRepository extends Repository<EligibilityRule, L
 
     List<EligibilityRule> findByPolicyIdAndRuleStatusOrderByGroupNoAscSortOrderAscIdAsc(Long policyId, RuleStatus status);
 
-    List<EligibilityRule> findByRuleStatusOrderByPolicyIdAscGroupNoAscSortOrderAscIdAsc(RuleStatus status);
+    List<EligibilityRule> findByPolicyIdInAndRuleStatusOrderByGroupNoAscSortOrderAscIdAsc(Collection<Long> policyIds,
+                                                                                          RuleStatus status);
 
     default List<EligibilityRule> findApproved(Long policyId) {
         return findByPolicyIdAndRuleStatusOrderByGroupNoAscSortOrderAscIdAsc(policyId, RuleStatus.APPROVED);
     }
 
     /** 정책 ID → 승인된 규칙(그룹·순서대로). */
-    default Map<Long, List<EligibilityRule>> findAllApproved() {
-        return findByRuleStatusOrderByPolicyIdAscGroupNoAscSortOrderAscIdAsc(RuleStatus.APPROVED).stream()
+    default Map<Long, List<EligibilityRule>> findApproved(Collection<Long> policyIds) {
+        return findByPolicyIdInAndRuleStatusOrderByGroupNoAscSortOrderAscIdAsc(policyIds, RuleStatus.APPROVED).stream()
                 .collect(Collectors.groupingBy(EligibilityRule::getPolicyId));
     }
 }
