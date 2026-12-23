@@ -40,9 +40,10 @@ public class AdminPolicyDocumentController {
     /** API-088 정책 서류 정규화 (운영자) */
     @PutMapping("/api/v1/admin/policies/{policyId}/documents")
     public ApiResponse<PolicyDocumentsSaveResponse> replaceDocuments(
+            Principal operator,
             @PathVariable Long policyId,
             @Valid @RequestBody PolicyDocumentsRequest request) {
-        return ApiResponse.of(policyDocumentAdminService.replaceDocuments(policyId, request));
+        return ApiResponse.of(policyDocumentAdminService.replaceDocuments(policyId, request, operator.getName()));
     }
 
     /**

@@ -18,6 +18,10 @@ public enum AuditAction {
     REFERENCE_APPROVED,
     /** 수집한 원문으로 정책 서류 목록을 한꺼번에 채웠다(DOC-01) */
     POLICY_DOCUMENTS_FILLED,
+    /** 정책의 필요 서류 목록을 통째로 바꿨다(API-088) */
+    POLICY_DOCUMENTS_REPLACED,
+    /** 정책의 신청 단계 검수본을 저장했다(API-089) */
+    APPLICATION_STEPS_SAVED,
     COLLECTION_RUN,
     /** 응답 형식이 바뀌어 원천 수집을 멈췄다(DAT-01) */
     COLLECTION_STOPPED,

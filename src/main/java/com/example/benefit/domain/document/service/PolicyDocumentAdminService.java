@@ -100,7 +100,7 @@ public class PolicyDocumentAdminService {
 
     /** 저장한 목록은 비었더라도 운영자 목록이 되어, 그 뒤로 수집이 자동으로 바꾸지 않는다. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public PolicyDocumentsSaveResponse replaceDocuments(Long policyId, PolicyDocumentsRequest request) {
+    public PolicyDocumentsSaveResponse replaceDocuments(Long policyId, PolicyDocumentsRequest request, String operator) {
         policyRepository.verifyExists(policyId);
         List<DocumentRequest> documents = request.documents();
         validate(documents);
@@ -128,6 +128,8 @@ public class PolicyDocumentAdminService {
         policyDocumentListRepository.markOperator(policyId);
         policyDocumentRepository.deleteByPolicyId(policyId);
         policyDocumentRepository.saveAll(entities);
+        auditLogger.log(operator, AuditAction.POLICY_DOCUMENTS_REPLACED, "POLICY", policyId.toString(),
+                "documents=" + entities.size());
         return new PolicyDocumentsSaveResponse(policyId, entities.size());
     }
 

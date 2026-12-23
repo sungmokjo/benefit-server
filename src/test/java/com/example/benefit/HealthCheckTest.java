@@ -3,6 +3,8 @@ package com.example.benefit;
 import com.example.benefit.support.ApiTestSupport;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,7 +22,11 @@ class HealthCheckTest extends ApiTestSupport {
 
     @Test
     void health_말고_다른_actuator_주소는_열지_않는다() throws Exception {
-        mockMvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/actuator/beans")).andExpect(status().isNotFound());
+        for (String path : List.of("/actuator", "/actuator/env", "/actuator/beans")) {
+            mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+        }
+        // 로그인해도 없는 주소다
+        mockMvc.perform(get("/actuator/env").with(member(1L))).andExpect(status().isNotFound());
+        mockMvc.perform(get("/actuator/beans").with(member(1L))).andExpect(status().isNotFound());
     }
 }

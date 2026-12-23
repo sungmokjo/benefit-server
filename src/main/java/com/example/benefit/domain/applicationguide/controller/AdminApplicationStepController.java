@@ -6,6 +6,7 @@ import com.example.benefit.domain.applicationguide.service.ApplicationStepAdminS
 import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.domain.applicationguide.dto.ApplicationStepsResponse;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,8 +31,9 @@ public class AdminApplicationStepController {
     /** API-089 신청 단계 검수본 저장 (운영자) */
     @PutMapping("/api/v1/admin/policies/{policyId}/application-steps")
     public ApiResponse<ApplicationStepsSaveResponse> saveApplicationSteps(
+            Principal operator,
             @PathVariable Long policyId,
             @Valid @RequestBody ApplicationStepsRequest request) {
-        return ApiResponse.of(applicationStepAdminService.saveSteps(policyId, request));
+        return ApiResponse.of(applicationStepAdminService.saveSteps(policyId, request, operator.getName()));
     }
 }

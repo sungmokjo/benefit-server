@@ -1,5 +1,7 @@
 package com.example.benefit.domain.applicationguide.service;
 
+import com.example.benefit.common.audit.AuditAction;
+import com.example.benefit.common.audit.AuditLogger;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
@@ -31,6 +33,7 @@ public class ApplicationStepAdminService {
 
     private final PolicyRepository policyRepository;
     private final ApplicationGuideRepository guideRepository;
+    private final AuditLogger auditLogger;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -49,7 +52,7 @@ public class ApplicationStepAdminService {
     }
 
     @Transactional
-    public ApplicationStepsSaveResponse saveSteps(Long policyId, ApplicationStepsRequest request) {
+    public ApplicationStepsSaveResponse saveSteps(Long policyId, ApplicationStepsRequest request, String operator) {
         policyRepository.verifyExists(policyId);
         List<StepRequest> ordered = validateAndOrder(request);
 
@@ -63,6 +66,8 @@ public class ApplicationStepAdminService {
                 .orElseGet(() -> ApplicationGuide.forPolicy(policyId));
         guide.replaceSteps(steps, afterApply, request.verified(), LocalDateTime.now(clock));
         guideRepository.save(guide);
+        auditLogger.log(operator, AuditAction.APPLICATION_STEPS_SAVED, "POLICY", policyId.toString(),
+                "steps=" + steps.size() + ", verified=" + guide.isStepsVerified());
 
         return new ApplicationStepsSaveResponse(policyId, steps.size(), guide.isStepsVerified());
     }
