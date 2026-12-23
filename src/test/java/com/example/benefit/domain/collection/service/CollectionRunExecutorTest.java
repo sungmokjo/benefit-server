@@ -24,7 +24,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
+@RecordApplicationEvents
 class CollectionRunExecutorTest extends ApiTestSupport {
 
     private static final String RUN_ID = "run_GOV24_20261217_1000";
@@ -52,6 +55,9 @@ class CollectionRunExecutorTest extends ApiTestSupport {
 
     @Autowired
     PolicyRepository policyRepository;
+
+    @Autowired
+    ApplicationEvents events;
 
     @Test
     void 원천_어댑터는_다섯_개이고_인증키가_없으면_꺼져_있다() {
@@ -287,6 +293,25 @@ class CollectionRunExecutorTest extends ApiTestSupport {
         assertThat(policy("GOV24", "A100").get("CATEGORY")).isEqualTo("HOUSING");
         assertThat(policy("GOV24", "A100").get("AMOUNT_VALUE")).isEqualTo(200_000L);
         assertThat(policy("GOV24", "B200").get("NAME")).isEqualTo("청년 도약 계좌");
+    }
+
+    /** 규칙 파일은 정책이 새로 생기거나 원문이 바뀌었을 때만 다시 맞춘다. */
+    @Test
+    void 정책이_바뀐_수집만_끝났다고_알린다() {
+        FakeAdapter adapter = new FakeAdapter();
+        adapter.add("A100", draft("청년 월세 지원", "만 19~34세", null));
+        startRun();
+        executor.run(adapter, RUN_ID, RunMode.FULL, null);
+        assertThat(events.stream(PoliciesCollectedEvent.class)).containsExactly(new PoliciesCollectedEvent(CollectionSource.GOV24));
+
+        startRun(RUN_ID + "_2");
+        executor.run(adapter, RUN_ID + "_2", RunMode.FULL, null);
+        FakeAdapter failing = new FakeAdapter();
+        failing.failure = new SourceKeyException("인증키 오류");
+        startRun(RUN_ID + "_3");
+        executor.run(failing, RUN_ID + "_3", RunMode.FULL, null);
+
+        assertThat(events.stream(PoliciesCollectedEvent.class)).as("바뀐 것이 없거나 실패한 수집은 알리지 않는다").hasSize(1);
     }
 
     @Test

@@ -1,0 +1,28 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "611000000170",
+  "policyName": "청년 부동산 중개보수 및 이사비 지원",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=811700&bnefType=all&svcId=611000000170",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "(연령) 2026년 기준 만 19~39세 이하인 1986년생~2007년생 청년"},
+      {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "(재산) 신청자 본인 무주택자"},
+      {"name": "전·월세 거주", "field": "housingType", "operator": "IN", "value": ["MONTHLY_RENT", "JEONSE"], "core": true, "excerpt": "(주택) 거래금액 2억원 이하 전·월세 거주"},
+      {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(소득) 가구당 기준 중위소득 150% 이하"}
+    ]
+  },
+  "unstructured": [
+    {"name": "출생연도", "excerpt": "2026년 기준 만 19~39세 이하인 1986년생~2007년생 청년", "note": "출생연도로 본다. 1986년생은 만 40세가 지났어도 되므로 나이를 core=false로 두었다"},
+    {"name": "이사·전입신고", "excerpt": "2024년 1월 1일 이후 서울시로 전입 또는 서울시 내에서 이사 후 신청 마감일까지 전입신고 완료한 청년 가구", "note": "이사 날짜는 회원 정보에 없다"},
+    {"name": "세대주·임차인", "excerpt": "주민등록등본의 세대주 및 임대차계약서의 임차인은 신청자 청년 본인이어야 하며", "note": "세대주와 임차인 여부는 회원 정보에 없다"},
+    {"name": "거래금액", "excerpt": "거래금액 2억원 이하 전·월세 거주", "note": "보증금과 월세는 회원 정보에 없다"}
+  ],
+  "examples": [
+    {"profile": {"age": 25, "homeless": true, "housingType": "JEONSE", "householdSize": 1, "householdMonthlyIncome": 1000000}, "expected": "NEEDS_INFO"},
+    {"profile": {"age": 25, "homeless": true, "housingType": "JEONSE", "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+    {"profile": {"age": 40, "homeless": true, "housingType": "MONTHLY_RENT", "householdSize": 1, "householdMonthlyIncome": 1000000}, "expected": "PARTIAL"},
+    {"profile": {"age": 25, "homeless": false}, "expected": "NOT_ELIGIBLE"}
+  ]
+}

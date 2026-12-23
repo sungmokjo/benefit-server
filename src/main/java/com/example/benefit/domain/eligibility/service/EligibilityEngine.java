@@ -70,12 +70,13 @@ public class EligibilityEngine {
         Map<Integer, List<Evaluated>> groups = new LinkedHashMap<>();
         for (EligibilityRule rule : rules) {
             Evaluation evaluation = evaluator.evaluate(rule, profile, today);
-            reasons.add(reason(rule, evaluation));
             groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
         }
         for (List<Evaluated> members : groups.values()) {
             GroupOutcome outcome = compose(members);
             outcomes.add(outcome);
+            members.stream().filter(member -> !passedByAnother(member, outcome))
+                    .forEach(member -> reasons.add(reason(member.rule(), member.evaluation())));
             if (outcome.result() == RuleResult.UNKNOWN) {
                 members.stream().map(member -> member.evaluation().missingField())
                         .filter(field -> field != null)
@@ -94,6 +95,28 @@ public class EligibilityEngine {
                 List.copyOf(missingFields),
                 rules.stream().map(EligibilityRule::getRuleVersion).max(Integer::compare).orElse(null),
                 rules.stream().anyMatch(EligibilityRule::isRecheckRequired));
+    }
+
+    /**
+     * OR 그룹에서 이 조건은 못 맞췄지만 다른 조건으로 통과했거나 통과할 수 있는지. 이런 조건은 근거에서 뺀다:
+     * '미충족'으로 보이면 신청할 수 없는 것처럼 읽히고, 대상 아님이 된 이유로 잘못 뽑힐 수 있다.
+     */
+    private static boolean passedByAnother(Evaluated member, GroupOutcome outcome) {
+        return member.rule().getGroupLogic() == GroupLogic.OR && member.evaluation().result() == RuleResult.FAIL
+                && outcome.result() != RuleResult.FAIL;
+    }
+
+    /** 규칙들을 그룹별로 합치고 그룹끼리는 AND로 본 결과(비교표의 소득 칸). 규칙이 없으면 null */
+    public RuleResult combine(List<EligibilityRule> rules, MemberProfile profile, LocalDate today) {
+        Map<Integer, List<Evaluated>> groups = new LinkedHashMap<>();
+        rules.forEach(rule -> groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>())
+                .add(new Evaluated(rule, evaluator.evaluate(rule, profile, today))));
+        List<RuleResult> results = groups.values().stream().map(members -> compose(members).result()).toList();
+        if (results.isEmpty()) {
+            return null;
+        }
+        return results.contains(RuleResult.FAIL) ? RuleResult.FAIL
+                : results.contains(RuleResult.UNKNOWN) ? RuleResult.UNKNOWN : RuleResult.PASS;
     }
 
     static GroupOutcome compose(List<Evaluated> members) {

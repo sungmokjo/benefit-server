@@ -332,6 +332,34 @@ class ComparisonApiTest extends ApiTestSupport {
         return policyId;
     }
 
+    /** 소득 조건이 '또는'으로 묶였으면 다른 조건으로도 통과하고, 비교할 수 없는 소득 조건도 '소득 기준 없음'은 아니다. */
+    @Test
+    void 소득_칸은_또는으로_묶인_조건과_비교할_수_없는_소득_조건을_반영한다() throws Exception {
+        long either = insertPolicy("소득 또는 1인 가구 정책 (예시)");
+        long unstructured = insertPolicy("소득 기준이 글로만 있는 정책 (예시)");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(either, unstructured));
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "2004-03",
+                "householdSize", 1), 1, AmountAnswer.exact(9_000_000))));
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,
+                            profile_field, rule_operator, rule_value, unit, criterion_text, rule_status)
+                        VALUES (:either, 1, 'AND', '나이', 'CORE', 'age', 'GTE', '60', NULL, '만 60세 이상', 'APPROVED'),
+                               (:either, 2, 'OR', '소득', 'CORE', 'householdMonthlyIncome', 'LTE', '100', 'MEDIAN_PERCENT',
+                                '기준중위소득 100% 이하', 'APPROVED'),
+                               (:either, 2, 'OR', '가구원 수', 'CORE', 'householdSize', 'EQ', '1', NULL, '1인 가구', 'APPROVED'),
+                               (:unstructured, 1, 'AND', '소득', 'EXTRA', 'householdMonthlyIncome', 'UNSTRUCTURED', NULL, NULL,
+                                '소득이 적은 순으로 선정', 'APPROVED')
+                        """)
+                .param("either", either).param("unstructured", unstructured).update();
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", either + "," + unstructured))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[3].values[0].text").value("기준중위소득 100% 이하"))
+                .andExpect(jsonPath("$.data.rows[3].values[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].text").value("소득이 적은 순으로 선정"))
+                .andExpect(jsonPath("$.data.rows[3].values[1].result").value("UNKNOWN"));
+    }
+
     private void insertApprovedRule(long policyId, String name, String field, String operator, String value, String criterion) {
         jdbcClient.sql("""
                         INSERT INTO eligibility_rules (policy_id, group_no, group_logic, condition_name, condition_type,

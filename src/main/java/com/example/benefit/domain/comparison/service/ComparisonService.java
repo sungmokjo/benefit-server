@@ -19,6 +19,7 @@ import com.example.benefit.domain.comparison.repository.ComparisonQueryRepositor
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
+import com.example.benefit.domain.eligibility.entity.GroupLogic;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
 import com.example.benefit.domain.eligibility.service.ConditionEvaluator;
@@ -49,6 +50,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -82,7 +84,6 @@ public class ComparisonService {
     private final MemberPolicyListReader memberPolicyListReader;
     private final MemberPolicyJudge judge;
     private final EligibilityEngine engine;
-    private final ConditionEvaluator evaluator;
     private final EligibilityRuleRepository ruleRepository;
     private final PolicyIncomeComparisonService incomeComparisonService;
     private final Clock clock;
@@ -164,11 +165,19 @@ public class ComparisonService {
         return new Row(item, label, policies.stream().map(value).toList());
     }
 
-    /** 검수된 조건들의 기준 문구(같은 문구는 한 번)와 내 결과를 합친 칸. */
-    private Value ruleValue(Long policyId, List<EligibilityRule> rules, MemberProfile profile, LocalDate today) {
-        String text = rules.stream().map(EligibilityRule::getCriterionText).filter(Objects::nonNull).map(String::strip)
+    /**
+     * 검수된 소득 조건들의 기준 문구(같은 문구는 한 번)와 내 결과를 합친 칸. 소득 조건이 다른 조건과 OR로 묶였으면
+     * 다른 조건으로도 통과할 수 있으므로 그 묶음 전체의 결과를 본다.
+     */
+    private Value ruleValue(Long policyId, List<EligibilityRule> incomeRules, List<EligibilityRule> rules,
+                            MemberProfile profile, LocalDate today) {
+        String text = incomeRules.stream().map(EligibilityRule::getCriterionText).filter(Objects::nonNull).map(String::strip)
                 .filter(criterion -> !criterion.isEmpty()).distinct().collect(Collectors.joining(" / "));
-        RuleResult result = combine(rules.stream().map(rule -> evaluator.evaluate(rule, profile, today).result()).toList());
+        Set<Integer> groups = incomeRules.stream().map(EligibilityRule::getGroupNo).collect(Collectors.toSet());
+        RuleResult result = engine.combine(rules.stream()
+                .filter(rule -> incomeRules.contains(rule)
+                        || (rule.getGroupLogic() == GroupLogic.OR && groups.contains(rule.getGroupNo())))
+                .toList(), profile, today);
         return new Value(policyId, text.isEmpty() ? NEEDS_SOURCE : text, null, false, result);
     }
 
@@ -192,7 +201,7 @@ public class ComparisonService {
         if (incomeRules.isEmpty()) {
             return new Value(policyId, NO_INCOME_LIMIT, null, false, RuleResult.PASS);
         }
-        return ruleValue(policyId, incomeRules, profile, today);
+        return ruleValue(policyId, incomeRules, rules, profile, today);
     }
 
     /** 소득 대조 결과를 조건 결과로. default를 두지 않아 소득 결과에 새 값이 생기면 컴파일에서 드러난다. */

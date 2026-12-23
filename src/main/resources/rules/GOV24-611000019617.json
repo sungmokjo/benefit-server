@@ -1,0 +1,22 @@
+{
+  "source": "GOV24",
+  "sourcePolicyId": "611000019617",
+  "policyName": "서울 청년 마음건강 지원 사업",
+  "version": 1,
+  "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2147841&bnefType=all&svcId=611000019617",
+  "rules": {
+    "logic": "AND",
+    "conditions": [
+      {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "서울시 거주 만 19세~39세 청년"},
+      {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "서울시 거주 만 19세~39세 청년"}
+    ]
+  },
+  "unstructured": [
+    {"name": "출생연도", "excerpt": "('26년 기준 : 1986년생~2007년생)", "note": "출생연도로 본다. 1986년생은 만 40세가 지났어도 되므로 나이를 core=false로 두었다"}
+  ],
+  "examples": [
+    {"profile": {"sigunguCode": "11440", "age": 25}, "expected": "NEEDS_INFO"},
+    {"profile": {"sigunguCode": "11440", "age": 45}, "expected": "PARTIAL"},
+    {"profile": {"sigunguCode": "41110", "age": 25}, "expected": "NOT_ELIGIBLE"}
+  ]
+}
