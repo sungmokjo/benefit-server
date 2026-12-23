@@ -16,6 +16,8 @@ public interface PolicyAiSummaryRepository extends Repository<PolicyAiSummary, L
 
     Optional<PolicyAiSummary> findById(Long policyId);
 
+    long countByStatusAndUpdatedAtAfter(SummaryStatus status, LocalDateTime since);
+
     /** 원문이 바뀌었거나, 이전 생성이 멈췄거나 실패해 다시 시도할 때가 된 행을 GENERATING으로 되돌린다. */
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)

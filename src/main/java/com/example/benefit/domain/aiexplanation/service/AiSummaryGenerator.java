@@ -7,9 +7,11 @@ import com.example.benefit.domain.aiexplanation.entity.SummaryStatus;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
+import com.example.benefit.common.ai.AiDailyQuota;
 import com.example.benefit.common.ai.AiEffort;
 import com.example.benefit.common.ai.AiOutputGuard;
 import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.AiProperties;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.common.ai.StructuredAiClient;
 import java.time.Clock;
@@ -53,6 +55,8 @@ public class AiSummaryGenerator {
     private final PolicyAiSummaryRepository summaryRepository;
     private final MedianIncomeService medianIncomeService;
     private final StructuredAiClient aiClient;
+    private final AiDailyQuota quota;
+    private final AiProperties aiProperties;
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
@@ -64,6 +68,12 @@ public class AiSummaryGenerator {
         }
         PolicySource source = PolicySource.of(policy.get());
         if (!AiSummaryService.hashOf(source).equals(claimedHash)) {
+            return;
+        }
+        if (!quota.tryUse("summary", aiProperties.dailySummaryLimit())) {
+            log.warn("[OPS] AI summary for policy {} skipped: the daily limit is used up", policyId);
+            summaryRepository.finish(policyId, claimedHash, SummaryStatus.LLM_UNAVAILABLE, null, "하루 한도를 다 씀",
+                    LocalDateTime.now(clock));
             return;
         }
         AiPrompt prompt = new AiPrompt(SYSTEM_PROMPT, source.toPromptBlock(), AiEffort.MEDIUM);
