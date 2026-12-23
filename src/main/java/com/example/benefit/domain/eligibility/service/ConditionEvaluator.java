@@ -38,7 +38,7 @@ import java.util.function.Function;
 public class ConditionEvaluator {
 
     public static final String MEDIAN_PERCENT = "MEDIAN_PERCENT";
-    public static final String AGE = "age";
+    static final String AGE = "age";
     static final String SIGUNGU_CODE = "sigunguCode";
     static final String HOUSEHOLD_SIZE = "householdSize";
     static final String MONTHLY_INCOME = "householdMonthlyIncome";

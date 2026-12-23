@@ -41,7 +41,7 @@ class ComparisonApiTest extends ApiTestSupport {
         mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", String.valueOf(only)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.policies", hasSize(1)))
-                .andExpect(jsonPath("$.data.rows", hasSize(7)))
+                .andExpect(jsonPath("$.data.rows", hasSize(8)))
                 .andExpect(jsonPath("$.data.rows[0].values", hasSize(1)));
     }
 
@@ -72,18 +72,20 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.policies[0].name").value("청년 월세 지원"))
                 .andExpect(jsonPath("$.data.policies[0].status").value("NOT_JUDGED"))
                 .andExpect(jsonPath("$.data.policies[0].statusLabel").value("공식 공고 확인 필요"))
-                .andExpect(jsonPath("$.data.rows", hasSize(7)))
-                .andExpect(jsonPath("$.data.rows[*].key", contains("support", "period", "age", "income", "documents", "method", "duplicate")))
-                .andExpect(jsonPath("$.data.rows[*].label", contains("지원 내용", "신청 기간", "나이", "소득 기준", "필요 서류", "신청 방법", "중복 수혜")))
+                .andExpect(jsonPath("$.data.rows", hasSize(8)))
+                .andExpect(jsonPath("$.data.rows[*].item", contains("AMOUNT", "SUPPORT_PERIOD", "ELIGIBILITY", "INCOME_CONDITION",
+                        "APPLY_PERIOD", "DOCUMENTS", "DUPLICATE", "APPLY_METHOD")))
+                .andExpect(jsonPath("$.data.rows[*].label", contains("지원 금액", "지원 기간", "지원 자격", "소득 기준",
+                        "신청 기간", "필요 서류", "중복 수혜", "신청 방법")))
                 .andExpect(jsonPath("$.data.rows[0].values[0].text").value("월 200000원"))
                 .andExpect(jsonPath("$.data.rows[0].values[0].structured.value").value(200000))
                 .andExpect(jsonPath("$.data.rows[0].values[0].highlight").value(false))
                 .andExpect(jsonPath("$.data.rows[0].values[0].result").value(nullValue()))
                 .andExpect(jsonPath("$.data.rows[0].values[1].highlight").value(true))
-                .andExpect(jsonPath("$.data.rows[1].values[0].text").value("~ 2026.12.22(화) 10:00"))
-                .andExpect(jsonPath("$.data.rows[1].values[0].structured.daysLeft").value(5))
-                .andExpect(jsonPath("$.data.rows[1].values[0].highlight").value(true))
-                .andExpect(jsonPath("$.data.rows[1].values[1].text").value("모집 공고 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].text").value("~ 2026.12.22(화) 10:00"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].structured.daysLeft").value(5))
+                .andExpect(jsonPath("$.data.rows[4].values[0].highlight").value(true))
+                .andExpect(jsonPath("$.data.rows[4].values[1].text").value("모집 공고 확인 필요"))
                 .andExpect(jsonPath("$.data.rows[2].values[0].text").value("원문 확인 필요"))
                 .andExpect(jsonPath("$.data.rows[2].values[0].result").value(nullValue()))
                 .andExpect(jsonPath("$.data.rows[3].values[0].text").value("원문 확인 필요"))
@@ -98,9 +100,14 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 나이_소득_중복_칸에_내_상황_기준_결과를_붙이고_열_머리에_판정_상태를_준다() throws Exception {
+    void 소득_중복_칸에_내_상황_기준_결과를_붙이고_열_머리에_판정_상태를_준다() throws Exception {
         long rent = insertPolicy("청년 월세 지원", "서울특별시", NOW.minusDays(10), NOW.plusDays(20));
         long scholarship = insertPolicy("국가장학금", "한국장학재단", NOW.minusDays(10), NOW.plusDays(20));
+        jdbcClient.sql("UPDATE policies SET target_text = :target, support_period_text = :period WHERE id = :id")
+                .param("target", "서울에 사는 만 19~34세 무주택 청년")
+                .param("period", "12개월")
+                .param("id", rent)
+                .update();
         given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(rent, scholarship));
         given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null,
                 Map.of("birthYearMonth", "2004-03", "enrollmentStatus", "ENROLLED"), 4, AmountAnswer.exact(3_200_000))));
@@ -120,16 +127,17 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.policies[0].status").value("LIKELY"))
                 .andExpect(jsonPath("$.data.policies[0].statusLabel").value("신청 가능성 높음"))
                 .andExpect(jsonPath("$.data.policies[1].organization").value("한국장학재단"))
-                .andExpect(jsonPath("$.data.rows[2].values[0].text").value("만 19~34세"))
-                .andExpect(jsonPath("$.data.rows[2].values[0].result").value("PASS"))
-                .andExpect(jsonPath("$.data.rows[2].values[1].text").value("나이 제한 없음"))
-                .andExpect(jsonPath("$.data.rows[2].values[1].result").value("PASS"))
+                .andExpect(jsonPath("$.data.rows[1].values[0].text").value("12개월"))
+                .andExpect(jsonPath("$.data.rows[1].values[1].text").value("원문 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[2].values[0].text").value("서울에 사는 만 19~34세 무주택 청년"))
+                .andExpect(jsonPath("$.data.rows[2].values[0].result").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[2].values[1].text").value("원문 확인 필요"))
                 .andExpect(jsonPath("$.data.rows[3].values[0].text").value("기준중위소득 150% 이하"))
                 .andExpect(jsonPath("$.data.rows[3].values[0].result").value("PASS"))
                 .andExpect(jsonPath("$.data.rows[3].values[1].text").value("학자금 지원구간 기준 이하"))
                 .andExpect(jsonPath("$.data.rows[3].values[1].result").value("UNKNOWN"))
-                .andExpect(jsonPath("$.data.rows[4].values[0].text").value("2종 (주민등록등본 등)"))
-                .andExpect(jsonPath("$.data.rows[4].values[1].text").value("1~2종"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].text").value("2종 (주민등록등본 등)"))
+                .andExpect(jsonPath("$.data.rows[5].values[1].text").value("1~2종"))
                 .andExpect(jsonPath("$.data.rows[6].values[0].text").value("국가장학금과 함께 받을 수 있음"))
                 .andExpect(jsonPath("$.data.rows[6].values[0].result").value(nullValue()))
                 .andExpect(jsonPath("$.data.rows[6].values[1].text").value("청년 월세 지원과 함께 받을 수 있음"));
@@ -166,11 +174,11 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.rows[3].values[1].result").value("PASS"))
                 .andExpect(jsonPath("$.data.rows[3].values[2].text").value("원문 확인 필요"))
                 .andExpect(jsonPath("$.data.rows[3].values[2].result").value(nullValue()))
-                .andExpect(jsonPath("$.data.rows[5].values[0].text").value("복지로 온라인"))
-                .andExpect(jsonPath("$.data.rows[5].values[0].structured.siteName").value("복지로"))
-                .andExpect(jsonPath("$.data.rows[5].values[1].text").value("서울주거포털 온라인·방문"))
-                .andExpect(jsonPath("$.data.rows[5].values[2].text").value("온라인"))
-                .andExpect(jsonPath("$.data.rows[5].values[2].structured.siteName").value(nullValue()));
+                .andExpect(jsonPath("$.data.rows[7].values[0].text").value("복지로 온라인"))
+                .andExpect(jsonPath("$.data.rows[7].values[0].structured.siteName").value("복지로"))
+                .andExpect(jsonPath("$.data.rows[7].values[1].text").value("서울주거포털 온라인·방문"))
+                .andExpect(jsonPath("$.data.rows[7].values[2].text").value("온라인"))
+                .andExpect(jsonPath("$.data.rows[7].values[2].structured.siteName").value(nullValue()));
     }
 
     @Test

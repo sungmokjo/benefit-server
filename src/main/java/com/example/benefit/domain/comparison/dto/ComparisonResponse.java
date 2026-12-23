@@ -23,16 +23,18 @@ public record ComparisonResponse(List<PolicyRef> policies, List<Row> rows, List<
     }
 
     /**
-     * 혜택 비교 화면 순서의 행. key: support(지원 내용), period(신청 기간), age(나이), income(소득 기준),
-     * documents(필요 서류), method(신청 방법), duplicate(중복 수혜)
+     * 비교표의 행. 명세(API-057)의 항목 순서대로 준다.
+     *
+     * @param item AMOUNT(지원 금액), SUPPORT_PERIOD(지원 기간), ELIGIBILITY(지원 자격), INCOME_CONDITION(소득 기준),
+     *             APPLY_PERIOD(신청 기간), DOCUMENTS(필요 서류), DUPLICATE(중복 수혜), APPLY_METHOD(신청 방법)
      */
-    public record Row(String key, String label, List<Value> values) {
+    public record Row(String item, String label, List<Value> values) {
     }
 
     /**
      * @param structured 기계가 읽는 값(없으면 null)
      * @param highlight  같은 기준으로 비교할 수 있을 때 눈에 띄게 보일 칸
-     * @param result     내 상황 기준 결과(나이·소득 기준·중복 수혜 칸). PASS 충족(✓), UNKNOWN 확인 필요(?), FAIL 미충족.
+     * @param result     내 상황 기준 결과(소득 기준·중복 수혜 칸). PASS 충족(✓), UNKNOWN 확인 필요(?), FAIL 미충족.
      *                   판단하지 않는 칸이면 null
      */
     public record Value(Long policyId, String text, Map<String, Object> structured, boolean highlight, RuleResult result) {

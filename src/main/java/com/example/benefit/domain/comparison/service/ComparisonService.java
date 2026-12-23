@@ -128,19 +128,22 @@ public class ComparisonService {
                 .min(Comparator.naturalOrder());
 
         List<Row> rows = List.of(
-                row("support", "지원 내용", policies, policy -> new Value(policy.getId(), supportText(policy),
+                row("AMOUNT", "지원 금액", policies, policy -> new Value(policy.getId(), textOr(policy.getAmountText()),
                         amountStructured(policy), amountsDiffer && Objects.equals(policy.getAmountValue(), largestAmount), null)),
-                row("period", "신청 기간", policies, policy -> applyPeriod(policy, now, soonestDeadline)),
-                row("age", "나이", policies,
-                        policy -> ageValue(policy.getId(), rules.get(policy.getId()), context.profile(), now.toLocalDate())),
-                row("income", "소득 기준", policies, policy -> incomeValue(policy.getId(),
+                row("SUPPORT_PERIOD", "지원 기간", policies,
+                        policy -> new Value(policy.getId(), textOr(policy.getSupportPeriodText()), null, false, null)),
+                row("ELIGIBILITY", "지원 자격", policies,
+                        policy -> new Value(policy.getId(), textOr(policy.getTargetText()), null, false, null)),
+                row("INCOME_CONDITION", "소득 기준", policies, policy -> incomeValue(policy.getId(),
                         income.getOrDefault(policy.getId(), List.of()), incomeChecks.getOrDefault(policy.getId(), List.of()),
                         rules.get(policy.getId()), context.profile(), now.toLocalDate())),
-                row("documents", "필요 서류", policies,
+                row("APPLY_PERIOD", "신청 기간", policies, policy -> applyPeriod(policy, now, soonestDeadline)),
+                row("DOCUMENTS", "필요 서류", policies,
                         policy -> documentsValue(policy.getId(), documents.getOrDefault(policy.getId(), List.of()))),
-                row("method", "신청 방법", policies, policy -> applyMethodValue(policy.getId(), applyMethods.get(policy.getId()))),
-                row("duplicate", "중복 수혜", policies,
-                        policy -> duplicateValue(policy.getId(), relations, names, policyIds, mine)));
+                row("DUPLICATE", "중복 수혜", policies,
+                        policy -> duplicateValue(policy.getId(), relations, names, policyIds, mine)),
+                row("APPLY_METHOD", "신청 방법", policies,
+                        policy -> applyMethodValue(policy.getId(), applyMethods.get(policy.getId()))));
 
         return new ComparisonResponse(
                 policies.stream().map(policy -> policyRef(policy, rules.get(policy.getId()), context, now)).toList(),
@@ -155,32 +158,8 @@ public class ComparisonService {
                 judgment.status().label());
     }
 
-    private static Row row(String key, String label, List<Policy> policies, Function<Policy, Value> value) {
-        return new Row(key, label, policies.stream().map(value).toList());
-    }
-
-    /** 지원 금액과 지원 기간을 한 칸에("월 최대 20만 원 · 12개월"). 둘 다 없으면 원문 확인 필요. */
-    static String supportText(Policy policy) {
-        List<String> parts = Stream.of(policy.getAmountText(), policy.getSupportPeriodText())
-                .filter(text -> text != null && !text.isBlank())
-                .map(String::strip)
-                .toList();
-        return parts.isEmpty() ? NEEDS_SOURCE : String.join(" · ", parts);
-    }
-
-    /**
-     * 나이: 검수된 나이 조건의 기준 문구와 내 결과. 검수된 조건은 있는데 나이 조건이 없으면 '나이 제한 없음'(충족),
-     * 검수된 조건이 하나도 없으면 원문 확인 필요(결과 없음).
-     */
-    private Value ageValue(Long policyId, List<EligibilityRule> rules, MemberProfile profile, LocalDate today) {
-        if (rules.isEmpty()) {
-            return new Value(policyId, NEEDS_SOURCE, null, false, null);
-        }
-        List<EligibilityRule> ageRules = rules.stream().filter(rule -> ConditionEvaluator.AGE.equals(rule.getProfileField())).toList();
-        if (ageRules.isEmpty()) {
-            return new Value(policyId, "나이 제한 없음", null, false, RuleResult.PASS);
-        }
-        return ruleValue(policyId, ageRules, profile, today);
+    private static Row row(String item, String label, List<Policy> policies, Function<Policy, Value> value) {
+        return new Row(item, label, policies.stream().map(value).toList());
     }
 
     /** 검수된 조건들의 기준 문구(같은 문구는 한 번)와 내 결과를 합친 칸. */
@@ -200,7 +179,7 @@ public class ComparisonService {
                               List<EligibilityRule> rules, MemberProfile profile, LocalDate today) {
         if (!criteria.isEmpty()) {
             return new Value(policyId, String.join(" / ", criteria), null, false,
-                    combine(checks.stream().map(check -> RuleResult.valueOf(check.name())).toList()));
+                    combine(checks.stream().map(ComparisonService::toRuleResult).toList()));
         }
         if (rules.isEmpty()) {
             return new Value(policyId, NEEDS_SOURCE, null, false, null);
@@ -212,6 +191,15 @@ public class ComparisonService {
             return new Value(policyId, NO_INCOME_LIMIT, null, false, RuleResult.PASS);
         }
         return ruleValue(policyId, incomeRules, profile, today);
+    }
+
+    /** 소득 대조 결과를 조건 결과로. default를 두지 않아 소득 결과에 새 값이 생기면 컴파일에서 드러난다. */
+    static RuleResult toRuleResult(IncomeCheckResult check) {
+        return switch (check) {
+            case PASS -> RuleResult.PASS;
+            case FAIL -> RuleResult.FAIL;
+            case UNKNOWN -> RuleResult.UNKNOWN;
+        };
     }
 
     /** 하나라도 미충족이면 미충족, 그다음 확인 필요가 있으면 확인 필요, 모두 충족이면 충족. */
