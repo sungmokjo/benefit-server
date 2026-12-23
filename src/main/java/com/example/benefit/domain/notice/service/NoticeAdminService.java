@@ -6,11 +6,10 @@ import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.common.response.PageResult;
+import com.example.benefit.common.security.OperatorNames;
 import com.example.benefit.common.time.StorableTime;
 import com.example.benefit.common.web.HttpsUrl;
 import com.example.benefit.domain.contentfile.service.ContentFileService;
-import com.example.benefit.domain.member.entity.Member;
-import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.domain.notice.dto.AdminNoticeBody;
 import com.example.benefit.domain.notice.dto.AdminNoticeCreateRequest;
 import com.example.benefit.domain.notice.dto.AdminNoticeDetail;
@@ -49,7 +48,7 @@ public class NoticeAdminService {
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "id");
 
     private final AdminNoticeRepository noticeRepository;
-    private final MemberRepository memberRepository;
+    private final OperatorNames operatorNames;
     private final ContentFileService contentFileService;
     private final AuditLogger auditLogger;
     private final TransactionTemplate transactionTemplate;
@@ -100,7 +99,7 @@ public class NoticeAdminService {
         }
         contentFileService.relinkAttachments(List.of(), content.attachmentIds());
 
-        AdminNotice notice = AdminNotice.draft(content, operator, nameOf(operator), key, now);
+        AdminNotice notice = AdminNotice.draft(content, operator, operatorNames.of(operator), key, now);
         if (request.status() != NoticeStatus.DRAFT) {
             notice.changeStatus(request.status(), scheduledAt, now);
         }
@@ -251,13 +250,6 @@ public class NoticeAdminService {
         }
         StorableTime.check("scheduledAt", scheduledAt);
         return scheduledAt;
-    }
-
-    /** 운영자 계정(ADM-03)이 생기기 전까지는 관리자 권한을 받은 회원이 운영자라 회원 이름을 쓴다. 이름이 없으면 운영자 ID. */
-    private String nameOf(String operator) {
-        return operator.matches("\\d{1,18}")
-                ? memberRepository.findById(Long.valueOf(operator)).map(Member::getName).orElse(operator)
-                : operator;
     }
 
     private static String idempotencyKeyOf(String header) {

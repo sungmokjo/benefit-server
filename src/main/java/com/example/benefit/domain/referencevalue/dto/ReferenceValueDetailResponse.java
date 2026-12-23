@@ -23,8 +23,10 @@ public record ReferenceValueDetailResponse(
         String sourceUrl,
         LocalDate announcedAt,
         String createdBy,
+        String createdByName,
         OffsetDateTime createdAt,
         String approvedBy,
+        String approvedByName,
         OffsetDateTime approvedAt) {
 
     /**
@@ -35,13 +37,13 @@ public record ReferenceValueDetailResponse(
     public record Row(int householdSize, KosafBracket bracket, long amount, Long halfAmount) {
     }
 
-    public static ReferenceValueDetailResponse from(ReferenceValue value) {
+    public static ReferenceValueDetailResponse from(ReferenceValue value, String createdByName, String approvedByName) {
         List<Row> rows = value.getRows().stream()
                 .map(row -> new Row(row.householdSize(), row.bracket(), row.amount(), row.halfAmount()))
                 .toList();
         return new ReferenceValueDetailResponse(value.getId(), value.getRefType(), value.getYear(), value.getStatus(),
                 value.getEffectiveFrom(), value.getEffectiveTo(), rows, value.getSourceUrl(), value.getAnnouncedAt(),
-                value.getCreatedBy(), KoreanTime.toOffset(value.getCreatedAt()),
-                value.getApprovedBy(), KoreanTime.toOffset(value.getApprovedAt()));
+                value.getCreatedBy(), createdByName, KoreanTime.toOffset(value.getCreatedAt()),
+                value.getApprovedBy(), approvedByName, KoreanTime.toOffset(value.getApprovedAt()));
     }
 }

@@ -25,15 +25,17 @@ public record ReferenceValueListResponse(List<Item> items) {
             String sourceUrl,
             LocalDate announcedAt,
             String createdBy,
+            String createdByName,
             OffsetDateTime createdAt,
             String approvedBy,
+            String approvedByName,
             OffsetDateTime approvedAt) {
 
-        public static Item from(ReferenceValue value) {
+        public static Item from(ReferenceValue value, String createdByName, String approvedByName) {
             return new Item(value.getId(), value.getRefType(), value.getYear(), value.getStatus(),
                     value.getEffectiveFrom(), value.getEffectiveTo(), value.getRows().size(), value.getSourceUrl(),
-                    value.getAnnouncedAt(), value.getCreatedBy(), toOffset(value.getCreatedAt()),
-                    value.getApprovedBy(), toOffset(value.getApprovedAt()));
+                    value.getAnnouncedAt(), value.getCreatedBy(), createdByName, toOffset(value.getCreatedAt()),
+                    value.getApprovedBy(), approvedByName, toOffset(value.getApprovedAt()));
         }
     }
 }
