@@ -5,6 +5,7 @@ import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.ApplyPeriod;
 import com.example.benefit.common.dto.PolicyCard;
 import com.example.benefit.common.enums.Segment;
+import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.collection.service.PolicyRegions;
@@ -61,8 +62,24 @@ public class PolicyService {
         boolean favorite = favoriteService.favoritePolicyIds(memberId, List.of(policyId)).contains(policyId);
         MatchSummaries.Summary match = memberId == null
                 ? null : matchSummaries.of(memberId, List.of(policyId)).get(policyId);
-        PolicyCard card = toCard(policy, KstTime.today(), favorite, match);
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+        PolicyCard card = toCard(policy, now.toLocalDate(), favorite,
+                match == null || isOutdated(match.status(), policy, now) ? null : match);
         return new PolicyDetailResponse(card, description(policy), List.of(), null, DISCLAIMER);
+    }
+
+    /**
+     * 저장한 판정이 지금 신청 기간과 맞지 않는지. 판정은 하루에 한 번 새로 고치므로 그사이 신청이 시작됐거나 기간이 바뀌었을 수 있다.
+     * 화면은 '모집 예정'·'신청 기간 종료'면 신청을 막으므로, 맞지 않으면 주지 않는다(지금 판정은 자격 판정 API가 준다).
+     */
+    private static boolean isOutdated(MatchStatus status, Policy policy, LocalDateTime now) {
+        LocalDateTime start = policy.getApplyStartAt();
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
+        return switch (status) {
+            case UPCOMING -> policy.isApplyAlwaysOpen() || start == null || !start.isAfter(now);
+            case CLOSED -> policy.isApplyAlwaysOpen() || end == null || !end.isBefore(now);
+            default -> false;
+        };
     }
 
     /** 원문의 지원 대상·선정 기준·지원 내용을 제목을 붙여 잇는다. 셋 다 없으면 null. */

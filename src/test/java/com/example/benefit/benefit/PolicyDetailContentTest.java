@@ -4,8 +4,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.benefit.common.time.KstTime;
 import com.example.benefit.support.ApiTestSupport;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.ResultActions;
 
 /** 정책 상세(API-035)가 수집해 둔 원문·출처와 회원의 판정·관심 여부를 주는지 본다. */
 class PolicyDetailContentTest extends ApiTestSupport {
@@ -52,14 +55,54 @@ class PolicyDetailContentTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.card.status").doesNotExist());
     }
 
+    /** 저장한 판정은 하루에 한 번 새로 고친다. 그사이 신청이 시작됐는데 '모집 예정'을 주면 화면이 신청 버튼을 막는다. */
     @Test
-    void 여러_문의처는_쉼표로_잇는다() throws Exception {
+    void 신청_기간과_맞지_않는_예전_판정은_주지_않는다() throws Exception {
+        LocalDateTime now = KstTime.now().toLocalDateTime();
+
+        expectStatus(judged("UPCOMING", now.minusMinutes(30), now.plusDays(10))).doesNotExist();
+        expectStatus(judged("CLOSED", now.minusDays(10), now.plusDays(10))).doesNotExist();
+        // 날짜만 있는 마감(자정)은 그날 끝까지다
+        expectStatus(judged("CLOSED", now.minusDays(10), now.toLocalDate().atStartOfDay())).doesNotExist();
+
+        expectStatus(judged("UPCOMING", now.plusDays(1), now.plusDays(10))).value("UPCOMING");
+        expectStatus(judged("CLOSED", now.minusDays(10), now.minusDays(1))).value("CLOSED");
+        expectStatus(judged("LIKELY", now.minusDays(10), now.plusDays(10))).value("LIKELY");
+    }
+
+    /** 화면이 '||'로 나눠 한 줄씩 보여준다(정책 상세의 contactLines). 다른 글자로 바꾸면 한 줄로 붙는다. */
+    @Test
+    void 여러_문의처는_원문의_구분자_그대로_준다() throws Exception {
         long policyId = collected(null, null, null);
         jdbcClient.sql("UPDATE policies SET contact_text = '복지상담센터/129||건강보험공단/1577-1000' WHERE id = ?")
                 .param(policyId).update();
 
         mockMvc.perform(get("/api/v1/policies/{policyId}/application-guide", policyId))
-                .andExpect(jsonPath("$.data.agency.contact").value("복지상담센터/129, 건강보험공단/1577-1000"));
+                .andExpect(jsonPath("$.data.agency.contact").value("복지상담센터/129||건강보험공단/1577-1000"));
+    }
+
+    private long judged(String status, LocalDateTime start, LocalDateTime end) {
+        long policyId = collected(null, null, null);
+        jdbcClient.sql("UPDATE policies SET apply_start_at = ?, apply_end_at = ?, apply_always_open = FALSE WHERE id = ?")
+                .params(start, end, policyId).update();
+        jdbcClient.sql("INSERT INTO user_policy_match (member_id, policy_id, status, reasons_json, rule_recheck, judged_at) VALUES (?, ?, ?, '', FALSE, CURRENT_TIMESTAMP)")
+                .params(MEMBER, policyId, status).update();
+        return policyId;
+    }
+
+    private StatusCheck expectStatus(long policyId) throws Exception {
+        ResultActions result = mockMvc.perform(get("/api/v1/policies/{policyId}", policyId).with(member(MEMBER)));
+        return new StatusCheck(result);
+    }
+
+    private record StatusCheck(ResultActions result) {
+        void doesNotExist() throws Exception {
+            result.andExpect(status().isOk()).andExpect(jsonPath("$.data.card.status").doesNotExist());
+        }
+
+        void value(String status) throws Exception {
+            result.andExpect(status().isOk()).andExpect(jsonPath("$.data.card.status").value(status));
+        }
     }
 
     private long collected(String target, String criteria, String support) {
