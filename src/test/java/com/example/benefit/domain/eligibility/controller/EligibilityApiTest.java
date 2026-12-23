@@ -9,6 +9,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willReturn;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -598,8 +599,12 @@ class EligibilityApiTest extends ApiTestSupport {
         jobRunner.run(jobService.start(memberId, "ONBOARDING_COMPLETED").getJobId());
     }
 
+    /** 요약은 questionId만 쓴다. 질문 응답에 항목이 늘어도 이 테스트는 그대로 돌게 생성자를 부르지 않는다. */
     private static FollowUpQuestion question(String questionId, long policyId) {
-        return new FollowUpQuestion(questionId, policyId, null, null, null, null, null, null);
+        FollowUpQuestion question = mock(FollowUpQuestion.class);
+        given(question.questionId()).willReturn(questionId);
+        given(question.policyId()).willReturn(policyId);
+        return question;
     }
 
     private String savedStatus(long memberId, long policyId) {
