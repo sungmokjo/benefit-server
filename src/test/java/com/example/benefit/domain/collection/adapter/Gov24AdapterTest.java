@@ -4,6 +4,7 @@ import static com.example.benefit.domain.collection.adapter.SourceStub.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -14,6 +15,8 @@ import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.RawPolicy;
 import com.example.benefit.domain.collection.service.SourceFormatException;
 import com.example.benefit.domain.collection.service.SourceKeyException;
+import com.example.benefit.domain.document.parser.DocumentTextParser;
+import com.example.benefit.domain.document.parser.ParsedDocument;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -112,6 +115,14 @@ class Gov24AdapterTest {
         limited.healthCheck();
 
         assertThatThrownBy(limited::healthCheck).isInstanceOf(CallLimitExceededException.class);
+    }
+
+    @Test
+    void 구비서류에_이어_붙인_공무원_확인_서류를_서류_목록을_나눌_때_알아본다() {
+        PolicyDraft draft = adapter.normalize(fetchOne()).orElseThrow();
+
+        assertThat(DocumentTextParser.parse(draft.documentsText())).extracting(ParsedDocument::name, ParsedDocument::govCheck)
+                .containsExactly(tuple("임대차계약서 사본", false), tuple("주민등록등본", true));
     }
 
     @Test
