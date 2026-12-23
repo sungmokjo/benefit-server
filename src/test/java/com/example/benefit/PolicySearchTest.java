@@ -5,7 +5,9 @@ import com.example.benefit.benefit.PolicySort;
 import com.example.benefit.benefit.dto.PolicyDetailResponse;
 import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
+import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import org.junit.jupiter.api.Test;
@@ -106,6 +108,28 @@ class PolicySearchTest {
 
         assertThat(policyService.search(onlyCash, null, PolicySort.LATEST, 0, 20))
                 .extracting(PolicyCard::policyId).containsExactly(50L);
+    }
+
+    @Test
+    void unsupported_filter_returns_empty_until_columns_exist() {
+        // category·region·segment는 아직 거를 수 없으므로, 오면 전체가 아니라 빈 결과·0을 준다
+        // (안 그러면 홈 분야 카드가 모두 같은 전체 정책 수를 보여 준다).
+        insert(70L, "현금 지원", "기관", "CASH", "내용");
+
+        PolicySearchQuery byCategory =
+                new PolicySearchQuery(null, Category.HOUSING, null, null, null);
+        assertThat(policyService.search(byCategory, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(byCategory)).isZero();
+
+        PolicySearchQuery bySegment =
+                new PolicySearchQuery(null, null, null, null, Segment.YOUTH);
+        assertThat(policyService.search(bySegment, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(bySegment)).isZero();
+
+        PolicySearchQuery byRegion =
+                new PolicySearchQuery(null, null, null, "11", null);
+        assertThat(policyService.search(byRegion, null, PolicySort.LATEST, 0, 20)).isEmpty();
+        assertThat(policyService.countSearch(byRegion)).isZero();
     }
 
     @Test

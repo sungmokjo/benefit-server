@@ -60,9 +60,13 @@ public class PolicyService {
 
     /**
      * API-036: 전체 정책 검색(공개). keyword는 이름·기관·지원 내용·대상에서 공백 무시하고 찾는다.
-     * category·regionCode·segment 필터는 정책에 해당 컬럼/매핑이 생기면 적용한다(현재 미적용).
+     * category·regionCode·segment 필터는 정책에 해당 컬럼/매핑이 아직 없어 적용할 수 없다.
+     * 그 필터가 오면 걸러진 척 전체를 돌려주지 않고 빈 결과를 준다(홈 분야 카드 수가 틀리지 않도록).
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
+        if (hasUnsupportedFilter(query)) {
+            return List.of();
+        }
         List<Policy> matched = policyRepository.search(normalizeKeyword(query.keyword()), query.policyType());
         LocalDateTime now = KstTime.now().toLocalDateTime();
         LocalDate today = now.toLocalDate();
@@ -75,7 +79,19 @@ public class PolicyService {
     }
 
     public long countSearch(PolicySearchQuery query) {
+        if (hasUnsupportedFilter(query)) {
+            return 0;
+        }
         return policyRepository.countSearch(normalizeKeyword(query.keyword()), query.policyType());
+    }
+
+    /**
+     * 아직 리포지토리가 거를 수 없는 필터가 들어왔는지. category·regionCode·segment는
+     * 정책 테이블에 컬럼/매핑이 생기면(#50 이후) 연결한다. 그 전엔 이 필터가 오면
+     * 전체를 걸러진 척 돌려주는 대신 빈 결과를 줘야 한다(BEN-03, API-036).
+     */
+    private static boolean hasUnsupportedFilter(PolicySearchQuery query) {
+        return query.category() != null || query.segment() != null || query.regionCode() != null;
     }
 
     /** 공백 제거·소문자화 후 LIKE 와일드카드를 escape(!)하고 {@code %...%}로 감싼다. 비면 null(미적용). */
