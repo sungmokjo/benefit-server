@@ -50,7 +50,9 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[0].sourceUrl").value("https://www.mohw.go.kr"))
                 .andExpect(jsonPath("$.data.items[0].announcedAt").value(nullValue()))
                 .andExpect(jsonPath("$.data.items[0].createdBy").value("seed"))
+                .andExpect(jsonPath("$.data.items[0].createdByName").value("시스템"))
                 .andExpect(jsonPath("$.data.items[0].approvedBy").value("seed"))
+                .andExpect(jsonPath("$.data.items[0].approvedByName").value("시스템"))
                 .andExpect(jsonPath("$.data.items[1].year").value(2026));
     }
 
@@ -124,6 +126,36 @@ class ReferenceValueAdminApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.rows[1].householdSize").value(4))
                 .andExpect(jsonPath("$.data.rows[1].amount").value(7300000))
                 .andExpect(jsonPath("$.data.rows[1].halfAmount").value(nullValue()));
+    }
+
+    @Test
+    void 등록자와_승인자는_번호와_이름을_함께_주고_이름이_없으면_번호를_이름_자리에_준다() throws Exception {
+        insertAdmin(9001L, "김운영");
+        insertAdmin(9002L, null);
+        long referenceId = createdId(editor("9001"), DRAFT_2028);
+        detail(editor(), referenceId)
+                .andExpect(jsonPath("$.data.approvedBy").value(nullValue()))
+                .andExpect(jsonPath("$.data.approvedByName").value(nullValue()));
+        approve(approver("9002"), referenceId).andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/admin/reference-values").param("year", "2028").with(editor()))
+                .andExpect(jsonPath("$.data.items[0].createdBy").value("9001"))
+                .andExpect(jsonPath("$.data.items[0].createdByName").value("김운영"))
+                .andExpect(jsonPath("$.data.items[0].approvedBy").value("9002"))
+                .andExpect(jsonPath("$.data.items[0].approvedByName").value("9002"));
+        detail(editor(), referenceId)
+                .andExpect(jsonPath("$.data.createdBy").value("9001"))
+                .andExpect(jsonPath("$.data.createdByName").value("김운영"))
+                .andExpect(jsonPath("$.data.approvedBy").value("9002"))
+                .andExpect(jsonPath("$.data.approvedByName").value("9002"));
+    }
+
+    private void insertAdmin(long memberId, String name) {
+        jdbcClient.sql("""
+                        INSERT INTO members (id, provider, provider_id, name, birth_year_month, status, role, created_at, updated_at)
+                        VALUES (:id, 'KAKAO', :providerId, :name, '1990-01', 'ACTIVE', 'ADMIN', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        """)
+                .param("id", memberId).param("providerId", "op-" + memberId).param("name", name).update();
     }
 
     @Test

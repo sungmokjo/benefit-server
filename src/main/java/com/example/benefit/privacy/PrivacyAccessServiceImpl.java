@@ -118,7 +118,7 @@ public class PrivacyAccessServiceImpl implements PrivacyAccessService {
 
     private static PrivacyOverview.Item view(PrivacyItemCatalog.Item item, boolean stored) {
         return new PrivacyOverview.Item(item.key(), item.label(), stored, item.purpose(),
-                PrivacyItemCatalog.RETENTION_UNTIL_WITHDRAWAL, item.encrypted(), item.deletable());
+                item.retention(), item.encrypted(), item.deletable());
     }
 
     private static boolean hasText(String value) {

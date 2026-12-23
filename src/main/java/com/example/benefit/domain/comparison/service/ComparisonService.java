@@ -3,6 +3,7 @@ package com.example.benefit.domain.comparison.service;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.text.Josa;
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.common.web.IdListParameter;
 import com.example.benefit.domain.comparison.dto.ComparisonResponse.PolicyRef;
@@ -18,6 +19,7 @@ import com.example.benefit.domain.comparison.repository.ComparisonQueryRepositor
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository.IncomeCriterion;
 import com.example.benefit.domain.comparison.repository.ComparisonQueryRepository;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
+import com.example.benefit.domain.document.parser.DocumentNames;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.GroupLogic;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
@@ -251,13 +253,14 @@ public class ComparisonService {
         String text = policy.getApplyPeriodText() != null && !policy.getApplyPeriodText().isBlank()
                 ? policy.getApplyPeriodText().strip()
                 : periodText(policy);
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
         Map<String, Object> structured = null;
-        if (policy.getApplyEndAt() != null) {
+        if (end != null) {
             structured = new LinkedHashMap<>();
             structured.put("startAt", KoreanTime.toOffset(policy.getApplyStartAt()));
-            structured.put("endAt", KoreanTime.toOffset(policy.getApplyEndAt()));
-            structured.put("daysLeft", policy.getApplyEndAt().isBefore(now) ? null
-                    : ChronoUnit.DAYS.between(now.toLocalDate(), policy.getApplyEndAt().toLocalDate()));
+            structured.put("endAt", KoreanTime.toOffset(end));
+            structured.put("daysLeft", end.isBefore(now) ? null
+                    : ChronoUnit.DAYS.between(now.toLocalDate(), end.toLocalDate()));
         }
         boolean soonest = soonestDeadline.isPresent() && soonestDeadline.equals(openDeadline(policy, now));
         return new Value(policy.getId(), text, structured, soonest, null);
@@ -285,24 +288,28 @@ public class ComparisonService {
     }
 
     private static Optional<LocalDateTime> openDeadline(Policy policy, LocalDateTime now) {
-        if (policy.isApplyAlwaysOpen() || policy.getApplyEndAt() == null || policy.getApplyEndAt().isBefore(now)) {
+        LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
+        if (policy.isApplyAlwaysOpen() || end == null || end.isBefore(now)) {
             return Optional.empty();
         }
-        return Optional.of(policy.getApplyEndAt());
+        return Optional.of(end);
     }
 
     /**
      * 필요 서류: "5종 (임대차계약서 등)". 조건부 서류가 있으면 "2~4종"처럼 필수 개수부터 조건부까지 더한 개수까지.
      * 등록된 서류가 없으면 원문 확인 필요.
      */
-    private static Value documentsValue(Long policyId, List<DocumentItem> documents) {
-        if (documents.isEmpty()) {
-            return new Value(policyId, NEEDS_SOURCE, null, false, null);
-        }
+    private static Value documentsValue(Long policyId, List<DocumentItem> items) {
+        // '그 밖의 서류'는 서류 하나가 아니라 원문에 더 적힌 서류를 모은 것이라 세지 않고 따로 붙인다
+        List<DocumentItem> documents = items.stream().filter(item -> !DocumentNames.OTHER.equals(item.name())).toList();
+        boolean others = documents.size() < items.size();
         List<String> required = documents.stream().filter(item -> item.requirement() == DocumentRequirement.REQUIRED)
                 .map(DocumentItem::name).toList();
         long conditional = documents.stream().filter(item -> item.requirement() == DocumentRequirement.CONDITIONAL).count();
         long max = required.size() + conditional;
+        if (documents.isEmpty() || max == 0 && others) {
+            return new Value(policyId, NEEDS_SOURCE, null, false, null);
+        }
         String text;
         if (max == 0) {
             text = "필수 서류 없음";
@@ -315,7 +322,7 @@ public class ComparisonService {
         structured.put("requiredCount", required.size());
         structured.put("conditionalCount", conditional);
         structured.put("totalCount", documents.size());
-        return new Value(policyId, text, structured, false, null);
+        return new Value(policyId, others ? text + " + " + DocumentNames.OTHER : text, structured, false, null);
     }
 
     /**

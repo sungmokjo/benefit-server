@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import com.example.benefit.common.ai.AiDailyQuota;
 import com.example.benefit.common.ai.AiPrompt;
 import com.example.benefit.common.ai.AiProperties;
+import com.example.benefit.common.ai.AiProvider;
 import com.example.benefit.common.ai.AiUnavailableException;
 import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
 import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryRepository;
@@ -75,7 +76,7 @@ class AiSummaryPreparerTest extends ApiTestSupport {
     }
 
     private AiSummaryPreparer preparer(int dailyLimit) {
-        AiProperties properties = new AiProperties(true, "claude", Duration.ofSeconds(1), 100, dailyLimit, 1, 1);
+        AiProperties properties = new AiProperties(true, AiProvider.CLAUDE, "claude", Duration.ofSeconds(1), 100, dailyLimit, 1, 1);
         return new AiSummaryPreparer(summaryService, summaryRepository, aiClient, new AiDailyQuota(clock), properties, clock);
     }
 

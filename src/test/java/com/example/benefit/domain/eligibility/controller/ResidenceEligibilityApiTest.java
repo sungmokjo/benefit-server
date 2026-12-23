@@ -46,10 +46,10 @@ class ResidenceEligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.reasons[0].conditionName").value("거주 지역"))
                 .andExpect(jsonPath("$.data.reasons[0].conditionType").value("CORE"))
                 .andExpect(jsonPath("$.data.reasons[0].result").value("FAIL"))
-                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("서울특별시(11440)"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("서울특별시 마포구"))
                 .andExpect(jsonPath("$.data.reasons[0].criterionText").value("경기도 거주"))
                 .andExpect(jsonPath("$.data.reasons[0].sentence")
-                        .value("[미충족] 거주 지역: 서울특별시(11440) — 기준 '경기도 거주'"))
+                        .value("[미충족] 거주 지역: 서울특별시 마포구 — 기준 '경기도 거주'"))
                 .andExpect(jsonPath("$.data.reasons[1].conditionName").value("신청 기간"))
                 .andExpect(jsonPath("$.data.missingFields", empty()))
                 .andExpect(jsonPath("$.data.ruleVersion").value(nullValue()));
@@ -58,6 +58,23 @@ class ResidenceEligibilityApiTest extends ApiTestSupport {
         jobRunner.run(jobService.start(1L, "ONBOARDING_COMPLETED").getJobId());
         assertThat(jdbcClient.sql("SELECT status FROM user_policy_match WHERE member_id = 1 AND policy_id = :policyId")
                 .param("policyId", policyId).query(String.class).single()).isEqualTo(MatchStatus.NOT_ELIGIBLE.name());
+    }
+
+    @Test
+    void 대상_지역_전체가_있으면_검색용_지역_코드보다_먼저_본다() throws Exception {
+        long gwangju = regionalPolicy("광주 청년 수당", "12");
+        long mapoAndJeju = regionalPolicy("마포·제주 청년 교류", null);
+        regionCodes(gwangju, "12210,12240,12270,12300,12330");
+        regionCodes(mapoAndJeju, "11440,50");
+        resident(1L, "12110");
+
+        eligibility(1L, gwangju)
+                .andExpect(jsonPath("$.data.status").value(MatchStatus.NOT_ELIGIBLE.name()))
+                .andExpect(jsonPath("$.data.reasons[0].sentence").value(
+                        "[미충족] 거주 지역: 전남광주통합특별시 목포시 — 기준 '전남광주통합특별시 동구·서구·남구·북구·광산구 거주'"));
+        eligibility(1L, mapoAndJeju)
+                .andExpect(jsonPath("$.data.status").value(MatchStatus.NOT_ELIGIBLE.name()))
+                .andExpect(jsonPath("$.data.reasons[0].criterionText").value("서울특별시 마포구, 제주특별자치도 거주"));
     }
 
     @Test
@@ -83,7 +100,7 @@ class ResidenceEligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.reasons[0].result").value("UNKNOWN"))
                 .andExpect(jsonPath("$.data.reasons[0].unknownReason").value("U1_NO_USER_VALUE"))
                 .andExpect(jsonPath("$.data.reasons[0].sentence").value(
-                        "[확인 필요] 거주 지역: 서울특별시 일부 지역(11440)만 대상이에요. 사는 시·군·구를 자세히 입력하면 다시 확인해요."))
+                        "[확인 필요] 거주 지역: 서울특별시 마포구만 대상이에요. 사는 시·군·구를 자세히 입력하면 다시 확인해요."))
                 .andExpect(jsonPath("$.data.reasons[1].conditionName").value("나이"))
                 .andExpect(jsonPath("$.data.reasons[1].result").value("PASS"))
                 .andExpect(jsonPath("$.data.missingFields", contains("sigunguCode")))
@@ -127,6 +144,13 @@ class ResidenceEligibilityApiTest extends ApiTestSupport {
                 .param("policyId", policyId)
                 .update();
         return policyId;
+    }
+
+    private void regionCodes(long policyId, String regionCodes) {
+        jdbcClient.sql("UPDATE policies SET region_codes = :regionCodes WHERE id = :policyId")
+                .param("regionCodes", regionCodes)
+                .param("policyId", policyId)
+                .update();
     }
 
     /** 만 22세, 거주지는 지역 목록(API-014) 코드. */

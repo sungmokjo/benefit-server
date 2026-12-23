@@ -3,6 +3,7 @@ package com.example.benefit.domain.documentreview.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
@@ -308,6 +309,54 @@ class DocumentReviewApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 그_밖의_서류는_알아맞히지_않고_회원이_고를_때만_쓰며_건강_정보_서류로_다룬다() throws Exception {
+        long policyId = insertPolicy("임산부 교통비 지원");
+        long others = documentId("그 밖의 서류");
+        insertPolicyDocument(policyId, others, "CONDITIONAL", null, 1);
+        given(ocrEngine.read(any(), any())).willReturn(new OcrResult("그 밖의 서류 안내. 임신확인서 1부", 0.9));
+        long unknown = pendingReview(1L, policyId, null);
+
+        processor.process(unknown, PNG, DocumentFileType.PNG);
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", unknown).with(member(1L)))
+                .andExpect(jsonPath("$.data.status").value("TYPE_SELECTION_REQUIRED"));
+        agree(2L, "DOCUMENT_UPLOAD");
+        submit(2L, PNG, policyId, others)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("SENSITIVE_CONSENT_REQUIRED"));
+
+        agree(1L, "SENSITIVE");
+        long picked = pendingReview(1L, policyId, others);
+        processor.process(picked, PNG, DocumentFileType.PNG);
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", picked).with(member(1L)))
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.documentType.name").value("그 밖의 서류"))
+                .andExpect(jsonPath("$.data.findings", hasSize(0)));
+    }
+
+    @Test
+    void 목록에_없는_서류라도_원문에_서류가_더_적혀_있으면_없는_서류라고_하지_않는다() throws Exception {
+        long complete = insertPolicy("서류를 모두 정리한 정책");
+        insertPolicyDocument(complete, documentId("통장 사본"), "REQUIRED", null, 1);
+        long withOthers = insertPolicy("원문에 서류가 더 있는 정책");
+        insertPolicyDocument(withOthers, documentId("통장 사본"), "REQUIRED", null, 1);
+        insertPolicyDocument(withOthers, documentId("그 밖의 서류"), "CONDITIONAL", null, 2);
+        given(ocrEngine.read(any(), any())).willReturn(new OcrResult("졸업증명서", 0.9));
+        long notListed = pendingReview(1L, complete, null);
+        long mayBeListed = pendingReview(1L, withOthers, null);
+
+        processor.process(notListed, PNG, DocumentFileType.PNG);
+        processor.process(mayBeListed, PNG, DocumentFileType.PNG);
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", notListed).with(member(1L)))
+                .andExpect(jsonPath("$.data.findings[*].message", hasItem("이 정책의 서류 목록에 없는 서류예요")));
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", mayBeListed).with(member(1L)))
+                .andExpect(jsonPath("$.data.documentType.name").value("졸업증명서"))
+                .andExpect(jsonPath("$.data.findings", hasSize(0)));
+    }
+
+    @Test
     void 고를_서류_목록이_없는_정책이면_유형을_몰라도_검토를_끝내고_글은_남기지_않는다() throws Exception {
         long policyId = insertPolicy("청년 월세 지원");
         given(ocrEngine.read(any(), any())).willReturn(new OcrResult("성명: 홍길동\n무엇인지 알 수 없는 문서입니다.", 0.9));
@@ -499,7 +548,7 @@ class DocumentReviewApiTest extends ApiTestSupport {
                                    "conditionRule": {"field": "separateHousehold", "operator": "EQ", "value": true},
                                    "govCheck": false, "sourceText": "가족관계증명서(해당자에 한함)"},
                                   {"documentId": %d, "requirement": "CONDITIONAL", "conditionText": "신입생·편입생이 아닌 경우",
-                                   "conditionRule": {"field": "lastSemesterScore", "operator": "NE", "value": "NEW_STUDENT"},
+                                   "conditionRule": {"field": "grade", "operator": "NE", "value": 1},
                                    "govCheck": false, "sourceText": "성적증명서(신입생·편입생 제외)"}
                                 ]}
                                 """.formatted(documentId("주민등록등본"), documentId("가족관계증명서"), documentId("성적증명서"))))

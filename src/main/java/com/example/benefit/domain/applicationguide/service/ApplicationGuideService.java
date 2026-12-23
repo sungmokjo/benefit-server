@@ -2,6 +2,7 @@ package com.example.benefit.domain.applicationguide.service;
 
 import static com.example.benefit.common.time.KoreanTime.toOffset;
 
+import com.example.benefit.common.time.ApplyEnd;
 import com.example.benefit.domain.applicationguide.dto.ApplicationGuideResponse;
 import com.example.benefit.domain.applicationguide.dto.ApplicationGuideResponse.Agency;
 import com.example.benefit.domain.applicationguide.dto.ApplicationGuideResponse.GeneralOrderExample;
@@ -116,7 +117,7 @@ public class ApplicationGuideService {
         if (!rows.isEmpty()) {
             return rows.stream()
                     .map(row -> new Schedule(row.getScheduleType(), row.getLabel(), toOffset(row.getStartAt()),
-                            toOffset(row.getEndAt()), null, row.getSourceUrl()))
+                            toOffset(ApplyEnd.effective(row.getEndAt())), null, row.getSourceUrl()))
                     .toList();
         }
         boolean hasPeriod = policy.getApplyStartAt() != null || policy.getApplyEndAt() != null
@@ -125,8 +126,8 @@ public class ApplicationGuideService {
             return List.of();
         }
         String text = policy.isApplyAlwaysOpen() ? ALWAYS_OPEN_TEXT : blankToNull(policy.getApplyPeriodText());
-        return List.of(new Schedule("APPLY", "신청", toOffset(policy.getApplyStartAt()), toOffset(policy.getApplyEndAt()),
-                text, policy.getSourceUrl()));
+        return List.of(new Schedule("APPLY", "신청", toOffset(policy.getApplyStartAt()),
+                toOffset(ApplyEnd.effective(policy.getApplyEndAt())), text, policy.getSourceUrl()));
     }
 
     private static Steps steps(ApplicationGuide guide, boolean published) {
@@ -198,6 +199,10 @@ public class ApplicationGuideService {
     }
 
     private record Period(String label, LocalDateTime start, LocalDateTime end) {
+
+        Period {
+            end = ApplyEnd.effective(end);
+        }
     }
 
     private static String blankToNull(String value) {

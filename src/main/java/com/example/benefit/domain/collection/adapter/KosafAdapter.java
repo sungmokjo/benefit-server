@@ -129,7 +129,7 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
         return Optional.of(PolicyDraft.builder()
                 .name(name)
                 .organization(text(row, "운영기관명"))
-                .regionCode(PolicyRegions.ofOrganization(text(row, "운영기관명")))
+                .region(PolicyRegions.ofOrganization(text(row, "운영기관명")))
                 .policyType(kind != null && kind.contains("대출") ? PolicyType.LOAN : PolicyType.SCHOLARSHIP)
                 .category(Category.SCHOLARSHIP_EDU)
                 .sourceCategory(kind)

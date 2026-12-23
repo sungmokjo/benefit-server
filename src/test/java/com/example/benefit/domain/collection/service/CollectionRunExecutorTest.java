@@ -261,6 +261,28 @@ class CollectionRunExecutorTest extends ApiTestSupport {
     }
 
     @Test
+    void 대상_지역_전체를_넣고_그것만_바뀌면_내용_변경_시각은_그대로_둔다() {
+        PolicyDraft gwangju = draft("청년 월세 지원", "만 19~34세", null).toBuilder()
+                .region(new PolicyRegions.Target("12", null))
+                .build();
+        assertThat(writer.upsert(CollectionSource.YOUTH_CENTER, "Y1", gwangju)).isEqualTo(Result.CREATED);
+        long policyId = (Long) policy("YOUTH_CENTER", "Y1").get("ID");
+        assertThat(policyRepository.getById(policyId).getRegionCodes()).isNull();
+        jdbcClient.sql("UPDATE policies SET updated_at = :old WHERE id = :id")
+                .param("old", LocalDateTime.of(2026, 1, 1, 0, 0))
+                .param("id", policyId)
+                .update();
+
+        assertThat(writer.upsert(CollectionSource.YOUTH_CENTER, "Y1", gwangju.toBuilder()
+                .region(new PolicyRegions.Target("12", "12210,12240"))
+                .build())).isEqualTo(Result.UNCHANGED);
+
+        assertThat(policyRepository.getById(policyId).getRegionCode()).isEqualTo("12");
+        assertThat(policyRepository.getById(policyId).getRegionCodes()).isEqualTo("12210,12240");
+        assertThat(policy("YOUTH_CENTER", "Y1").get("UPDATED_AT").toString()).startsWith("2026-01-01 00:00");
+    }
+
+    @Test
     void 합친_원천은_대상_지역을_바꾸지_않는다() {
         writer.upsert(CollectionSource.GOV24, "A100", draft("청년 월세 지원", "만 19~34세", null));
 

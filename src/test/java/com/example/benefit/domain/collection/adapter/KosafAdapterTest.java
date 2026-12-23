@@ -82,8 +82,8 @@ class KosafAdapterTest {
     }
 
     @Test
-    void 대상_지역은_운영기관이_지자체면_그_시도이고_아니면_전국이다() {
-        assertThat(regionCode("경기도 양평군")).isEqualTo("41");
+    void 대상_지역은_운영기관이_지자체면_그_지자체이고_아니면_전국이다() {
+        assertThat(regionCode("경기도 양평군")).isEqualTo("41830");
         assertThat(regionCode("OO대학교")).isNull();
     }
 

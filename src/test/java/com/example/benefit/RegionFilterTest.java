@@ -6,6 +6,7 @@ import com.example.benefit.benefit.dto.PolicySearchQuery;
 import com.example.benefit.code.RegionCodeService;
 import com.example.benefit.code.dto.RegionCode;
 import com.example.benefit.common.dto.PolicyCard;
+import com.example.benefit.domain.collection.service.PolicyRegions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -69,18 +70,57 @@ class RegionFilterTest {
     }
 
     @Test
-    void regions_list_has_17_sido() {
+    void regions_list_has_16_current_sido() {
         List<RegionCode> regions = regionCodeService.getRegions();
 
-        assertThat(regions).hasSize(17);
+        assertThat(regions).hasSize(16);
         assertThat(regions).extracting(RegionCode::code)
                 .contains("11", "26", "41", "50") // 서울·부산·경기·제주
                 .contains("51", "52")             // 강원·전북은 특별자치도 전환 코드
-                .doesNotContain("42", "45");      // 옛 코드는 쓰지 않는다
+                .doesNotContain("42", "45")       // 옛 코드는 쓰지 않는다
+                .doesNotContain("29", "46");      // 광주·전남은 전남광주통합특별시(12)가 됐다
+        assertThat(sido("12").name()).isEqualTo("전남광주통합특별시");
+    }
 
-        // 프론트가 거주지 저장 시 children에서 시·군·구 코드를 찾으므로 대표 구는 남겨 둔다.
-        RegionCode seoul = regions.stream().filter(r -> r.code().equals("11")).findFirst().orElseThrow();
-        assertThat(seoul.children()).extracting(RegionCode::code).contains("11680"); // 강남구
+    @Test
+    void regions_list_has_every_sigungu() {
+        // 프론트가 거주지 저장 시 children에서 시·군·구 이름으로 코드를 찾는다. 이름이 없으면 저장하지 못한다.
+        assertThat(sido("12").children()).hasSize(27)
+                .contains(new RegionCode("12300", "북구", null), new RegionCode("12110", "목포시", null));
+        assertThat(sido("11").children()).hasSize(25).extracting(RegionCode::code).contains("11110", "11680");
+        // 구가 있는 시는 시와 구가 모두 있다. '수원시 장안구'로 이미 저장한 회원도 이름이 보여야 한다.
+        assertThat(sido("41").children())
+                .contains(new RegionCode("41110", "수원시", null), new RegionCode("41111", "수원시 장안구", null));
+        // 세종은 시·군·구가 없다. 프론트는 children이 없을 때만 '전체'를 시·도 코드로 저장한다.
+        assertThat(sido("36").children()).isNull();
+    }
+
+    @Test
+    void regions_list_uses_the_codes_that_collection_stores() {
+        // 목록 코드가 수집(policies.region_code)이나 자격 판정이 쓰는 코드와 다르면 그 지역 정책이 빠진다.
+        for (RegionCode sido : regionCodeService.getRegions()) {
+            assertThat(PolicyRegions.normalize(sido.code())).isEqualTo(sido.code());
+            assertThat(PolicyRegions.sidoName(sido.code())).isEqualTo(sido.name());
+            for (RegionCode sigungu : sido.children() == null ? List.<RegionCode>of() : sido.children()) {
+                assertThat(sigungu.code()).startsWith(sido.code());
+                assertThat(PolicyRegions.normalize(sigungu.code())).isEqualTo(sigungu.code());
+            }
+        }
+    }
+
+    @Test
+    void merged_sido_in_the_list_finds_policies_collected_under_old_and_new_names() {
+        insert(30L, "옛 이름 정책", PolicyRegions.ofOrganization("전라남도 목포시").code());
+        insert(31L, "새 이름 정책", PolicyRegions.ofOrganization("전남광주통합특별시").code());
+        insert(32L, "대전 정책", "30");
+
+        assertThat(policyService.search(region(sido("12").code()), null, PolicySort.LATEST, 0, 20))
+                .extracting(PolicyCard::policyId).containsExactlyInAnyOrder(30L, 31L);
+    }
+
+    private RegionCode sido(String code) {
+        return regionCodeService.getRegions().stream()
+                .filter(region -> region.code().equals(code)).findFirst().orElseThrow();
     }
 
     private static PolicySearchQuery region(String regionCode) {

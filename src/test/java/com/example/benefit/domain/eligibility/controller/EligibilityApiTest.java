@@ -237,6 +237,26 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 시각_없이_날짜만_있는_마감은_그날_끝까지_신청_기간이고_마감_임박으로_센다() throws Exception {
+        long endsToday = insertPolicy("오늘 마감", null, OPEN_START, LocalDateTime.of(2026, 12, 17, 0, 0));
+        long endedYesterday = insertPolicy("어제 마감", null, OPEN_START, LocalDateTime.of(2026, 12, 16, 0, 0));
+        long endedThisMorning = insertPolicy("오늘 아침 마감", null, OPEN_START, LocalDateTime.of(2026, 12, 17, 9, 0));
+        for (long policyId : List.of(endsToday, endedYesterday, endedThisMorning)) {
+            insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        }
+        student(1L);
+
+        eligibility(1L, endsToday).andExpect(jsonPath("$.data.status").value("LIKELY"));
+        eligibility(1L, endedYesterday).andExpect(jsonPath("$.data.status").value("CLOSED"));
+        eligibility(1L, endedThisMorning).andExpect(jsonPath("$.data.status").value("CLOSED"));
+        judgeAll(1L);
+        // 아침에 판정했을 때는 열려 있던 정책이 그 뒤에 마감돼도 세지 않는다
+        jdbcClient.sql("UPDATE user_policy_match SET status = 'LIKELY' WHERE member_id = 1 AND policy_id = :id")
+                .param("id", endedThisMorning).update();
+        summary(1L).andExpect(jsonPath("$.data.deadlineSoon").value(1));
+    }
+
+    @Test
     void OR_그룹은_하나만_충족해도_충족이고_나머지_빈_값은_보완_필드로_묻지_않는다() throws Exception {
         long policyId = openPolicy("청년 활동 지원");
         insertRule(policyId, 1, "OR", "재학 여부", "CORE", "enrollmentStatus", "EQ", "ENROLLED", null, "대학 재학생", "APPROVED", 1, false);

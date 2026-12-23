@@ -46,6 +46,18 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 시각_없이_날짜만_있는_마감은_그날_끝까지로_본다() throws Exception {
+        long endsToday = cashPolicy("오늘 마감 정책", 200_000L, "MONTHLY", true, LocalDateTime.of(2026, 12, 17, 0, 0));
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(endsToday));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", String.valueOf(endsToday)))
+                .andExpect(jsonPath("$.data.rows[4].values[0].text").value("~ 2026.12.17(목)"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].structured.endAt").value("2026-12-17T23:59:59+09:00"))
+                .andExpect(jsonPath("$.data.rows[4].values[0].structured.daysLeft").value(0))
+                .andExpect(jsonPath("$.data.factSentences", contains("오늘 마감 정책은 오늘 신청이 끝나요.")));
+    }
+
+    @Test
     void 관심_정책이_아니면_409다() throws Exception {
         long a = insertPolicy("A 지원");
         long b = insertPolicy("B 지원");
@@ -141,6 +153,31 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.rows[6].values[0].text").value("국가장학금과 함께 받을 수 있음"))
                 .andExpect(jsonPath("$.data.rows[6].values[0].result").value(nullValue()))
                 .andExpect(jsonPath("$.data.rows[6].values[1].text").value("청년 월세 지원과 함께 받을 수 있음"));
+    }
+
+    @Test
+    void 원문에_서류가_더_적혀_있으면_종수에_세지_않고_그_밖의_서류로_붙인다() throws Exception {
+        long both = insertPolicy("서류를 나눈 정책 (예시)");
+        long othersOnly = insertPolicy("마스터에 없는 서류만 있는 정책 (예시)");
+        long optionalAndOthers = insertPolicy("선택 서류와 마스터에 없는 서류가 있는 정책 (예시)");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(both, othersOnly, optionalAndOthers));
+        insertPolicyDocument(both, documentId("주민등록등본"), "REQUIRED", 1);
+        insertPolicyDocument(both, documentId("통장 사본"), "REQUIRED", 2);
+        insertPolicyDocument(both, documentId("그 밖의 서류"), "CONDITIONAL", 3);
+        insertPolicyDocument(othersOnly, documentId("그 밖의 서류"), "CONDITIONAL", 1);
+        insertPolicyDocument(optionalAndOthers, documentId("통장 사본"), "OPTIONAL", 1);
+        insertPolicyDocument(optionalAndOthers, documentId("그 밖의 서류"), "CONDITIONAL", 2);
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L))
+                        .param("policyIds", both + "," + othersOnly + "," + optionalAndOthers))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[5].item").value("DOCUMENTS"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].text").value("2종 (주민등록등본 등) + 그 밖의 서류"))
+                .andExpect(jsonPath("$.data.rows[5].values[0].structured.conditionalCount").value(0))
+                .andExpect(jsonPath("$.data.rows[5].values[0].structured.totalCount").value(2))
+                .andExpect(jsonPath("$.data.rows[5].values[1].text").value("원문 확인 필요"))
+                .andExpect(jsonPath("$.data.rows[5].values[1].structured").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[5].values[2].text").value("원문 확인 필요"));
     }
 
     @Test
