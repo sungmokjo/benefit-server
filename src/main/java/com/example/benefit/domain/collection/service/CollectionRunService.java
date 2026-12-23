@@ -34,7 +34,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 수동 수집 실행(DAT-01, API-083). 원천 상태 확인(재시도)은 DB 잠금 없이 하고, 잠금·실행 기록·감사 로그는 짧은 트랜잭션으로 묶는다.
- * 실제 수집은 커밋 뒤 비동기로 돈다.
+ * 실제 수집은 커밋 뒤 비동기로 돈다. 응답 형식 변경으로 멈춘(STOPPED) 원천은 매일 수집에서 빠지지만,
+ * 운영자가 어댑터를 고친 뒤 수동으로 돌릴 수 있고 성공하면 다시 OK가 된다.
  */
 @Slf4j
 @Service
@@ -47,19 +48,24 @@ public class CollectionRunService {
     private final CollectionRunRepository runRepository;
     private final CollectionRunExecutor executor;
     private final AuditLogger auditLogger;
+    private final CollectionAlerts alerts;
     private final CollectionProperties properties;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
     public CollectionRunService(List<PolicySourceAdapter> adapters, CollectionSourceStateRepository sourceStateRepository,
                                 CollectionRunRepository runRepository,
-                                CollectionRunExecutor executor, AuditLogger auditLogger, CollectionProperties properties,
+                                CollectionRunExecutor executor, AuditLogger auditLogger, CollectionAlerts alerts,
+                                CollectionProperties properties,
                                 PlatformTransactionManager transactionManager, Clock clock) {
-        this.adapters = adapters.stream().collect(Collectors.toMap(PolicySourceAdapter::source, Function.identity()));
+        this.adapters = adapters.stream()
+                .filter(PolicySourceAdapter::enabled)
+                .collect(Collectors.toMap(PolicySourceAdapter::source, Function.identity()));
         this.sourceStateRepository = sourceStateRepository;
         this.runRepository = runRepository;
         this.executor = executor;
         this.auditLogger = auditLogger;
+        this.alerts = alerts;
         this.properties = properties;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.clock = clock;
@@ -72,9 +78,6 @@ public class CollectionRunService {
         }
         CollectionSourceState state = sourceStateRepository.findById(source)
                 .orElseThrow(() -> ApiException.invalidField("source", FieldErrorReason.FORMAT, "수집할 수 없는 원천이에요"));
-        if (state.getSourceStatus() == SourceStatus.STOPPED) {
-            throw ApiException.invalidField("source", FieldErrorReason.FORMAT, "운영자가 중지한 원천이에요");
-        }
         if (isLockHeld(state)) {
             throw new ApiException(ErrorCode.COLLECTION_RUNNING);
         }
@@ -125,7 +128,7 @@ public class CollectionRunService {
                 .orElse(false);
     }
 
-    /** 지수 백오프로 재시도한다. */
+    /** 지수 백오프로 재시도한다. 인증키 거부·응답 형식 변경이면 재시도하지 않고 운영 경보를 남긴다(형식 변경이면 수집도 멈춘다). */
     private boolean healthy(PolicySourceAdapter adapter) {
         Duration backoff = properties.retry().initialBackoff();
         int attempts = Math.max(1, properties.retry().maxAttempts());
@@ -133,6 +136,15 @@ public class CollectionRunService {
             try {
                 adapter.healthCheck();
                 return true;
+            } catch (SourceKeyException e) {
+                log.warn("Health check of {} failed: {}", adapter.source(), e.getMessage());
+                alerts.keyRejected(adapter.source(), e.getMessage());
+                return false;
+            } catch (SourceFormatException e) {
+                log.warn("Health check of {} failed: {}", adapter.source(), e.getMessage());
+                sourceStateRepository.markStopped(adapter.source());
+                alerts.stopped(adapter.source(), null, e.getMessage());
+                return false;
             } catch (RuntimeException e) {
                 log.warn("Health check of {} failed (attempt {}/{}): {}", adapter.source(), attempt, attempts, e.getMessage());
                 if (attempt < attempts) {
@@ -188,6 +200,13 @@ public class CollectionRunService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    /** 스케줄러용: 응답 형식 변경으로 멈춘 원천인지. */
+    boolean stopped(CollectionSource source) {
+        return sourceStateRepository.findById(source)
+                .map(state -> state.getSourceStatus() == SourceStatus.STOPPED)
+                .orElse(false);
     }
 
     /** 스케줄러용: 어댑터가 있는 원천. */

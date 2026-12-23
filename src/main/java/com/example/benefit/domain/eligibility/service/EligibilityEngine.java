@@ -45,23 +45,34 @@ public class EligibilityEngine {
     private final ConditionEvaluator evaluator;
 
     /**
+     * 검수된 규칙이 없으면 판정하지 않는다. 다만 정책 대상 지역이 내 거주지와 다르면 규칙이 없어도 대상 아님이다
+     * ({@link ResidenceCondition}).
+     *
      * @param duplicateRestricted 수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 true
      */
     public Judgment judge(Policy policy, List<EligibilityRule> rules, MemberProfile profile, boolean duplicateRestricted,
                           LocalDateTime now) {
-        if (rules.isEmpty()) {
+        Optional<Evaluation> residence = ResidenceCondition.evaluate(policy, rules, profile);
+        if (rules.isEmpty() && residence.filter(evaluation -> evaluation.result() == RuleResult.FAIL).isEmpty()) {
             return Judgment.NOT_JUDGED;
         }
         LocalDate today = now.toLocalDate();
         List<EligibilityReason> reasons = new ArrayList<>();
+        List<GroupOutcome> outcomes = new ArrayList<>();
+        Set<String> missingFields = new LinkedHashSet<>();
+        residence.ifPresent(evaluation -> {
+            reasons.add(ResidenceCondition.reason(policy, evaluation));
+            outcomes.add(new GroupOutcome(ConditionType.CORE, evaluation.result()));
+            if (evaluation.missingField() != null) {
+                missingFields.add(evaluation.missingField());
+            }
+        });
         Map<Integer, List<Evaluated>> groups = new LinkedHashMap<>();
         for (EligibilityRule rule : rules) {
             Evaluation evaluation = evaluator.evaluate(rule, profile, today);
             reasons.add(reason(rule, evaluation));
             groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
         }
-        List<GroupOutcome> outcomes = new ArrayList<>();
-        Set<String> missingFields = new LinkedHashSet<>();
         for (List<Evaluated> members : groups.values()) {
             GroupOutcome outcome = compose(members);
             outcomes.add(outcome);
@@ -81,7 +92,7 @@ public class EligibilityEngine {
                 status,
                 List.copyOf(reasons),
                 List.copyOf(missingFields),
-                rules.stream().mapToInt(EligibilityRule::getRuleVersion).max().getAsInt(),
+                rules.stream().map(EligibilityRule::getRuleVersion).max(Integer::compare).orElse(null),
                 rules.stream().anyMatch(EligibilityRule::isRecheckRequired));
     }
 
