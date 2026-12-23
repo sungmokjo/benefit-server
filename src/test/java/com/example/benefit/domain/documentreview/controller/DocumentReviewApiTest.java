@@ -170,7 +170,60 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.missingDocuments[0].note").value("이 정책의 필수 서류예요 · 거래 은행 발급"));
 
         String maskedText = reviewRepository.findById(reviewId).orElseThrow().getMaskedText();
-        assertThat(maskedText).contains("900101-1******").doesNotContain("1234567");
+        assertThat(maskedText).contains("홍길동", "900101-1******").doesNotContain("1234567");
+        assertThat(jdbcClient.sql("SELECT masked_text FROM document_reviews WHERE id = :id").param("id", reviewId)
+                .query(String.class).single()).as("DB에는 암호화해 둔다").startsWith("enc:").doesNotContain("홍길동");
+    }
+
+    @Test
+    void 검토하는_동안_업로드_동의를_철회하면_결과를_남기지_않는다() {
+        long policyId = insertPolicy("청년 월세 지원");
+        long reviewId = pendingReview(1L, policyId, null);
+        given(ocrEngine.read(any(), any())).willAnswer(invocation -> {
+            jdbcClient.sql("""
+                            INSERT INTO consents (member_id, consent_type, version, agreed, created_at)
+                            VALUES (1, 'DOCUMENT_UPLOAD', DATE '2026-12-01', FALSE, :now)
+                            """)
+                    .param("now", NOW).update();
+            return new OcrResult(RESIDENT_COPY, 0.95);
+        });
+
+        processor.process(reviewId, PNG, DocumentFileType.PNG);
+
+        assertThat(reviewRepository.findById(reviewId)).isEmpty();
+    }
+
+    @Test
+    void 검토하다_오류가_나면_검토_중에_멈추지_않고_다시_올려_달라고_한다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        long reviewId = pendingReview(1L, policyId, null);
+        given(ocrEngine.read(any(), any())).willThrow(new IllegalStateException("예상하지 못한 오류"));
+
+        processor.process(reviewId, PNG, DocumentFileType.PNG);
+
+        mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)))
+                .andExpect(jsonPath("$.data.status").value("RETAKE_REQUIRED"));
+    }
+
+    @Test
+    void 검토_중인_서류가_많으면_잠시_뒤_다시_올리게_한다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        agree(1L, "DOCUMENT_UPLOAD");
+        agree(2L, "DOCUMENT_UPLOAD");
+        for (int i = 0; i < 5; i++) {
+            pendingReview(1L, insertPolicy("다른 정책 " + i), null);
+        }
+        submit(1L, PNG, policyId, null)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("RATE_LIMITED"));
+        submit(2L, PNG, policyId, null).andExpect(status().isAccepted());
+
+        for (int i = 0; i < 14; i++) {
+            pendingReview(100L + i, policyId, null);
+        }
+        submit(2L, PNG, policyId, null)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("RATE_LIMITED"));
     }
 
     @Test
@@ -292,7 +345,7 @@ class DocumentReviewApiTest extends ApiTestSupport {
 
     @Test
     void 서류_업로드_동의를_철회하면_검토본을_바로_지운다() throws Exception {
-        agree(1L, "TERMS", "PRIVACY_REQUIRED", "AGE_14_OR_OLDER", "DOCUMENT_UPLOAD");
+        agree(1L, "TERMS", "PRIVACY_REQUIRED", "DOCUMENT_UPLOAD");
         long policyId = insertPolicy("청년 월세 지원");
         jdbcClient.sql("""
                         INSERT INTO document_reviews (member_id, policy_id, status, masked, retention_days, created_at, expires_at)
@@ -412,6 +465,27 @@ class DocumentReviewApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 민감정보_동의가_없으면_입력해_둔_장애_여부로_서류를_빼지_않는다() throws Exception {
+        long policyId = insertPolicy("장애인 활동 지원");
+        mockMvc.perform(put("/api/v1/admin/policies/{policyId}/documents", policyId)
+                        .with(editor())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"documents": [
+                                  {"documentId": %d, "requirement": "CONDITIONAL", "conditionText": "등록 장애인인 경우",
+                                   "conditionRule": {"field": "disability", "operator": "EQ", "value": true},
+                                   "govCheck": false, "sourceText": "장애인증명서(해당자에 한함)"}
+                                ]}
+                                """.formatted(documentId("진단서"))))
+                .andExpect(status().isOk());
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null, Map.of("disability", false))));
+
+        list(1L, policyId).andExpect(jsonPath("$.data.missingDocuments", hasSize(1)));
+        agree(1L, "SENSITIVE");
+        list(1L, policyId).andExpect(jsonPath("$.data.missingDocuments", hasSize(0)));
+    }
+
+    @Test
     void 담당_공무원이_확인하는_서류는_누락으로_보지_않고_본인_보관_서류에는_발급을_붙이지_않는다() throws Exception {
         long policyId = insertPolicy("청년 월세 지원");
         mockMvc.perform(put("/api/v1/admin/policies/{policyId}/documents", policyId)
@@ -494,7 +568,9 @@ class DocumentReviewApiTest extends ApiTestSupport {
         return jdbcClient.sql("SELECT MAX(id) FROM document_reviews").query(Long.class).single();
     }
 
+    /** 동의하고 올려 검토를 기다리는 서류. */
     private long pendingReview(long memberId, long policyId, Long hint) {
+        agree(memberId, "DOCUMENT_UPLOAD");
         jdbcClient.sql("""
                         INSERT INTO document_reviews (member_id, policy_id, document_id_hint, status, masked, retention_days,
                                                       created_at, expires_at)

@@ -24,6 +24,8 @@ spring:
       max-request-size: 11MB
       # 업로드 원본을 디스크 임시 파일로 남기지 않고 요청 처리 동안 메모리에만 둔다(DOC-02 원본 즉시 삭제)
       file-size-threshold: 11MB
+      # 파일은 받는 API가 꺼내 쓸 때만 읽는다. 로그인 없이 부르는 다른 API에 큰 파일을 붙여 메모리를 쓰지 못하게 한다
+      resolve-lazily: true
   flyway:
     enabled: true
 
@@ -48,6 +50,12 @@ management:
   endpoint:
     health:
       show-details: never
+
+logging:
+  level:
+    # 회원이 올린 PDF를 읽는 라이브러리. 깨진 파일 하나가 경고를 수십만 줄 남길 수 있어 끈다(실패는 서류 검토 쪽에서 한 줄로 남긴다)
+    org.apache.pdfbox: "off"
+    org.apache.fontbox: "off"
 
 benefit:
   auth:

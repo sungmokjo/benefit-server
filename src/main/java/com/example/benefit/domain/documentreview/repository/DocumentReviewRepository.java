@@ -2,10 +2,12 @@ package com.example.benefit.domain.documentreview.repository;
 
 import com.example.benefit.domain.documentreview.entity.DocumentReview;
 import com.example.benefit.domain.documentreview.entity.ReviewStatus;
+import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,6 +20,21 @@ public interface DocumentReviewRepository extends JpaRepository<DocumentReview, 
 
     /** 보관 기간이 남은 내 검토, 최근에 올린 순. */
     List<DocumentReview> findByMemberIdAndExpiresAtAfterOrderByCreatedAtDescIdDesc(Long memberId, LocalDateTime now);
+
+    /** 저장할 때까지 다른 트랜잭션(삭제·동의 철회)이 바꾸지 못하게 잠그고 읽는다. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<DocumentReview> findForUpdateById(Long id);
+
+    /**
+     * 내 검토 행을 먼저 잠근다. 아래 삭제 쿼리는 결과 행부터 지우는데 저장하는 쪽은 검토 행을 잡은 채 결과 행을 넣는다.
+     * 순서를 맞추지 않으면 서로 기다리다 DB가 한쪽을 취소한다(MySQL deadlock). 삭제하기 전에 같은 트랜잭션에서 부른다.
+     */
+    @Query(value = "SELECT id FROM document_reviews WHERE member_id = :memberId FOR UPDATE", nativeQuery = true)
+    List<Long> lockAllOfMember(@Param("memberId") Long memberId);
+
+    long countByMemberIdAndStatus(Long memberId, ReviewStatus status);
+
+    long countByStatus(ReviewStatus status);
 
     /** 한 정책에 보관 중인 내 서류 수(정책마다 5개까지). */
     long countByMemberIdAndPolicyIdAndExpiresAtAfter(Long memberId, Long policyId, LocalDateTime now);
@@ -50,6 +67,11 @@ public interface DocumentReviewRepository extends JpaRepository<DocumentReview, 
                     OR r.documentIdHint IN (SELECT d.id FROM DocumentMaster d WHERE d.healthRelated = TRUE))
             """)
     int deleteHealthRelatedOfMember(@Param("memberId") Long memberId);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE DocumentReview r SET r.status = :to, r.completedAt = :now WHERE r.status = :from")
+    int changeStatus(@Param("from") ReviewStatus from, @Param("to") ReviewStatus to, @Param("now") LocalDateTime now);
 
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)

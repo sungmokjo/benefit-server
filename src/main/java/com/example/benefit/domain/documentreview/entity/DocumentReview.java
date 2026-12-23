@@ -1,6 +1,9 @@
 package com.example.benefit.domain.documentreview.entity;
 
+import com.example.benefit.common.crypto.EncryptedTextConverter;
 import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,6 +46,9 @@ public class DocumentReview {
     @Enumerated(EnumType.STRING)
     private DocumentReviewResult reviewResult;
     private boolean masked;
+    /** 고유식별정보를 가린 텍스트(암호화해 저장). 같은 정책의 다른 서류와 성명이 같은지 볼 때 쓴다. */
+    @Convert(converter = EncryptedTextConverter.class)
+    @Column(columnDefinition = "MEDIUMTEXT")
     private String maskedText;
     private int retentionDays;
     private LocalDateTime createdAt;

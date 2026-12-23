@@ -6,6 +6,7 @@ import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
+import com.example.benefit.domain.consent.service.ConsentedProfileReader;
 import com.example.benefit.domain.document.entity.DocumentMaster;
 import com.example.benefit.domain.document.entity.DocumentRequirement;
 import com.example.benefit.domain.document.entity.PolicyDocument;
@@ -27,7 +28,6 @@ import com.example.benefit.domain.documentreview.repository.DocumentReviewReposi
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
-import com.example.benefit.domain.profile.service.MemberProfileReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -61,6 +62,13 @@ public class DocumentReviewService {
     static final int MAX_FILE_NAME_LENGTH = 100;
     /** 서류 사전 검토 화면처럼 정책마다 보관 중인 서류는 5개까지. */
     static final int MAX_FILES_PER_POLICY = 5;
+    /**
+     * 동시에 검토할 수 있는 서류 수(회원 한 명, 서버 전체). 검토를 기다리는 원본은 메모리에 있어 쌓이지 않게 한다.
+     * 서버 전체 수는 잠그지 않고 센다. 여러 회원이 똑같은 때에 올리면 조금 넘을 수 있지만, 세고 저장하는 동안 DB 연결을
+     * 하나씩 쓰므로 연결 수보다 많이 넘지는 않는다.
+     */
+    static final int MAX_IN_PROGRESS_PER_MEMBER = 5;
+    static final int MAX_IN_PROGRESS = 20;
     static final String PROCESSING_NOTE = "검토 중이에요. 잠시 뒤 결과가 표시돼요.";
     static final String RETAKE_NOTE = "글자를 읽지 못했어요. 밝은 곳에서 서류 전체가 보이게 다시 찍어 올려 주세요.";
     static final String TYPE_SELECTION_NOTE = "어떤 서류인지 알아보지 못했어요. 서류 종류를 골라 다시 올려 주세요.";
@@ -75,11 +83,14 @@ public class DocumentReviewService {
     private final DocumentMasterRepository documentMasterRepository;
     private final PolicyDocumentRepository policyDocumentRepository;
     private final DocumentNeedJudge documentNeedJudge;
-    private final MemberProfileReader memberProfileReader;
+    private final ConsentedProfileReader profileReader;
     private final Clock clock;
 
-    /** API-045 업로드. 검토는 커밋 뒤 비동기로 진행한다. */
-    @Transactional
+    /**
+     * API-045 업로드. 검토는 커밋 뒤 비동기로 진행한다.
+     * 동의 행을 잠가 같은 회원의 업로드를 하나씩 처리하고, 앞 업로드까지 센 수로 제한을 보려고 READ_COMMITTED로 읽는다.
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DocumentReviewSubmitResponse submit(Long memberId, MultipartFile file, Long policyId, Long documentIdHint,
                                                Integer retentionDays) {
         policyRepository.verifyExists(policyId);
@@ -91,7 +102,7 @@ public class DocumentReviewService {
         if (documentIdHint != null && hintHealthRelated.isEmpty()) {
             throw ApiException.invalidField("documentIdHint", FieldErrorReason.FORMAT, "없는 서류 유형이에요");
         }
-        if (!consentService.hasAgreed(memberId, ConsentType.DOCUMENT_UPLOAD)) {
+        if (!consentService.lockAgreed(memberId, ConsentType.DOCUMENT_UPLOAD)) {
             throw new ApiException(ErrorCode.UPLOAD_CONSENT_REQUIRED);
         }
         if (hintHealthRelated.orElse(false) && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
@@ -109,6 +120,10 @@ public class DocumentReviewService {
         if (reviewRepository.countByMemberIdAndPolicyIdAndExpiresAtAfter(memberId, policyId, LocalDateTime.now(clock))
                 >= MAX_FILES_PER_POLICY) {
             throw new ApiException(ErrorCode.REVIEW_FILE_LIMIT_EXCEEDED);
+        }
+        if (reviewRepository.countByMemberIdAndStatus(memberId, ReviewStatus.PROCESSING) >= MAX_IN_PROGRESS_PER_MEMBER
+                || reviewRepository.countByStatus(ReviewStatus.PROCESSING) >= MAX_IN_PROGRESS) {
+            throw new ApiException(ErrorCode.RATE_LIMITED);
         }
 
         DocumentReview review = reviewRepository.save(
@@ -161,7 +176,7 @@ public class DocumentReviewService {
                 .filter(document -> !uploaded.contains(document.getDocumentId()))
                 .toList();
         MemberProfile profile = candidates.stream().anyMatch(document -> document.getRequirement() == DocumentRequirement.CONDITIONAL)
-                ? memberProfileReader.read(memberId).orElse(null) : null;
+                ? profileReader.read(memberId).orElse(null) : null;
         List<PolicyDocument> missing = candidates.stream()
                 .filter(document -> documentNeedJudge.needs(document, profile))
                 .toList();
@@ -210,6 +225,7 @@ public class DocumentReviewService {
     /** API-047 즉시 삭제. */
     @Transactional
     public void delete(Long memberId, Long reviewId) {
+        reviewRepository.lockAllOfMember(memberId);
         if (reviewRepository.deleteOwned(reviewId, memberId) == 0) {
             throw new ApiException(ErrorCode.NOT_FOUND);
         }
