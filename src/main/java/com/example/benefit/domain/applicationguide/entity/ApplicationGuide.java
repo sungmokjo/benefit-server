@@ -79,7 +79,7 @@ public class ApplicationGuide {
             guide.onlineAvailable = onlineAvailable;
         }
         guide.agencyName = isBlank(agencyName) ? policy.getApplyPlaceText() : agencyName;
-        guide.agencyContact = isBlank(agencyContact) ? policy.getContactText() : agencyContact;
+        guide.agencyContact = isBlank(agencyContact) ? contactText(policy) : agencyContact;
         guide.agencyHomepageUrl = agencyHomepageUrl;
         guide.regionalAgencyType = regionalAgencyType;
         guide.rawApplyMethod = isBlank(rawApplyMethod) ? policy.getApplyMethodText() : rawApplyMethod;
@@ -88,6 +88,11 @@ public class ApplicationGuide {
         guide.steps = new ArrayList<>(steps);
         guide.afterApplySteps = new ArrayList<>(afterApplySteps);
         return guide;
+    }
+
+    /** 정부24는 문의처가 여러 곳이면 '||'로 이어서 준다. */
+    private static String contactText(Policy policy) {
+        return policy.getContactText() == null ? null : policy.getContactText().replace("||", ", ");
     }
 
     private static boolean isBlank(String value) {
