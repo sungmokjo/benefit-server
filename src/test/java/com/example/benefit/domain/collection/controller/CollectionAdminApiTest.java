@@ -8,13 +8,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.CollectionRunExecutor;
+import com.example.benefit.domain.collection.service.PolicyDraft;
 import com.example.benefit.domain.collection.service.PolicySourceAdapter;
 import com.example.benefit.domain.collection.service.RawPolicy;
+import com.example.benefit.domain.collection.service.SourceFormatException;
+import com.example.benefit.domain.collection.service.SourceKeyException;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +45,7 @@ class CollectionAdminApiTest extends ApiTestSupport {
         adapter.healthChecks.set(0);
         adapter.payloads.clear();
         adapter.fetchError = null;
+        adapter.healthError = null;
     }
 
     @Test
@@ -118,6 +123,41 @@ class CollectionAdminApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 응답_형식_변경으로_멈춘_원천도_수동_수집은_받는다() throws Exception {
+        jdbcClient.sql("UPDATE collection_sources SET source_status = 'STOPPED' WHERE source = 'YOUTH_CENTER'").update();
+
+        run(editor(), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isAccepted());
+
+        assertThat(sourceRow("YOUTH_CENTER").get("RUNNING_RUN_ID")).isEqualTo("run_YOUTH_CENTER_20261217_1000");
+    }
+
+    @Test
+    void 상태_확인에서_인증키를_받지_않으면_재시도하지_않고_경보를_남긴다() throws Exception {
+        adapter.healthError = new SourceKeyException("HTTP 401 등록되지 않은 인증키");
+
+        run(editor(), "YOUTH_CENTER", "{\"mode\": \"FULL\"}")
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error.code").value("EXTERNAL_API_FAILED"));
+
+        assertThat(adapter.healthChecks.get()).isEqualTo(1);
+        assertThat(sourceRow("YOUTH_CENTER").get("SOURCE_STATUS")).isEqualTo("STALE");
+        assertThat(jdbcClient.sql("SELECT detail FROM audit_logs WHERE action = 'COLLECTION_KEY_ALERT' AND target_id = 'YOUTH_CENTER'")
+                .query(String.class).single()).contains("HTTP 401");
+    }
+
+    @Test
+    void 상태_확인에서_응답_형식이_바뀐_걸_알면_수집을_멈추고_경보를_남긴다() throws Exception {
+        adapter.healthError = new SourceFormatException("문서에서 자료 파일을 찾지 못했어요");
+
+        run(editor(), "YOUTH_CENTER", "{\"mode\": \"FULL\"}").andExpect(status().isServiceUnavailable());
+
+        assertThat(adapter.healthChecks.get()).isEqualTo(1);
+        assertThat(sourceRow("YOUTH_CENTER").get("SOURCE_STATUS")).isEqualTo("STOPPED");
+        assertThat(jdbcClient.sql("SELECT detail FROM audit_logs WHERE action = 'COLLECTION_STOPPED' AND target_id = 'YOUTH_CENTER'")
+                .query(String.class).single()).contains("자료 파일을 찾지 못했어요");
+    }
+
+    @Test
     void 일시적인_실패는_재시도로_넘어간다() throws Exception {
         adapter.failingHealthChecks.set(2);
 
@@ -190,6 +230,7 @@ class CollectionAdminApiTest extends ApiTestSupport {
         final AtomicInteger healthChecks = new AtomicInteger();
         final List<RawPolicy> payloads = new ArrayList<>();
         RuntimeException fetchError;
+        RuntimeException healthError;
 
         @Override
         public CollectionSource source() {
@@ -199,6 +240,9 @@ class CollectionAdminApiTest extends ApiTestSupport {
         @Override
         public void healthCheck() {
             healthChecks.incrementAndGet();
+            if (healthError != null) {
+                throw healthError;
+            }
             if (failingHealthChecks.getAndDecrement() > 0) {
                 throw new IllegalStateException("unreachable");
             }
@@ -210,6 +254,11 @@ class CollectionAdminApiTest extends ApiTestSupport {
                 throw fetchError;
             }
             return List.copyOf(payloads);
+        }
+
+        @Override
+        public Optional<PolicyDraft> normalize(RawPolicy raw) {
+            return Optional.of(PolicyDraft.builder().name("정책 " + raw.sourceId()).build());
         }
     }
 }
