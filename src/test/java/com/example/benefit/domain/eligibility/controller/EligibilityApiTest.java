@@ -86,7 +86,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.reasons[0].unknownReason").value(nullValue()))
                 .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("만 22세"))
                 .andExpect(jsonPath("$.data.reasons[0].sentence").value("[충족] 나이: 만 22세 — 기준 '만 19~34세'"))
-                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("입력한 거주지(11440)"))
+                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("서울특별시 마포구"))
                 .andExpect(jsonPath("$.data.reasons[2].myValueSummary").value("기준중위소득 약 46%"))
                 .andExpect(jsonPath("$.data.reasons[3].conditionName").value("신청 기간"))
                 .andExpect(jsonPath("$.data.reasons[3].sentence")

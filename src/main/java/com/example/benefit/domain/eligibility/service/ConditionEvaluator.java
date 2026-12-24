@@ -46,6 +46,8 @@ public class ConditionEvaluator {
     public static final String AGE = "age";
     public static final String SIGUNGU_CODE = "sigunguCode";
     public static final String HOUSEHOLD_SIZE = "householdSize";
+    static final String HOUSEHOLD_TYPE = "householdType";
+    static final String CHILD_COUNT = "childCount";
     public static final String MONTHLY_INCOME = "householdMonthlyIncome";
     public static final String RECOGNIZED_INCOME = "recognizedIncome";
     public static final String KOSAF_BRACKET = "kosafBracket";
@@ -61,6 +63,8 @@ public class ConditionEvaluator {
     private static final Pattern MEDIAN_UNIT = Pattern.compile(MEDIAN_PERCENT + "(?:_(\\d{4}))?");
     /** 학교 종류를 붙이는 재학 상태(재학·휴학·졸업 예정·졸업). */
     private static final Set<String> WITH_SCHOOL = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED");
+    /** 한 가구가 함께 해당할 수 있는 가구 형태(자녀가 둘인 한부모 등). 회원은 하나만 고를 수 있다. */
+    private static final Set<String> OVERLAPPING_HOUSEHOLDS = Set.of("SINGLE_PARENT", "MULTI_CHILD", "GRANDPARENT");
     /** 학년도 붙이는 재학 상태(아직 다니는 중). */
     private static final Set<String> WITH_GRADE = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING");
 
@@ -108,6 +112,10 @@ public class ConditionEvaluator {
             case SIGUNGU_CODE -> region(rule, profile.sigunguCode());
             case HOUSEHOLD_SIZE -> numeric(rule, Optional.ofNullable(profile.householdSize()).map(BigDecimal::valueOf),
                     size -> size + "인 가구", HOUSEHOLD_SIZE, attributes.unansweredLabel(HOUSEHOLD_SIZE));
+            case HOUSEHOLD_TYPE -> householdType(rule, attributes);
+            case CHILD_COUNT -> numeric(rule, attributes.number(CHILD_COUNT),
+                    count -> count.signum() == 0 ? "자녀 없음" : "자녀 " + count.toPlainString() + "명",
+                    CHILD_COUNT, attributes.unansweredLabel(CHILD_COUNT));
             case MONTHLY_INCOME -> income(rule, profile, false);
             case RECOGNIZED_INCOME -> income(rule, profile, true);
             case KOSAF_BRACKET -> kosaf(rule, profile.kosafBracket(), attributes.unansweredLabel(KOSAF_BRACKET));
@@ -135,7 +143,7 @@ public class ConditionEvaluator {
         if (mine == null) {
             return Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, "입력 안 함", null, SIGUNGU_CODE);
         }
-        String myValue = "입력한 거주지(" + sigunguCode.strip() + ")";
+        String myValue = ResidenceCondition.label(mine);
         List<String> targets = values(rule).stream().map(PolicyRegions::normalize).toList();
         if (targets.isEmpty() || targets.stream().anyMatch(Objects::isNull)) {
             return unstructured(myValue);
@@ -223,6 +231,19 @@ public class ConditionEvaluator {
                     : unstructured(myValue);
             case UNSTRUCTURED -> unstructured(myValue);
         };
+    }
+
+    /**
+     * 가구 형태. 회원은 하나만 고르지만 자녀가 둘인 한부모처럼 함께 해당할 수 있고, 한부모가족 지원은 조손가족도 받는 일이 많다.
+     * 그래서 겹칠 수 있는 다른 형태로 답했으면 미충족으로 끊지 않고 확인 필요로 둔다.
+     */
+    private static Evaluation householdType(EligibilityRule rule, ProfileAttributes attributes) {
+        Evaluation evaluation = generic(rule, attributes);
+        boolean mayOverlap = evaluation.result() == RuleResult.FAIL
+                && attributes.text(HOUSEHOLD_TYPE).filter(OVERLAPPING_HOUSEHOLDS::contains).isPresent()
+                && values(rule).stream().anyMatch(OVERLAPPING_HOUSEHOLDS::contains);
+        return mayOverlap ? Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, evaluation.myValueSummary(),
+                "가구 형태는 하나만 고를 수 있어 이 조건에도 해당하는지 알 수 없어요. 공식 공고에서 기준을 확인해 주세요.", null) : evaluation;
     }
 
     /** 그 밖의 프로필 항목(재학 상태, 취업 상태, 혼인 상태, 무주택 여부 등). 다중 선택 값은 하나라도 맞으면 일치. */
@@ -423,6 +444,11 @@ public class ConditionEvaluator {
                 Map.entry("SEEKING", "구직 중"),
                 Map.entry("NOT_SEEKING", "구직 안 함"),
                 Map.entry("SELF_EMPLOYED", "자영업"),
+                Map.entry("ONE_PERSON", "1인 가구"),
+                Map.entry("SINGLE_PARENT", "한부모 가구"),
+                Map.entry("MULTI_CHILD", "다자녀 가구"),
+                Map.entry("GRANDPARENT", "조손 가구"),
+                Map.entry("GENERAL", "일반 가구"),
                 Map.entry("SINGLE", "미혼"),
                 Map.entry("MARRIED", "기혼"),
                 Map.entry("MONTHLY_RENT", "월세"),

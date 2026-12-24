@@ -12,8 +12,10 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -85,23 +87,20 @@ public class EligibilityQueryRepository {
         return entityManager.createQuery("SELECT p.id FROM Policy p ORDER BY p.id", Long.class).getResultList();
     }
 
-    /** 원천이 붙인 정책 ID로 정책을 찾는다. 다른 원천의 같은 정책에 합쳐졌으면 그 정책. 아직 수집하지 않았으면 empty. */
-    public Optional<Long> findCollectedPolicyId(CollectionSource source, String sourcePolicyId) {
-        Optional<Long> collected = entityManager.createQuery(
-                        "SELECT p.id FROM Policy p WHERE p.source = :source AND p.sourcePolicyId = :sourcePolicyId", Long.class)
-                .setParameter("source", source)
-                .setParameter("sourcePolicyId", sourcePolicyId)
+    /** 원천이 붙인 정책 ID로 찾는 정책 ID. 다른 원천의 같은 정책에 합쳐졌으면 그 정책이다. 아직 수집하지 않은 정책은 없다. */
+    public Map<SourceKey, Long> findCollectedPolicyIds() {
+        Map<SourceKey, Long> policyIds = new HashMap<>();
+        for (Object row : entityManager.createNativeQuery("SELECT source, source_policy_id, policy_id FROM policy_merged_sources")
+                .getResultList()) {
+            Object[] merged = (Object[]) row;
+            policyIds.put(new SourceKey(CollectionSource.valueOf((String) merged[0]), (String) merged[1]),
+                    ((Number) merged[2]).longValue());
+        }
+        entityManager.createQuery(
+                        "SELECT p.source, p.sourcePolicyId, p.id FROM Policy p WHERE p.sourcePolicyId IS NOT NULL", Object[].class)
                 .getResultStream()
-                .findFirst();
-        return collected.or(() -> entityManager.createNativeQuery("""
-                        SELECT policy_id FROM policy_merged_sources
-                         WHERE source = :source AND source_policy_id = :sourcePolicyId
-                        """, Long.class)
-                .setParameter("source", source.name())
-                .setParameter("sourcePolicyId", sourcePolicyId)
-                .getResultStream()
-                .findFirst()
-                .map(Long.class::cast));
+                .forEach(row -> policyIds.put(new SourceKey((CollectionSource) row[0], (String) row[1]), (Long) row[2]));
+        return policyIds;
     }
 
     /** 판정에 쓰는 입력(상황 입력 답, 민감정보 동의)이 마지막으로 바뀐 시각(한국 시간). 입력한 적이 없으면 empty. */
@@ -130,6 +129,10 @@ public class EligibilityQueryRepository {
                 .getResultStream()
                 .findFirst()
                 .map(LocalDateTime::toLocalDate);
+    }
+
+    /** 원천과 원천이 붙인 정책 ID. */
+    public record SourceKey(CollectionSource source, String sourcePolicyId) {
     }
 
     public record StaleSourceRow(String source, LocalDateTime lastSuccessAt) {

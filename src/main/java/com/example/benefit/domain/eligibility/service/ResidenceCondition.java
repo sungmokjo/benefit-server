@@ -97,7 +97,7 @@ final class ResidenceCondition {
     }
 
     /** 내 거주지 표시: 시·도와 시·군·구 이름. 이름을 모르는 코드면 시·도 이름과 코드 */
-    private static String label(String code) {
+    static String label(String code) {
         return code.length() == 2 || PolicyRegions.sigunguName(code) != null ? area(code)
                 : PolicyRegions.sidoName(code) + "(" + code + ")";
     }

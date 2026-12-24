@@ -11,6 +11,7 @@ import com.example.benefit.domain.eligibility.service.RuleFile.Example;
 import com.example.benefit.domain.eligibility.service.RuleFile.Rule;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 규칙 파일(resources/rules/*.json)을 읽고 검사한다(ADM-01). 형식은 docs/eligibility-rules.md에 있다.
+ * 규칙 파일(resources/rules)을 읽고 검사한다(ADM-01). 형식은 docs/eligibility-rules.md에 있다.
+ * 파일 하나에 정책 하나를 적거나, 지역별로 여러 정책을 묶어 적는다(area, policies).
  * 잘못 적은 키 이름도 그냥 넘어가지 않는다: 조건 하나가 조용히 빠지면 틀린 판정이 나가기 때문이다.
  */
 @Component
@@ -32,6 +34,7 @@ class RuleFileReader {
 
     private static final Set<String> FILE_KEYS =
             Set.of("source", "sourcePolicyId", "policyName", "version", "sourceUrl", "rules", "unstructured", "examples");
+    private static final Set<String> BUNDLE_KEYS = Set.of("area", "policies");
     private static final Set<String> GROUP_KEYS = Set.of("logic", "conditions");
     private static final Set<String> CONDITION_KEYS =
             Set.of("name", "field", "operator", "value", "unit", "refYear", "core", "excerpt");
@@ -54,8 +57,12 @@ class RuleFileReader {
                 .build();
     }
 
-    /** @throws RuleFileException JSON이 아니거나 형식에 맞지 않을 때 */
-    RuleFile read(String fileName, String json) {
+    /**
+     * 파일에 든 정책들의 규칙. 정책 하나짜리 파일이면 하나다.
+     *
+     * @throws RuleFileException JSON이 아니거나 형식에 맞지 않을 때. 한 정책만 틀려도 파일 전체를 거부한다
+     */
+    List<RuleFile> read(String fileName, String json) {
         JsonNode root;
         try {
             root = jsonMapper.readTree(json);
@@ -63,11 +70,11 @@ class RuleFileReader {
             throw new RuleFileException(fileName, List.of("JSON을 읽을 수 없어요: " + e.getOriginalMessage()));
         }
         Checker checker = new Checker();
-        RuleFile file = checker.file(fileName, root);
+        List<RuleFile> files = root.has("policies") ? checker.bundle(root) : Collections.singletonList(checker.single(fileName, root));
         if (!checker.problems.isEmpty()) {
             throw new RuleFileException(fileName, checker.problems);
         }
-        return file;
+        return files;
     }
 
     /** 파일 하나를 읽으면서 문제를 모은다. 문제가 있어도 끝까지 읽어 한 번에 알려준다. */
@@ -75,8 +82,33 @@ class RuleFileReader {
 
         final List<String> problems = new ArrayList<>();
 
-        RuleFile file(String fileName, JsonNode root) {
-            if (!object(root, "파일", FILE_KEYS)) {
+        /** 여러 정책을 묶은 파일. 문제에는 어느 정책인지 붙인다. area는 파일을 여는 사람이 보는 지역 이름이다. */
+        List<RuleFile> bundle(JsonNode root) {
+            object(root, "파일", BUNDLE_KEYS);
+            text(root, "", "area", MAX_NAME);
+            List<RuleFile> files = new ArrayList<>();
+            for (JsonNode policy : array(root.path("policies"), "policies", 1)) {
+                Checker checker = new Checker();
+                files.add(checker.file(policy));
+                String name = policy.path("source").asString("") + "-" + policy.path("sourcePolicyId").asString("");
+                checker.problems.forEach(problem -> problems.add(name + " " + problem));
+            }
+            return files;
+        }
+
+        RuleFile single(String fileName, JsonNode root) {
+            RuleFile file = file(root);
+            if (file != null && file.source() != null && file.sourcePolicyId() != null) {
+                String expected = RuleFile.fileName(file.source(), file.sourcePolicyId());
+                if (!expected.equals(fileName)) {
+                    problems.add("파일 이름은 " + expected + "이어야 해요");
+                }
+            }
+            return file;
+        }
+
+        private RuleFile file(JsonNode root) {
+            if (!object(root, "정책", FILE_KEYS)) {
                 return null;
             }
             CollectionSource source = constant(root, "", "source", CollectionSource.class).orElse(null);
@@ -84,9 +116,6 @@ class RuleFileReader {
                 problems.add("source: 수집한 정책의 원천만 쓸 수 있어요");
             }
             String sourcePolicyId = text(root, "", "sourcePolicyId", MAX_NAME);
-            if (source != null && sourcePolicyId != null && !RuleFile.fileName(source, sourcePolicyId).equals(fileName)) {
-                problems.add("파일 이름은 " + RuleFile.fileName(source, sourcePolicyId) + "이어야 해요");
-            }
             String policyName = text(root, "", "policyName", 300);
             JsonNode version = root.path("version");
             if (!version.isInt() || version.intValue() < 1) {
@@ -243,7 +272,12 @@ class RuleFileReader {
                 if (!object(nodes.get(i), at, UNSTRUCTURED_KEYS)) {
                     continue;
                 }
-                text(nodes.get(i), at, "note", MAX_EXCERPT);
+                if (!nodes.get(i).has("name") && !nodes.get(i).has("note")) {
+                    problems.add(at + ": name이나 note에 무엇을 확인해야 하는지 적어 주세요");
+                }
+                if (nodes.get(i).has("note")) {
+                    text(nodes.get(i), at, "note", MAX_EXCERPT);
+                }
                 String name = nodes.get(i).has("name") ? text(nodes.get(i), at, "name", MAX_NAME) : UNSTRUCTURED_NAME;
                 String field = EligibilityRule.NO_FIELD;
                 if (nodes.get(i).has("field")) {

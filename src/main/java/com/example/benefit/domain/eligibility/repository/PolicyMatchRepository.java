@@ -74,8 +74,16 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     @Query("SELECT DISTINCT m.memberId FROM PolicyMatch m ORDER BY m.memberId")
     List<Long> findMemberIds();
 
-    /** 회원 한 명의 모든 판정 결과. 조건이 없어 판정하지 못한 정책까지 들어 있어 정책 수만큼 많다. */
-    List<PolicyMatch> findByMemberId(Long memberId);
+    /** 회원이 더 알려주면 다시 판정할 수 있는 정책과 빠진 항목(쉼표 구분), 정책 번호 순. 판정 근거는 길고 암호화돼 있어 읽지 않는다. */
+    @Query("""
+            SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$MissingRow(
+                       m.policyId, m.missingFields)
+              FROM PolicyMatch m
+             WHERE m.memberId = :memberId AND m.missingFields IS NOT NULL
+               AND m.status = com.example.benefit.common.enums.MatchStatus.NEEDS_INFO
+             ORDER BY m.policyId
+            """)
+    List<MissingRow> findMissingFields(@Param("memberId") Long memberId);
 
     List<PolicyMatch> findByMemberIdAndStatusIn(Long memberId, Collection<MatchStatus> statuses);
 
@@ -124,5 +132,8 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     }
 
     record StatusCount(MatchStatus status, long count) {
+    }
+
+    record MissingRow(Long policyId, String missingFields) {
     }
 }

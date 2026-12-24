@@ -1,13 +1,12 @@
 package com.example.benefit.followup;
 
-import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
-import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
+import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository.MissingRow;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
 import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
@@ -77,13 +76,10 @@ public class FollowUpServiceImpl implements FollowUpService {
         // 필드별 첫 매치의 policyId를 대표로 삼아 중복 없이 모은다(판정 상태 NEEDS_INFO만).
         // 카탈로그에 없는 필드는 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 질문에서 뺀다.
         Map<String, Long> fieldToPolicy = new LinkedHashMap<>();
-        for (PolicyMatch match : matchRepository.findByMemberId(memberId)) {
-            if (match.getStatus() != MatchStatus.NEEDS_INFO) {
-                continue;
-            }
-            for (String field : missingFields(match.getMissingFields())) {
+        for (MissingRow match : matchRepository.findMissingFields(memberId)) {
+            for (String field : match.missingFields().split(",")) {
                 if (!recentlyAnswered.contains(field) && catalog.has(field)) {
-                    fieldToPolicy.putIfAbsent(field, match.getPolicyId());
+                    fieldToPolicy.putIfAbsent(field, match.policyId());
                 }
             }
         }
@@ -157,12 +153,5 @@ public class FollowUpServiceImpl implements FollowUpService {
             return FollowUpResolution.DECLINED;
         }
         return FollowUpResolution.ANSWERED;
-    }
-
-    private static List<String> missingFields(String joined) {
-        if (joined == null || joined.isBlank()) {
-            return List.of();
-        }
-        return List.of(joined.split(","));
     }
 }

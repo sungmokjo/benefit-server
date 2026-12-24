@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
-import com.example.benefit.domain.eligibility.entity.GroupLogic;
 import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
 import com.example.benefit.domain.eligibility.service.RuleFile.Example;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.Item;
@@ -19,10 +18,12 @@ import com.example.benefit.support.ApiTestSupport;
 import java.io.IOException;
 import java.time.YearMonth;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,14 @@ class RuleFilesTest extends ApiTestSupport {
     }
 
     @Test
+    void 한_정책의_규칙은_한_곳에만_있다() throws IOException {
+        Map<String, Long> counts = ruleFiles.load().files().stream()
+                .collect(Collectors.groupingBy(file -> file.source() + " " + file.sourcePolicyId(), Collectors.counting()));
+        assertThat(counts).isNotEmpty();
+        assertThat(counts.entrySet()).filteredOn(entry -> entry.getValue() > 1).isEmpty();
+    }
+
+    @Test
     void 규칙_파일의_기대_판정표대로_판정된다() throws IOException {
         long policyId = insertPolicy("늘 신청할 수 있는 전국 정책");
         jdbcClient.sql("UPDATE policies SET apply_always_open = TRUE WHERE id = :id").param("id", policyId).update();
@@ -68,11 +77,18 @@ class RuleFilesTest extends ApiTestSupport {
         softly.assertAll();
     }
 
-    /** 소득 비교(API-033)는 내 값과 비율을 보여주려고 따로 계산하므로, 판정과 답이 갈리지 않는지 실제 규칙으로 맞춰 본다. */
+    /**
+     * 소득 비교(API-033)는 내 값과 비율을 보여주려고 따로 계산하므로, 판정과 답이 갈리지 않는지 실제 규칙으로 맞춰 본다.
+     * 정책이 수천 건이라 소득 조건의 모양(항목·기준·또는 묶음)이 같은 정책은 하나만 본다.
+     */
     @Test
     void 소득_비교가_판정과_같은_답을_낸다() throws IOException {
         Map<Long, List<EligibilityRule>> rules = new LinkedHashMap<>();
+        Set<List<String>> shapes = new HashSet<>();
         for (RuleFile file : ruleFiles.load().files()) {
+            if (!shapes.add(incomeShape(file.toRules(0L, excerpt -> true, NOW)))) {
+                continue;
+            }
             long policyId = insertPolicy(file.policyName());
             rules.put(policyId, file.toRules(policyId, excerpt -> true, NOW).stream().map(ruleRepository::save).toList());
         }
@@ -102,12 +118,23 @@ class RuleFilesTest extends ApiTestSupport {
 
     /** 판정에서 소득 조건이 든 묶음만 본 결과. 소득 조건이 없으면 충족. */
     private String judgedIncome(List<EligibilityRule> rules, MemberProfile profile) {
-        List<EligibilityRule> income = rules.stream()
-                .filter(rule -> ConditionEvaluator.INCOME_FIELDS.contains(rule.getProfileField())).toList();
-        List<EligibilityRule> withAlternatives = rules.stream().filter(rule -> income.contains(rule)
-                || rule.getGroupLogic() == GroupLogic.OR
-                && income.stream().anyMatch(other -> other.getGroupNo() == rule.getGroupNo())).toList();
-        return income.isEmpty() ? "PASS" : engine.combine(withAlternatives, profile, NOW.toLocalDate()).name();
+        List<EligibilityRule> income = incomeRules(rules);
+        return income.isEmpty() ? "PASS" : engine.combine(income, profile, NOW.toLocalDate()).name();
+    }
+
+    /** 소득 조건과, 그 조건과 '또는'으로 묶인 다른 조건. */
+    private static List<EligibilityRule> incomeRules(List<EligibilityRule> rules) {
+        Set<Integer> groups = rules.stream().filter(rule -> ConditionEvaluator.INCOME_FIELDS.contains(rule.getProfileField()))
+                .map(EligibilityRule::getGroupNo).collect(Collectors.toSet());
+        return rules.stream().filter(rule -> groups.contains(rule.getGroupNo())).toList();
+    }
+
+    private static List<String> incomeShape(List<EligibilityRule> rules) {
+        List<EligibilityRule> income = incomeRules(rules);
+        int first = income.stream().mapToInt(EligibilityRule::getGroupNo).min().orElse(0);
+        return income.stream().map(rule -> String.join(" ", String.valueOf(rule.getGroupNo() - first), rule.getGroupLogic().name(),
+                rule.getProfileField(), rule.getRuleOperator().name(), String.valueOf(rule.getRuleValue()),
+                String.valueOf(rule.getUnit()))).toList();
     }
 
     private static String combine(List<Item> items) {

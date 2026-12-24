@@ -41,6 +41,23 @@ class MemberPolicyJudgeTest {
         assertThat(MemberPolicyJudge.changeReason(judgment(MatchStatus.LIKELY))).isNull();
     }
 
+    /** 다른 지역 정책은 회원마다 수천 건이라 지역 조건만 남긴다. */
+    @Test
+    void 사는_지역이_달라_대상이_아니면_지역_조건만_남긴다() {
+        EligibilityReason region = reason("거주 지역", ConditionType.CORE, RuleResult.FAIL, "[미충족] 거주 지역");
+        EligibilityReason softRegion = reason("거주 지역", ConditionType.EXTRA, RuleResult.FAIL, "[미충족] 거주 지역");
+
+        Judgment kept = MemberPolicyJudge.kept(judgment(MatchStatus.NOT_ELIGIBLE, INCOME_UNKNOWN, region, AGE_FAIL));
+        assertThat(kept.status()).isEqualTo(MatchStatus.NOT_ELIGIBLE);
+        assertThat(kept.reasons()).containsExactly(region);
+        assertThat(kept.ruleVersion()).isNull();
+
+        Judgment partial = judgment(MatchStatus.PARTIAL, INCOME_UNKNOWN, softRegion);
+        assertThat(MemberPolicyJudge.kept(partial)).isEqualTo(partial);
+        Judgment tooOld = judgment(MatchStatus.NOT_ELIGIBLE, AGE_FAIL);
+        assertThat(MemberPolicyJudge.kept(tooOld)).isEqualTo(tooOld);
+    }
+
     private static Judgment judgment(MatchStatus status, EligibilityReason... reasons) {
         return new Judgment(status, List.of(reasons), List.of(), 1, false);
     }
