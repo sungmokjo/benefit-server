@@ -29,7 +29,7 @@ public class FollowUpController {
         this.followUpService = followUpService;
     }
 
-    /** API-020: 보완 질문 조회. */
+    /** API-020: 보완 질문 조회. 답이 필요한 정책마다 한 건씩 주므로 같은 질문(questionId)이 여러 번 나올 수 있다. */
     @GetMapping
     public ApiResponse<FollowUpQuestionsResponse> list() {
         return ApiResponse.of(followUpService.list(CurrentMember.id()));

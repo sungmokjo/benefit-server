@@ -51,7 +51,7 @@ public class EligibilitySummaryService {
      * 조건을 맞춰 본 정책은 대상 아님까지 모두 넣고, 검수된 조건이 없어 맞춰 보지 못한 정책(NOT_JUDGED)은 뺀다.
      */
     static final List<MatchStatus> COUNTED = List.of(MatchStatus.LIKELY, MatchStatus.DUPLICATE_CHECK, MatchStatus.NEEDS_INFO,
-            MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_ELIGIBLE);
+            MatchStatus.NOTICE_CHECK, MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED, MatchStatus.NOT_ELIGIBLE);
     /** 마감 임박으로 세는 상태(이미 끝났거나 대상이 아닌 정책은 뺀다). */
     private static final List<MatchStatus> DEADLINE_COUNTED = COUNTED.stream()
             .filter(status -> status != MatchStatus.CLOSED && status != MatchStatus.NOT_ELIGIBLE)

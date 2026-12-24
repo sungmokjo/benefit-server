@@ -84,7 +84,8 @@ public class PolicyService {
         LocalDateTime end = ApplyEnd.effective(policy.getApplyEndAt());
         return switch (status) {
             case UPCOMING -> policy.isApplyAlwaysOpen() || start == null || !start.isAfter(now);
-            case CLOSED -> policy.isApplyAlwaysOpen() || end == null || !end.isBefore(now);
+            case CLOSED -> !policy.isClosedWithoutDate()
+                    && (policy.isApplyAlwaysOpen() || end == null || !end.isBefore(now));
             default -> false;
         };
     }

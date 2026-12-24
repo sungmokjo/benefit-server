@@ -51,10 +51,11 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
                           WHEN com.example.benefit.common.enums.MatchStatus.LIKELY THEN 0
                           WHEN com.example.benefit.common.enums.MatchStatus.DUPLICATE_CHECK THEN 1
                           WHEN com.example.benefit.common.enums.MatchStatus.NEEDS_INFO THEN 2
-                          WHEN com.example.benefit.common.enums.MatchStatus.PARTIAL THEN 3
-                          WHEN com.example.benefit.common.enums.MatchStatus.UPCOMING THEN 4
-                          WHEN com.example.benefit.common.enums.MatchStatus.CLOSED THEN 5
-                          ELSE 6
+                          WHEN com.example.benefit.common.enums.MatchStatus.NOTICE_CHECK THEN 3
+                          WHEN com.example.benefit.common.enums.MatchStatus.PARTIAL THEN 4
+                          WHEN com.example.benefit.common.enums.MatchStatus.UPCOMING THEN 5
+                          WHEN com.example.benefit.common.enums.MatchStatus.CLOSED THEN 6
+                          ELSE 7
                       END, p.name, m.policyId
             """, countQuery = """
             SELECT COUNT(m) FROM PolicyMatch m

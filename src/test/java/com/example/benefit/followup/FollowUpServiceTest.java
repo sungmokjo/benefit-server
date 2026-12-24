@@ -12,6 +12,7 @@ import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.followup.dto.FollowUpAnswerResponse;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
+import com.example.benefit.followup.dto.FollowUpQuestionsResponse.Option;
 import com.example.benefit.onboarding.OnboardingStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** 보완 질문·재판정 (API-020/021, ONB-04). */
 @SpringBootTest
@@ -45,22 +47,36 @@ class FollowUpServiceTest {
     @Test
     void list_builds_questions_from_needs_info_missing_fields() {
         saveMatch(100L, MatchStatus.NEEDS_INFO, List.of("householdSize", "householdMonthlyIncome"));
-        saveMatch(101L, MatchStatus.NEEDS_INFO, List.of("householdSize")); // 중복 필드 → 한 번만
+        saveMatch(101L, MatchStatus.NEEDS_INFO, List.of("householdSize"));
 
         List<FollowUpQuestion> questions = followUpService.list(MEMBER).questions();
 
-        assertThat(questions).extracting(FollowUpQuestion::questionId)
-                .containsExactlyInAnyOrder("flup_householdSize", "flup_householdMonthlyIncome");
-        FollowUpQuestion household = questions.stream()
-                .filter(q -> q.questionId().equals("flup_householdSize")).findFirst().orElseThrow();
-        assertThat(household.conditionName()).isEqualTo("가구원 수");
-        assertThat(household.policyId()).isNotNull();
+        // 화면은 정책 카드에서 '정보 더 입력하기'를 누르면 그 정책의 질문만 보여준다. 한 정책에만 붙이면 나머지 정책에서는 빈 창이 열린다.
+        assertThat(questions).extracting(FollowUpQuestion::policyId, FollowUpQuestion::questionId)
+                .containsExactlyInAnyOrder(tuple(100L, "flup_householdSize"), tuple(100L, "flup_householdMonthlyIncome"),
+                        tuple(101L, "flup_householdSize"));
+        assertThat(questions).filteredOn(q -> q.questionId().equals("flup_householdSize"))
+                .extracting(FollowUpQuestion::conditionName).containsOnly("가구원 수");
+    }
+
+    /** 성별은 상황 입력에서 건너뛸 수 있다. 성별 조건만 남은 정책도 답할 질문이 있어야 한다. */
+    @Test
+    void 건너뛴_성별도_보완_질문으로_묻고_기본_정보에_저장한다() {
+        saveMatch(105L, MatchStatus.NEEDS_INFO, List.of("gender"));
+
+        assertThat(followUpService.list(MEMBER).questions()).singleElement().satisfies(question -> {
+            assertThat(question.questionId()).isEqualTo("flup_gender");
+            assertThat(question.options()).extracting(Option::value).containsExactly("MALE", "FEMALE");
+        });
+        followUpService.answer(MEMBER, "flup_gender", new FollowUpAnswerRequest("FEMALE"));
+
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.BASIC)).containsEntry("gender", "FEMALE");
     }
 
     @Test
     void list_ignores_non_needs_info_and_matches_without_missing_fields() {
         saveMatch(110L, MatchStatus.LIKELY, List.of("householdSize"));   // NEEDS_INFO 아님
-        saveMatch(111L, MatchStatus.NEEDS_INFO, List.of());              // 빠진 필드 없음
+        saveMatch(111L, MatchStatus.NOTICE_CHECK, List.of());            // 공고를 봐야 알 수 있어 물을 것이 없음
 
         assertThat(followUpService.list(MEMBER).questions()).isEmpty();
     }

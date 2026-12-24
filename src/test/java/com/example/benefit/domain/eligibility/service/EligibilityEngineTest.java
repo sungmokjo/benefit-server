@@ -25,24 +25,31 @@ class EligibilityEngineTest {
 
     @Test
     void 상태는_ELG_02_순서대로_처음_해당하는_것이다() {
-        assertThat(EligibilityEngine.classify(List.of(new GroupOutcome(ConditionType.CORE, RuleResult.FAIL)), PeriodState.UPCOMING, true))
+        assertThat(classify(List.of(new GroupOutcome(ConditionType.CORE, RuleResult.FAIL)), PeriodState.UPCOMING, true))
                 .isEqualTo(MatchStatus.NOT_ELIGIBLE);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.UPCOMING, false))
-                .isEqualTo(MatchStatus.UPCOMING);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.CLOSED, false))
-                .isEqualTo(MatchStatus.CLOSED);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.CLOSED, false))
-                .isEqualTo(MatchStatus.PARTIAL);
-        assertThat(EligibilityEngine.classify(List.of(CORE_UNKNOWN, EXTRA_FAIL), PeriodState.OPEN, false))
-                .isEqualTo(MatchStatus.PARTIAL);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, true))
+        assertThat(classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.UPCOMING, false)).isEqualTo(MatchStatus.UPCOMING);
+        assertThat(classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.CLOSED, false)).isEqualTo(MatchStatus.CLOSED);
+        assertThat(classify(List.of(CORE_PASS, EXTRA_FAIL), PeriodState.CLOSED, false)).isEqualTo(MatchStatus.PARTIAL);
+        assertThat(classify(List.of(CORE_UNKNOWN, EXTRA_FAIL), PeriodState.OPEN, false)).isEqualTo(MatchStatus.PARTIAL);
+        assertThat(classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, true)).isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(classify(List.of(CORE_PASS), PeriodState.ALWAYS, true)).isEqualTo(MatchStatus.DUPLICATE_CHECK);
+        assertThat(classify(List.of(CORE_PASS), PeriodState.OPEN, false)).isEqualTo(MatchStatus.LIKELY);
+    }
+
+    @Test
+    void 회원이_더_답할_것이_없으면_추가_정보_대신_공고_확인이_필요하다() {
+        // 조건이 공고에 글로만 있음
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, false, false))
+                .isEqualTo(MatchStatus.NOTICE_CHECK);
+        // 신청 기간만 글로 있음
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.UNSTRUCTURED, false, false))
+                .isEqualTo(MatchStatus.NOTICE_CHECK);
+        // 답할 것이 하나라도 있으면 먼저 묻는다
+        assertThat(EligibilityEngine.classify(List.of(CORE_UNKNOWN), PeriodState.UNSTRUCTURED, false, true))
                 .isEqualTo(MatchStatus.NEEDS_INFO);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.UNSTRUCTURED, false))
-                .isEqualTo(MatchStatus.NEEDS_INFO);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.ALWAYS, true))
-                .isEqualTo(MatchStatus.DUPLICATE_CHECK);
-        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.OPEN, false))
-                .isEqualTo(MatchStatus.LIKELY);
+        // 맞지 않는 조건이 있으면 확인할 것이 남아도 일부 조건 미충족
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL, EXTRA_UNKNOWN), PeriodState.OPEN, false, false))
+                .isEqualTo(MatchStatus.PARTIAL);
     }
 
     @Test
@@ -68,6 +75,11 @@ class EligibilityEngineTest {
         assertThat(pass).isEqualTo("[충족] 나이: 만 22세 — 기준 '만 19~34세'");
         assertThat(unknown).startsWith("[확인 필요] 소득: ");
         assertThat(List.of(pass, unknown)).noneMatch(text -> text.contains("받을 수 있어요") || text.contains("대상입니다"));
+    }
+
+    /** 판단하지 못한 조건이 있으면 회원이 더 입력해서 풀 수 있는 경우. */
+    private static MatchStatus classify(List<GroupOutcome> outcomes, PeriodState period, boolean duplicateRestricted) {
+        return EligibilityEngine.classify(outcomes, period, duplicateRestricted, true);
     }
 
     private static Evaluated of(GroupLogic logic, RuleResult result) {

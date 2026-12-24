@@ -46,7 +46,7 @@ final class NextActionText {
     static String byStatus(Judgment judgment) {
         return switch (judgment.status()) {
             case LIKELY -> "조건을 모두 충족해요. 마감 전에 신청하세요";
-            case NEEDS_INFO -> {
+            case NEEDS_INFO, NOTICE_CHECK -> {
                 List<String> unknown = judgment.reasons().stream()
                         .filter(reason -> reason.result() == RuleResult.UNKNOWN)
                         .map(EligibilityReason::conditionName)

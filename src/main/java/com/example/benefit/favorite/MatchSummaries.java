@@ -15,12 +15,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * 판정 결과를 정책 카드용 요약(status·statusLabel·primaryReason)으로 바꾼다.
  * primaryReason은 상태에 맞는 근거 문장 하나: 신청 가능성 높음 → 충족, 대상 아님·일부 미충족·중복 확인 → 미충족,
- * 추가 정보 필요 → 판단 불가. 맞는 문장이 없으면 첫 근거 문장.
+ * 추가 정보 필요·공고 확인 필요 → 판단 불가. 추가 정보 필요는 회원이 입력하면 풀리는 조건을 먼저 쓴다(공고를 봐야 하는 조건이
+ * 나오면 '정보 더 입력하기' 버튼과 말이 어긋난다). 맞는 문장이 없으면 첫 근거 문장.
  */
 @Component
 public class MatchSummaries {
@@ -54,16 +55,20 @@ public class MatchSummaries {
     }
 
     static String primaryReason(MatchStatus status, List<EligibilityReason> reasons) {
-        Optional<RuleResult> wanted = switch (status) {
-            case LIKELY -> Optional.of(RuleResult.PASS);
-            case NOT_ELIGIBLE, PARTIAL, DUPLICATE_CHECK -> Optional.of(RuleResult.FAIL);
-            case NEEDS_INFO -> Optional.of(RuleResult.UNKNOWN);
-            default -> Optional.empty();
+        List<Predicate<EligibilityReason>> wanted = switch (status) {
+            case LIKELY -> List.of(r -> r.result() == RuleResult.PASS);
+            case NOT_ELIGIBLE, PARTIAL, DUPLICATE_CHECK -> List.of(r -> r.result() == RuleResult.FAIL);
+            case NEEDS_INFO -> List.of(r -> r.unknownReason() != null && r.unknownReason().answerable(),
+                    r -> r.result() == RuleResult.UNKNOWN);
+            case NOTICE_CHECK -> List.of(r -> r.result() == RuleResult.UNKNOWN);
+            default -> List.of();
         };
         List<EligibilityReason> withSentence = reasons.stream()
                 .filter(r -> r.sentence() != null && !r.sentence().isBlank())
                 .toList();
-        return wanted.flatMap(result -> withSentence.stream().filter(r -> r.result() == result).findFirst())
+        return wanted.stream()
+                .flatMap(reason -> withSentence.stream().filter(reason))
+                .findFirst()
                 .or(() -> withSentence.stream().findFirst())
                 .map(EligibilityReason::sentence)
                 .orElse(null);

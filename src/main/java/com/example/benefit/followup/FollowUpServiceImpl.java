@@ -21,10 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -73,25 +71,22 @@ public class FollowUpServiceImpl implements FollowUpService {
                 .map(MemberFollowUpAnswer::getField)
                 .collect(Collectors.toSet());
 
-        // 필드별 첫 매치의 policyId를 대표로 삼아 중복 없이 모은다(판정 상태 NEEDS_INFO만).
-        // 카탈로그에 없는 필드는 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 질문에서 뺀다.
-        Map<String, Long> fieldToPolicy = new LinkedHashMap<>();
-        for (MissingRow match : matchRepository.findMissingFields(memberId)) {
-            for (String field : match.missingFields().split(",")) {
-                if (!recentlyAnswered.contains(field) && catalog.has(field)) {
-                    fieldToPolicy.putIfAbsent(field, match.policyId());
-                }
-            }
-        }
-
         // 민감정보(장애·보훈 등)는 동의가 있어야 묻는다. 동의가 없으면 답 대신 동의 안내를 받도록 플래그를 세운다.
         boolean needsSensitiveConsent = !consentService.hasAgreed(memberId, ConsentType.SENSITIVE);
         OffsetDateTime askedAt = KstTime.now();
-        List<FollowUpQuestion> questions = fieldToPolicy.entrySet().stream()
-                .map(entry -> catalog.question(entry.getKey(), entry.getValue(), askedAt, needsSensitiveConsent))
-                .filter(Objects::nonNull)
-                .toList();
-        return new FollowUpQuestionsResponse(questions);
+
+        // 같은 질문이라도 그 답이 필요한 정책마다 넣는다(판정 상태 NEEDS_INFO만). 화면은 정책 카드에서 열면 그 정책의 질문만
+        // 고르고, 전체를 열면 questionId가 같은 질문을 한 번만 보여준다.
+        // 카탈로그에 없는 필드는 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 질문에서 뺀다.
+        List<FollowUpQuestion> questions = new ArrayList<>();
+        for (MissingRow match : matchRepository.findMissingFields(memberId)) {
+            for (String field : match.missingFields().split(",")) {
+                if (!recentlyAnswered.contains(field) && catalog.has(field)) {
+                    questions.add(catalog.question(field, match.policyId(), askedAt, needsSensitiveConsent));
+                }
+            }
+        }
+        return new FollowUpQuestionsResponse(List.copyOf(questions));
     }
 
     @Override

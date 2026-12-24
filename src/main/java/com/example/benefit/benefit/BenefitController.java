@@ -32,7 +32,10 @@ public class BenefitController {
         this.benefitService = benefitService;
     }
 
-    /** API-034: 내 맞춤 혜택 목록. 상태·유형·분야 필터와 정렬은 모두 선택(기본 추천순). 조건이 맞지 않는 정책은 맨 뒤에 준다. */
+    /**
+     * API-034: 내 맞춤 혜택 목록. 상태·유형·분야 필터와 정렬은 모두 선택(기본 추천순). 조건이 맞지 않는 정책은 맨 뒤에 준다.
+     * 일부 조건 미충족(PARTIAL)·신청 기간 종료(CLOSED)는 상태로 골랐을 때만 준다.
+     */
     @GetMapping
     public ApiResponse<List<PolicyCard>> myBenefits(
             @RequestParam(required = false) MatchStatus status,

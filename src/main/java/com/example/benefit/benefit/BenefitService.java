@@ -31,8 +31,8 @@ import java.util.stream.Collectors;
 
 /**
  * 맞춤 혜택 서비스 (BEN-01/ELG-02, 혜택 탐색).
- * 회원 판정 결과(user_policy_match)에서 '대상 아님'과 조건이 없어 판정하지 못한 정책(NOT_JUDGED)을 뺀 목록을
- * 상태 표시 순서 → 마감 임박순으로 정렬해 돌려준다. 상태 라벨·근거·dDay는 판정 요약/검색과 같은 규칙.
+ * 회원 판정 결과(user_policy_match) 중 신청할 수 있거나 확인해 볼 정책({@link #ORDER})을 상태 표시 순서 → 마감 임박순으로
+ * 정렬해 돌려준다. 상태 라벨·근거·dDay는 판정 요약/검색과 같은 규칙.
  * TODO(DAT-02): source를 채운다.
  */
 @Service
@@ -44,9 +44,13 @@ public class BenefitService {
     static final int EXCLUDED_MAX = 50;
     /** 이보다 조금 부르면 추천 자리로 보고 '대상 아님'을 붙이지 않는다(기본 쪽 크기). */
     static final int EXCLUDED_MIN_SIZE = 20;
-    /** 상태를 고르지 않았을 때 넣는 상태와 노출 순서(요약 서비스 COUNTED와 동일, '대상 아님' 제외). */
+    /**
+     * 상태를 고르지 않았을 때 넣는 상태와 노출 순서. 조건이 맞지 않는 정책(일부 조건 미충족·대상 아님), 신청이 끝난 정책,
+     * 맞춰 보지 못한 정책(NOT_JUDGED)은 뺀다.
+     * 화면은 앞에서부터 500개만 받아 탭별로 세므로, 몇 건뿐인 모집 예정을 수백 건이 될 수 있는 상태보다 앞에 둔다.
+     */
     static final List<MatchStatus> ORDER = List.of(MatchStatus.LIKELY, MatchStatus.DUPLICATE_CHECK,
-            MatchStatus.NEEDS_INFO, MatchStatus.PARTIAL, MatchStatus.UPCOMING, MatchStatus.CLOSED);
+            MatchStatus.UPCOMING, MatchStatus.NEEDS_INFO, MatchStatus.NOTICE_CHECK);
 
     private final PolicyMatchRepository matchRepository;
     private final PolicyRepository policyRepository;
@@ -128,7 +132,7 @@ public class BenefitService {
         return matchRepository.countListed(memberId, statuses(query), query.policyType(), query.category());
     }
 
-    /** 목록에 넣을 상태. '대상 아님'은 골라도 주지 않고, 판정하지 못한 정책은 골랐을 때만 준다. */
+    /** 목록에 넣을 상태. {@link #ORDER}에 없는 상태는 골랐을 때만 주고, '대상 아님'은 골라도 주지 않는다. */
     private static List<MatchStatus> statuses(MyBenefitsQuery query) {
         if (query.status() == null) {
             return ORDER;

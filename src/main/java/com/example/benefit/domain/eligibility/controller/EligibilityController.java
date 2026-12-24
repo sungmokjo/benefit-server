@@ -49,7 +49,7 @@ public class EligibilityController {
     /**
      * 판정한 정책 목록 — 맞춤 혜택 카드의 조건 표시와 '조건이 맞지 않는 정책' 목록 (회원, 노션 API 목록에 번호 없음)
      *
-     * @param statuses  볼 판정 상태(LIKELY·DUPLICATE_CHECK·NEEDS_INFO·PARTIAL·UPCOMING·CLOSED·NOT_ELIGIBLE), 쉼표로 구분(예: PARTIAL,NOT_ELIGIBLE). 비우면 모두
+     * @param statuses  볼 판정 상태(LIKELY·DUPLICATE_CHECK·NEEDS_INFO·NOTICE_CHECK·PARTIAL·UPCOMING·CLOSED·NOT_ELIGIBLE), 쉼표로 구분(예: PARTIAL,NOT_ELIGIBLE). 비우면 모두
      * @param policyIds 이 정책만, 쉼표로 구분(예: 2051,3107, 최대 100개). 비우면 모두
      * @param page      0부터
      * @param size      한 번에 받을 개수(최대 50)

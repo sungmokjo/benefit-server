@@ -68,6 +68,12 @@ class PolicyDetailContentTest extends ApiTestSupport {
         expectStatus(judged("UPCOMING", now.plusDays(1), now.plusDays(10))).value("UPCOMING");
         expectStatus(judged("CLOSED", now.minusDays(10), now.minusDays(1))).value("CLOSED");
         expectStatus(judged("LIKELY", now.minusDays(10), now.plusDays(10))).value("LIKELY");
+
+        // 마감일이 없어도 원문이 '마감'이라고 한 정책은 끝난 것이다
+        long closedWithoutDate = judged("CLOSED", null, null);
+        expectStatus(closedWithoutDate).doesNotExist();
+        jdbcClient.sql("UPDATE policies SET apply_period_text = '마감' WHERE id = ?").param(closedWithoutDate).update();
+        expectStatus(closedWithoutDate).value("CLOSED");
     }
 
     /** 화면이 '||'로 나눠 한 줄씩 보여준다(정책 상세의 contactLines). 다른 글자로 바꾸면 한 줄로 붙는다. */
