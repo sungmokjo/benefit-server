@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 수집한 구비서류 원문(policies.documents_text)을 서류 항목으로 나눈다(DOC-01 처리 로직 1~3).
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
  *   <li>'등본 또는 초본', '증빙서류(가족관계증명서 등)'처럼 무엇을 내야 하는지 모호하면 원문을 보여주고 기관 확인 필요로 둔다.</li>
  *   <li>마스터에 없는 서류(신청서, 사업계획서 등)는 '그 밖의 서류' 한 줄에 원문 그대로 모은다. 빼 버리면 목록이 다 된 것처럼 보인다.</li>
  * </ul>
+ * 서류를 하나도 찾지 못한 원문은 한 번 더 너그럽게 읽는다(괄호 안에만 적은 서류, 복지로의 첨부 서식 등). 처음부터 그러면 안내 문장까지 서류로 들어간다.
  * '해당없음'이나 '공고문 참고'처럼 서류가 적혀 있지 않은 원문은 빈 목록이 된다.
  */
 public final class DocumentTextParser {
@@ -40,6 +42,10 @@ public final class DocumentTextParser {
     private record Level(String marker, Scope scope, boolean heading) {
     }
 
+    private static final Pattern QUOTES = Pattern.compile("[\"“”‘’]");
+
+    /** 너그럽게 읽는지. 서류를 하나도 찾지 못한 원문에만 쓴다. */
+    private final boolean lenient;
     private final FoundDocuments documents = new FoundDocuments();
     private final List<Level> levels = new ArrayList<>();
     private boolean official;
@@ -47,15 +53,21 @@ public final class DocumentTextParser {
     /** 지금 읽는 줄 바로 아래의 설명 줄이 서류를 적었는지. 예: "- 학교에 소속된 경우 ☞ 재학증명서" */
     private boolean explained;
 
-    private DocumentTextParser() {
+    private DocumentTextParser(boolean lenient) {
+        this.lenient = lenient;
     }
 
     public static List<ParsedDocument> parse(String text) {
         if (text == null || text.isBlank()) {
             return List.of();
         }
-        DocumentTextParser parser = new DocumentTextParser();
-        List<Line> lines = DocumentLines.split(text);
+        List<ParsedDocument> documents = parse(text, false);
+        return documents.isEmpty() && !DocumentPhrases.saysNothingToSubmit(text) ? parse(text, true) : documents;
+    }
+
+    private static List<ParsedDocument> parse(String text, boolean lenient) {
+        DocumentTextParser parser = new DocumentTextParser(lenient);
+        List<Line> lines = DocumentLines.split(text, lenient);
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
             Line next = lines.stream().skip(i + 1L).filter(following -> !following.note()).findFirst()
@@ -116,6 +128,9 @@ public final class DocumentTextParser {
         if (DocumentPhrases.isOfficialCheck(Brackets.removeFrom(body))) {
             return children || (sibling && !line.note());
         }
+        if (lenient && segments(body, List.of()).size() > 1 && namesDocuments(body, List.of())) { // "참가신청서, 개인정보 동의서, 공연 동영상 등"
+            return false;
+        }
         if (DocumentLabels.isGeneric(body) || (conditionOnly && body.endsWith("서류"))) { // "공통서류", "대리 신청 시 추가 서류"
             return true;
         }
@@ -153,7 +168,7 @@ public final class DocumentTextParser {
 
     private void readBody(String body, Scope scope, Line line, Level level) {
         List<Mention> mentions = DocumentNames.find(body);
-        if (mentions.isEmpty() && segments(body, mentions).stream().noneMatch(segment -> DocumentPhrases.looksLikeDocument(cut(body, segment)))) {
+        if (mentions.isEmpty() && !namesDocuments(body, mentions)) {
             if (DocumentPhrases.isAboutEveryDocument(line.body()) && DocumentPhrases.validityIn(body).isPresent()) {
                 documents.setCommonValidity(DocumentPhrases.validityIn(body).get());
             } else {
@@ -169,6 +184,24 @@ public final class DocumentTextParser {
         if (line.note() && DocumentPhrases.isOfficialCheck(body)) {
             documents.last().forEach(Found::checkedByOfficial);
         }
+    }
+
+    /** 마스터에 없는 서류라도 적은 줄인지. */
+    private boolean namesDocuments(String body, List<Mention> mentions) {
+        return segments(body, mentions).stream().map(segment -> cut(body, segment))
+                .anyMatch(segment -> DocumentPhrases.looksLikeDocument(segment) || (lenient && namesLoosely(segment)));
+    }
+
+    /** 끝말은 서류가 아니어도 서류를 적은 말인지. 예: "제출 서류(사업계획서 등)", "학업계획서 작성하여 제출", "자동차등록증 또는 스티커" */
+    private static boolean namesLoosely(String text) {
+        if (DocumentPhrases.isOfficialCheck(text)) {
+            return false; // "공무원 확인가능 서류(신청인 미제출 서류)"
+        }
+        String name = QUOTES.matcher(DocumentPhrases.withoutInstruction(text)).replaceAll("");
+        String outside = Brackets.removeFrom(name).strip();
+        return namesUnmatched(outside)
+                || (!outside.isEmpty() && new Brackets(name).outermost().stream().anyMatch(span -> namesUnmatched(span.inside(name))))
+                || (DocumentPhrases.isAlternative(outside) && Stream.of(DocumentPhrases.alternatives(outside)).anyMatch(DocumentTextParser::namesUnmatched));
     }
 
     /** 서류 이름이 없는 줄은 바로 위 서류의 조건·유효기간·공무원 확인이다. */
@@ -369,7 +402,9 @@ public final class DocumentTextParser {
         List<String> details = brackets.outermost().stream().map(span -> span.inside(text)).toList();
         if (inner.isEmpty()) {
             if (namesUnmatched(outside) || (!outside.isEmpty() && details.stream().anyMatch(DocumentTextParser::namesUnmatched))) { // "사업계획서", "제출 서류(사업계획서 등)"
-                documents.addUnmatched(text, scope);
+                documents.addUnmatched(lenient ? DocumentPhrases.withoutInstruction(text) : text, scope);
+            } else if (lenient && namesLoosely(text)) {
+                documents.addUnmatched(DocumentPhrases.withoutInstruction(text), scope);
             }
             return;
         }

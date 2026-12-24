@@ -1,0 +1,39 @@
+package com.example.benefit.domain.document.parser;
+
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 원문에 적힌 첨부파일 이름. 복지로는 구비서류 자리에 서류 대신 첨부파일 이름만 준다.
+ * 신청서·동의서처럼 신청인이 써서 내는 서식만 서류로 보고, 지침·조례·안내문과 기관이 쓰는 사업계획서·통지서는 뺀다.
+ */
+final class AttachedForms {
+
+    private static final Pattern FILE_NAME = Pattern.compile("(?i)\\s*\\.(?:hwpx?|pdf|docx?|xlsx?|pptx?|zip|jpe?g|png)\\s*[)\\]]?$");
+    /** 서식 번호. 예: "[별지 제1호서식]", "별지2 ", "붙임 1. ", "(서식1-2호)", "(최종)" */
+    private static final Pattern FORM_NUMBER = Pattern.compile("^(?:[(\\[](?:별지|서식|양식|붙임|최종|제\\s*\\d+\\s*호)[^)\\]]*[)\\]]|(?:별지|별첨|붙임|서식)\\s*(?:제?\\s*\\d+\\s*호?(?:\\s*서식)?)?[\\s._]+)\\s*");
+    /** 이름 뒤에 붙은 말. 예: "(서식)", " (3)", "(2023.01.06.)", "(장애인복지법 시행규칙)", "-개정", " 2023" */
+    private static final Pattern VERSION = Pattern.compile("\\s*\\((?:서식|양식|최종|(?:개정)?[\\d.\\s]+년?|[^()]*(?:고시|조례|규칙|규정|법))\\)$|\\s*-\\s*개정$|\\s+20\\d{2}년?\\s*(?=\\([^()]*\\)$|$)");
+    private static final Pattern FILLED_BY_APPLICANT = Pattern.compile("(?:신청서|신고서|청구서|동의서|서약서|의뢰서|위임장|위임서|(?:신청|청구)\\s*(?=서식|양식))(?:\\s*(?:서식|양식))?(?:\\s*\\d+\\s*부|\\s*등\\s*\\d+\\s*종)?$");
+    private static final Pattern NOTICE = Pattern.compile("공고문|안내문");
+
+    private AttachedForms() {
+    }
+
+    /** "챌린지 과제 계획서(8페이지 이내.pptx)"처럼 서류 이름 뒤 괄호에 파일 종류를 적은 말은 파일 이름이 아니다. */
+    static boolean isFileName(String text) {
+        Matcher extension = FILE_NAME.matcher(text);
+        return extension.find() && (new Brackets(text).isOutside(extension.start()) || !DocumentPhrases.looksLikeDocument(text));
+    }
+
+    /** 신청인이 쓰는 서식이면 서식 번호와 확장자를 뗀 이름. */
+    static Optional<String> nameOf(String fileName) {
+        String name = FILE_NAME.matcher(fileName).replaceFirst("");
+        name = FORM_NUMBER.matcher(name.replaceFirst("^[★☆\\s]+", "")).replaceFirst("");
+        for (String shorter = VERSION.matcher(name).replaceFirst(""); !shorter.equals(name); shorter = VERSION.matcher(name).replaceFirst("")) {
+            name = shorter;
+        }
+        return FILLED_BY_APPLICANT.matcher(Brackets.removeFrom(name).strip()).find() && !NOTICE.matcher(name).find() ? Optional.of(name.strip()) : Optional.empty();
+    }
+}

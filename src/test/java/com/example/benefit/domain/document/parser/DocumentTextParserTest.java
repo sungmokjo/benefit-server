@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** 원문은 정부24·한국장학재단·온통청년에서 실제로 수집한 문구다(긴 것은 필요한 줄만 남겼다). */
@@ -159,6 +160,74 @@ class DocumentTextParserTest {
     @ValueSource(strings = {"", " \n ", "해당없음", "해당없음\n\n[담당 공무원이 확인하는 서류]\n해당없음", "별도 문의",
             "☞ 자세한 내용은 붙임파일을 확인해주시기 바랍니다"})
     void 서류가_적혀_있지_않으면_빈_목록이다(String text) {
+        assertThat(DocumentTextParser.parse(text)).isEmpty();
+    }
+
+    @Test
+    void 괄호_안에만_적힌_서류도_보여준다() {
+        assertThat(parse("○ 필수서류(학업계획서)를 지정된 파일 형식으로 제출※ 필수서류 외 소속대학에서 요청하는 서류가 있는 경우 대학으로 개별 제출"))
+                .containsExactly("그 밖의 서류 조건부 <필수서류(학업계획서)> 기관확인");
+        assertThat(parse("'목조화 사업 공모계획'에 명시된 제출서류(사업신청서, 사업계획서, 석면조사 결과보고서 등)"))
+                .containsExactly("그 밖의 서류 조건부 <'목조화 사업 공모계획'에 명시된 제출서류(사업신청서, 사업계획서, 석면조사 결과보고서 등)> 기관확인");
+    }
+
+    @Test
+    void 서류_이름_뒤에_말이_더_붙어도_알아본다() {
+        assertThat(parse("○ 예술체육비전장학금 학업계획서 작성하여 온라인 제출"))
+                .containsExactly("그 밖의 서류 조건부 <예술체육비전장학금 학업계획서> 기관확인");
+        assertThat(parse("사업신청서 등 필요서류")).containsExactly("그 밖의 서류 조건부 <사업신청서> 기관확인");
+        assertThat(parse("농지대장 또는 농업경영체 등록증 중 1택"))
+                .containsExactly("그 밖의 서류 조건부 <농지대장 또는 농업경영체 등록증> 기관확인");
+        assertThat(parse("\"재해중소기업 확인증\" 또는 \"피해사실 확인서\""))
+                .containsExactly("그 밖의 서류 조건부 <\"재해중소기업 확인증\" 또는 \"피해사실 확인서\"> 기관확인");
+        assertThat(parse("- 자동차등록증(1000cc 미만 경차) 또는 저공해자동차 스티커"))
+                .containsExactly("그 밖의 서류 조건부 <자동차등록증(1000cc 미만 경차) 또는 저공해자동차 스티커> 기관확인");
+    }
+
+    @Test
+    void 아래에_설명이_있어도_서류를_늘어놓은_줄은_머리말이_아니다() {
+        assertThat(parse("""
+                참가신청서, 예술인(단체) 소개 및 명단, 개인정보이용 동의서, 공연 동영상 등
+                    - 동영상 규격: mov, mp4, avi 등 동영상 파일 또는 링크"""))
+                .containsExactly("그 밖의 서류 조건부 <참가신청서, 예술인(단체) 소개 및 명단, 개인정보이용 동의서> 기관확인");
+    }
+
+    @Test
+    void 복지로_첨부파일_가운데_신청인이_쓰는_서식은_서류로_보여준다() {
+        assertThat(parse("""
+                2026년 한부모가족지원사업 안내 지침.pdf
+                [별지 1] 사회보장급여 신청(변경)서(사회보장급여 관련 공통서식에 관한 고시).hwp
+                사회보장급여 신청(변경)서.hwpx
+                [별지 1의2] 소득ㆍ재산 신고서.hwp
+                [별지 1의3] 금융정보 등(금융ㆍ신용ㆍ보험정보) 제공 동의서.hwp"""))
+                .containsExactly("그 밖의 서류 조건부 <사회보장급여 신청(변경)서, 소득ㆍ재산 신고서, 금융정보 등(금융ㆍ신용ㆍ보험정보) 제공 동의서> 기관확인");
+        assertThat(parse("별지 제1호서식 참전명예수당 지급신청서 (3).hwp\n(최종)2026년 응급안전안심서비스 신청서.hwp\n붙임 1. 보훈예우수당 지급신청서.hwp\n부양지원금 지급 신청서(서식).hwp"))
+                .containsExactly("그 밖의 서류 조건부 <참전명예수당 지급신청서, 2026년 응급안전안심서비스 신청서, 보훈예우수당 지급신청서, 부양지원금 지급 신청서> 기관확인");
+        assertThat(parse("○ 챌린지 과제 계획서(8페이지 이내.pptx)")).as("쪽수와 파일 종류를 괄호에 적은 서류는 첨부파일 이름이 아니다")
+                .containsExactly("그 밖의 서류 조건부 <챌린지 과제 계획서(8페이지 이내.pptx)> 기관확인");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2022 출산서비스 통합처리 신청서(서식)-개정.hwp, 2022 출산서비스 통합처리 신청서", "행려자 귀향여비 신청서식.hwp, 행려자 귀향여비 신청서식",
+            "휠체어 등 수리 지원 신청 서식.hwpx, 휠체어 등 수리 지원 신청 서식", "자립지원금 신청서 등 5종.hwp, 자립지원금 신청서", "출산통합처리신청서 2023  (어르신여성과).pdf, 출산통합처리신청서(어르신여성과)"})
+    void 첨부_서식_이름_뒤에_붙은_판과_부수는_뗀다(String fileName, String name) {
+        assertThat(parse(fileName)).containsExactly("그 밖의 서류 조건부 <" + name + "> 기관확인");
+    }
+
+    @Test
+    void 서류가_따로_적혀_있으면_첨부파일과_안내_문장은_서류로_넣지_않는다() {
+        assertThat(parse("○ 장기요양인정 신청서\n○ 의사소견서\n장기요양인정 갱신신청서.hwp"))
+                .containsExactly("그 밖의 서류 조건부 <장기요양인정 신청서, 의사소견서> 기관확인");
+        assertThat(parse("- 여권사본\n※ 여권기록(소명자료) 미제출시 출입국사실 내용은 모두 모국방문으로 간주함"))
+                .containsExactly("그 밖의 서류 조건부 <여권사본> 기관확인");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"첨부파일없음.hwp", "서식없음.hwp", "노인복지법.hwp", "2026년 장애인연금 사업안내(최종).pdf", "공주시 참전유공자 지원 조례.hwp",
+            "2019년 합동결혼식 사업계획서.hwp", "차상위계층 건강보험료 지원신청 안내문.hwp", "2026년 공고문 및 신청서.hwp",
+            "[별지 제101호서식] 육아휴직 급여 (지급, 미지급) 결정 통지서(고용보험법 시행규칙).hwp",
+            "○ 공무원 확인가능 서류(신청인 미제출 서류)\n  - 국민기초생활보장수급자로 결정된 달부터 지급", "별도의 구비서류는 없으며, 대상으로 선정된 이후 [신청결과확인서]를 실시기관으로 제출하여 측정"})
+    void 신청인이_쓰지_않는_첨부파일과_서류가_없다는_안내는_서류가_아니다(String text) {
         assertThat(DocumentTextParser.parse(text)).isEmpty();
     }
 

@@ -24,8 +24,6 @@ final class DocumentLines {
     private static final Pattern INLINE_NOTE = Pattern.compile("(?<=\\s)[*＊]+\\s*(?=[가-힣(])|(?<=[가-힣)])[*＊]+\\s+(?=[가-힣(])");
     private static final Pattern NOTE_WORD = Pattern.compile("^(?:주\\s*[)]|참고\\s*[:)]|비고\\s*[:)])");
     private static final Pattern EMPTY = Pattern.compile("^(?:[(\\[]?(?:해당\\s*(?:사항\\s*)?없[음슴]|없음|별도\\s*(?:구비|제출)?\\s*서류\\s*없음|(?:구비|제출)\\s*서류\\s*없음)[)\\]]?[\\s.]*)?$");
-    /** 복지로 구비서류는 대부분 첨부파일 이름이다. */
-    private static final Pattern FILE_NAME = Pattern.compile("(?i)\\.(?:hwpx?|pdf|docx?|xlsx?|pptx?|zip|jpe?g|png)\\s*[)\\]]?$");
     /** 온통청년 원문에 남아 있는 HTML 표기 */
     private static final Map<String, String> ENTITIES = Map.of("&middot;", "·", "&lt;", "<", "&gt;", ">", "&rarr;", "→", "&apos;", "'");
     private static final int MAX_BRACKET_LABEL = 15;
@@ -45,7 +43,8 @@ final class DocumentLines {
     private DocumentLines() {
     }
 
-    static List<Line> split(String text) {
+    /** @param withForms 첨부파일 이름 가운데 신청인이 쓰는 서식({@link AttachedForms})도 줄로 넣을지. 나머지 파일 이름은 늘 뺀다 */
+    static List<Line> split(String text, boolean withForms) {
         List<Line> lines = new ArrayList<>();
         boolean official = false;
         for (String row : joinContinued(plain(text).split("\\R"))) {
@@ -55,7 +54,7 @@ final class DocumentLines {
                 continue;
             }
             for (String piece : pieces(row)) {
-                addLine(lines, official, piece);
+                addLine(lines, official, piece, withForms);
             }
         }
         return lines;
@@ -108,7 +107,7 @@ final class DocumentLines {
         return text.chars().filter(each -> each == c).count();
     }
 
-    private static void addLine(List<Line> lines, boolean official, String piece) {
+    private static void addLine(List<Line> lines, boolean official, String piece, boolean withForms) {
         String marker = "";
         boolean note = false;
         String body = DocumentPhrases.cut(piece, MAX_LINE_LENGTH);
@@ -120,7 +119,11 @@ final class DocumentLines {
             body = body.substring(matcher.end());
         }
         body = body.replaceAll("[*＊]+$", "").strip();
-        if (EMPTY.matcher(body).matches() || FILE_NAME.matcher(body).find()) {
+        if (AttachedForms.isFileName(body)) {
+            AttachedForms.nameOf(body).filter(name -> withForms).ifPresent(name -> lines.add(new Line(official, "", false, name)));
+            return;
+        }
+        if (EMPTY.matcher(body).matches()) {
             return;
         }
         // '*'로만 이은 목록도 있다. 설명은 앞에 다른 기호의 줄이 있을 때만이다
