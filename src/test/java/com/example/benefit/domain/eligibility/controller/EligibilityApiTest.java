@@ -353,7 +353,7 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
-    void 신청_기간이_날짜로_정리되지_않았으면_확인_필요이고_상시면_충족이다() throws Exception {
+    void 신청_기간이_날짜로_정리되지_않았으면_공고_확인_필요이고_상시면_충족이다() throws Exception {
         long unstructured = insertPolicy("예산 소진형 정책");
         jdbcClient.sql("UPDATE policies SET apply_period_text = '예산 소진 시까지' WHERE id = :id").param("id", unstructured).update();
         long always = insertPolicy("상시 신청 정책");
@@ -364,7 +364,7 @@ class EligibilityApiTest extends ApiTestSupport {
         student(1L);
 
         eligibility(1L, unstructured)
-                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.status").value("NOTICE_CHECK"))
                 .andExpect(jsonPath("$.data.reasons[1].conditionName").value("신청 기간"))
                 .andExpect(jsonPath("$.data.reasons[1].unknownReason").value("U3_UNSTRUCTURED_RULE"))
                 .andExpect(jsonPath("$.data.reasons[1].criterionText").value("예산 소진 시까지"))
@@ -372,6 +372,61 @@ class EligibilityApiTest extends ApiTestSupport {
         eligibility(1L, always)
                 .andExpect(jsonPath("$.data.status").value("LIKELY"))
                 .andExpect(jsonPath("$.data.reasons[1].criterionText").value("상시 신청"));
+    }
+
+    @Test
+    void 날짜_없이_마감이라고만_적힌_정책은_신청_기간_종료다() throws Exception {
+        Map<String, String> expected = Map.of("마감", "CLOSED", "신청 마감", "CLOSED", "예산 소진 시 마감", "NOTICE_CHECK");
+        student(1L);
+
+        for (Map.Entry<String, String> entry : expected.entrySet()) {
+            long policyId = insertPolicy("신청 기간이 글로만 있는 정책");
+            jdbcClient.sql("UPDATE policies SET apply_period_text = :text WHERE id = :id")
+                    .param("text", entry.getKey()).param("id", policyId).update();
+            insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+
+            eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value(entry.getValue()));
+        }
+    }
+
+    /** 공고에 글로만 있는 조건은 무엇을 입력해도 풀리지 않는다. 섞어 두면 '정보 더 필요'에 할 일이 없는 정책이 쌓인다. */
+    @Test
+    void 공고를_봐야_아는_조건만_남으면_추가_정보가_아니라_공고_확인_필요다() throws Exception {
+        long noticeOnly = openPolicy("성적 장학금");
+        long askable = openPolicy("성적·소득 장학금");
+        for (long policyId : List.of(noticeOnly, askable)) {
+            insertRule(policyId, 1, "AND", "성적", "EXTRA", "unstructured", "UNSTRUCTURED", null, null, "직전 학기 성적 우수자",
+                    "APPROVED", 1, false);
+        }
+        insertRule(askable, 2, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등",
+                "APPROVED", 1, false);
+        student(1L);
+        judgeAll(1L);
+
+        eligibility(1L, noticeOnly)
+                .andExpect(jsonPath("$.data.status").value("NOTICE_CHECK"))
+                .andExpect(jsonPath("$.data.statusLabel").value("공고 확인 필요"))
+                .andExpect(jsonPath("$.data.missingFields", empty()));
+        eligibility(1L, askable)
+                .andExpect(jsonPath("$.data.status").value("NEEDS_INFO"))
+                .andExpect(jsonPath("$.data.missingFields", contains("kosafBracket")));
+        summary(1L)
+                .andExpect(jsonPath("$.data.counts.NOTICE_CHECK").value(1))
+                .andExpect(jsonPath("$.data.counts.NEEDS_INFO").value(1))
+                .andExpect(jsonPath("$.data.followUpQuestions").value(1));
+        mockMvc.perform(get("/api/v1/me/eligibility/policies").param("statuses", "NOTICE_CHECK").with(member(1L)))
+                .andExpect(jsonPath("$.data.items[*].policyId", contains((int) noticeOnly)));
+
+        // 답했거나 응답하지 않겠다고 하면 더 물을 것이 없다
+        for (String answer : List.of("NA", "DECLINED")) {
+            given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440",
+                    Map.of("birthYearMonth", "2004-03", "kosafBracket", answer), 4, AmountAnswer.exact(3_000_000L), null,
+                    "NA".equals(answer) ? KosafBracket.NA : null)));
+            eligibility(1L, askable).andExpect(jsonPath("$.data.status").value("NOTICE_CHECK"));
+        }
+        // 물을 것이 없어졌을 뿐 판정은 그대로라 '최근 판정이 바뀐 정책'에는 남기지 않는다
+        assertThat(savedStatus(1L, askable)).isEqualTo("NOTICE_CHECK");
+        changes(1L).andExpect(jsonPath("$.data.items", empty()));
     }
 
     @Test

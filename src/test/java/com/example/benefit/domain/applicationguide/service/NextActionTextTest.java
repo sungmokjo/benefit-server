@@ -43,6 +43,7 @@ class NextActionTextTest {
                 .isEqualTo("조건을 모두 충족해요. 마감 전에 신청하세요");
         assertThat(NextActionText.byStatus(judgment(MatchStatus.CLOSED))).isEqualTo("이번 신청 기간은 끝났어요");
         assertThat(NextActionText.byStatus(judgment(MatchStatus.UPCOMING))).isEqualTo("모집이 시작되면 신청할 수 있어요");
+        assertThat(NextActionText.byStatus(judgment(MatchStatus.NOTICE_CHECK))).isEqualTo("신청 기간은 공고에서 확인해 주세요");
     }
 
     private static Judgment needsInfo(String... unknownConditions) {

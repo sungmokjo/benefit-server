@@ -36,13 +36,15 @@ import tools.jackson.databind.json.JsonMapper;
  * 회원 정보를 모아 정책을 판정하고 결과를 user_policy_match에 남긴다(상세 조회·판정 작업 공용).
  * 회원 정보는 동의한 항목만 쓴다({@link ConsentedProfileReader}).
  * 이전 판정과 상태가 달라졌으면 변경 이력(eligibility_changes)도 남긴다. 검수된 규칙이 없어 판정하지 않은
- * 결과(NOT_JUDGED)와의 차이는 회원에게 알릴 변화가 아니라서 이력에 남기지 않는다.
+ * 결과(NOT_JUDGED)와의 차이, 아직 모르는 상태({@link #UNDECIDED})끼리의 차이는 회원에게 알릴 변화가 아니라서 이력에 남기지 않는다.
  */
 @Component
 @RequiredArgsConstructor
 public class MemberPolicyJudge {
 
     private static final MemberProfile EMPTY_PROFILE = new MemberProfile(null, Map.of());
+    /** 확인할 조건이 남아 맞는지 아직 모르는 상태. */
+    private static final Set<MatchStatus> UNDECIDED = Set.of(MatchStatus.NEEDS_INFO, MatchStatus.NOTICE_CHECK);
     /** 변경 이력에 남기는 이유 문장의 최대 길이. */
     static final int REASON_MAX_LENGTH = 500;
 
@@ -147,9 +149,12 @@ public class MemberPolicyJudge {
         // 아니고, 규칙을 한꺼번에 넣으면 수백 건이라 진짜 변화가 최근 목록에서 밀려난다
         boolean stillElsewhere = RuleRejudger.RULES_UPDATED.equals(trigger) && previous == MatchStatus.NOT_ELIGIBLE
                 && match.getRuleVersion() == null && judgment.status() == MatchStatus.PARTIAL;
+        // 남은 조건을 회원에게 물을지 공고에서 볼지만 달라진 것이다. 질문 하나에 답할 때마다 수십 건씩 생겨 역시 진짜 변화를 밀어낸다
+        boolean stillUndecided = UNDECIDED.contains(previous) && UNDECIDED.contains(judgment.status());
         match.rejudge(judgment.status(), jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(),
                 judgment.ruleVersion(), judgment.ruleRecheck(), now);
-        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status() && !stillElsewhere) {
+        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status() && !stillElsewhere
+                && !stillUndecided) {
             changeRepository.save(EligibilityChange.of(match.getMemberId(), match.getPolicyId(), previous, judgment.status(),
                     changeReason(judgment), trigger, now));
         }
@@ -158,7 +163,7 @@ public class MemberPolicyJudge {
     /**
      * 바뀐 상태를 만든 조건 문장. 조건 때문에 정해지는 상태에만 붙인다:
      * 대상 아님은 미충족 핵심 조건(없으면 미충족 조건), 일부 조건 미충족은 미충족 조건,
-     * 추가 정보 확인 필요·중복 수혜 제한 확인 필요는 확인 필요 조건.
+     * 추가 정보 확인 필요·공고 확인 필요·중복 수혜 제한 확인 필요는 확인 필요 조건.
      * 모집 예정·신청 기간 종료·신청 가능성 높음 등은 상태 자체가 이유라 null.
      */
     static String changeReason(Judgment judgment) {
@@ -167,7 +172,7 @@ public class MemberPolicyJudge {
                     reason -> reason.result() == RuleResult.FAIL && reason.conditionType() == ConditionType.CORE,
                     reason -> reason.result() == RuleResult.FAIL);
             case PARTIAL -> List.of(reason -> reason.result() == RuleResult.FAIL);
-            case NEEDS_INFO, DUPLICATE_CHECK -> List.of(reason -> reason.result() == RuleResult.UNKNOWN);
+            case NEEDS_INFO, NOTICE_CHECK, DUPLICATE_CHECK -> List.of(reason -> reason.result() == RuleResult.UNKNOWN);
             default -> List.of();
         };
         return causes.stream()

@@ -27,11 +27,13 @@ class MemberPolicyJudgeTest {
     }
 
     @Test
-    void 일부_조건_미충족은_미충족_조건이고_추가_정보_필요는_확인_필요_조건이_이유다() {
+    void 일부_조건_미충족은_미충족_조건이고_추가_정보나_공고_확인_필요는_확인_필요_조건이_이유다() {
         assertThat(MemberPolicyJudge.changeReason(judgment(MatchStatus.PARTIAL, INCOME_UNKNOWN, GRADE_FAIL)))
                 .isEqualTo("[미충족] 성적: 70점 — 기준 '80점 이상'");
-        assertThat(MemberPolicyJudge.changeReason(judgment(MatchStatus.NEEDS_INFO, INCOME_UNKNOWN)))
-                .isEqualTo("[확인 필요] 소득: 정보가 없어 판단할 수 없어요.");
+        for (MatchStatus status : List.of(MatchStatus.NEEDS_INFO, MatchStatus.NOTICE_CHECK)) {
+            assertThat(MemberPolicyJudge.changeReason(judgment(status, INCOME_UNKNOWN)))
+                    .isEqualTo("[확인 필요] 소득: 정보가 없어 판단할 수 없어요.");
+        }
     }
 
     @Test

@@ -49,6 +49,8 @@ class FavoriteMatchCardTest {
     private static final EligibilityReason PASS = reason(RuleResult.PASS, "[충족] 거주지: 서울 마포구");
     private static final EligibilityReason FAIL = reason(RuleResult.FAIL, "[미충족] 나이: 만 35세 — 기준 '만 19~34세'");
     private static final EligibilityReason UNKNOWN = reason(RuleResult.UNKNOWN, "[확인 필요] 소득: 입력 안 함");
+    private static final EligibilityReason NOTICE_ONLY = new EligibilityReason("조건", ConditionType.EXTRA, RuleResult.UNKNOWN,
+            UnknownReason.U3_UNSTRUCTURED_RULE, null, null, "[확인 필요] 성적: 공고에서 확인해 주세요", null, null);
 
     @Test
     void card_shows_judgment_or_stays_empty() {
@@ -78,6 +80,10 @@ class FavoriteMatchCardTest {
         assertThat(MatchSummaries.primaryReason(MatchStatus.LIKELY, List.of(UNKNOWN))).isEqualTo(UNKNOWN.sentence());
         assertThat(MatchSummaries.primaryReason(MatchStatus.CLOSED, List.of(FAIL, PASS))).isEqualTo(FAIL.sentence());
         assertThat(MatchSummaries.primaryReason(MatchStatus.LIKELY, List.of())).isNull();
+        // '정보 더 입력하기' 버튼 옆에는 입력하면 풀리는 조건을, 공고를 봐야 하는 정책에는 그 조건을 쓴다
+        assertThat(MatchSummaries.primaryReason(MatchStatus.NEEDS_INFO, List.of(NOTICE_ONLY, UNKNOWN))).isEqualTo(UNKNOWN.sentence());
+        assertThat(MatchSummaries.primaryReason(MatchStatus.NEEDS_INFO, List.of(PASS, NOTICE_ONLY))).isEqualTo(NOTICE_ONLY.sentence());
+        assertThat(MatchSummaries.primaryReason(MatchStatus.NOTICE_CHECK, List.of(PASS, NOTICE_ONLY))).isEqualTo(NOTICE_ONLY.sentence());
     }
 
     private static EligibilityReason reason(RuleResult result, String sentence) {

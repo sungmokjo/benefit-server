@@ -85,6 +85,10 @@ public class FollowUpQuestionCatalog {
     private static final Map<String, Entry> ENTRIES = ordered(
             Map.entry("birthYearMonth", structured(OnboardingStep.BASIC, "태어난 연월", AnswerType.YEAR_MONTH,
                     "태어난 연월을 알려주시면 나이 조건을 다시 확인해 드려요.")),
+            // 상황 입력에서 건너뛸 수 있어, 성별 조건이 있는 정책에서 다시 묻는다
+            Map.entry("gender", select(OnboardingStep.BASIC, "성별",
+                    List.of(new Option("MALE", "남성"), new Option("FEMALE", "여성")),
+                    "성별을 선택하면 성별 조건을 다시 확인해 드려요.")),
             // 거주 지역: 질문 키가 regionCode든 sigunguCode든 프로필에는 regionCode 하나로 저장한다.
             Map.entry("regionCode", new Entry(OnboardingStep.BASIC, "regionCode", "거주 지역", AnswerType.SINGLE_SELECT,
                     null, "거주 지역을 선택하면 지역 조건을 다시 확인해 드려요.", false)),

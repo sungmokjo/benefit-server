@@ -19,4 +19,9 @@ public enum UnknownReason {
     public String label() {
         return label;
     }
+
+    /** 회원이 내 정보를 더 입력하면 판단할 수 있는 원인인지. 아니면 공고를 봐야 안다. */
+    public boolean answerable() {
+        return this == U1_NO_USER_VALUE || this == U2_RANGE_BOUNDARY || this == U4_BASIS_MISMATCH;
+    }
 }

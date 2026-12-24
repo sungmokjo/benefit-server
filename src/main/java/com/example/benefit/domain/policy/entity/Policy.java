@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,9 @@ import lombok.NoArgsConstructor;
 @Table(name = "policies")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Policy {
+
+    /** 날짜 없이 신청이 끝났다고만 적힌 신청 기간 글(띄어쓰기 빼고). '마감'은 온통청년 신청기간구분이 '마감'인 정책이다. */
+    private static final Set<String> CLOSED_PERIOD_TEXTS = Set.of("마감", "신청마감", "접수마감", "모집마감");
 
     @Id
     private Long id;
@@ -126,6 +130,12 @@ public class Policy {
         if (value != null && !value.isBlank()) {
             texts.put(key, value.strip());
         }
+    }
+
+    /** 마감일은 모르지만 신청이 끝난 정책인지. 날짜가 있거나 상시 신청이면 그것으로 본다. */
+    public boolean isClosedWithoutDate() {
+        return !applyAlwaysOpen && applyStartAt == null && applyEndAt == null && applyPeriodText != null
+                && CLOSED_PERIOD_TEXTS.contains(applyPeriodText.replaceAll("\\s", ""));
     }
 
     /** 대상 지역 코드(여럿이면 쉼표로 이음). null이면 전국. 회원 거주지와 비교할 때는 regionCode 대신 이것을 쓴다. */

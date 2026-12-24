@@ -86,7 +86,7 @@ public class EligibilityEngine {
         }
         PeriodState period = PeriodState.of(policy, now);
         periodReason(policy, period, today).ifPresent(reasons::add);
-        MatchStatus status = classify(outcomes, period, duplicateRestricted);
+        MatchStatus status = classify(outcomes, period, duplicateRestricted, !missingFields.isEmpty());
         if (duplicateRestricted) {
             reasons.add(status == MatchStatus.DUPLICATE_CHECK ? 0 : reasons.size(), duplicateReason(policy));
         }
@@ -134,8 +134,13 @@ public class EligibilityEngine {
         return new GroupOutcome(type, result);
     }
 
-    /** ELG-02: 위에서부터 평가해 처음 해당하는 상태. */
-    static MatchStatus classify(List<GroupOutcome> outcomes, PeriodState period, boolean duplicateRestricted) {
+    /**
+     * ELG-02: 위에서부터 평가해 처음 해당하는 상태.
+     *
+     * @param answerable 회원이 더 입력하면 판단할 수 있는 조건이 남아 있는지
+     */
+    static MatchStatus classify(List<GroupOutcome> outcomes, PeriodState period, boolean duplicateRestricted,
+                                boolean answerable) {
         boolean coreFail = outcomes.stream().anyMatch(outcome -> outcome.type() == ConditionType.CORE && outcome.result() == RuleResult.FAIL);
         boolean anyFail = outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.FAIL);
         boolean anyUnknown = period == PeriodState.UNSTRUCTURED
@@ -154,7 +159,8 @@ public class EligibilityEngine {
             return MatchStatus.PARTIAL;
         }
         if (anyUnknown) {
-            return MatchStatus.NEEDS_INFO;
+            // 공고에 글로만 있는 조건·신청 기간은 무엇을 입력해도 풀리지 않는다. 더 물어볼 것이 있을 때만 추가 정보를 청한다
+            return answerable ? MatchStatus.NEEDS_INFO : MatchStatus.NOTICE_CHECK;
         }
         return duplicateRestricted ? MatchStatus.DUPLICATE_CHECK : MatchStatus.LIKELY;
     }
@@ -235,7 +241,7 @@ public class EligibilityEngine {
                 return ALWAYS;
             }
             if (policy.getApplyStartAt() == null && policy.getApplyEndAt() == null) {
-                return UNSTRUCTURED;
+                return policy.isClosedWithoutDate() ? CLOSED : UNSTRUCTURED;
             }
             if (policy.getApplyStartAt() != null && policy.getApplyStartAt().isAfter(now)) {
                 return UPCOMING;
