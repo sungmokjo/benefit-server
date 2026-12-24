@@ -87,13 +87,22 @@ public class EligibilityJobRunner {
             result = JobStatus.DONE;
         } catch (RuntimeException e) {
             // 저장하려던 결과가 먼저 지워져 난 오류다. 되돌려져 남은 결과가 없고, 고칠 것도 없다
-            if (jobRepository.findById(job.getJobId()).isEmpty()) {
+            if (isGone(job.getJobId())) {
                 log.info(JOB_GONE, job.getJobId());
                 return;
             }
             log.error("Eligibility job {} failed after {} policies", job.getJobId(), processed, e);
         } finally {
             jobRepository.finish(job.getJobId(), result, processed, LocalDateTime.now(clock));
+        }
+    }
+
+    /** 작업이 지워졌는지. DB가 끊기는 등으로 확인할 수 없으면 처음 난 오류가 로그에 남게 false. */
+    private boolean isGone(String jobId) {
+        try {
+            return jobRepository.findById(jobId).isEmpty();
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 다른 요청과 겹쳐 DB가 되돌렸을 때(교착, 판정 중 결과 삭제). 실제로는 MySQL에서만 나서 예외를 흉내 낸다. */
@@ -80,6 +81,17 @@ class EligibilityJobRunnerTest {
 
         assertThat(output).contains(JOB_ID + " failed after 0 policies");
         verify(jobRepository).finish(eq(JOB_ID), eq(JobStatus.FAILED), eq(0), any());
+    }
+
+    @Test
+    void 저장이_실패한_뒤_작업이_남았는지_볼_수_없어도_처음_오류를_남긴다(CapturedOutput output) {
+        saveFails();
+        given(jobRepository.findById(JOB_ID)).willReturn(Optional.of(job()))
+                .willThrow(new DataAccessResourceFailureException("DB connection lost"));
+
+        runner.run(JOB_ID);
+
+        assertThat(output).contains(JOB_ID + " failed after 0 policies").contains("Unexpected row count");
     }
 
     private void saveFails() {

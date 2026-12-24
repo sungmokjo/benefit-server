@@ -22,8 +22,7 @@ import java.util.Map;
 /**
  * 마이페이지 요약 서비스 (API-059, MY-01).
  * <p>세그먼트는 {@link SegmentService}, 상황 입력 상태는 {@link OnboardingStore}, 신청 집계는 {@link ApplicationRepository},
- * 맞춤 혜택 수는 {@link BenefitService}에서 모은다.
- * 관심(NTF-01)·서류(DOC-01) 집계는 해당 도메인 미구현이라 현재 0으로 둔다.
+ * 맞춤 혜택 수는 {@link BenefitService}, 관심 정책 수는 {@link FavoriteService}, 준비할 서류 수는 {@link MyDocumentService}에서 모은다.
  */
 @Service
 @Transactional(readOnly = true)

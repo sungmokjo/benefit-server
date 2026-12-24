@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -134,6 +135,26 @@ class BenefitScreensTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.policyName").value("청년 월세"));
         mockMvc.perform(get("/api/v1/me/applications").with(member(MEMBER)))
                 .andExpect(jsonPath("$.data[0].policyName").value("청년 월세"));
+    }
+
+    @Test
+    void 신청_이력의_정책_이름은_상태를_바꿔도_나오고_정책이_없어지면_비운다() throws Exception {
+        long policyId = policy("청년 월세", null);
+        mockMvc.perform(post("/api/v1/me/applications").with(member(MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"policyId\": " + policyId + "}"));
+        long applicationId = jdbcClient.sql("SELECT id FROM applications WHERE member_id = ?").params(MEMBER)
+                .query(Long.class).single();
+
+        mockMvc.perform(patch("/api/v1/me/applications/{id}", applicationId).with(member(MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"APPLIED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policyName").value("청년 월세"));
+
+        jdbcClient.sql("UPDATE applications SET policy_id = 99999999 WHERE id = ?").params(applicationId).update();
+        mockMvc.perform(get("/api/v1/me/applications").with(member(MEMBER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].policyId").value(99999999))
+                .andExpect(jsonPath("$.data[0].policyName").doesNotExist());
     }
 
     @Test
