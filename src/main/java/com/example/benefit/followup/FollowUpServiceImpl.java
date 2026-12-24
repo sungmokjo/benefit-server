@@ -22,9 +22,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 판정 보완 질문 서비스 (ONB-04).
@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 @Service
 public class FollowUpServiceImpl implements FollowUpService {
 
-    private static final int RE_ASK_SUPPRESS_DAYS = 30;
     private static final String TRIGGER_REASON = "FOLLOW_UP_ANSWER";
 
     private final PolicyMatchRepository matchRepository;
@@ -42,6 +41,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final OnboardingStore onboardingStore;
     private final EligibilityJobService jobService;
     private final FollowUpQuestionCatalog catalog;
+    private final AskableFields askableFields;
     private final AnswerChecker answerChecker;
     private final ConsentService consentService;
     private final MemberRepository memberRepository;
@@ -49,13 +49,14 @@ public class FollowUpServiceImpl implements FollowUpService {
 
     public FollowUpServiceImpl(PolicyMatchRepository matchRepository, MemberFollowUpAnswerRepository answerRepository,
                                OnboardingStore onboardingStore, EligibilityJobService jobService,
-                               FollowUpQuestionCatalog catalog, AnswerChecker answerChecker,
+                               FollowUpQuestionCatalog catalog, AskableFields askableFields, AnswerChecker answerChecker,
                                ConsentService consentService, MemberRepository memberRepository, Clock clock) {
         this.matchRepository = matchRepository;
         this.answerRepository = answerRepository;
         this.onboardingStore = onboardingStore;
         this.jobService = jobService;
         this.catalog = catalog;
+        this.askableFields = askableFields;
         this.answerChecker = answerChecker;
         this.consentService = consentService;
         this.memberRepository = memberRepository;
@@ -65,11 +66,8 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Override
     @Transactional(readOnly = true)
     public FollowUpQuestionsResponse list(Long memberId) {
-        LocalDateTime recentSince = LocalDateTime.now(clock).minusDays(RE_ASK_SUPPRESS_DAYS);
-        Set<String> recentlyAnswered = answerRepository.findByMemberId(memberId).stream()
-                .filter(answer -> answer.getAnsweredAt().isAfter(recentSince))
-                .map(MemberFollowUpAnswer::getField)
-                .collect(Collectors.toSet());
+        // 판정도 같은 기준으로 묻지만, 답한 뒤 재판정이 끝날 때까지는 방금 답한 항목이 판정에 남아 있어 여기서도 거른다
+        Set<String> askable = askableFields.of(memberId);
 
         // 민감정보(장애·보훈 등)는 동의가 있어야 묻는다. 동의가 없으면 답 대신 동의 안내를 받도록 플래그를 세운다.
         boolean needsSensitiveConsent = !consentService.hasAgreed(memberId, ConsentType.SENSITIVE);
@@ -81,12 +79,23 @@ public class FollowUpServiceImpl implements FollowUpService {
         List<FollowUpQuestion> questions = new ArrayList<>();
         for (MissingRow match : matchRepository.findMissingFields(memberId)) {
             for (String field : match.missingFields().split(",")) {
-                if (!recentlyAnswered.contains(field) && catalog.has(field)) {
+                if (askable.contains(field)) {
                     questions.add(catalog.question(field, match.policyId(), askedAt, needsSensitiveConsent));
                 }
             }
         }
         return new FollowUpQuestionsResponse(List.copyOf(questions));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int count(Long memberId) {
+        Set<String> askable = askableFields.of(memberId);
+        return (int) matchRepository.findDistinctMissingFields(memberId).stream()
+                .flatMap(missingFields -> Arrays.stream(missingFields.split(",")))
+                .distinct()
+                .filter(askable::contains)
+                .count();
     }
 
     @Override

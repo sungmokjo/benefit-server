@@ -49,12 +49,12 @@ class NextActionTextTest {
     private static Judgment needsInfo(String... unknownConditions) {
         List<EligibilityReason> reasons = Arrays.stream(unknownConditions)
                 .map(name -> new EligibilityReason(name, ConditionType.CORE, RuleResult.UNKNOWN, null, null, null, null,
-                        null, null))
+                        null, null, null))
                 .toList();
-        return new Judgment(MatchStatus.NEEDS_INFO, reasons, List.of(), 1, false);
+        return new Judgment(MatchStatus.NEEDS_INFO, reasons, 1, false);
     }
 
     private static Judgment judgment(MatchStatus status) {
-        return new Judgment(status, List.of(), List.of(), 1, false);
+        return new Judgment(status, List.of(), 1, false);
     }
 }

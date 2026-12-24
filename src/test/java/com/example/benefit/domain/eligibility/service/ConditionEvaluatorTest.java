@@ -14,16 +14,19 @@ import com.example.benefit.domain.eligibility.entity.RuleOperator;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.service.ConditionEvaluator.Evaluation;
 import com.example.benefit.domain.eligibility.service.EligibilityEngine.Judgment;
+import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
+import com.example.benefit.followup.FollowUpQuestionCatalog;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -127,10 +130,65 @@ class ConditionEvaluatorTest {
         assertThat(results(failed)).containsExactly("employmentStatus FAIL", "enrollmentStatus FAIL");
     }
 
+    /** 카드 문장도 이 값으로 고른다. 답해도 판정이 달라지지 않는 조건에 붙으면 상태와 문장이 어긋난다. */
+    @Test
+    void 물을_항목은_답하면_판정이_달라질_조건에만_붙인다() {
+        EligibilityRule student = rule(1, GroupLogic.OR, "enrollmentStatus", RuleOperator.EQ, "ENROLLED", null);
+        EligibilityRule jobSeeker = rule(1, GroupLogic.OR, "employmentStatus", RuleOperator.EQ, "SEEKING", null);
+        EligibilityRule single = rule(2, GroupLogic.AND, "maritalStatus", RuleOperator.EQ, "SINGLE", null);
+
+        // 재학생이라 첫 묶음은 이미 충족했다. 구직 여부는 비어 있어도 '확인 필요'로 보여주지도 묻지도 않는다
+        Judgment undecided = judge(List.of(student, jobSeeker, single), Map.of("enrollmentStatus", "ENROLLED"));
+        assertThat(undecided.status()).isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(results(undecided)).containsExactly("enrollmentStatus PASS", "maritalStatus UNKNOWN");
+        assertThat(missingFields(undecided)).containsExactly(null, "maritalStatus");
+        assertThat(undecided.missingFields()).containsExactly("maritalStatus");
+
+        // 묶음이 이미 미충족이면 남은 조건에 답해도 달라지지 않는다
+        EligibilityRule renter = rule(2, GroupLogic.AND, "housingType", RuleOperator.EQ, "MONTHLY_RENT", null);
+        Judgment failed = judge(List.of(single, renter), Map.of("maritalStatus", "MARRIED"));
+        assertThat(results(failed)).containsExactly("maritalStatus FAIL", "housingType UNKNOWN");
+        assertThat(failed.missingFields()).isEmpty();
+    }
+
+    @Test
+    void 지금_물을_수_없는_항목만_남으면_추가_정보를_청하지_않는다() {
+        Policy policy = mock(Policy.class);
+        given(policy.isApplyAlwaysOpen()).willReturn(true);
+        given(policy.getTargetRegions()).willReturn("11440");
+        List<EligibilityRule> rules = List.of(rule(1, GroupLogic.AND, "maritalStatus", RuleOperator.EQ, "SINGLE", null));
+
+        Judgment asked = judge(policy, rules, Map.of(), Set.of("sigunguCode", "maritalStatus"));
+        assertThat(asked.status()).isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(asked.missingFields()).containsExactly("sigunguCode", "maritalStatus");
+
+        Judgment partly = judge(policy, rules, Map.of(), Set.of("maritalStatus"));
+        assertThat(partly.status()).isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(partly.missingFields()).containsExactly("maritalStatus");
+
+        Judgment none = judge(policy, rules, Map.of(), Set.of());
+        assertThat(none.status()).isEqualTo(MatchStatus.NOTICE_CHECK);
+        assertThat(none.missingFields()).isEmpty();
+        assertThat(results(none)).containsExactly("거주 지역 UNKNOWN", "maritalStatus UNKNOWN");
+    }
+
     private Judgment judge(List<EligibilityRule> rules, Map<String, Object> attributes) {
         Policy policy = mock(Policy.class);
         given(policy.isApplyAlwaysOpen()).willReturn(true);
-        return engine.judge(policy, rules, new MemberProfile(null, attributes), false, LocalDateTime.of(2026, 12, 17, 10, 0));
+        return judge(policy, rules, attributes, new FollowUpQuestionCatalog().fields());
+    }
+
+    private Judgment judge(Policy policy, List<EligibilityRule> rules, Map<String, Object> attributes, Set<String> askableFields) {
+        return engine.judge(policy, rules, new MemberContext(1L, new MemberProfile(null, attributes), Set.of(), askableFields),
+                LocalDateTime.of(2026, 12, 17, 10, 0));
+    }
+
+    /** 신청 기간을 뺀 근거마다 회원에게 물을 항목. */
+    private static List<String> missingFields(Judgment judgment) {
+        return judgment.reasons().stream()
+                .filter(reason -> !reason.conditionName().equals(EligibilityEngine.PERIOD_CONDITION))
+                .map(EligibilityReason::missingField)
+                .toList();
     }
 
     private static List<String> results(Judgment judgment) {

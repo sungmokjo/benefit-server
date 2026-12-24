@@ -422,6 +422,11 @@ public class ConditionEvaluator {
         Evaluation withoutMissingField() {
             return new Evaluation(result, unknownReason, myValueSummary, explanation, null);
         }
+
+        /** 지금 회원에게 물을 수 없는 항목이면 보완 입력을 청하지 않는다. */
+        Evaluation askingOnly(Set<String> askableFields) {
+            return missingField == null || askableFields.contains(missingField) ? this : withoutMissingField();
+        }
     }
 
     /** 프로필 코드값의 표시 문구. 모르는 코드는 그대로 보여준다. */

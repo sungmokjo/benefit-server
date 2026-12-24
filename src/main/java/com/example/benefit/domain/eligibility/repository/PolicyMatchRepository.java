@@ -86,6 +86,14 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
             """)
     List<MissingRow> findMissingFields(@Param("memberId") Long memberId);
 
+    /** {@link #findMissingFields}의 빠진 항목(쉼표 구분)만, 같은 값은 한 번. 질문 수를 셀 때 정책 수백 건을 다 읽지 않는다. */
+    @Query("""
+            SELECT DISTINCT m.missingFields FROM PolicyMatch m
+             WHERE m.memberId = :memberId AND m.missingFields IS NOT NULL
+               AND m.status = com.example.benefit.common.enums.MatchStatus.NEEDS_INFO
+            """)
+    List<String> findDistinctMissingFields(@Param("memberId") Long memberId);
+
     List<PolicyMatch> findByMemberIdAndStatusIn(Long memberId, Collection<MatchStatus> statuses);
 
     /** 맞춤 혜택 목록에 넣을 정책과 정렬에 쓸 값. 정책 원문과 판정 근거는 길어서 읽지 않는다. policyType·category가 null이면 거르지 않는다. */

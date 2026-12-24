@@ -18,6 +18,7 @@ import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
+import com.example.benefit.followup.AskableFields;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -58,14 +59,15 @@ public class MemberPolicyJudge {
     private final EligibilityChangeRepository changeRepository;
     private final EntityManager entityManager;
     private final JsonMapper jsonMapper;
+    private final AskableFields askableFields;
 
-    /** 판정에 쓸 회원 정보: 프로필, 수령·신청 중인 정책과 중복 수혜 제한 관계로 묶인 정책. */
+    /** 판정에 쓸 회원 정보를 지금 값으로 모은다. */
     public MemberContext context(Long memberId) {
         MemberProfile profile = profileReader.read(memberId).orElse(EMPTY_PROFILE);
         Set<Long> tracked = memberPolicyListReader.trackedPolicies(memberId).stream()
                 .map(TrackedPolicy::policyId)
                 .collect(Collectors.toSet());
-        return new MemberContext(memberId, profile, queryRepository.findRestrictedPartners(tracked));
+        return new MemberContext(memberId, profile, queryRepository.findRestrictedPartners(tracked), askableFields.of(memberId));
     }
 
     /**
@@ -129,7 +131,7 @@ public class MemberPolicyJudge {
                 .filter(reason -> ResidenceCondition.CONDITION_NAME.equals(reason.conditionName())
                         && reason.conditionType() == ConditionType.CORE && reason.result() == RuleResult.FAIL)
                 .findFirst()
-                .map(residence -> new Judgment(judgment.status(), List.of(residence), List.of(), null, false))
+                .map(residence -> new Judgment(judgment.status(), List.of(residence), null, false))
                 .orElse(judgment);
     }
 
@@ -139,8 +141,7 @@ public class MemberPolicyJudge {
     }
 
     private Judgment judge(MemberContext context, Policy policy, List<EligibilityRule> rules, LocalDateTime now) {
-        return engine.judge(policy, rules, context.profile(),
-                context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
+        return engine.judge(policy, rules, context, now);
     }
 
     private void rejudge(PolicyMatch match, Judgment judgment, LocalDateTime now, String trigger) {
@@ -184,6 +185,13 @@ public class MemberPolicyJudge {
                 .orElse(null);
     }
 
-    public record MemberContext(Long memberId, MemberProfile profile, Set<Long> duplicateRestrictedPolicyIds) {
+    /**
+     * 판정에 쓰는 회원 정보.
+     *
+     * @param duplicateRestrictedPolicyIds 수령·신청 중인 정책과 중복 수혜 제한 관계로 묶인 정책
+     * @param askableFields                지금 회원에게 물을 수 있는 프로필 항목({@link AskableFields})
+     */
+    public record MemberContext(Long memberId, MemberProfile profile, Set<Long> duplicateRestrictedPolicyIds,
+                                Set<String> askableFields) {
     }
 }

@@ -1,6 +1,7 @@
 package com.example.benefit.favorite;
 
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.common.enums.UnknownReason;
 import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.PolicyMatch;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
@@ -20,8 +21,9 @@ import java.util.function.Predicate;
 /**
  * 판정 결과를 정책 카드용 요약(status·statusLabel·primaryReason)으로 바꾼다.
  * primaryReason은 상태에 맞는 근거 문장 하나: 신청 가능성 높음 → 충족, 대상 아님·일부 미충족·중복 확인 → 미충족,
- * 추가 정보 필요·공고 확인 필요 → 판단 불가. 추가 정보 필요는 회원이 입력하면 풀리는 조건을 먼저 쓴다(공고를 봐야 하는 조건이
- * 나오면 '정보 더 입력하기' 버튼과 말이 어긋난다). 맞는 문장이 없으면 첫 근거 문장.
+ * 추가 정보 필요·공고 확인 필요 → 판단 불가. 추가 정보 필요는 회원에게 물을 조건을 먼저 쓴다: 상태를 정한 기준과 같은 값
+ * ({@link EligibilityReason#missingField})으로 골라야 '정보 더 입력하기' 버튼과 말이 어긋나지 않는다. 공고 확인 필요는 공고에
+ * 글로만 있는 조건을 '모름'으로 답한 조건보다 먼저 쓴다. 맞는 문장이 없으면 첫 근거 문장.
  */
 @Component
 public class MatchSummaries {
@@ -58,9 +60,9 @@ public class MatchSummaries {
         List<Predicate<EligibilityReason>> wanted = switch (status) {
             case LIKELY -> List.of(r -> r.result() == RuleResult.PASS);
             case NOT_ELIGIBLE, PARTIAL, DUPLICATE_CHECK -> List.of(r -> r.result() == RuleResult.FAIL);
-            case NEEDS_INFO -> List.of(r -> r.unknownReason() != null && r.unknownReason().answerable(),
+            case NEEDS_INFO -> List.of(r -> r.missingField() != null, r -> r.result() == RuleResult.UNKNOWN);
+            case NOTICE_CHECK -> List.of(r -> r.unknownReason() == UnknownReason.U3_UNSTRUCTURED_RULE,
                     r -> r.result() == RuleResult.UNKNOWN);
-            case NOTICE_CHECK -> List.of(r -> r.result() == RuleResult.UNKNOWN);
             default -> List.of();
         };
         List<EligibilityReason> withSentence = reasons.stream()
