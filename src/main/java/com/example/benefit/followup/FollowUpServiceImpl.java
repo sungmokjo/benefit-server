@@ -6,13 +6,11 @@ import com.example.benefit.common.time.KstTime;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
-import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository.MissingRow;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
 import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.followup.dto.FollowUpAnswerResponse;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse;
-import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
 import com.example.benefit.onboarding.AnswerChecker;
 import com.example.benefit.onboarding.OnboardingStore;
 import org.springframework.stereotype.Service;
@@ -21,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -66,36 +63,18 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Override
     @Transactional(readOnly = true)
     public FollowUpQuestionsResponse list(Long memberId) {
-        // 판정도 같은 기준으로 묻지만, 답한 뒤 재판정이 끝날 때까지는 방금 답한 항목이 판정에 남아 있어 여기서도 거른다
-        Set<String> askable = askableFields.of(memberId);
-
         // 민감정보(장애·보훈 등)는 동의가 있어야 묻는다. 동의가 없으면 답 대신 동의 안내를 받도록 플래그를 세운다.
         boolean needsSensitiveConsent = !consentService.hasAgreed(memberId, ConsentType.SENSITIVE);
         OffsetDateTime askedAt = KstTime.now();
-
-        // 같은 질문이라도 그 답이 필요한 정책마다 넣는다(판정 상태 NEEDS_INFO만). 화면은 정책 카드에서 열면 그 정책의 질문만
-        // 고르고, 전체를 열면 questionId가 같은 질문을 한 번만 보여준다.
-        // 카탈로그에 없는 필드는 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 질문에서 뺀다.
-        List<FollowUpQuestion> questions = new ArrayList<>();
-        for (MissingRow match : matchRepository.findMissingFields(memberId)) {
-            for (String field : match.missingFields().split(",")) {
-                if (askable.contains(field)) {
-                    questions.add(catalog.question(field, match.policyId(), askedAt, needsSensitiveConsent));
-                }
-            }
-        }
-        return new FollowUpQuestionsResponse(List.copyOf(questions));
+        return new FollowUpQuestionsResponse(openFields(memberId).stream()
+                .map(open -> catalog.question(open.field(), open.policyId(), askedAt, needsSensitiveConsent))
+                .toList());
     }
 
     @Override
     @Transactional(readOnly = true)
     public int count(Long memberId) {
-        Set<String> askable = askableFields.of(memberId);
-        return (int) matchRepository.findDistinctMissingFields(memberId).stream()
-                .flatMap(missingFields -> Arrays.stream(missingFields.split(",")))
-                .distinct()
-                .filter(askable::contains)
-                .count();
+        return (int) openFields(memberId).stream().map(OpenField::field).distinct().count();
     }
 
     @Override
@@ -132,6 +111,25 @@ public class FollowUpServiceImpl implements FollowUpService {
 
         String jobId = jobService.start(memberId, TRIGGER_REASON).getJobId();
         return new FollowUpAnswerResponse(questionId, jobId);
+    }
+
+    /**
+     * 지금 답할 수 있는 항목과 그 답이 필요한 정책. 질문 목록과 질문 수가 어긋나지 않게 둘 다 여기서 만든다.
+     * 같은 항목이라도 그 답이 필요한 정책마다 넣는다(판정 상태 NEEDS_INFO만). 화면은 정책 카드에서 열면 그 정책의 질문만
+     * 고르고, 전체를 열면 questionId가 같은 질문을 한 번만 보여준다.
+     */
+    private List<OpenField> openFields(Long memberId) {
+        // 판정도 같은 기준으로 묻지만, 답한 뒤 재판정이 끝날 때까지는 방금 답한 항목이 판정에 남아 있어 여기서도 거른다.
+        // 카탈로그에 없는 필드도 제대로 물을 수 없어(자유 입력이 판정을 깨뜨림) 여기서 빠진다.
+        Set<String> askable = askableFields.of(memberId);
+        return matchRepository.findMissingFields(memberId).stream()
+                .flatMap(match -> Arrays.stream(match.missingFields().split(","))
+                        .filter(askable::contains)
+                        .map(field -> new OpenField(field, match.policyId())))
+                .toList();
+    }
+
+    private record OpenField(String field, Long policyId) {
     }
 
     /**

@@ -61,7 +61,7 @@ public class MemberPolicyJudge {
     private final JsonMapper jsonMapper;
     private final AskableFields askableFields;
 
-    /** 판정에 쓸 회원 정보를 지금 값으로 모은다. */
+    /** 판정에 쓸 회원 정보를 지금 값으로 모은다. DB를 여러 번 읽으므로, 정책이 여럿이면 한 번 모아 정책들에 함께 쓴다. */
     public MemberContext context(Long memberId) {
         MemberProfile profile = profileReader.read(memberId).orElse(EMPTY_PROFILE);
         Set<Long> tracked = memberPolicyListReader.trackedPolicies(memberId).stream()

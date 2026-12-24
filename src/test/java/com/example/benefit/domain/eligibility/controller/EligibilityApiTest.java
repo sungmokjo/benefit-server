@@ -463,6 +463,25 @@ class EligibilityApiTest extends ApiTestSupport {
         summary(1L).andExpect(jsonPath("$.data.followUpQuestions").value(2));
     }
 
+    /** 이 기준을 배포하기 전에 '모름'으로 답해 둔 회원. 저장된 판정을 따로 옮기지 않으므로 매일 재판정이 고쳐야 한다. */
+    @Test
+    void 물을_것이_없는데_추가_정보를_청하던_예전_판정은_매일_재판정에서_공고_확인_필요가_된다() throws Exception {
+        long policyId = openPolicy("국가장학금");
+        insertRule(policyId, 1, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등", "APPROVED", 1, false);
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440", Map.of("birthYearMonth", "2004-03"))));
+        judgeAll(1L);
+        jdbcClient.sql("""
+                INSERT INTO member_followup_answers (member_id, field, resolution, answered_at)
+                VALUES (1, 'kosafBracket', 'UNKNOWN', :at)
+                """).param("at", NOW.minusDays(3)).update();
+        assertThat(savedStatus(1L, policyId)).isEqualTo("NEEDS_INFO");
+
+        jobRunner.run(jobService.start(1L, "DAILY_REFRESH").getJobId());
+
+        assertThat(savedStatus(1L, policyId)).isEqualTo("NOTICE_CHECK");
+        changes(1L).andExpect(jsonPath("$.data.items", empty()));
+    }
+
     @Test
     void 없는_정책이면_404다() throws Exception {
         eligibility(1L, 999_999L)
