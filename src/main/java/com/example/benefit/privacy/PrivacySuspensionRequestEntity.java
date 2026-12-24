@@ -46,6 +46,10 @@ public class PrivacySuspensionRequestEntity {
     @Column(name = "processed_at")
     private OffsetDateTime processedAt;
 
+    /** 회원이 처리를 다시 켠 시각. 완료했는데 null이면 정지 중이다. */
+    @Column(name = "resumed_at")
+    private OffsetDateTime resumedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -84,6 +88,11 @@ public class PrivacySuspensionRequestEntity {
         this.processedAt = OffsetDateTime.now();
     }
 
+    /** 회원이 정지된 처리를 다시 켠다. */
+    public void resume() {
+        this.resumedAt = OffsetDateTime.now();
+    }
+
     public Long getId() {
         return id;
     }
@@ -106,6 +115,10 @@ public class PrivacySuspensionRequestEntity {
 
     public OffsetDateTime getProcessedAt() {
         return processedAt;
+    }
+
+    public OffsetDateTime getResumedAt() {
+        return resumedAt;
     }
 
     public OffsetDateTime getCreatedAt() {

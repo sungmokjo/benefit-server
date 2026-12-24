@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 개인정보 처리 정지 요청 API (PRF-02, S12 개인정보 관리, 회원) / 담당: 이다원.
- * 명세 외 추가: POST·GET /api/v1/me/privacy/suspension-requests
+ * 명세 외 추가: POST·GET /api/v1/me/privacy/suspension-requests, POST /api/v1/me/privacy/suspension-requests/resume
  */
 @RestController
 @RequestMapping("/api/v1/me/privacy/suspension-requests")
@@ -39,5 +39,11 @@ public class PrivacySuspensionController {
     @GetMapping
     public ApiResponse<List<SuspensionRequest>> myRequests() {
         return ApiResponse.of(service.myRequests(CurrentMember.id()));
+    }
+
+    /** 정지된 처리를 다시 켜고 내 요청 내역(최신순)을 준다. 상황 입력을 마쳤으면 바로 다시 판정한다. 정지 중이 아니면 그대로다. */
+    @PostMapping("/resume")
+    public ApiResponse<List<SuspensionRequest>> resume() {
+        return ApiResponse.of(service.resume(CurrentMember.id()));
     }
 }

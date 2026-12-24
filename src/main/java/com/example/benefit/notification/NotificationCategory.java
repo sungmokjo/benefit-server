@@ -29,7 +29,8 @@ public enum NotificationCategory {
             case EXTRA_DEADLINE, DOCUMENT_REMINDER -> EXTRA_DEADLINE;
             case NEW_MATCH -> NEW_MATCH;
             case POLICY_CHANGED -> POLICY_CHANGED;
-            case INQUIRY_ANSWERED -> INQUIRY_ANSWERED;
+            // 회원이 보낸 요청에 대한 답이라 문의 답변과 함께 묶는다
+            case INQUIRY_ANSWERED, PRIVACY_REQUEST_PROCESSED -> INQUIRY_ANSWERED;
         };
     }
 }

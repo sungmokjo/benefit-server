@@ -6,6 +6,7 @@ import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.referencevalue.entity.KosafBracket;
 import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.privacy.ProcessingSuspension;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Component;
  *
  * <p>상황 입력을 하지 않았어도 가입 때 받은 {@code members.birth_year_month}로 {@code birthYearMonth}를
  * 채워 나이 조건은 판정되게 한다. 채울 값이 하나도 없을 때만 '정보 없음'({@link Optional#empty()})이다.
+ *
+ * <p>개인정보 처리 정지 중인 회원(PRF-02)도 '정보 없음'으로 준다. 판정·분류·비교·AI 예시처럼 회원 상황을 쓰는 기능은 모두
+ * 여기서 읽으므로, 여기서 막으면 새 기능도 함께 멈춘다.
  */
 @Component
 class OnboardingMemberProfileReader implements MemberProfileReader {
@@ -35,14 +39,20 @@ class OnboardingMemberProfileReader implements MemberProfileReader {
 
     private final OnboardingStore store;
     private final MemberRepository memberRepository;
+    private final ProcessingSuspension processingSuspension;
 
-    OnboardingMemberProfileReader(OnboardingStore store, MemberRepository memberRepository) {
+    OnboardingMemberProfileReader(OnboardingStore store, MemberRepository memberRepository,
+                                  ProcessingSuspension processingSuspension) {
         this.store = store;
         this.memberRepository = memberRepository;
+        this.processingSuspension = processingSuspension;
     }
 
     @Override
     public Optional<MemberProfile> read(Long memberId) {
+        if (processingSuspension.isActive(memberId)) {
+            return Optional.empty();
+        }
         // 모든 단계 응답을 하나로 모은다. 키가 API-018 필드명이라 조건부 서류·나이 등은 attributes에서 직접 읽는다.
         Map<String, Object> attributes = new LinkedHashMap<>();
         store.allAnswers(memberId).values().forEach(values -> values.forEach((key, value) -> {

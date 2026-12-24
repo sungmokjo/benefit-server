@@ -30,7 +30,8 @@ import java.util.Set;
 public class NewMatchAlertDispatcher {
 
     static final String SEEN_PREFIX = "NEW_MATCH:";
-    static final String BASELINE_KEY = "NEW_MATCH_BASELINE";
+    /** 첫 판정 결과를 '본 것'으로 기록했다는 표시. 지우면 다음 판정 결과를 첫 결과로 다룬다. */
+    public static final String BASELINE_KEY = "NEW_MATCH_BASELINE";
     private static final Logger log = LoggerFactory.getLogger(NewMatchAlertDispatcher.class);
 
     private final NewMatchReader matchReader;

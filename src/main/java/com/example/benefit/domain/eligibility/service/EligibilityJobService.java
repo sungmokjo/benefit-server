@@ -9,6 +9,7 @@ import com.example.benefit.domain.eligibility.repository.EligibilityChangeReposi
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
 import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
 import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.privacy.ProcessingSuspension;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +36,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
     private final EligibilityChangeRepository changeRepository;
     private final EligibilityQueryRepository queryRepository;
     private final OnboardingStore onboardingStore;
+    private final ProcessingSuspension processingSuspension;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
@@ -55,12 +57,15 @@ public class EligibilityJobService implements ReJudgmentRequester {
 
     /**
      * 민감정보 동의 철회·정보 항목 삭제로 다시 판정한다. 변경 이력의 이유 문장에는 방금 지운 값이 들어 있을 수 있어
-     * 문장만 바로 지운다(어떤 정책이 어떻게 바뀌었는지는 남는다).
+     * 문장만 바로 지운다(어떤 정책이 어떻게 바뀌었는지는 남는다). 처리 정지 중이면 판정하지 않고 empty.
      */
     @Override
     @Transactional
     public Optional<ReJudgment> request(Long memberId, String reason) {
         changeRepository.clearReasons(memberId);
+        if (processingSuspension.isActive(memberId)) {
+            return Optional.empty();
+        }
         EligibilityJob job = start(memberId, reason);
         return Optional.of(new ReJudgment(job.getJobId(), job.getStatus().name()));
     }
@@ -69,6 +74,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
      * 이 회원의 다음 작업을 실행 중으로 바꿔 가져간다. 다른 판정이 돌고 있으면 가져가지 않는다
      * (그 판정이 끝나면서 이어서 가져간다). 함께 기다리던 작업은 이번 판정에 합쳐 지운다.
      * 상황 입력을 마친 회원만 판정한다: 탈퇴하면 입력이 지워지므로, 탈퇴와 겹쳐 뒤늦게 생긴 작업도 여기서 버린다.
+     * 개인정보 처리 정지 중인 회원(PRF-02)의 작업도 어디서 요청했든 여기서 버린다.
      */
     @Transactional
     public Optional<EligibilityJob> claim(Long memberId) {
@@ -76,7 +82,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
         if (active.isEmpty() || active.stream().anyMatch(job -> job.getStatus() == JobStatus.RUNNING)) {
             return Optional.empty();
         }
-        if (onboardingStore.header(memberId).status() != OnboardingStatus.COMPLETED) {
+        if (onboardingStore.header(memberId).status() != OnboardingStatus.COMPLETED || processingSuspension.isActive(memberId)) {
             active.forEach(jobRepository::delete);
             return Optional.empty();
         }
