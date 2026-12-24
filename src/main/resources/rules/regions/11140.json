@@ -65,17 +65,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000702&bnefType=all&svcId=301000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "중구 관내 거주 만65세 이상 기초생활수급자, 차상위계층, 기초연금 수급자"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중구 관내 거주 만65세 이상 기초생활수급자, 차상위계층, 기초연금 수급자"}
-        ]}
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "중구 관내 거주 만65세 이상 기초생활수급자, 차상위계층, 기초연금 수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·기초연금 수급 여부·그 밖의 대상 조건", "excerpt": "중구 관내 거주 만65세 이상 기초생활수급자, 차상위계층, 기초연금 수급자"}
       ],
       "examples": [
         {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -257,14 +254,18 @@
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위계층, 법정한부모가족 내 대학교 재학생"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초수급자 및 차상위계층, 법정한부모가족 내 대학교 재학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학교 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대학교 재학생"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "기초수급자 및 차상위계층, 법정한부모가족 내 대학교 재학생"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

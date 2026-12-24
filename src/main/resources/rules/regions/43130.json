@@ -172,17 +172,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003915&bnefType=all&svcId=439000000852",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충주시에 주소를 두고 있는 만65세 이상 기초생활수급자, 차상위계층, 기초연금수급자 중 신체활동이 불편하나 장기요양등급 인정 수급자로 판정을 받지 못한 자"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충주시에 주소를 두고 있는 만65세 이상 기초생활수급자, 차상위계층, 기초연금수급자 중 신체활동이 불편하나 장기요양등급 인정 수급자로 판정을 받지 못한 자"}
-        ]}
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충주시에 주소를 두고 있는 만65세 이상 기초생활수급자, 차상위계층, 기초연금수급자 중 신체활동이 불편하나 장기요양등급 인정 수급자로 판정을 받지 못한 자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·기초연금 수급 여부·제외 대상·그 밖의 대상 조건", "excerpt": "충주시에 주소를 두고 있는 만65세 이상 기초생활수급자, 차상위계층, 기초연금수급자 중 신체활동이 불편하나 장기요양등급 인정 수급자로 판정을 받지 못한 자"}
       ],
       "examples": [
         {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -192,8 +189,8 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004227&bnefType=all&svcId=439000000853",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"},
         {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"},
           {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"}
@@ -203,8 +200,9 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "충주시 관내에 주민등록 두고 실제 거주하고 있는 만65세이상 기초생활수급자, 차상위계층, 한부모조손가정"}
       ],
       "examples": [
-        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 65, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

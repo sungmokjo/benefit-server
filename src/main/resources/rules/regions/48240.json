@@ -28,11 +28,14 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급권자"},
-          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정 또는 장애아가정"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정 또는 장애아가정"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료비 지원대상: 건강보험 가입자 중 기준 중위소득 120% 이하 가정(최근 3개월 평균)"}
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급권자"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": false, "excerpt": "다문화가정 또는 장애아가정"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "다문화가정 또는 장애아가정"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료비 지원대상: 건강보험 가입자 중 기준 중위소득 120% 이하 가정(최근 3개월 평균)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "셋째자녀 이상 가정"}
         ]}
       ]},
       "unstructured": [
@@ -42,8 +45,9 @@
         {"name": "장애 여부", "excerpt": "다문화가정 또는 장애아가정"}
       ],
       "examples": [
-        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "multicultural": false, "disability": false, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 18, "multicultural": false, "disability": false, "householdMonthlyIncome": 90000000, "childCount": 2}, "expected": "PARTIAL"}
       ]
     },
     {

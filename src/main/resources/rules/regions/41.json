@@ -107,9 +107,9 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "생활지원 : 만6세 이상 등록 장애인 중 저소득층(기초생활수급자 또는 차상위계층) 대상으로 아래에 해당하는 자"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모지원 : 기준 중위소득 180% 이하로 출산준비 및 산후조리 등 지원이 필요한 여성장애인"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "육아지원 : 기준 중위소득 180% 이하로 8세 이하 자녀를 둔 장애인"}
-        ]}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모지원 : 기준 중위소득 180% 이하로 출산준비 및 산후조리 등 지원이 필요한 여성장애인"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "생활지원 : 만6세 이상 등록 장애인 중 저소득층(기초생활수급자 또는 차상위계층) 대상으로 아래에 해당하는 자"},
@@ -119,8 +119,9 @@
         {"name": "자녀 나이", "excerpt": "육아지원 : 기준 중위소득 180% 이하로 8세 이하 자녀를 둔 장애인"}
       ],
       "examples": [
-        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false, "householdSize": 1, "householdMonthlyIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"disability": true, "householdSize": 1, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

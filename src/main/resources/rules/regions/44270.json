@@ -231,8 +231,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"},
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"},
-          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학 신입생"}
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학 신입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 주민 자녀 대학 신입생"}
         ]}
       ]},
       "unstructured": [
@@ -240,8 +243,9 @@
         {"name": "학교 조건", "excerpt": "대학 신입생"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 90000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -103,18 +103,19 @@
       "version": 1,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250716005400211305",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "만 19세 ~ 39세"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"},
         {"logic": "OR", "conditions": [
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"}
+          {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "만 19세 ~ 39세"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"}
         ]}
       ]},
       "unstructured": [
         {"name": "나이 기준·혼인 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"}
       ],
       "examples": [
-        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 19, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "householdSize": 1, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 49, "householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
       ]
     },
     {

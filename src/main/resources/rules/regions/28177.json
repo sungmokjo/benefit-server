@@ -134,18 +134,21 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005745&bnefType=all&svcId=351050000111",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 이용완료한 관내 주민"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 이용완료한 관내 주민"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·수급 자격·임신·출산 여부·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000, "recognizedIncome": 9000000, "gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 90000000, "gender": "FEMALE", "recognizedIncome": 90000000}, "expected": "PARTIAL"}
       ]
     },
     {

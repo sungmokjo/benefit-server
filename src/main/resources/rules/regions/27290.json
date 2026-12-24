@@ -90,12 +90,8 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006017&bnefType=all&svcId=347000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자 중 조부모와 손자녀로만 구성된 세대"},
-          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"},
-          {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"}
-        ]}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 조부모와 손자녀로만 구성된 세대"},
+        {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "기초생활수급자 중 조부모와 손자녀로만 구성된 세대"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "단, 관련법령에 의한 소년소녀가정 지원금, 가정위탁아동양육비를 지원받는 세대는 제외"},
@@ -103,8 +99,9 @@
         {"name": "자녀 나이", "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40, "childCount": 0}, "expected": "PARTIAL"}
+        {"profile": {"householdType": "GRANDPARENT", "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GRANDPARENT", "householdSize": 3, "recognizedIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdType": "GENERAL", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

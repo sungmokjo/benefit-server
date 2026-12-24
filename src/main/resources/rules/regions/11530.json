@@ -393,7 +393,9 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 구로구 거주 출산모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 구로구 거주 출산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 구로구 거주 출산모"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구당 기준중위소득 80%이하"},
           {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가정 임산부 포함 (부부 모두 외국인인 경우 제외)"}
         ]}
@@ -403,8 +405,9 @@
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "다문화 가정 임산부 포함 (부부 모두 외국인인 경우 제외)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE", "householdSize": 1, "householdMonthlyIncome": 9000000, "multicultural": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 3, "householdMonthlyIncome": 500000, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "householdMonthlyIncome": 90000000, "maritalStatus": "MARRIED", "multicultural": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -125,17 +125,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002993&bnefType=all&svcId=480000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자, 차상위, 일반 장애인"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "수급자, 차상위, 일반 장애인"}
-        ]}
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "수급자, 차상위, 일반 장애인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·장애 유형", "excerpt": "수급자, 차상위, 일반 장애인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -295,14 +292,22 @@
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"}
         ]},
-        {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "출생연도 기준 9~24세"}
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "출생연도 기준 9~24세"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"}
+        ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "age": 24, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "age": 34, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "MALE", "age": 24, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

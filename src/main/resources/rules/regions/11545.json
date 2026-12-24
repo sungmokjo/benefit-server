@@ -8,10 +8,8 @@
       "version": 1,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000767&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족 지원법에 의거 한부모가족으로 책정된 가구"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"}
-        ]}
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족 지원법에 의거 한부모가족으로 책정된 가구"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"},
@@ -19,8 +17,9 @@
         {"name": "선정 기준", "excerpt": "기준 중위소득65% 이하생계 및 의료급여 수급자 제외"}
       ],
       "examples": [
-        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdType": "GENERAL", "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "householdType": "SINGLE_PARENT"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -230,7 +229,9 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기초생활수급자"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기준중위소득 100% 이하 해당가구"}
         ]}
@@ -240,8 +241,9 @@
         {"name": "수급 자격", "excerpt": "‑ 기초생활수급자"}
       ],
       "examples": [
-        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 18, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

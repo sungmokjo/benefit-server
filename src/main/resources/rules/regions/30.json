@@ -845,11 +845,15 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000931&bnefType=all&svcId=743000000007",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 80%이하 저소득층"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수교육대상 학생"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "특수교육대상 학생"}
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전 관내 고등학생 중 중위소득 80%이하 가정의 자녀, 특수교육대상자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전 관내 고등학생 중 중위소득 80%이하 가정의 자녀, 특수교육대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준 중위소득 80%이하 저소득층"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "특수교육대상 학생"}
         ]}
       ]},
       "unstructured": [
@@ -859,8 +863,9 @@
         {"name": "장애 여부", "excerpt": "특수교육대상 학생"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "householdMonthlyIncome": 9000000, "childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 0, "age": 29, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "childCount": 1, "householdType": "GENERAL", "householdMonthlyIncome": 90000000, "disability": false}, "expected": "PARTIAL"}
       ]
     },
     {

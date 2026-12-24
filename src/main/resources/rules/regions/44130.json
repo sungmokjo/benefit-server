@@ -180,14 +180,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000604&bnefType=all&svcId=449000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "입학일 기준으로 1년 전부터 신청일까지 계속하여 부 또는 모와 함께 천안시에 주민등록을 두고 둘째자녀 이상이 괸외고등학교 입학한 가정"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "입학일 기준으로 1년 전부터 신청일까지 계속하여 부 또는 모와 함께 천안시에 주민등록을 두고 둘째자녀 이상이 괸외고등학교 입학한 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "입학일 기준으로 1년 전부터 신청일까지 계속하여 부 또는 모와 함께 천안시에 주민등록을 두고 둘째자녀 이상이 괸외고등학교 입학한 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -268,9 +268,12 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003005&bnefType=all&svcId=449000000119",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [14, 64], "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
         {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"}
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60~64세 주민"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "14세~59세 국가유공자"}
         ]}
       ]},
       "unstructured": [
@@ -278,8 +281,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "60~64세 주민"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 65, "disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 14}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 74}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 20, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -662,14 +666,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170623&bnefType=all&svcId=449000000528",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "네 자녀 이상 다자녀 가정 중 7세, 13세, 16세에 도달하는 자녀가 있는 가정(2026년 사업대상 : 2019년생, 2013년생, 2010년생)"}
+        {"field": "childCount", "operator": "GTE", "value": 4, "core": true, "excerpt": "네 자녀 이상 다자녀 가정 중 7세, 13세, 16세에 도달하는 자녀가 있는 가정(2026년 사업대상 : 2019년생, 2013년생, 2010년생)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "네 자녀 이상 다자녀 가정 중 7세, 13세, 16세에 도달하는 자녀가 있는 가정(2026년 사업대상 : 2019년생, 2013년생, 2010년생)"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 3}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

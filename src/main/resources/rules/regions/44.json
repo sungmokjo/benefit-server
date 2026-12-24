@@ -146,14 +146,12 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002462&bnefType=all&svcId=644000000198",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
-          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "충청남도 청소년 건강증진 지원에 관한 조례 제5조(사업)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "충청남도 청소년 건강증진 지원에 관한 조례 제5조(사업)"}
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"}
         ]}
       ]},
       "unstructured": [
@@ -161,8 +159,9 @@
         {"name": "자녀 나이", "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "age": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "age": 34, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "MALE", "age": 24, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -747,7 +746,7 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000836&bnefType=all&svcId=814000000008",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양으로 셋 이상 자녀를 양육하는 가정의 자녀 중 셋째 이후 학생(셋째부터 지원)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양으로 셋 이상 자녀를 양육하는 가정의 자녀 중 셋째 이후 학생(셋째부터 지원)"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "출산 또는 입양으로 셋 이상 자녀를 양육하는 가정의 자녀 중 셋째 이후 학생(셋째부터 지원)"}
         ]}
       ]},
@@ -755,8 +754,8 @@
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·학교 조건·그 밖의 대상 조건", "excerpt": "출산 또는 입양으로 셋 이상 자녀를 양육하는 가정의 자녀 중 셋째 이후 학생(셋째부터 지원)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -807,14 +806,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001767&bnefType=all&svcId=814000000013",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·학교 조건·그 밖의 대상 조건", "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

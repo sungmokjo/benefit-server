@@ -160,6 +160,10 @@
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 15, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"}
         ]}
       ]},
       "unstructured": [
@@ -167,8 +171,8 @@
         {"name": "그 밖의 대상 조건", "excerpt": "관내 거주하는 15세 이하 취약계층 아토피, 천식환자 중 아래에 해당하는 경우"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "multicultural": false, "childCount": 0, "disability": false, "householdType": "GENERAL", "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 15}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 25, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

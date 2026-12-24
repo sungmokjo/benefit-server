@@ -231,10 +231,8 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110247&bnefType=all&svcId=482000000138",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 3세~만 12세 이하 취약계층 자녀"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"}
-        ]}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 3세~만 12세 이하 취약계층 자녀"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "만 3세~만 12세 이하 취약계층 자녀"},
@@ -242,8 +240,9 @@
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 3, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "householdMonthlyIncome": 90000000, "childCount": 1}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

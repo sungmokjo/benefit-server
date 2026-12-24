@@ -681,12 +681,14 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000455&bnefType=all&svcId=930000000009",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자, 법정차상위대상자, 한부모가족보호대상자"},
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활수급자, 법정차상위대상자, 한부모가족보호대상자"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수교육대상자"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "특수교육대상자"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 80% 이하"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학교장 추천 학생(체험학습비 지원 대상의 10% 미만)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자, 법정차상위대상자, 한부모가족보호대상자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "국민기초생활수급자, 법정차상위대상자, 한부모가족보호대상자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "특수교육대상자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "중위소득 80% 이하"}
         ]}
       ]},
       "unstructured": [
@@ -696,8 +698,9 @@
         {"name": "장애 여부", "excerpt": "특수교육대상자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "childCount": 0, "disability": false, "householdMonthlyIncome": 9000000, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "childCount": 1, "householdType": "GENERAL", "disability": false, "householdMonthlyIncome": 90000000}, "expected": "PARTIAL"}
       ]
     },
     {

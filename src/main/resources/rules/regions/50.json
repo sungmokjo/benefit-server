@@ -1192,11 +1192,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 본인 또는 부모가 서귀포시에 주민등록이 되어 있는 대학생 또는 청년"},
-          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "공고일 현재 본인 또는 부모가 서귀포시에 주민등록이 되어 있는 대학생 또는 청년"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "우선선발: 국민기초생활수급자, 법정저소득 한부모가정 자녀, 장애인 본인, 다자녀 가구(2자녀 이상/자녀 중 1명이 19세 미만)"},
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "우선선발: 국민기초생활수급자, 법정저소득 한부모가정 자녀, 장애인 본인, 다자녀 가구(2자녀 이상/자녀 중 1명이 19세 미만)"},
-          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "우선선발: 국민기초생활수급자, 법정저소득 한부모가정 자녀, 장애인 본인, 다자녀 가구(2자녀 이상/자녀 중 1명이 19세 미만)"},
-          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "우선선발: 국민기초생활수급자, 법정저소득 한부모가정 자녀, 장애인 본인, 다자녀 가구(2자녀 이상/자녀 중 1명이 19세 미만)"}
+          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "공고일 현재 본인 또는 부모가 서귀포시에 주민등록이 되어 있는 대학생 또는 청년"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "50130", "core": false, "excerpt": "지원자격: 공고일 현재 본인 또는 부모가 서귀포시에 주민등록이 되어 있는 대학생 또는 청년"}
       ]},
@@ -1206,7 +1202,7 @@
       ],
       "examples": [
         {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "50130"}, "expected": "NEEDS_INFO"},
-        {"profile": {"enrollmentStatus": "GRADUATED", "age": 50, "householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "GRADUATED", "sigunguCode": "50130", "age": 59}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1605,12 +1601,14 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000608&bnefType=all&svcId=929000000204",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자"},
-          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족보호대상자"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득60%이하"},
-          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
-          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "중학교장 추천자"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "중학교장 추천자"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중학교장 추천자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "한부모가족보호대상자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "중위소득60%이하"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "국가보훈대상자"}
         ]}
       ]},
       "unstructured": [
@@ -1618,8 +1616,9 @@
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "중학교장 추천자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "householdMonthlyIncome": 9000000, "veteran": false, "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 29, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 19, "householdType": "GENERAL", "householdMonthlyIncome": 90000000, "veteran": false}, "expected": "PARTIAL"}
       ]
     },
     {

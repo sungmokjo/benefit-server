@@ -46,8 +46,8 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001923&bnefType=all&svcId=522000000107",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
         ]}
@@ -56,8 +56,9 @@
         {"name": "수급 자격·자녀 나이·학교 조건·성적 기준·그 밖의 대상 조건", "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

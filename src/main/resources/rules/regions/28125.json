@@ -145,17 +145,25 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여성청소년"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
       ],
       "examples": [
-        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 500000, "age": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 500000, "age": 34, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 90000000, "age": 24, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "MALE", "householdSize": 1, "recognizedIncome": 500000, "age": 24, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

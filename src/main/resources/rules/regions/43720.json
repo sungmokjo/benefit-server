@@ -59,17 +59,19 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002439&bnefType=all&svcId=442000000105",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
-          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -192,17 +194,19 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005714&bnefType=all&svcId=442000000127",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
-          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
       ]
     },
     {

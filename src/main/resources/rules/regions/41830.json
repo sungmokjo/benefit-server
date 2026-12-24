@@ -201,10 +201,12 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806051&bnefType=all&svcId=417000000136",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
-          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
           {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
         ]}
       ]},
@@ -212,8 +214,9 @@
         {"name": "자녀 나이·제외 대상·그 밖의 대상 조건", "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000, "householdType": "GENERAL", "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 90000000, "age": 18, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -168,6 +168,9 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"}
         ]}
@@ -176,8 +179,9 @@
         {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"}
       ],
       "examples": [
-        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20, "disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 65, "disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

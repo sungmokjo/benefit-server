@@ -118,6 +118,18 @@ class RuleSyncServiceTest extends ApiTestSupport {
         assertThat(rows(policyId)).as("한 정책에 파일이 둘이면 앞의 것만 쓴다").containsExactly("1 19,34 APPROVED RULE_FILE false");
     }
 
+    @Test
+    void 합쳐진_정책의_원천이_모르는_값이면_그_줄만_건너뛰고_나머지_규칙을_넣는다() {
+        long policyId = collected("청년 월세 지원", "P1", "만 19세 이상 34세 이하");
+        jdbcClient.sql("""
+                        INSERT INTO policy_merged_sources (source, source_policy_id, policy_id, merged_at)
+                        VALUES ('OLD_SOURCE', 'X1', :policyId, :now)
+                        """)
+                .param("policyId", policyId).param("now", NOW).update();
+
+        assertThat(syncService.sync(files(file("P1", 1, age("19,34", "만 19세 이상 34세 이하"))))).containsExactly(policyId);
+    }
+
     /** 규칙을 처음 넣으면 다른 지역 정책 수백 건이 한꺼번에 '일부 조건 미충족'이 되어, 이력에 남기면 진짜 변화가 밀려난다. */
     @Test
     void 규칙이_생겨_다른_지역_정책이_일부_미충족이_된_것은_변경_이력에_남기지_않는다() {

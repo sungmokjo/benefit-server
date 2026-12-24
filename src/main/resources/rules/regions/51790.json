@@ -47,8 +47,8 @@
       "version": 1,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000409&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"}
         ]}
@@ -58,8 +58,9 @@
         {"name": "선정 기준", "excerpt": "기초수급자 및 차상위본인부담경감 가구의 대학재학생 직전학기 성정 2.5이상"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

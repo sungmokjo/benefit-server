@@ -173,14 +173,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135516&bnefType=all&svcId=520000000307",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -191,7 +191,7 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2137516&bnefType=all&svcId=520000000308",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "47830", "core": false, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"}
@@ -203,8 +203,8 @@
         {"name": "제외 대상", "excerpt": "졸업 후 동급 대학에 재진학하는 경우와, 대학원생은 제외"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "47830"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "sigunguCode": "47830"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2, "sigunguCode": "47830", "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

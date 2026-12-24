@@ -277,16 +277,17 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"},
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"}
-        ]}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 1, "recognizedIncome": 500000, "age": 28}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 90000000}, "expected": "PARTIAL"}
       ]
     },
     {

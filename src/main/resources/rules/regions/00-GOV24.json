@@ -334,6 +334,11 @@
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장 수급자(교육급여), 한부모가족 보호 대상자(법정한부모), 법정 차상위계층(차상위 자활, 본인 부담 경감, 장애수당 대상자 등)"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활 보장 수급자(교육급여), 한부모가족 보호 대상자(법정한부모), 법정 차상위계층(차상위 자활, 본인 부담 경감, 장애수당 대상자 등)"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기타 저소득층: 저소득층 가정(통상 중위소득 50~80% 내외)에 교육비 지원 신청을 받아, 예산 범위 내에서 대상자 선정(시도별로 대상 범위가 다르므로 해당 시도교육청 확인 요망)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"}
         ]}
       ]},
       "unstructured": [
@@ -344,8 +349,8 @@
         {"name": "선정 기준", "excerpt": "지원 대상: 저소득층 수급 자격(기초, 차상위, 한부모)을 보유하거나, 가구의 소득 인정액이 지원 기준에 해당하는 학생 ○소득 인정액 기준: 시.도 교육청, 교육비별로 기준 상이"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 29, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -4171,14 +4176,14 @@
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "고한/사북/남면지역 거주 아카데미 소속 청소년"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고한/사북/남면지역 거주 아카데미 소속 청소년"}
         ]},
-        {"field": "sigunguCode", "operator": "EQ", "value": "51770", "core": false, "excerpt": "고한/사북/남면지역 거주 아카데미 소속 청소년"}
+        {"field": "sigunguCode", "operator": "EQ", "value": "51770", "core": true, "excerpt": "고한/사북/남면지역 거주 아카데미 소속 청소년"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "고한/사북/남면지역 거주 아카데미 소속 청소년"}
       ],
       "examples": [
-        {"profile": {"age": 22, "sigunguCode": "51770"}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 24, "sigunguCode": "51770"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 24, "sigunguCode": "11110"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -5626,6 +5631,11 @@
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장 수급자(교육급여), 한부모가족 보호 대상자(법정한부모), 법정 차상위계층(차상위 자활, 본인 부담 경감, 장애수당 대상자 등)"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활 보장 수급자(교육급여), 한부모가족 보호 대상자(법정한부모), 법정 차상위계층(차상위 자활, 본인 부담 경감, 장애수당 대상자 등)"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기타 저소득층 : 저소득층 가정(통상 중위소득 50~80% 내외)에 교육비 지원 신청을 받아, 예산 범위 내에서 대상자 선정(시도별로 대상 범위가 다르므로 해당 시도교육청 확인 요망)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "가구의 소득 인정액이 지원 기준에 해당하는 학생"}
         ]}
       ]},
       "unstructured": [
@@ -5636,8 +5646,8 @@
         {"name": "선정 기준", "excerpt": "지원 대상 : 저소득층 수급 자격(기초, 차상위, 한부모)을 보유하거나, 가구의 소득 인정액이 지원 기준에 해당하는 학생 ○ 소득 인정액 기준 : 시.도 교육청, 교육비별로 기준 상이"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 29, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -6133,18 +6143,15 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000224&bnefType=all&svcId=O00019400009",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 주거, 의료급여 중 하나에 해당하는 수급자 가구, 한부모가족, 차상위계층"},
-          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "본인과 부모의 월평균소득 100% 이하이고 본인과 부모의 자산이 국민임대주택의 자산기준 충족하는 청년"}
-        ]}
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "본인과 부모의 월평균소득 100% 이하이고 본인과 부모의 자산이 국민임대주택의 자산기준 충족하는 청년"}
       ]},
       "unstructured": [
         {"name": "수급 자격·이용 지역", "excerpt": "생계, 주거, 의료급여 중 하나에 해당하는 수급자 가구, 한부모가족, 차상위계층", "note": "대구광역시 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."},
         {"name": "나이 기준·재산 기준·그 밖의 대상 조건", "excerpt": "본인과 부모의 월평균소득 100% 이하이고 본인과 부모의 자산이 국민임대주택의 자산기준 충족하는 청년"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 49}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 59}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -7085,18 +7092,14 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123419&bnefType=all&svcId=O00024000052",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘 이상의 자녀를 출산 또는 입양하여 양육하는 가족(다만 자녀 중 한 명 이상이 18세 이하인 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "둘 이상의 자녀를 출산 또는 입양하여 양육하는 가족(다만 자녀 중 한 명 이상이 18세 이하인 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "둘 이상의 자녀를 출산 또는 입양하여 양육하는 가족(다만 자녀 중 한 명 이상이 18세 이하인 가정"}
-        ]}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "둘 이상의 자녀를 출산 또는 입양하여 양육하는 가족(다만 자녀 중 한 명 이상이 18세 이하인 가정"}
       ]},
       "unstructured": [
         {"name": "예외·출산 여부와 시기·이용 지역·그 밖의 대상 조건", "excerpt": "둘 이상의 자녀를 출산 또는 입양하여 양육하는 가족(다만 자녀 중 한 명 이상이 18세 이하인 가정", "note": "제주특별자치도에 있는 시설을 이용할 때 받을 수 있어요."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -7701,14 +7704,14 @@
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 인터넷 스마트폰 과의존 주의 사용자군 이상 청소년중 공존질환 관련 청소년"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 인터넷 스마트폰 과의존 주의 사용자군 이상 청소년중 공존질환 관련 청소년"}
         ]},
-        {"field": "sigunguCode", "operator": "EQ", "value": "41280", "core": false, "excerpt": "관내 인터넷 스마트폰 과의존 주의 사용자군 이상 청소년중 공존질환 관련 청소년"}
+        {"field": "sigunguCode", "operator": "EQ", "value": "41280", "core": true, "excerpt": "관내 인터넷 스마트폰 과의존 주의 사용자군 이상 청소년중 공존질환 관련 청소년"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 인터넷 스마트폰 과의존 주의 사용자군 이상 청소년중 공존질환 관련 청소년"}
       ],
       "examples": [
-        {"profile": {"age": 22, "sigunguCode": "41280"}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 24, "sigunguCode": "41280"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 24, "sigunguCode": "11110"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -7809,7 +7812,7 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120212&bnefType=all&svcId=O00049300006",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "관내 만 18세 미만 및 만 24세 이하 대학생이 1명 이상 포함되어있는 4자녀 이상 가구"},
+        {"field": "childCount", "operator": "GTE", "value": 4, "core": true, "excerpt": "관내 만 18세 미만 및 만 24세 이하 대학생이 1명 이상 포함되어있는 4자녀 이상 가구"},
         {"field": "sigunguCode", "operator": "EQ", "value": "41360", "core": true, "excerpt": "남양주시 거주 저소득 다자녀 가구 지원"}
       ]},
       "unstructured": [
@@ -7818,8 +7821,8 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득요건"}
       ],
       "examples": [
-        {"profile": {"childCount": 3, "sigunguCode": "41360"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"sigunguCode": "41360", "childCount": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "41360", "childCount": 3}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -9100,7 +9103,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"},
-          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"}
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "36", "core": false, "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"}
       ]},
@@ -9108,8 +9115,9 @@
         {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "장애인으로 등록된 세종시 초·중·고·대학생(거주 또는 재학)"}
       ],
       "examples": [
-        {"profile": {"disability": true, "sigunguCode": "36"}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "ENROLLED", "disability": true, "sigunguCode": "36"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "ENROLLED", "disability": false, "sigunguCode": "36", "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "disability": true, "sigunguCode": "36", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -9422,7 +9430,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학생 : 직전학기 전 과목 내신 평균 등급이 6등급 이내"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학생 : 직전학기 전 과목 내신 평균 등급이 6등급 이내"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "고등학생 : 직전학기 전 과목 내신 평균 등급이 6등급 이내"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학생 : 직전학기 성적이 학점 4.5만점 기준 2.5이상"}
         ]}
       ]},
@@ -9432,7 +9440,7 @@
       ],
       "examples": [
         {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 29, "childCount": 1, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -10546,7 +10554,8 @@
           {"field": "age", "operator": "GTE", "value": 68, "core": true, "excerpt": "만68세 이상 대구시 거주 노인"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지카드소지자"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자증 소지자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대구시 3자녀 이상 다자녀 가정 중 막내나이 만18세 이하 부모와 만18세 이하 자녀"}
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "대구시 3자녀 이상 다자녀 가정 중 막내나이 만18세 이하 부모와 만18세 이하 자녀"},
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "대구시 3자녀 이상 다자녀 가정 중 막내나이 만18세 이하 부모와 만18세 이하 자녀"}
         ]}
       ]},
       "unstructured": [
@@ -10554,8 +10563,8 @@
         {"name": "이용 지역", "excerpt": "만68세 이상 대구시 거주 노인", "note": "대구광역시의 도시철도를 이용할 때 받을 수 있어요."}
       ],
       "examples": [
-        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40, "disability": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 68}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 45, "disability": false, "veteran": false, "childCount": 2}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -10829,9 +10838,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
-          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모 및 배우자 등 해당 가구의 건강보험료 본인 부담금 합산액이 기준중위소득 150% 이하 금액에 해당하는 출산가정"}
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당 가구의 건강보험료 본인 부담금 합산액이 기준중위소득 150% 이하 금액에 해당하는 출산가정"}
         ]}
       ]},
       "unstructured": [
@@ -10840,8 +10851,9 @@
         {"name": "선정 기준", "excerpt": "신청대상 - 산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위 계층에 해당하는 출산가정 - 산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE", "householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "gender": "FEMALE", "householdMonthlyIncome": 90000000}, "expected": "PARTIAL"}
       ]
     },
     {
