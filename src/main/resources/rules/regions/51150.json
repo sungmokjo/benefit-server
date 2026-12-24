@@ -191,15 +191,16 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002188&bnefType=all&svcId=420000000161",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼모 의료비지원"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "미혼모 의료비지원"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "혼인관계 사실 및 사실혼 관계가 없고, 소득인정액이 기준중위소득 120% 이하인 미혼모"},
         {"field": "recognizedIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "혼인관계 사실 및 사실혼 관계가 없고, 소득인정액이 기준중위소득 120% 이하인 미혼모"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "혼인관계 사실 및 사실혼 관계가 없고, 소득인정액이 기준중위소득 120% 이하인 미혼모"}
       ],
       "examples": [
-        {"profile": {"householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "maritalStatus": "SINGLE", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "maritalStatus": "MARRIED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

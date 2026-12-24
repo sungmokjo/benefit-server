@@ -818,11 +818,12 @@
       "version": 1,
       "sourceUrl": "https://tour.gyeongnam.go.kr/index.gyeong?menuCd=DOM_000009413001001000",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 ~ 999세"}
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 ~ 999세"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "50", "51", "52"], "core": true, "excerpt": "경상남도외 거주자(만19세 이상)"}
       ]},
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
-        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"age": 25, "sigunguCode": "48120"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1336,7 +1337,8 @@
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250623005400111112",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [25, 34], "core": true, "excerpt": "만 25세 ~ 34세"},
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동양육비 추가 지원"}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동양육비 추가 지원"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득층 청년한부모(25~34세) 대상 아동양육비 추가 지원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "연령: 만 25세 ~ 34세"},
@@ -1345,7 +1347,7 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득재산조사: 시군구"}
       ],
       "examples": [
-        {"profile": {"age": 25, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25, "childCount": 1, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -2153,10 +2155,13 @@
       "version": 1,
       "sourceUrl": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=Q&gId=",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 34, "core": true, "excerpt": "만 34세 이하"}
+        {"field": "age", "operator": "LTE", "value": 35, "core": true, "excerpt": "34세 이하 청년"}
       ]},
+      "unstructured": [
+        {"name": "출생연도", "excerpt": "’26년 기준 ’91.1.1. 이후 출생자"}
+      ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -3806,11 +3811,12 @@
       "version": 1,
       "sourceUrl": "https://dgtp.or.kr/dgtp.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": true, "excerpt": "대구 외 타지역 거주 청년"}
       ]},
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"age": 25, "sigunguCode": "27110"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

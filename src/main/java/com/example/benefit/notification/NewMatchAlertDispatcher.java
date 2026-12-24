@@ -22,7 +22,8 @@ import java.util.Set;
 /**
  * 새 맞춤 정책 알림 (NTF-01·03, NEW_MATCH). 판정 결과가 새로 '신청 가능성 높음(LIKELY)'이 된 정책을 알린다.
  * - 회원이 처음 판정됐을 때 이미 있던 결과는 알리지 않고 '본 것'으로 기록한다(가입 직후 알림 폭탄 방지).
- * - 알림 설정 newPolicyDigest: INSTANT 정책마다, DAILY 하루 한 번 묶어서, WEEKLY 월요일에 묶어서, OFF 보내지 않음.
+ * - 알림 설정 newPolicyDigest: INSTANT 정책마다(한 번에 {@value #INSTANT_MAX}개가 넘으면 하나로 묶어서), DAILY 하루 한 번 묶어서,
+ *   WEEKLY 월요일에 묶어서, OFF 보내지 않음.
  * - 수신 동의·'새 맞춤 정책' 분류가 꺼져 있거나 OFF면 보내지 않고 본 것으로 기록한다(다시 켰을 때 옛 정책을 몰아 보내지 않게).
  * 같은 정책은 한 번만 알린다({@link NotificationDispatcher} 키 NEW_MATCH:{policyId}).
  */
@@ -32,6 +33,9 @@ public class NewMatchAlertDispatcher {
     static final String SEEN_PREFIX = "NEW_MATCH:";
     static final String BASELINE_KEY = "NEW_MATCH_BASELINE";
     private static final Logger log = LoggerFactory.getLogger(NewMatchAlertDispatcher.class);
+    static final String BUNDLE_PREFIX = "NEW_MATCH_BUNDLE:";
+    /** 정책마다 따로 알리는 상한. 규칙을 한꺼번에 넣으면 회원마다 수십 개가 새로 맞기도 한다. */
+    static final int INSTANT_MAX = 5;
 
     private final NewMatchReader matchReader;
     private final NotificationDispatcher dispatcher;
@@ -92,7 +96,7 @@ public class NewMatchAlertDispatcher {
         List<Policy> policies = policyRepository.findByIdIn(fresh).stream()
                 .sorted(Comparator.comparing(Policy::getId))
                 .toList();
-        if (digest == NewPolicyDigest.INSTANT) {
+        if (digest == NewPolicyDigest.INSTANT && policies.size() <= INSTANT_MAX) {
             int sent = 0;
             for (Policy p : policies) {
                 if (dispatcher.sendOnce(memberId, SEEN_PREFIX + p.getId(), NotificationType.NEW_MATCH,
@@ -103,7 +107,9 @@ public class NewMatchAlertDispatcher {
             return sent;
         }
 
-        String digestKey = digestKey(digest, now.toLocalDate());
+        // 알린 정책은 본 것으로 남으므로, 묶음의 첫 정책 번호는 다음 묶음과 겹치지 않는다
+        String digestKey = digest == NewPolicyDigest.INSTANT
+                ? BUNDLE_PREFIX + policies.get(0).getId() : digestKey(digest, now.toLocalDate());
         if (digestKey == null || policies.isEmpty()) {
             return 0;
         }

@@ -143,9 +143,13 @@ public class MemberPolicyJudge {
 
     private void rejudge(PolicyMatch match, Judgment judgment, LocalDateTime now, String trigger) {
         MatchStatus previous = match.getStatus();
+        // 규칙 버전이 없는 '대상 아님'은 사는 지역만 달라 빠진 정책이다. 규칙이 생겨 일부 조건 미충족이 되어도 회원에게 새 소식이
+        // 아니고, 규칙을 한꺼번에 넣으면 수백 건이라 진짜 변화가 최근 목록에서 밀려난다
+        boolean stillElsewhere = RuleRejudger.RULES_UPDATED.equals(trigger) && previous == MatchStatus.NOT_ELIGIBLE
+                && match.getRuleVersion() == null && judgment.status() == MatchStatus.PARTIAL;
         match.rejudge(judgment.status(), jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(),
                 judgment.ruleVersion(), judgment.ruleRecheck(), now);
-        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status()) {
+        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status() && !stillElsewhere) {
             changeRepository.save(EligibilityChange.of(match.getMemberId(), match.getPolicyId(), previous, judgment.status(),
                     changeReason(judgment), trigger, now));
         }

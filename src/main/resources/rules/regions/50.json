@@ -968,14 +968,17 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006157&bnefType=all&svcId=650000000313",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「의료급여법」에 따른 의료급여수급권자(1종, 2종) 및 기타의료수급자(국가유공자, 이재민 등)로 노인장기요양등급 판정자(1~5등급, 인지지원등급포함)"}
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「의료급여법」에 따른 의료급여수급권자(1종, 2종) 및 기타의료수급자(국가유공자, 이재민 등)로 노인장기요양등급 판정자(1~5등급, 인지지원등급포함)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "「의료급여법」에 따른 의료급여수급권자(1종, 2종) 및 기타의료수급자(국가유공자, 이재민 등)로 노인장기요양등급 판정자(1~5등급, 인지지원등급포함)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "「의료급여법」에 따른 의료급여수급권자(1종, 2종) 및 기타의료수급자(국가유공자, 이재민 등)로 노인장기요양등급 판정자(1~5등급, 인지지원등급포함)"}
       ],
       "examples": [
         {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1150,11 +1153,11 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123501&bnefType=all&svcId=650000001099",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [51, 80], "core": true, "excerpt": "짝수년도에 출생한 51세~80세 여성농업인(26년 1월 1일 기준 46.1.1.~75.12.31.기간 출생자 중 짝수년도 출생자)"},
+        {"field": "age", "operator": "BETWEEN", "value": [50, 80], "core": true, "excerpt": "짝수년도에 출생한 51세~80세 여성농업인(26년 1월 1일 기준 46.1.1.~75.12.31.기간 출생자 중 짝수년도 출생자)"},
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "짝수년도에 출생한 51세~80세 여성농업인(26년 1월 1일 기준 46.1.1.~75.12.31.기간 출생자 중 짝수년도 출생자)"}
       ]},
       "unstructured": [
-        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "짝수년도에 출생한 51세~80세 여성농업인(26년 1월 1일 기준 46.1.1.~75.12.31.기간 출생자 중 짝수년도 출생자)"}
+        {"name": "출생연도·그 밖의 대상 조건", "excerpt": "짝수년도에 출생한 51세~80세 여성농업인(26년 1월 1일 기준 46.1.1.~75.12.31.기간 출생자 중 짝수년도 출생자)"}
       ],
       "examples": [
         {"profile": {"age": 55, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
@@ -1236,8 +1239,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "제주특별자치도 내에 주소지를 둔 청년(19~39세)"}
       ]},
+      "unstructured": [
+        {"name": "정책상담 참여", "excerpt": "청년이어드림 정책상담(상담-정책참여-피드백)을 완료한 청년"}
+      ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -1380,7 +1386,7 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161821&bnefType=all&svcId=650000001137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "(U턴형) 과거 연속 5년 이상 제주도 주민등록 이력이 있던 청년이 타 시도에서 돌아오는 경우"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 40], "core": true, "excerpt": "전입일 기준 19-39세 청년"}
       ]},
       "unstructured": [
         {"name": "나이 기준·전입 여부·거주 기간", "excerpt": "전입일 기준 19-39세 청년"},
@@ -2003,10 +2009,14 @@
       "version": 1,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250718005400211375",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "운영대학: 농식품부 '천원의 아침밥 지원사업' 선정 대학(제주대, 한라대, 관광대)"}
       ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "운영대학: 농식품부 '천원의 아침밥 지원사업' 선정 대학(제주대, 한라대, 관광대)"}
+      ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -2121,8 +2131,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
       ]},
+      "unstructured": [
+        {"name": "정책상담 참여", "excerpt": "단계별 참여(상담-연계-피드백)를 완료한 청년을 대상으로 지원금 지급"}
+      ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },

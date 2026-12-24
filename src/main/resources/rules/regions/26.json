@@ -724,15 +724,16 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2147847&bnefType=all&svcId=626000000631",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "공고일(’26.8.3.) 기준 주민등록상 부산시 거주 근로 청년"}
+        {"field": "employmentStatus", "operator": "IN", "value": ["EMPLOYED", "SELF_EMPLOYED"], "core": true, "excerpt": "4대보험 중 1개 이상 직장 가입자, 자영업자 등"},
+        {"field": "age", "operator": "BETWEEN", "value": [17, 40], "core": true, "excerpt": "(연령) 18~39세 청년"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "4대보험 중 1개 이상 직장 가입자, 자영업자 등"},
-        {"name": "나이 기준", "excerpt": "공고일(’26.8.3.) 기준 주민등록상 부산시 거주 근로 청년"},
+        {"name": "출생연도", "excerpt": "1986.1.1. ~ 2008.12.31.출생"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "청년 기준 중위소득 150% 이하( 월 소득 3,847천원(세전)) 이하"}
       ],
       "examples": [
-        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 25}, "expected": "NEEDS_INFO"},
         {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -1040,7 +1041,10 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000038&bnefType=all&svcId=715000000203",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "중도입국 다문화탈북학생(초·중·고)"},
+        {"logic": "OR", "conditions": [
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "중도입국 다문화탈북학생(초·중·고)"},
+          {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "중도입국 다문화탈북학생(초·중·고)"}
+        ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중도입국 다문화탈북학생(초·중·고)"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중도입국 다문화탈북학생(초·중·고)"}
@@ -1051,7 +1055,7 @@
       ],
       "examples": [
         {"profile": {"multicultural": true, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"multicultural": false, "northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1669,12 +1673,12 @@
       "sourceUrl": "https://www.busan.go.kr/depart/house0204",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "부산시 공공임대주택에 입주 중인 청년, 신혼부부"},
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부산시 공공임대주택에 입주 중인 청년, 신혼부부"}
         ]}
       ]},
       "unstructured": [
-        {"name": "나이 기준·혼인 기간·그 밖의 대상 조건", "excerpt": "부산시 공공임대주택에 입주 중인 청년, 신혼부부"},
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "부산시 공공임대주택에 입주 중인 청년, 신혼부부"},
         {"name": "제외 대상", "excerpt": "국민기초생활보장법에 따른 주거급여 수급자, 정부 및 지자체의 월 임대료 지원 등 유사한 주거지원을 받고 있는 자, 세대원 중 1명 이상이 주택(입주권, 분양권 포함)을 보유하고 있는 세대 등"},
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활보장법에 따른 주거급여 수급자, 정부 및 지자체의 월 임대료 지원 등 유사한 주거지원을 받고 있는 자, 세대원 중 1명 이상이 주택(입주권, 분양권 포함)을 보유하고 있는 세대 등"}
       ],
@@ -1885,10 +1889,9 @@
       "version": 1,
       "sourceUrl": "https://young.busan.go.kr/job/list.nm?menuCd=222",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "청년어업인"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"}
       ]},
       "unstructured": [
-        {"name": "나이 기준", "excerpt": "청년어업인"},
         {"name": "그 밖의 대상 조건", "excerpt": "어업, 양식업, 유통․가공업, 해양레저관광업 등 수산업 경영 3년 이하, 독립경영(예정자 포함)"}
       ],
       "examples": [
@@ -1955,10 +1958,10 @@
       "version": 1,
       "sourceUrl": "https://www.busan.go.kr/nhot/1721183",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "청년 순수예술 원천창작자"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 39세 이하(1986.1.1.이후 출생)인 자"}
       ]},
       "unstructured": [
-        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "청년 순수예술 원천창작자"}
+        {"name": "출생연도·그 밖의 대상 조건", "excerpt": "청년 순수예술 원천창작자"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},

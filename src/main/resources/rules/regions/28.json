@@ -1772,15 +1772,15 @@
       "version": 1,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250718005400211429",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "인천의료원에서 근무하고자 하는 간호대학 졸업예정자"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "인천의료원에서 근무하고자 하는 간호대학 졸업예정자"},
         {"field": "sigunguCode", "operator": "EQ", "value": "28", "core": false, "excerpt": "신청일 기준 본인 또는 부모가 계속해서 인천에 1년 이상 거주 중(주민등록기준)"}
       ]},
       "unstructured": [
         {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "인천의료원에서 근무하고자 하는 간호대학 졸업예정자"}
       ],
       "examples": [
-        {"profile": {"employmentStatus": "EMPLOYED", "sigunguCode": "28125"}, "expected": "NEEDS_INFO"},
-        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"enrollmentStatus": "GRADUATING", "sigunguCode": "28125"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1931,8 +1931,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [15, 34], "core": true, "excerpt": "만 15세 ~ 34세"}
       ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "1인 1실의 독립된 주거지원"}
+      ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -1988,8 +1991,11 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [18, 19], "core": true, "excerpt": "만 19세 ~ 19세"}
       ]},
+      "unstructured": [
+        {"name": "출생연도", "excerpt": "만 19세 ~ 19세"}
+      ],
       "examples": [
-        {"profile": {"age": 19}, "expected": "LIKELY"},
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -2116,10 +2122,10 @@
       "version": 1,
       "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=413",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "사회적경제 창업 희망자중 청년 및 초기 청년 창업자(3년 미만)"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
       ]},
       "unstructured": [
-        {"name": "창업 여부·나이 기준·그 밖의 대상 조건", "excerpt": "사회적경제 창업 희망자중 청년 및 초기 청년 창업자(3년 미만)"}
+        {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "사회적경제 창업 희망자중 청년 및 초기 청년 창업자(3년 미만)"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -2225,10 +2231,10 @@
       "version": 1,
       "sourceUrl": "https://imhc.or.kr/user/index.php",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "청년 조기중재 교육 진행 및 콘텐츠 개발, 자료 배포"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
       ]},
       "unstructured": [
-        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "청년 조기중재 교육 진행 및 콘텐츠 개발, 자료 배포"}
+        {"name": "그 밖의 대상 조건", "excerpt": "청년 조기중재 교육 진행 및 콘텐츠 개발, 자료 배포"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -2287,13 +2293,12 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "청년: 무주택자 미혼으로서 다음의 요건을 모두 갖춘 사람"},
         {"logic": "OR", "conditions": [
-          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "청년: 무주택자 미혼으로서 다음의 요건을 모두 갖춘 사람"},
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "18세 이상 39세 이하"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인 중인 사람으로서 혼인기간이 7년 이내인 사람"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "예비신혼부부, (3) 혼인 중인 사람으로서 6세 이하 자녀를 둔 사람"}
         ]}
       ]},
       "unstructured": [
-        {"name": "나이 기준", "excerpt": "청년: 무주택자 미혼으로서 다음의 요건을 모두 갖춘 사람"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "공급신청자(세대원이 있는 세대의 세대주인 경우에는 해당 세대를 말한다)의 월평균소득이 기준 중위소득의 100%(가구원 수가 1명인 경우에는 120%, 2명인 경우에는 110%로 한다) 이하일 것"},
         {"name": "그 밖의 대상 조건", "excerpt": "18세 이상 39세 이하, (2) 「아동복지법」 제16조 및 제16조의3에 따라 아동복지시설에서 퇴소 또는 가정위탁이 종료 예정이거나 퇴소 또는 종료한 지 5년이 지나지 않은 사람, (3) 「청소년복지 지원법」 제31조에 따른 청소년 복지시설에서 퇴소 예정이거나 퇴소한지 5년이 지나지"},
         {"name": "혼인 기간", "excerpt": "신혼: 무주택 세대구성원으로서 다음의 요건을 모두 갖춘 사람"},

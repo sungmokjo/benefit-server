@@ -375,7 +375,7 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006310&bnefType=all&svcId=647000000160",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "(우선) 65세 이상 저소득(기초생활, 차상위계층) 어르신"}
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "부득이한 사정으로 결식 우려가 있는 60세 이상 노인 가능"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "(우선) 65세 이상 저소득(기초생활, 차상위계층) 어르신"},
@@ -1156,14 +1156,15 @@
       "version": 1,
       "sourceUrl": "https://gb.go.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [35, 39], "core": true, "excerpt": "만 35세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [35, 39], "core": true, "excerpt": "만 35세 ~ 39세"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "만18세미만 자녀 추가양육비 10만원 지원"}
       ]},
       "unstructured": [
         {"name": "특화 분야", "excerpt": "만 35세 ~ 39세"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 35세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 35}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 35, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },

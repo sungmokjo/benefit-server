@@ -473,7 +473,10 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167319&bnefType=all&svcId=303000000344",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "낙상우려 위험요인으로 주거환경 개선이 필요한 65세이상 어르신"}
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "낙상우려 위험요인으로 주거환경 개선이 필요한 65세이상 어르신"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료·요양·돌봄 등 복합적인 지원이 필요한 통합돌봄 대상으로 선정된 어르신 및 장애인"}
+        ]}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자, 차상위계층 등 취약계층 어르신"},
@@ -481,7 +484,7 @@
       ],
       "examples": [
         {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

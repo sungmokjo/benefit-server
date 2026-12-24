@@ -255,11 +255,13 @@
       "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110004&bnefType=all&svcId=534000000136",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"},
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "미혼한부모가족 생활보조비 지원"}
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼한부모가족 생활보조비 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼한부모가족 생활보조비 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"}
         ]}
       ]},
       "unstructured": [
@@ -270,7 +272,8 @@
       ],
       "examples": [
         {"profile": {"householdType": "SINGLE_PARENT", "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdType": "GENERAL", "gender": "FEMALE", "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
