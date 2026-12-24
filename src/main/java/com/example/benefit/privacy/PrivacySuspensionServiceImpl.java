@@ -114,6 +114,8 @@ public class PrivacySuspensionServiceImpl implements PrivacySuspensionService {
         }
         entity.process(request.status(), request.resultMessage().trim());
         if (request.status() == SuspensionRequestStatus.COMPLETED) {
+            // AI 예시처럼 이 회원 행을 잠그고 정지 여부를 본 뒤 저장하는 기능과 겹쳐, 지운 뒤에 다시 저장되지 않게 한다
+            memberRepository.lock(entity.getMemberId());
             purger.purge(entity.getMemberId());
         }
         auditLogger.log(operator, AuditAction.PRIVACY_SUSPENSION_PROCESSED, AUDIT_TARGET, requestId.toString(),

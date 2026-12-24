@@ -15,12 +15,14 @@ import com.example.benefit.domain.aiexplanation.dto.FollowUpQuestion;
 import com.example.benefit.domain.aiexplanation.entity.AiExampleCache;
 import com.example.benefit.domain.aiexplanation.repository.AiExampleCacheRepository;
 import com.example.benefit.domain.income.dto.JaIncomeBracket;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.domain.policy.service.SourceHash;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.domain.referencevalue.dto.MedianIncome;
 import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
+import com.example.benefit.privacy.ProcessingSuspension;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -34,6 +36,7 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -42,7 +45,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 한 회원의 요청은 하나씩만 만들고 하루에 만드는 수도 제한한다.
  * <p>
  * 예시가 판정 결과(ELG-01)와 어긋나지 않도록, 자격을 말하지 못하게 프롬프트와 단정 표현 검사로 막는다.
- * DB 트랜잭션 없이 돈다(AI 호출 동안 커넥션을 잡지 않음).
+ * AI를 부르는 동안에는 DB 트랜잭션이 없다(커넥션을 잡지 않음). 저장할 때만 짧게 연다.
  */
 @Slf4j
 @Service
@@ -77,6 +80,9 @@ public class AiExampleService {
     private final AiDailyQuota quota;
     private final AiProperties aiProperties;
     private final JsonMapper jsonMapper;
+    private final MemberRepository memberRepository;
+    private final ProcessingSuspension processingSuspension;
+    private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     /** 지금 예시를 만들고 있는 회원. */
     private final Set<Long> generating = ConcurrentHashMap.newKeySet();
@@ -120,7 +126,7 @@ public class AiExampleService {
             }
             ExampleContent content = generate(policyId, source, basedOn);
             LocalDateTime cachedUntil = now.plus(CACHE_TTL);
-            cacheRepository.upsert(memberId, policyId, inputHash, jsonMapper.writeValueAsString(content), cachedUntil);
+            saveUnlessSuspended(memberId, policyId, inputHash, jsonMapper.writeValueAsString(content), cachedUntil);
             return responseOf(content, basedOn, cachedUntil);
         } catch (AiUnavailableException e) {
             log.warn("AI examples for policy {} could not be generated: {}", policyId, e.getMessage());
@@ -128,6 +134,16 @@ public class AiExampleService {
         } finally {
             generating.remove(memberId);
         }
+    }
+
+    /** 예시를 만드는 동안 회원의 개인정보 처리가 정지됐으면(PRF-02) 저장하지 않는다. 정지 처리도 회원 행을 잠가 서로 겹치지 않는다. */
+    private void saveUnlessSuspended(Long memberId, Long policyId, String inputHash, String contentJson, LocalDateTime cachedUntil) {
+        transactionTemplate.executeWithoutResult(status -> {
+            memberRepository.lock(memberId);
+            if (!processingSuspension.isActive(memberId)) {
+                cacheRepository.upsert(memberId, policyId, inputHash, contentJson, cachedUntil);
+            }
+        });
     }
 
     private static AiExampleResponse responseOf(ExampleContent content, List<String> basedOn, LocalDateTime cachedUntil) {

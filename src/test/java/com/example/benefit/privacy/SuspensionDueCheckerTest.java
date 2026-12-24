@@ -2,7 +2,9 @@ package com.example.benefit.privacy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.support.ApiTestSupport;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +38,8 @@ class SuspensionDueCheckerTest extends ApiTestSupport {
                         VALUES (77, '알림을 멈춰 주세요', :status, :createdAt, :createdAt)
                         """)
                 .param("status", status)
-                .param("createdAt", createdAt)
+                // 엔티티는 시점(OffsetDateTime)으로 읽으므로, 서버 시간대와 상관없이 한국 시각의 그 시점으로 넣는다
+                .param("createdAt", Timestamp.from(createdAt.atZone(KoreanTime.ZONE).toInstant()))
                 .update(key, "id");
         return key.getKey().longValue();
     }

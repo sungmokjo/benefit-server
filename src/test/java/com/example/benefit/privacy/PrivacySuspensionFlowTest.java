@@ -7,6 +7,11 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,13 +20,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.benefit.common.ai.AiPrompt;
+import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
+import com.example.benefit.domain.aiexplanation.dto.ExampleContent;
+import com.example.benefit.domain.aiexplanation.service.AiExampleService;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.notification.NewMatchAlertDispatcher;
+import com.example.benefit.notification.NewMatchReader;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -41,6 +51,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -77,6 +89,15 @@ class PrivacySuspensionFlowTest {
 
     @Autowired
     NewMatchAlertDispatcher alertDispatcher;
+
+    @Autowired
+    AiExampleService exampleService;
+
+    @MockitoBean
+    StructuredAiClient aiClient;
+
+    @MockitoSpyBean
+    NewMatchReader matchReader;
 
     private final List<Long> policyIds = new ArrayList<>();
     private MockMvc mockMvc;
@@ -187,6 +208,42 @@ class PrivacySuspensionFlowTest {
         awaitNoJob();
 
         alertDispatcher.dispatch(OffsetDateTime.now());
+        assertThat(notificationTypes()).doesNotContain("NEW_MATCH");
+    }
+
+    @Test
+    void AI_예시를_만드는_동안_완료되면_예시를_저장하지_않는다() throws Exception {
+        jdbcClient.sql("UPDATE policies SET target_text = :text, support_content = :text WHERE id = :id")
+                .param("text", "만 19~34세 무주택 청년에게 월세를 매달 지원합니다. 신청은 복지로 누리집에서 합니다.")
+                .param("id", policyId).update();
+        long requestId = request();
+        given(aiClient.available()).willReturn(true);
+        given(aiClient.generate(any(AiPrompt.class), eq(ExampleContent.class))).willAnswer(call -> {
+            process(requestId, "COMPLETED");
+            return new ExampleContent(List.of("월세 부담을 덜 수 있어요.", "매달 월세를 도와줘요."), List.of());
+        });
+
+        exampleService.examples(memberId, policyId);
+
+        verify(aiClient).generate(any(AiPrompt.class), eq(ExampleContent.class));
+        assertThat(count("ai_example_cache")).isZero();
+    }
+
+    @Test
+    void 알림을_보내는_동안_완료돼도_다시_켰을_때_한꺼번에_알리지_않는다() throws Exception {
+        long requestId = request();
+        // 알림 작업이 보낼 회원 목록을 읽은 직후에 정지된다
+        doAnswer(call -> {
+            process(requestId, "COMPLETED");
+            return List.of(memberId);
+        }).doReturn(List.of(memberId)).when(matchReader).findJudgedMemberIds();
+        alertDispatcher.dispatch(OffsetDateTime.now());
+
+        long newPolicyId = insertPolicyForLowIncome("정지 중에 나온 정책");
+        asMember(post(REQUESTS + "/resume")).andExpect(status().isOk());
+        awaitJudged(newPolicyId);
+        alertDispatcher.dispatch(OffsetDateTime.now());
+
         assertThat(notificationTypes()).doesNotContain("NEW_MATCH");
     }
 

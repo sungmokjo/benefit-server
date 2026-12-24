@@ -72,6 +72,11 @@ public class NewMatchAlertDispatcher {
     }
 
     private int dispatchMember(Long memberId, OffsetDateTime now) {
+        // 회원 목록을 읽은 뒤 처리 정지(PRF-02)나 탈퇴로 판정 결과가 지워졌으면 건너뛴다.
+        // 여기서 첫 판정 표시를 남기면, 다시 켰을 때 정지 중에 나온 정책이 모두 새 정책으로 나간다
+        if (!matchReader.existsByMemberId(memberId)) {
+            return 0;
+        }
         Set<String> seen = Set.copyOf(dispatchRepository.findKeysByMemberIdAndPrefix(memberId, SEEN_PREFIX));
         List<Long> fresh = matchReader.findPolicyIds(memberId, MatchStatus.LIKELY).stream()
                 .filter(policyId -> !seen.contains(SEEN_PREFIX + policyId))
