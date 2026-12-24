@@ -64,6 +64,9 @@ final class DocumentPhrases {
     private static final Pattern LEADING_COUNT = Pattern.compile("^\\s*(?:각각?\\s*)?(?:\\d+\\s*(?:부|통|매)\\s*(?:씩\\s*)?)?[.,:\\-–]?\\s*");
     private static final Pattern OBJECT = Pattern.compile("(?<=[서증본류장원료])(?:을|를)\\s[^,]{0,25}(?:제출|지참|첨부|작성|업로드|준비)$");
     private static final Pattern TRAILING = Pattern.compile("(?:\\s|[.,:;·]|중|각각?|총|\\d+\\s*(?:부|통|매|장|건|종|개|권|식)(?:씩|이상)?|등|일체|(?:추가\\s*)?제출|첨부|지참|필수|필요|작성|제시|소지|구비|택\\s*1|1식)+$");
+    /** 서류 이름 뒤에 이어진 제출 방법. 예: "학업계획서 작성하여 온라인 제출", "필수서류(학업계획서)를 지정된 형식으로 제출", "사업신청서 등 필요서류" */
+    private static final Pattern INSTRUCTION = Pattern.compile("(?:(?<=[)\\]])(?:을|를)\\s|(?<=[서증본류장원료])\\s*작성\\s*(?:하여|해서?|후)\\s)[^,]{0,25}제출$|\\s등\\s*(?:필요|구비|제출|관련)\\s*서류(?:\\s*제출)?$|\\s중\\s*1\\s*택$");
+    private static final Pattern NOTHING_TO_SUBMIT = Pattern.compile("별도의?\\s*(?:구비|제출)?\\s*서류(?:는|가)?\\s*없");
     private static final Pattern DOCUMENT_NOUN = Pattern.compile("[가-힣A-Za-z)\\s](?:서|증|증명|등본|초본|사본|원본|서류|자료|증빙|대장|통장|추천장|위임장|상장|표창장|임명장|청첩장|졸업장|소명장|장부|명부|학적부|생활기록부|건강기록부"
             + "|등록부|원부|기록부|일지|(?<![대발목투별])표|재무제표|처방전|영수증|내역|명세|수첩|카드|명단|도면|양식|서식|포트폴리오|인감|도장|여권|사진|사진첩|통지문|고지|설계도|위치도|지적도|배치도|명함|이력|전표|약관|정관|규약|규정|회칙|회의록|협약"
             + "|소견|에세이|기록지|증권|확인원|증명원|신청원|재직원|공문|실적|논문|필증|결과지|봉투|계획도|결의안|결정문|판결문|수료장|선언문|각서|체크리스트)$");
@@ -192,6 +195,16 @@ final class DocumentPhrases {
             return false;
         }
         return !NOT_DOCUMENT.matcher(name).find() || FURTHER_DOCUMENT.matcher(name).find();
+    }
+
+    /** 이름 뒤의 제출 방법을 뗀 나머지. */
+    static String withoutInstruction(String text) {
+        return INSTRUCTION.matcher(text.strip()).replaceFirst("").strip();
+    }
+
+    /** 따로 낼 서류가 없다고 적은 원문인지. 예: "별도의 구비서류는 없으며, …" */
+    static boolean saysNothingToSubmit(String text) {
+        return NOTHING_TO_SUBMIT.matcher(text).find();
     }
 
     /** 이름 뒤의 "각 1부"와 구두점을 뗀 나머지. */
