@@ -16,6 +16,10 @@ public enum AuditAction {
     BANNER_CHANGED,
     INQUIRY_VIEWED,
     REFERENCE_APPROVED,
+    /** 개인정보 처리 정지 요청을 완료하거나 거절했다(PRF-02) */
+    PRIVACY_SUSPENSION_PROCESSED,
+    /** 처리 정지 요청의 처리 기한이 가깝거나 지났다(PRF-02, 행위자 system:scheduler) */
+    PRIVACY_SUSPENSION_DUE,
     /** 수집한 원문으로 정책 서류 목록을 한꺼번에 채웠다(DOC-01) */
     POLICY_DOCUMENTS_FILLED,
     /** 정책의 필요 서류 목록을 통째로 바꿨다(API-088) */

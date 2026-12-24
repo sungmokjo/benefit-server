@@ -12,5 +12,6 @@ public enum NotificationType {
     POLICY_CHANGED,       // 관심 정책 내용 변경
     RESULT_ANNOUNCEMENT,  // 결과 발표
     REAPPLY,              // 재모집
+    PRIVACY_REQUEST_PROCESSED, // 개인정보 처리 정지 요청의 처리 결과 (명세 5장 외 추가)
     INQUIRY_ANSWERED      // 1:1 문의 답변 등록 (명세 5장 외 추가, S11 알림함 "문의 답변")
 }

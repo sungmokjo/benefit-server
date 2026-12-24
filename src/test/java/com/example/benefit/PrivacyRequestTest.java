@@ -68,12 +68,12 @@ class PrivacyRequestTest {
                 .isInstanceOf(ApiException.class);
 
         var processed = suspensionService.process(created.requestId(),
-                new SuspensionRequestProcessRequest(SuspensionRequestStatus.COMPLETED, "소득 정보 판정 사용을 멈췄어요"));
+                new SuspensionRequestProcessRequest(SuspensionRequestStatus.COMPLETED, "소득 정보 판정 사용을 멈췄어요"), "operator-1");
         assertThat(processed.processedAt()).isNotNull();
         assertThat(suspensionService.myRequests(5L)).singleElement()
                 .satisfies(r -> assertThat(r.resultMessage()).isEqualTo("소득 정보 판정 사용을 멈췄어요"));
         assertThatThrownBy(() -> suspensionService.process(created.requestId(),
-                new SuspensionRequestProcessRequest(SuspensionRequestStatus.REJECTED, "x"))).isInstanceOf(ApiException.class);
+                new SuspensionRequestProcessRequest(SuspensionRequestStatus.REJECTED, "x"), "operator-1")).isInstanceOf(ApiException.class);
 
         // 처리 후에는 새로 요청할 수 있다
         assertThat(suspensionService.create(5L, new SuspensionRequestCreateRequest("알림 처리도 멈춰 주세요")).status())

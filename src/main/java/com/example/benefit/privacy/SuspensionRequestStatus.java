@@ -5,6 +5,6 @@ package com.example.benefit.privacy;
  */
 public enum SuspensionRequestStatus {
     RECEIVED,   // 접수
-    COMPLETED,  // 처리 완료(정지함)
+    COMPLETED,  // 처리 완료(회원이 다시 켤 때까지 정지함, ProcessingSuspension)
     REJECTED    // 거절(법령상 처리해야 하는 경우 등, 사유를 알린다)
 }

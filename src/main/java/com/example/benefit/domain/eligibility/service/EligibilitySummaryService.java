@@ -17,6 +17,7 @@ import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.followup.FollowUpService;
 import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
 import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.privacy.ProcessingSuspension;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -57,6 +58,7 @@ public class EligibilitySummaryService {
             .toList();
 
     private final OnboardingStore onboardingStore;
+    private final ProcessingSuspension processingSuspension;
     private final EligibilityJobRepository jobRepository;
     private final EligibilityJobService jobService;
     private final PolicyMatchRepository matchRepository;
@@ -73,9 +75,11 @@ public class EligibilitySummaryService {
         List<StaleSource> staleSources = queryRepository.findStaleSources().stream()
                 .map(source -> new StaleSource(source.source(), KoreanTime.toOffset(source.lastSuccessAt())))
                 .toList();
-        // 상황 입력을 마치기 전에는 판정하지 않는다(화면: '아직 판정한 결과가 없어요')
-        if (onboardingStore.header(memberId).status() != OnboardingStatus.COMPLETED) {
-            return new EligibilitySummaryResponse(null, counts, 0, 0, null, staleSources, PolicyEligibilityResponse.DISCLAIMER);
+        // 상황 입력을 마치기 전과 개인정보 처리 정지 중에는 판정하지 않는다(화면: '아직 판정한 결과가 없어요')
+        boolean suspended = processingSuspension.isActive(memberId);
+        if (suspended || onboardingStore.header(memberId).status() != OnboardingStatus.COMPLETED) {
+            return new EligibilitySummaryResponse(null, counts, 0, 0, null, staleSources, PolicyEligibilityResponse.DISCLAIMER,
+                    suspended);
         }
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime today = now.toLocalDate().atStartOfDay();
@@ -86,7 +90,7 @@ public class EligibilitySummaryService {
                         today.plusDays(DEADLINE_SOON_DAYS + 1)),
                 followUpQuestions(memberId),
                 jobRepository.findLastFinishedAt(memberId).map(KoreanTime::toOffset).orElse(null),
-                staleSources, PolicyEligibilityResponse.DISCLAIMER);
+                staleSources, PolicyEligibilityResponse.DISCLAIMER, false);
     }
 
     /** 최근 작업. 새로 판정해야 하면 시작한다. */
