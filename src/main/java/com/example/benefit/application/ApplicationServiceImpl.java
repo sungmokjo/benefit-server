@@ -6,6 +6,7 @@ import com.example.benefit.application.dto.ApplicationUpdateRequest;
 import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * {@link ApplicationService} JPA 구현체 (MY-01).
@@ -34,9 +37,9 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Transactional(readOnly = true)
     public List<ApplicationResponse> list(Long memberId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        return repository.findByMemberId(memberId, pageable).stream()
-                .map(ApplicationServiceImpl::toResponse)
-                .toList();
+        List<ApplicationEntity> applications = repository.findByMemberId(memberId, pageable).stream().toList();
+        Map<Long, String> names = policyNames(applications.stream().map(ApplicationEntity::getPolicyId).distinct().toList());
+        return applications.stream().map(application -> toResponse(application, names)).toList();
     }
 
     @Override
@@ -53,7 +56,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         ApplicationStatus status = request.status() != null ? request.status() : ApplicationStatus.PREPARING;
         ApplicationEntity saved = repository.save(ApplicationEntity.create(
                 memberId, request.policyId(), status, request.appliedAt(), request.memo()));
-        return toResponse(saved);
+        return toResponse(saved, policyNames(List.of(saved.getPolicyId())));
     }
 
     @Override
@@ -61,7 +64,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         ApplicationEntity entity = repository.findByIdAndMemberId(applicationId, memberId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         entity.applyPatch(request.status(), request.appliedAt(), request.memo());
-        return toResponse(entity);
+        return toResponse(entity, policyNames(List.of(entity.getPolicyId())));
     }
 
     @Override
@@ -70,11 +73,16 @@ public class ApplicationServiceImpl implements ApplicationService {
         repository.findByIdAndMemberId(applicationId, memberId).ifPresent(repository::delete);
     }
 
-    private static ApplicationResponse toResponse(ApplicationEntity e) {
+    private Map<Long, String> policyNames(List<Long> policyIds) {
+        return policyIds.isEmpty() ? Map.of() : policyRepository.findByIdIn(policyIds).stream()
+                .collect(Collectors.toMap(Policy::getId, Policy::getName));
+    }
+
+    private static ApplicationResponse toResponse(ApplicationEntity e, Map<Long, String> policyNames) {
         return new ApplicationResponse(
                 e.getId(),
                 e.getPolicyId(),
-                null, // policyName은 정책 도메인 연동 시 채운다.
+                policyNames.get(e.getPolicyId()), // 정책이 지워졌으면 null
                 e.getStatus(),
                 e.getStatus().label(),
                 e.getAppliedAt(),

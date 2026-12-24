@@ -26,6 +26,7 @@ public class EligibilityJobRunner {
     /** 한 번에 읽고 저장할 정책 수. */
     static final int CHUNK_SIZE = 200;
     private static final int CLAIM_ATTEMPTS = 3;
+    private static final String JOB_GONE = "Eligibility job {} stopped: the job is gone (member withdrawn or processing suspended)";
 
     private final EligibilityJobService jobService;
     private final EligibilityJobRepository jobRepository;
@@ -78,13 +79,18 @@ public class EligibilityJobRunner {
             while (processed < total) {
                 int next = Math.min(processed + commitSize, total);
                 if (!judgeAndCommit(job, context, policyIds.subList(processed, next), judgedAt, next, total)) {
-                    log.info("Eligibility job {} stopped: the job is gone (member withdrawn)", job.getJobId());
+                    log.info(JOB_GONE, job.getJobId());
                     return;
                 }
                 processed = next;
             }
             result = JobStatus.DONE;
         } catch (RuntimeException e) {
+            // 저장하려던 결과가 먼저 지워져 난 오류다. 되돌려져 남은 결과가 없고, 고칠 것도 없다
+            if (jobRepository.findById(job.getJobId()).isEmpty()) {
+                log.info(JOB_GONE, job.getJobId());
+                return;
+            }
             log.error("Eligibility job {} failed after {} policies", job.getJobId(), processed, e);
         } finally {
             jobRepository.finish(job.getJobId(), result, processed, LocalDateTime.now(clock));
@@ -92,8 +98,8 @@ public class EligibilityJobRunner {
     }
 
     /**
-     * 정책들을 판정해 진행률과 함께 한 트랜잭션으로 저장한다. 판정하는 동안 회원이 탈퇴해 작업 행이 지워졌으면
-     * 저장을 되돌리고 false(탈퇴한 회원의 결과를 다시 남기지 않는다).
+     * 정책들을 판정해 진행률과 함께 한 트랜잭션으로 저장한다. 판정하는 동안 탈퇴하거나 처리가 정지돼(PRF-02)
+     * 작업 행이 지워졌으면 저장을 되돌리고 false(지운 결과를 다시 남기지 않는다).
      */
     private boolean judgeAndCommit(EligibilityJob job, MemberContext context, List<Long> policyIds, LocalDateTime judgedAt,
                                    int processed, int total) {
