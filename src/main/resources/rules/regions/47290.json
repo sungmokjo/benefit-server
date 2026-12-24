@@ -1,0 +1,314 @@
+{
+  "area": "경상북도 경산시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001839",
+      "policyName": "둘째아 이상 임산부 초음파 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001839&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·임신·출산 여부", "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
+        {"name": "제외 대상", "excerpt": "국민행복카드 중복지원 불가(국민행복카드 소진 확인 후 지급)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000103",
+      "policyName": "차상위계층 주거환경개선 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001295&bnefType=all&svcId=513000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·수급 자격·그 밖의 대상 조건", "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000105",
+      "policyName": "북한이탈주민 기초생활 물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001298&bnefType=all&svcId=513000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "경산시로 전입한 북한이탈주민"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "경산시로 전입한 북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000109",
+      "policyName": "경상북도 장애인 활동지원급여(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004069&bnefType=all&svcId=513000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 국비지원 대상자 또는 미지원 대상자 중 추가시간이 필요한 장애인 중 아래사유에 해당하는 경우( * 지원시간 기준 : 월)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "성인(X1영역 360점 이상), 아동(X1영역 280점 이상)인 사지마비, 와상, 24시간 호흡기를 착용한 장애인 : 70시간 이내"},
+        {"name": "제외 대상", "excerpt": "중복장애인(장애인연금법 상 중증장애인) : 월 20시간 이내"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000110",
+      "policyName": "보육아동 급간식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004117&bnefType=all&svcId=513000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47", "core": true, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "47290", "core": false, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "아동의 주민등록기준지와는 무관"},
+        {"name": "자녀 나이", "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "47290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000113",
+      "policyName": "출산축하금 및 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005470&bnefType=all&svcId=513000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"},
+        {"name": "자녀 나이", "excerpt": "출산축하금 지원 : 신생아 한 사람당 50만원 1회 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000354",
+      "policyName": "참전명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114803&bnefType=all&svcId=513000000354",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "경산시에 주소를 둔 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "경산시에 주소를 둔 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000355",
+      "policyName": "유가족 명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114804&bnefType=all&svcId=513000000355",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "경산시에 주소를 둔 전몰군경유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "경산시에 주소를 둔 전몰군경유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000363",
+      "policyName": "경산시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128615&bnefType=all&svcId=513000000363",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47290", "core": true, "excerpt": "경산시에 주민등록을 두고 있는 모든 시민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47290"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000364",
+      "policyName": "보훈예우수당(경북도) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130616&bnefType=all&svcId=513000000364",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "경산시 거주 65세 이상 국가보훈대상자 본인"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "경산시 거주 65세 이상 국가보훈대상자 본인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「5.18민주유공자예우 및 단체설립에 관한 법률」 제4조제2호 및 제3호에 따른 5.18민주화운동부상자와 그밖의 5.18민주화 운동희생자"},
+        {"name": "보훈 대상 종류", "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」 제4조제1항제4호 및 제7호에 따른 전상군경, 무공수훈자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000365",
+      "policyName": "경산시 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2140818&bnefType=all&svcId=513000000365",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부 또는 모, 출생아 모두 경산시 주소를 두어야 함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "513000000366",
+      "policyName": "둘째아 이상 출생아 건강보험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186417&bnefType=all&svcId=513000000366",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214583",
+      "policyName": "글로벌 미래인재 육성사업",
+      "version": 1,
+      "sourceUrl": "https://www.xn--289ax9fnsqbqat17bcmg.com/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "경산시에 주소를 둔 관내대학 재학생 20명 정도"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "경산시에 주소를 둔 관내대학 재학생 20명 정도"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214584",
+      "policyName": "서울시 내발산동 공공기숙사",
+      "version": 1,
+      "sourceUrl": "https://www.gbgs.go.kr/open_content/ko/page.do?mnu_uid=2160&parm_bod_uid=249572&step=258",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "수도권 소재 2년제 이상 대학에 재학중이거나 입학 예정인 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47290", "core": false, "excerpt": "(대상) 수도권 소재 2년제 이상 대학에 재학중이거나 입학 예정인 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "수도권 소재 2년제 이상 대학에 재학중이거나 입학 예정인 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED", "sigunguCode": "47290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214587",
+      "policyName": "경산시 청년센터",
+      "version": 1,
+      "sourceUrl": "https://www.xn--289ax9fnsqbqat17bcmg.com/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "15~39세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214589",
+      "policyName": "청년취업지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.xn--289ax9fnsqbqat17bcmg.com/board/free/list.html?board_no=5&page=1&board_sort=&search_date=all&search_key=subject&search=%EC%B7%A8%EC%97%85",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "만 15세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "15~39세 청년으로서 취업면접이 예정된 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214590",
+      "policyName": "건강증진대학만들기",
+      "version": 1,
+      "sourceUrl": "https://www.xn--289ax9fnsqbqat17bcmg.com/index.html",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": false, "excerpt": "MOU 협약을 맺은 관내 10개 대학 재학생 및 교직원"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47290", "core": false, "excerpt": "MOU 협약을 맺은 관내 10개 대학 재학생 및 교직원"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "MOU 협약을 맺은 관내 10개 대학 재학생 및 교직원"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "47290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "PARTIAL"}
+      ]
+    }
+  ]
+}

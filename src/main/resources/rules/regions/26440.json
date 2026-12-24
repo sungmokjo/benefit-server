@@ -1,0 +1,83 @@
+{
+  "area": "부산광역시 강서구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000929",
+      "policyName": "장애인 특별운송 차량 운행(장애인콜승합차 운영)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000929&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 시행규칙 제2조제1항에 따른 장애정도가 심한 지체, 뇌병변, 시각장애인 중 보건복지부 고시에 보행상 장애가 있다고 인정되는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·장애 정도", "excerpt": "장애인복지법 시행규칙 제2조제1항에 따른 장애정도가 심한 지체, 뇌병변, 시각장애인 중 보건복지부 고시에 보행상 장애가 있다고 인정되는 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 독립보행이 어려운 등록장애인 중 주소지 관할 동장의 추천을 받은 사람"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "336000000200",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001514&bnefType=all&svcId=336000000200",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·자녀 순서·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "336000000204",
+      "policyName": "임산부 및 영유아 관리",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003243&bnefType=all&svcId=336000000204",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "336000000209",
+      "policyName": "아동급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809930&bnefType=all&svcId=336000000209",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "위 각호에는 해당되지 않으나 담임교사, 사회복지사, 이·통·반장, 시·군·구 담당공무원 등이 추천하는 아동으로서 아동급식위원회에서 급식지원 필요하다고 결정한 아동"},
+        {"name": "수급 자격", "excerpt": "⌜국민기초생활보장법⌟ 제2조제2호에 따른 수급자 가구의 아동, 차상위계층 아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 52% 이하인 가구의 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "area": "충청북도 영동군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000357",
+      "policyName": "저소득청소년 건강증진비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000357&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 9세~24세의 기초생활보장수급자(기초생계,기초의료,기초주거,기초교육) 및 차상위계층 청소년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "만 9세~24세의 기초생활보장수급자(기초생계,기초의료,기초주거,기초교육) 및 차상위계층 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 9세~24세의 기초생활보장수급자(기초생계,기초의료,기초주거,기초교육) 및 차상위계층 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "만 9세~24세의 기초생활보장수급자(기초생계,기초의료,기초주거,기초교육) 및 차상위계층 청소년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000101",
+      "policyName": "결혼이민자 자격증 취득 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000168&bnefType=all&svcId=444000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "영동군에 주소를 둔 결혼이민자"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000102",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000356&bnefType=all&svcId=444000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모및 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모및 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "산모및 신생아"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000103",
+      "policyName": "어린이 예방접종비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000570&bnefType=all&svcId=444000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 26, "core": true, "excerpt": "만 13~17세 여성 청소년(2004.1.1.~ 2008.12.31.)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 13~17세 여성 청소년(2004.1.1.~ 2008.12.31.)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 12세 이하 어린이"},
+        {"name": "수급 자격", "excerpt": "만 18~26세(1995.1.1.~ 2003.12.31.) 저소득층(기초생활수급자 및 차상위 계층) 여성"},
+        {"name": "그 밖의 대상 조건", "excerpt": "확대 사업 대상: HPV 예방접종 지원(건강상담 미지원)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 18~26세(1995.1.1.~ 2003.12.31.) 저소득층(기초생활수급자 및 차상위 계층) 여성"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000104",
+      "policyName": "저소득 노인 위생비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000581&bnefType=all&svcId=444000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 1년 이상 주소지 거주, 만 65세 이상 차상위장애인 및 차상위 본인부담경감대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 1년 이상 주소지 거주, 만 65세 이상 차상위장애인 및 차상위 본인부담경감대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "관내 1년 이상 주소지 거주, 만 65세 이상 차상위장애인 및 차상위 본인부담경감대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000105",
+      "policyName": "경로식당 급식지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000637&bnefType=all&svcId=444000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "영동군 거주 만 60세 이상 어르신 중 노인복지관 및 노인교실 이용 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "영동군 거주 만 60세 이상 어르신 중 노인복지관 및 노인교실 이용 어르신"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "가정형편이 어렵거나, 끼니를 거를 우려가 있는 노인복지관 및 노인교실 이용 어르신에게 급식비 2천원 지원(자부담 3천원 발생)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000106",
+      "policyName": "시설퇴소아동 등 자립지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000899&bnefType=all&svcId=444000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만18세 이상 가정위탁사업 종료자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만18세 이상 가정위탁사업 종료자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000108",
+      "policyName": "출산양육지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003330&bnefType=all&svcId=444000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준으로 6개월 전부터 군내에 주민등록을 둔 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준으로 6개월 전부터 군내에 주민등록을 둔 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준으로 6개월 전부터 군내에 주민등록을 둔 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준으로 6개월 전부터 군내에 주민등록을 둔 부 또는 모"},
+        {"name": "자녀 나이", "excerpt": "주민등록을 둔 기간이 6개월 미만인 경우 6개월 경과한 날부터 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000109",
+      "policyName": "국가보훈대상자 수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003331&bnefType=all&svcId=444000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "43740", "core": true, "excerpt": "신청일 기준 영동군에 주소를 둔 경우"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 및 유족 명예수당 지원"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "43740", "veteran": true}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000110",
+      "policyName": "노인 보청기 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003332&bnefType=all&svcId=444000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초연금수급자 및 기초수급자로서 관내1년이상 주소지거주, 65세이상"}
+      ]},
+      "unstructured": [
+        {"name": "기초연금 수급 여부·수급 자격·거주 기간", "field": "recognizedIncome", "excerpt": "기초연금수급자 및 기초수급자로서 관내1년이상 주소지거주, 65세이상"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000113",
+      "policyName": "노인장기요양기관 재가급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003335&bnefType=all&svcId=444000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "재가장기요양기관 이용자중 의료급여 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "재가장기요양기관 이용자중 의료급여 대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000114",
+      "policyName": "중·고등학생 통학택시비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003338&bnefType=all&svcId=444000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "영동군에 주소를 두고 거주하는 군민의 자녀 중 관내 중고등학교 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영동군에 주소를 두고 거주하는 군민의 자녀 중 관내 중고등학교 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영동군에 주소를 두고 거주하는 군민의 자녀 중 관내 중고등학교 재학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000115",
+      "policyName": "초중고 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003349&bnefType=all&svcId=444000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모와 자녀가 입학일부터 신청일까지 계속 군내에 주소를 두고 초중고등학교에 최조 입학하는 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부 또는 모와 자녀가 입학일부터 신청일까지 계속 군내에 주소를 두고 초중고등학교에 최조 입학하는 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000123",
+      "policyName": "저소득청소년 건강증진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005206&bnefType=all&svcId=444000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "9세~24세의 기초생활보장수급 및 차상위계층 청소년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9세~24세의 기초생활보장수급 및 차상위계층 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세~24세의 기초생활보장수급 및 차상위계층 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "9세~24세의 기초생활보장수급 및 차상위계층 청소년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000125",
+      "policyName": "한부모가족 안경구입비 및 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005209&bnefType=all&svcId=444000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모가족(본인 및 자녀)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모가족(본인 및 자녀)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 한부모가족(본인 및 자녀)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000129",
+      "policyName": "저소득 재가노인 식사배달 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005615&bnefType=all&svcId=444000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "기초수급자 및 차상위 계층 식사 해결이 어려운 어르신"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위 계층 식사 해결이 어려운 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초수급자 및 차상위 계층 식사 해결이 어려운 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000130",
+      "policyName": "장애진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005679&bnefType=all&svcId=444000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "최초장애등록 신청 후 장애정도를 받은자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기존등록장애인 중 장애정도 재판정을 받은자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000134",
+      "policyName": "지역사랑상품권(레인보우영동사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006667&bnefType=all&svcId=444000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상은 누구나 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세 이상은 누구나 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000138",
+      "policyName": "여성청소년 위생용품 구입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104523&bnefType=all&svcId=444000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "영동군에 주소를 둔 11~18세의 여성청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영동군에 주소를 둔 11~18세의 여성청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영동군에 주소를 둔 11~18세의 여성청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "444000000593",
+      "policyName": "영동군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128761&bnefType=all&svcId=444000000593",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "43740", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "43740"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00034200001",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001696&bnefType=all&svcId=O00034200001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "19세 미만의 직계비속 2명 이상을 직접 양육하는 다자녀 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활수급자"},
+        {"name": "가족의 나이·자녀 나이·다자녀 기준·그 밖의 대상 조건", "excerpt": "19세 미만의 직계비속 2명 이상을 직접 양육하는 다자녀 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

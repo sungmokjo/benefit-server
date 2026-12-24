@@ -1,0 +1,414 @@
+{
+  "area": "전북특별자치도 남원시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001441",
+      "policyName": "신혼부부 및 청년 주택 전세자금 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001441&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 기준 부부 모두 남원시에 주소를 두고 거주하는 부부합산소득 연 9,500만원 이하의 무주택 구성원으로 이루어진 혼인신고일 기준 7년 이내의 신혼부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공고일 기준 부부 모두 남원시에 주소를 두고 거주하는 부부합산소득 연 9,500만원 이하의 무주택 구성원으로 이루어진 혼인신고일 기준 7년 이내의 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "공고일 기준 부부 모두 남원시에 주소를 두고 거주하는 부부합산소득 연 9,500만원 이하의 무주택 구성원으로 이루어진 혼인신고일 기준 7년 이내의 신혼부부"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "공고일 기준 부부 모두 남원시에 주소를 두고 거주하는 부부합산소득 연 9,500만원 이하의 무주택 구성원으로 이루어진 혼인신고일 기준 7년 이내의 신혼부부"},
+        {"name": "제외 대상", "excerpt": "단, 기초생활수급자 및 공공임대주택거주자 제외"},
+        {"name": "선정 기준", "excerpt": "ㅇ신혼부부- 공고일 기준 부부 모두 남원시에 주소를 두고 거주하는 무주택 신혼부부- 부부합산소득 연 9,500만원 이하- 혼인신고일 기준 7년 이내- 단"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001611",
+      "policyName": "결혼이민자 구강예방진료지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001611&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "남원시에 주소를 둔 결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "남원시에 주소를 둔 결혼이민자로 구강예방진료를 희망하는 사람 중 치과 검진 및 예방치료가 필요한 자."}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001773",
+      "policyName": "다문화가족자녀 마음성장지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001773&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가족 미취학아동및 초등 저학년"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "다문화가족 미취학아동및 초등 저학년"},
+        {"name": "선정 기준", "excerpt": "다문화가족 자녀 중 5세 ~ 초등 6학년"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002156",
+      "policyName": "거동불편 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002156&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000103",
+      "policyName": "남원시 신혼부부 및 청년 주택 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000134&bnefType=all&svcId=470000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 무주택 신혼부부 및 청년으로 아래 조건에 부합하는 자"},
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주하는 무주택 신혼부부 및 청년으로 아래 조건에 부합하는 자"},
+          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "관내 거주하는 무주택 신혼부부 및 청년으로 아래 조건에 부합하는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·나이 기준", "excerpt": "관내 거주하는 무주택 신혼부부 및 청년으로 아래 조건에 부합하는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "주택전세자금을 금융권 대출로 받은 자로, 본인 및 배우자 소유의 주택이 없는 자"},
+        {"name": "제외 대상", "excerpt": "만19세 이상 만39세 이하의 혼인중이 아닌 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부합산 연소득 9,500만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000104",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000151&bnefType=all&svcId=470000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 산모, 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 산모, 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소를 둔 산모, 신생아"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000106",
+      "policyName": "결혼이민자 구강 예방진료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000267&bnefType=all&svcId=470000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "남원시 거주 결혼이민자"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000107",
+      "policyName": "신생아 출산 축하용품 구입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000319&bnefType=all&svcId=470000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주소를 둔 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 주소를 둔 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000109",
+      "policyName": "남원시 노인 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000545&bnefType=all&svcId=470000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세이상 남원시에 주소를 둔 노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 70}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000110",
+      "policyName": "한방 난임 치료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000645&bnefType=all&svcId=470000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000113",
+      "policyName": "시각장애인 음성안내 방송서비스 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000969&bnefType=all&svcId=470000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법상 등록 장애인 중 심한장애를 가진 시각장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "장애인복지법상 등록 장애인 중 심한장애를 가진 시각장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000115",
+      "policyName": "보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002554&bnefType=all&svcId=470000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자 사망위로금"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "독립유공자 및 유족 격려(3.1절, 광복절)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000117",
+      "policyName": "지역화폐(남원사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004301&bnefType=all&svcId=470000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52190", "core": true, "excerpt": "일반시민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52190"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000122",
+      "policyName": "임신부 산전 기형아 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005480&bnefType=all&svcId=470000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000123",
+      "policyName": "둘째 아이 이상 아이돌봄서비스 무료지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005877&bnefType=all&svcId=470000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000124",
+      "policyName": "결혼이민자 정착을 위한 운전면허 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006000&bnefType=all&svcId=470000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "남원시 관내 주소를 둔 결혼이민자 중 운전면허 필기 합격 취득자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "남원시 관내 주소를 둔 결혼이민자 중 운전면허 필기 합격 취득자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000129",
+      "policyName": "임산부 영양제(철분제, 엽산제) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006487&bnefType=all&svcId=470000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "남원시 주민등록 예비부부 및 임산부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "남원시 주민등록 예비부부 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "남원시 주민등록 예비부부 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000130",
+      "policyName": "출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006488&bnefType=all&svcId=470000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부모가 신생아 출생일 현재 1년 미만 거주자인 경우에는 시에 주민등록이 되어 있는 실제기간이 1년 이상 경과 시 해당월 기준 축하금 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000131",
+      "policyName": "장애인 보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006684&bnefType=all&svcId=470000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법상 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000132",
+      "policyName": "치매치료관리비 지원(국민건강보험공단 예탁)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104405&bnefType=all&svcId=470000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "만 60세 이상(초로기 치매환자도 지원 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지원 대상(4가지 요건 충족자)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(소득기준)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470000000134",
+      "policyName": "귀향귀촌인 자녀정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110168&bnefType=all&svcId=470000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"},
+        {"name": "출산 여부와 시기·전입 여부", "excerpt": "남원시에 출생 등록한 자가 타 시군에서 3년 이상 거주 후 남원시로 전입한 자"},
+        {"name": "세대주 여부", "excerpt": "귀농귀촌인 : 남원시 외 타 지역에서 1년 이상 거주하다 우리시 농촌지역으로 이주한 세대주"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "470100000001",
+      "policyName": "(남원시)장애인 평생교육이용권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2121203&bnefType=all&svcId=470100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "0 신청대상 : 신청 월 기준 만19세 이상 남원시민 중 등록장애인 30명(2005년 6월 이전 출생자, 소득수준 무관)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "0 신청대상 : 신청 월 기준 만19세 이상 남원시민 중 등록장애인 30명(2005년 6월 이전 출생자, 소득수준 무관)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "0 제외대상"},
+        {"name": "선정 순위", "excerpt": "신청인원이 지원대상 인원(30명)을 초과하는 경우 우선순위에 따라 지원대상 선정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "중복수혜자 : 2024년 일반 평생교육이용권 수혜자, 「장학재단법」에 따른 국가장학금 수혜자, 지자체 평생교육이용권 수혜자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

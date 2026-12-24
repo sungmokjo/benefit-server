@@ -1,0 +1,335 @@
+{
+  "area": "전남광주통합특별시 나주시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000194",
+      "policyName": "나주시 중고교 신입생 교복 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000194&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12", "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "12170", "core": false, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
+        {"name": "선정 기준", "excerpt": "학교주관구매를 통한 교복지원 - 동복, 하복, 기타 교복 관련 물품"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12170"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000195",
+      "policyName": "보훈단체 및 유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000195&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "광주지방보훈청에서 통보된 저소득 국가유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광주지방보훈청에서 통보된 저소득 국가유공자 및 유족"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "광주지방보훈청에서 통보된 저소득 국가유공자 및 유족"},
+        {"name": "보훈 대상 종류·선정 기준", "excerpt": "독립유공자 유족 : 3회(3.1절, 호국보훈의달, 8.15)저소득 국가유공자 및 유족 : 2회(설, 추석)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002186",
+      "policyName": "장애인보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002186&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "나주시에 주소를 두고 거주하는 등록 장애인으로서"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "연간 20만원 지원 대상자 : 국민기초생활보장법에 의한 기초수급자 및 차상위 계층"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "항에 해당되지 않은 자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "대상자 선정 기준- 나주시에 주소를 두고 거주하는 등록 장애인으로서 ① 연간 20만원 지원 대상자 : 국민기초생활보장법에 의한 기초수급자 및 차상위 계층② 연간 10만원 범위 내 지원 대상자 : ①항에 해당되지 않은 자"},
+        {"name": "선정 기준", "excerpt": "수리비용 지원기준 - 「국민기초생활보장법」에 따른 수급자 및 차상위계층에 해당하는 지원대상자는 수리비용의 전액을 지원하되, 연간 20만원 이내에서 지원 - 상기 해당하지 아니하는 지원대상자는 수리비용의 2분의 1을 지원하되, 연간 10만원 이내에서 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002191",
+      "policyName": "어르신 틀니지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002191&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002192",
+      "policyName": "저소득층 취약계층 건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002192&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "저소득층 중 65세 이상, 장애인, 한부모세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "저소득층 중 65세 이상, 장애인, 한부모세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "저소득층 중 65세 이상, 장애인, 한부모세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 중 65세 이상, 장애인, 한부모세대"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "저소득층으로서 국민건강보험공단 나주시 지역 가입자로 매월보험료 산정금액이 최저보험료 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002193",
+      "policyName": "참전유공자 수당 및 장제비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002193&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전명예수당 : 지급일 기준 나주시에 주소를 둔 만 65세이상의 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당 : 지급일 기준 나주시에 주소를 둔 만 65세이상의 참전유공자"},
+        {"name": "사망한 사람이 대상·그 밖의 대상 조건", "excerpt": "사망위로금 : 참전명예수당을 지급 받고 있는 참전유공자 중 사망자"},
+        {"name": "선정 기준", "excerpt": "보훈청 자료에 의거 참전유공자인 경우 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002195",
+      "policyName": "출산장려금+출산육아지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002195&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 신생아의 출생일을 기준으로 시에 계속하여 주민등록(결혼이민자의 경우 외국인등록을 말한다. 이하 같다)을 두고 실제 거주하며 시에 출생신고를 한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 신생아의 출생일을 기준으로 시에 계속하여 주민등록(결혼이민자의 경우 외국인등록을 말한다. 이하 같다)을 두고 실제 거주하며 시에 출생신고를 한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 신생아의 출생일을 기준으로 시에 계속하여 주민등록(결혼이민자의 경우 외국인등록을 말한다. 이하 같다)을 두고 실제 거주하며 시에 출생신고를 한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 신생아의 출생일을 기준으로 시에 계속하여 주민등록(결혼이민자의 경우 외국인등록을 말한다. 이하 같다)을 두고 실제 거주하며 시에 출생신고를 한 가정"},
+        {"name": "선정 기준", "excerpt": "신생아 출생일 기준 부 또는 모가 나주시에 주민등록을 두고 실제 거주한 가정- 부 또는 모가 양부모로서 입양아의 입양일 기준으로 시에 계속하여 주민등록을 두고 실제 거주하고 있는 경우(입양아는 12개월 미만의 영아로서 시 이외의 지역에서 입양된 영아)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000103",
+      "policyName": "어르신 틀니 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000468&bnefType=all&svcId=483000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000104",
+      "policyName": "행복담은 출산축하꾸러미 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000741&bnefType=all&svcId=483000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "나주시에 출생신고를 한 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000108",
+      "policyName": "지역상품권(나주사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002873&bnefType=all&svcId=483000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세이상 누구든지 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세이상 누구든지 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000111",
+      "policyName": "참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003048&bnefType=all&svcId=483000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "나주시에 주소를 둔 65세 이상 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전명예수당"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "참전명예수당 수급자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000112",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003049&bnefType=all&svcId=483000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "나주시에 주소를 둔 65세 이상 전몰, 순직군경 유족, 전상, 공상군경, 무공수훈자, 보국수훈자, 5.18유공자 본인 또는 유족"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "보훈명예수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "나주시에 주소를 둔 65세 이상 전몰, 순직군경 유족, 전상, 공상군경, 무공수훈자, 보국수훈자, 5.18유공자 본인 또는 유족"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈명예수당 사망위로금"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000115",
+      "policyName": "노인 보청기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003107&bnefType=all&svcId=483000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "나주시에 주민등록상 주소를 1년이상 두고 거주하고 있는 만 65세 이상인 사람"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "나주시에 주민등록상 주소를 1년이상 두고 거주하고 있는 만 65세 이상인 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "한 귀의 청력손실이 40데시벨 이상 80데시벨 미만이고, 다른 귀의 청력손실이 40데시벨 이상 60데시벨 미만으로 이비인후과 전문의의 난청진단을 받은 사람"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "국민기초생활 보장법 또는 기초연금법에 따른 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000118",
+      "policyName": "나주시 출산장려금+출산육아지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003754&bnefType=all&svcId=483000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아기 출생일 기준 출생아의 부 또는 모가 나주시에 주민등록을 두고 실제 거주하고 있는 출생가정(나주시 출생신고)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아기 출생일 기준 출생아의 부 또는 모가 나주시에 주민등록을 두고 실제 거주하고 있는 출생가정(나주시 출생신고)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아기 출생일 기준 출생아의 부 또는 모가 나주시에 주민등록을 두고 실제 거주하고 있는 출생가정(나주시 출생신고)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "2022.11.3.이후 출생아부터 부 또는 모의 6개월 의무 거주조건 폐지(2022.11.2.일까지의 출생아(2022.11.2.이전 출생아)는 개정 전 조례 적용(6개월 거주 의무조건 적용)"},
+        {"name": "출산 여부와 시기", "excerpt": "아기 출생일 기준 출생아의 부 또는 모가 나주시에 주민등록을 두고 실제 거주하고 있는 출생가정(나주시 출생신고)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지급기간 중 부 또는 모, 아기의 전출 또는 재전입시 지급 중단"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000124",
+      "policyName": "민간가정어린이집 학부모 차액보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004964&bnefType=all&svcId=483000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "민간, 가정어린이집에 다니는 아동(3~5세) 1인당 월81천원~111천원 연령별 차액뵤육료 지급"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "민간, 가정어린이집에 다니는 아동(3~5세) 1인당 월81천원~111천원 연령별 차액뵤육료 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000127",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005743&bnefType=all&svcId=483000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 운전면허 자진 반납자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "70세 이상 운전면허 자진 반납자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "483000000130",
+      "policyName": "노인 목욕 및 이·미용권 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005974&bnefType=all&svcId=483000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "만70세이상 기초연급 수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만70세이상 기초연급 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만70세이상 기초연급 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "area": "울산광역시 북구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000908",
+      "policyName": "국민기초생활보장 수급자 종량제봉투 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000908&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여 또는 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생계급여 또는 의료급여 수급자"},
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "부양의무자 기준 적용, 소득·재산 기준 적용(국민기초생활보장 제도 동일)"},
+        {"name": "선정 기준", "excerpt": "기초생계 또는 의료급여 수급자(기준 중위소득 40% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001422",
+      "policyName": "국민기초생활보장 수급자 음식물쓰레기 납부필증 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001422&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여 또는 기초의료급여 수급자 가구(음식물쓰레기 분리수거지역 거주가구)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생계급여 또는 기초의료급여 수급자 가구(음식물쓰레기 분리수거지역 거주가구)"},
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "부양의무자 기준 적용, 소득·재산 기준 적용(국민기초생활보장 제도 동일)"},
+        {"name": "선정 기준", "excerpt": "기초생계 또는 의료급여 수급자(기준 중위소득 40% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001831",
+      "policyName": "출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001831&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 부 또는 모가 출생일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 부 또는 모가 출생일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 부 또는 모가 출생일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생아의 부 또는 모가 출생일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주"},
+        {"name": "선정 기준", "excerpt": "부모 중 1명이 출생일 전후 1개월 이상 울산 북구에 거주하고 주민등록상 등재되어 있어야 함."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "372000000101",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000114&bnefType=all&svcId=372000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내에 주민등록 또는 외국인 등록을 둔 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내에 주민등록 또는 외국인 등록을 둔 출산 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내에 주민등록 또는 외국인 등록을 둔 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부부 모두가 외국인인 경우 : F-2(거주), F-5(영주), F-6(결혼 이민) 비자 소유자"},
+        {"name": "출산 여부와 시기", "excerpt": "관내에 주민등록 또는 외국인 등록을 둔 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "372000000105",
+      "policyName": "아토피 천식 예방관리 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000979&bnefType=all&svcId=372000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만18세 이하 알레르기 질환 진단자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만18세 이하 알레르기 질환 진단자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만18세 이하 알레르기 질환 진단자"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "372000000118",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006489&bnefType=all&svcId=372000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 부 또는 모가 출생신고일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주한 자로 출생아의 출생일로부터 6개월 이내 신청"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 부 또는 모가 출생신고일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주한 자로 출생아의 출생일로부터 6개월 이내 신청"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 부 또는 모가 출생신고일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주한 자로 출생아의 출생일로부터 6개월 이내 신청"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생아의 부 또는 모가 출생신고일 전후 1개월 이상 울산 북구에 주민등록을 두고 거주한 자로 출생아의 출생일로부터 6개월 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "372000000124",
+      "policyName": "울산광역시 북구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128786&bnefType=all&svcId=372000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "31200", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "31200"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250714005400111216",
+      "policyName": "양정동 청년희망주택 건립",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250714005400111216",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250714005400111218",
+      "policyName": "매곡산업단지 복합개발사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250714005400111218",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

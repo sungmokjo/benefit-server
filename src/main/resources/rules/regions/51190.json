@@ -1,0 +1,290 @@
+{
+  "area": "강원특별자치도 태백시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000104",
+      "policyName": "다문화가족 정착지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000292&bnefType=all&svcId=422000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가족 국적 취득자 중 1년 이상 관내에 계속 거주한 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "다문화 가족 국적 취득자 중 1년 이상 관내에 계속 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000108",
+      "policyName": "요보호 노인 구호",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001997&bnefType=all&svcId=422000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "요보호 노인 5명"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "요보호 노인 5명"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000109",
+      "policyName": "저소득 한부모가족 위문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001998&bnefType=all&svcId=422000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모가족 가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모가족 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000111",
+      "policyName": "방문건강관리 허약노인 영양제 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002000&bnefType=all&svcId=422000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인 대상 허약 기초측정표 기준 4~ 12점 측정자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인 대상 허약 기초측정표 기준 4~ 12점 측정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000114",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002003&bnefType=all&svcId=422000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "취약계층 65세 이상 독거어르신"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "취약계층 65세 이상 독거어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "취약계층 65세 이상 독거어르신"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "취약계층 65세 이상 독거어르신", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000117",
+      "policyName": "청소년 및 다자녀가정 여성 보건위생물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002786&bnefType=all&svcId=422000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여성청소년: 만 11세~18세 (2006. 1. 1. ~ 2013. 12. 31. 출생자)"},
+          {"field": "age", "operator": "LTE", "value": 54, "core": true, "excerpt": "(만 54세 이하 모 및 모와 세대를 함께하는 자녀)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "여성청소년: 만 11세~18세 (2006. 1. 1. ~ 2013. 12. 31. 출생자)"},
+        {"name": "자녀 순서", "excerpt": "3자녀 이상 다자녀가정 여성: 만 19세~54세(1970. 1. 1. ~ 2005. 12. 31. 출생자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(만 54세 이하 모 및 모와 세대를 함께하는 자녀)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "age": 55}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000118",
+      "policyName": "전입고등학생 주소이전지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003414&bnefType=all&svcId=422000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000120",
+      "policyName": "결혼이민자 가정 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004077&bnefType=all&svcId=422000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자 가구"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000121",
+      "policyName": "임산부 산전건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004335&bnefType=all&svcId=422000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 등록 임산부(관내 주민등록)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 등록 임산부(관내 주민등록)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부(관내 주민등록)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000122",
+      "policyName": "경로식당 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004592&bnefType=all&svcId=422000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "결식의 우려가 있는 65세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "결식의 우려가 있는 65세 이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000124",
+      "policyName": "출산양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005118&bnefType=all&svcId=422000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000133",
+      "policyName": "여성농업인 복지바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100005&bnefType=all&svcId=422000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 74], "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "사업대상"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000135",
+      "policyName": "청년농업인 맞춤형 특화 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100203&bnefType=all&svcId=422000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "농업경영체 등록 만 18~45세 경영주"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "농업경영체 등록 만 18~45세 경영주"},
+        {"name": "제외 대상", "excerpt": "지원제외: 농업법인, 사업체 경영자, 상근직원, (조)부모 소유 토지·시설 투자 계획자 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000136",
+      "policyName": "태백시 보훈관련수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100008&bnefType=all&svcId=422000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈명예수당: 태백시에 주소를 둔 국가유공자 월 22만원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈명예수당: 태백시에 주소를 둔 국가유공자 월 22만원"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422000000142",
+      "policyName": "지역사랑화폐(탄탄페이)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101521&bnefType=all&svcId=422000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "14세 이상이면 누구든지 구입 충전 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "14세 이상이면 누구든지 구입 충전 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "422100000002",
+      "policyName": "태백시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128457&bnefType=all&svcId=422100000002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51190", "core": true, "excerpt": "태백시에 주민등록을 둔 모든 시민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51190"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

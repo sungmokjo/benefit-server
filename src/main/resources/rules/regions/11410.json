@@ -1,0 +1,204 @@
+{
+  "area": "서울특별시 서대문구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000103",
+      "policyName": "장애인 동료 상담 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000481&bnefType=all&svcId=312000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인(서대문구 주민 우선)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "등록장애인(서대문구 주민 우선)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000104",
+      "policyName": "저소득 장애인 생일축하 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000502&bnefType=all&svcId=312000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"},
+        {"name": "수급 자격·장애 정도·제외 대상·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000108",
+      "policyName": "서대문구 국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001647&bnefType=all&svcId=312000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "서대문구 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000114",
+      "policyName": "장애인활동지원(구비추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004071&bnefType=all&svcId=312000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 수급자 중"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "(저소득 최중증 독거장애인) 기준 중위소득 50%(차상위계층)이하이면서 서비스지원 종합조사 결과 X1 점수 성인 360점 이상(아동 280점 이상)인 독거 장애인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(저소득 최중증 독거장애인) 기준 중위소득 50%(차상위계층)이하이면서 서비스지원 종합조사 결과 X1 점수 성인 360점 이상(아동 280점 이상)인 독거 장애인"},
+        {"name": "학교 조건", "excerpt": "(발달장애인) 학교 졸업 후 활동지원 시간이 감소한 발달장애인 또는 재학 중 도전행동 등으로 추가 지원이 필요한 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000115",
+      "policyName": "장·노 돌봄서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004124&bnefType=all&svcId=312000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "미취업 장애인 15명"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "독거어르신 75명"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "독거어르신 75명"},
+        {"name": "그 밖의 대상 조건", "excerpt": "미취업 장애인 15명"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000120",
+      "policyName": "한부모가족 명절위문비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005647&bnefType=all&svcId=312000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "법정 저소득한부모가족 자격을 갖춘 자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득한부모가족 자격을 갖춘 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "법정 저소득한부모가족 자격을 갖춘 자"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000121",
+      "policyName": "정신적장애인 시민옹호인 양성 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005783&bnefType=all&svcId=312000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "정신적 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "정신적 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000123",
+      "policyName": "장애인 양육비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006234&bnefType=all&svcId=312000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 본인 또는 배우자가 출산한 만 7세 미만 아동 양육 장애인 중 신청일 기준 1년전부터 서대문구에 주민등록을 두고 거주하는 장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "장애인 본인 또는 배우자가 출산한 만 7세 미만 아동 양육 장애인 중 신청일 기준 1년전부터 서대문구에 주민등록을 두고 거주하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000315",
+      "policyName": "서대문구 아빠 육아휴직장려금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116102&bnefType=all&svcId=312000000315",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "연속해서 현재까지 1년 이상 서대문구에 거주한 고용보험 육아휴직급여 남성수급자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "6+6부모육아휴직급여 특례 지원(고용보험법 시행령 제95조3 특례적용자)의 경우 특례 종료 후 지원 가능"},
+        {"name": "거주 기간", "excerpt": "연속해서 현재까지 1년 이상 서대문구에 거주한 고용보험 육아휴직급여 남성수급자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000318",
+      "policyName": "(서대문구)난임부부 지원(시술 후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2122103&bnefType=all&svcId=312000000318",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "312000000320",
+      "policyName": "서대문구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128722&bnefType=all&svcId=312000000320",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11410", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11410"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

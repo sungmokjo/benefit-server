@@ -1,0 +1,268 @@
+{
+  "area": "서울특별시 서초구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000102",
+      "policyName": "서초 아이돌보미·손주돌보미·119아이돌보미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000146&bnefType=all&svcId=321000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "서초아이돌보미 : 서초구 거주하는 3~23개월 이하 자녀를 둔 가정(한자녀(맞벌이) 이상가정)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서초119아이돌보미 : 서초구 거주하며 3~12개월 이하 자녀를 두고 긴급한 양육공백(질병 등)이 발생한 가정에"},
+        {"name": "자녀 나이", "excerpt": "서초아이돌보미 : 서초구 거주하는 3~23개월 이하 자녀를 둔 가정(한자녀(맞벌이) 이상가정)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000104",
+      "policyName": "양·한방 진료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001066&bnefType=all&svcId=321000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 15, "core": true, "excerpt": "만 15세 이상 시민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 14}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000105",
+      "policyName": "취약계층 인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001171&bnefType=all&svcId=321000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "「국민기초생활 보장법」에 따른 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "「장애인복지법」에 따른 장애의 정도가 심한장애인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」에 따른 국가유공자, 그 유족 및 가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "excerpt": "「국민기초생활 보장법」에 따른 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "등 록 처 : 서울남부보훈지청"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000107",
+      "policyName": "아빠육아 휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001753&bnefType=all&svcId=321000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "서초구 1년이상 거주, 고용보험 가입한 남성 육아휴직근로자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "서초구 1년이상 거주, 고용보험 가입한 남성 육아휴직근로자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000110",
+      "policyName": "서초구 기초생활수급자 관내 이사지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001756&bnefType=all&svcId=321000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "서초구 주민등록 중인 국민기초생활 생계 혹은 의료급여 수급가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "서초구 주민등록 중인 국민기초생활 생계 혹은 의료급여 수급가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000111",
+      "policyName": "미취학아동 구강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001757&bnefType=all&svcId=321000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "미취학아동, 서초구 만5~6세 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "미취학아동, 서초구 만5~6세 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000114",
+      "policyName": "서리풀 희망사다리 프로젝트 자립준비청년(보호종료아동) 생활보조수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003268&bnefType=all&svcId=321000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "서초구에서 1년이상 거주중인 자립준비청년(보호종료아동) 중 기준중위소득 50%이하의 청년"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "서초구에서 1년이상 거주중인 자립준비청년(보호종료아동) 중 기준중위소득 50%이하의 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·거주 기간·그 밖의 대상 조건", "excerpt": "서초구에서 1년이상 거주중인 자립준비청년(보호종료아동) 중 기준중위소득 50%이하의 청년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000117",
+      "policyName": "서초구 마음건강검진 및 상담지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004184&bnefType=all&svcId=321000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만19세이상 서초구민"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "서초구 직장인(서울시민)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "서울구 관내 대학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "11650", "core": true, "excerpt": "만19세이상 서초구민"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "서울구 관내 대학생"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "서초구 직장인(서울시민)"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11650", "core": false, "excerpt": "서초구 직장인(서울시민)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "서울구 관내 대학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11650"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18, "employmentStatus": "SEEKING", "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000118",
+      "policyName": "장애인 치과치료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004211&bnefType=all&svcId=321000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전국 장애인(복지카드 소지자)"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000119",
+      "policyName": "저소득 한부모가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004212&bnefType=all&svcId=321000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "서초구 거주중인 저소득 한부모가족 (생계,의료수급자제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "서초구 거주중인 저소득 한부모가족 (생계,의료수급자제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "서초구 거주중인 저소득 한부모가족 (생계,의료수급자제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000126",
+      "policyName": "임산부 영유아 등록관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005683&bnefType=all&svcId=321000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "모든 임산부 : 엠블럼, 영양제(엽산제, 철분제)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "모든 임산부 : 엠블럼, 영양제(엽산제, 철분제)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "모든 임산부 : 엠블럼, 영양제(엽산제, 철분제)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "서초구 임산부 : 수첩, 엠블럼, 영양제, 주수별 검사, 모유수유클리닉, 유축기대여"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000131",
+      "policyName": "다자녀가정 실내바닥매트 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806027&bnefType=all&svcId=321000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "서초구에 주민등록을 두고 거주중인 중학생이하 세자녀이상 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "서초구에 주민등록을 두고 거주중인 중학생이하 세자녀이상 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "321000000146",
+      "policyName": "유축기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187116&bnefType=all&svcId=321000000146",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "서초구 출산 후 3개월 이내 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서초구 출산 후 3개월 이내 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서초구 출산 후 3개월 이내 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "서초구 출산 후 3개월 이내 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00086200001",
+      "policyName": "서초다산장학재단 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000382&bnefType=all&svcId=O00086200001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 주민등록을 두고 1년이상 거주하고 있는 가구의 고등학생, 대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록을 두고 1년이상 거주하고 있는 가구의 고등학생, 대학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 주민등록을 두고 1년이상 거주하고 있는 가구의 고등학생, 대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·거주 기간", "excerpt": "관내 주민등록을 두고 1년이상 거주하고 있는 가구의 고등학생, 대학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "장학금 지원(저소득, 다자녀 가구)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "area": "충청남도 서천군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000219",
+      "policyName": "독거노인장애인 응급안전안심서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000219&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "독거어르신 749명"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "독거어르신 749명"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "독거어르신 749명"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "독거노인 등 상시 안전확인 필요한 취약계층 노인가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000220",
+      "policyName": "보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000220&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "전몰군경, 전상군경, 순직군경, 무공수훈자, 특수임무유공자, 보국수훈자 본인 또는 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "전몰군경, 전상군경, 순직군경, 무공수훈자, 특수임무유공자, 보국수훈자 본인 또는 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000221",
+      "policyName": "어린이날 행사 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000221&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 어린이"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 어린이"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000222",
+      "policyName": "장애인의 날 행사 추진",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000222&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인의 날 행사 추진"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인의 날 행사 추진"},
+        {"name": "선정 기준", "excerpt": "관내 장애인복지 시설 및 법인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000252",
+      "policyName": "저소득층 여성 위생용품 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000252&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "저소득 여성(연령제한 25세~50세)"},
+        {"field": "age", "operator": "BETWEEN", "value": [25, 50], "core": true, "excerpt": "저소득 여성(연령제한 25세~50세)"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법상 기초생활수급자 및 차상위계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원법에 따른 한부모가족지원 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법상 기초생활수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000104",
+      "policyName": "출생지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002265&bnefType=all&svcId=458000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "군에 주민등록상 출생 신고한 아기를 부양하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군에 주민등록상 출생 신고한 아기를 부양하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군에 주민등록상 출생 신고한 아기를 부양하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "군에 주민등록상 출생 신고한 아기를 부양하는 가정"},
+        {"name": "자녀 나이", "excerpt": "영유아의 출생일 기준 6개월 전부터 신청일 현재까지 아기의 부와 모가 함께 군에 거주해야함."},
+        {"name": "그 밖의 대상 조건", "excerpt": "주소요건 충족 예외: 부득이한 사유로 부 또는 모가 군에 거주하지 못한 경우"},
+        {"name": "거주 기간", "excerpt": "재혼가정의 겨우 쌍방의 친자를 모두 자녀의 수에 포함(주민등록법 등 증명 필요)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000105",
+      "policyName": "고혈압·당뇨병 환자 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002266&bnefType=all&svcId=458000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "서천군 주소지를 둔 만65세 이상 고혈압, 당뇨병 진단자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서천군 주소지를 둔 만65세 이상 고혈압, 당뇨병 진단자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000112",
+      "policyName": "인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004918&bnefType=all&svcId=458000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "13세미만"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 심한장애인 본인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자 및 심한장애인 본인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 본인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "13세미만"},
+        {"name": "수급 자격", "excerpt": "기초생활수급자 및 심한장애인 본인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000115",
+      "policyName": "보건기관 이용 65세 이상 환자 및 장애인 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005883&bnefType=all&svcId=458000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "서천군에 주민등록을 둔 보건기관 내소자 중 만 65세 이상 환자 및 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "서천군에 주민등록을 둔 보건기관 내소자 중 만 65세 이상 환자 및 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서천군에 주민등록을 둔 보건기관 내소자 중 만 65세 이상 환자 및 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000116",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005885&bnefType=all&svcId=458000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 주소지가 6개월 이상 서천군에 되어 있고 보건소 6개월 이상 임산부 등록자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 주소지가 6개월 이상 서천군에 되어 있고 보건소 6개월 이상 임산부 등록자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 주소지가 6개월 이상 서천군에 되어 있고 보건소 6개월 이상 임산부 등록자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000118",
+      "policyName": "지역화폐(서천사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006339&bnefType=all&svcId=458000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 회원가입 가능 및 상품권 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 회원가입 가능 및 상품권 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000122",
+      "policyName": "청년 취업수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128301&bnefType=all&svcId=458000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "면접준비비용: 서천군 거주 18세~45세 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "취업성공수당: 서천군 거주 18세~45세 취업성공 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000123",
+      "policyName": "청년 공공근로 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128303&bnefType=all&svcId=458000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "사업개시일 현재 18세 이상의 서천군민으로서 기준 중위소득 70%이하이면서 재산(토지·건축물·주택·자동차 등 재산액 합계) 4억원 이하인 근로능력이 있는 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "사업개시일 현재 18세 이상의 서천군민으로서 기준 중위소득 70%이하이면서 재산(토지·건축물·주택·자동차 등 재산액 합계) 4억원 이하인 근로능력이 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "사업개시일 현재 18세 이상의 서천군민으로서 기준 중위소득 70%이하이면서 재산(토지·건축물·주택·자동차 등 재산액 합계) 4억원 이하인 근로능력이 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000124",
+      "policyName": "청년 다드림 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128307&bnefType=all&svcId=458000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "서천군 거주 18세~45세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000125",
+      "policyName": "청년 행복주거비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128202&bnefType=all&svcId=458000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "서천군에 주소를 둔 기준중위소득 180%이하인무주택 세대주로 19세 이상 ~ 45세 이하의 청년"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "서천군에 주소를 둔 기준중위소득 180%이하인무주택 세대주로 19세 이상 ~ 45세 이하의 청년"},
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "서천군에 주소를 둔 기준중위소득 180%이하인무주택 세대주로 19세 이상 ~ 45세 이하의 청년"}
+      ]},
+      "unstructured": [
+        {"name": "세대주 여부", "excerpt": "서천군에 주소를 둔 기준중위소득 180%이하인무주택 세대주로 19세 이상 ~ 45세 이하의 청년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "458000000130",
+      "policyName": "청년업체 세무·노무 기장 대리 공공서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128207&bnefType=all&svcId=458000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "서천군 거주 18세~45세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "초기 청년창업자에 세무·노무 기장 대리 수임료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

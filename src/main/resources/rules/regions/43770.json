@@ -1,0 +1,265 @@
+{
+  "area": "충청북도 음성군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000180",
+      "policyName": "산모신생아 건강관리사업 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000180&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어 있는 바우처 서비스 이용 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어 있는 바우처 서비스 이용 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어 있는 바우처 서비스 이용 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어 있는 바우처 서비스 이용 출산가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원대상 참조, 소득기준 초과자가 연장형 이용 시 표준형에 준해서 지원"},
+        {"name": "선정 기준", "excerpt": "지원대상 참조, 소득기준 초과자가 연장형 이용 시 표준형에 준해서 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000101",
+      "policyName": "출생축하용품(초인종 자제 도어사인) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000185&bnefType=all&svcId=447000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000104",
+      "policyName": "저소득재가노인 식사배달사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000588&bnefType=all&svcId=447000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "음성군 거주 저소득 재가노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "음성군 거주 저소득 재가노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "음성군 거주 저소득 재가노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000106",
+      "policyName": "어린이집 부모부담 보육료 차액 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002380&bnefType=all&svcId=447000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 정부미지원 어린이집 재원 중인 만3~5세 아동의 부모"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "43", "core": true, "excerpt": "관내 정부미지원 어린이집 재원 중인 만3~5세 아동의 부모"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "43770", "core": false, "excerpt": "관내 정부미지원 어린이집 재원 중인 만3~5세 아동의 부모"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 정부미지원 어린이집 재원 중인 만3~5세 아동의 부모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "43770"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000107",
+      "policyName": "경로식당 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002381&bnefType=all&svcId=447000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "음성군 거주 65세 이상 노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000116",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004195&bnefType=all&svcId=447000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 자녀의 출생일 기준 3개월 이상 주민등록이 음성군에 등재되어 거주하고 있으면서 신생아가 군에 출생신고 되어있는 둘째 이상 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 자녀의 출생일 기준 3개월 이상 주민등록이 음성군에 등재되어 거주하고 있으면서 신생아가 군에 출생신고 되어있는 둘째 이상 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000126",
+      "policyName": "산모·신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006700&bnefType=all&svcId=447000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 지속적으로 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어있는 바우처 서비스 이용 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 지속적으로 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어있는 바우처 서비스 이용 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 지속적으로 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어있는 바우처 서비스 이용 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "산모가 분만예정일 또는 출산일 3개월 전부터 지속적으로 음성군에 주민등록을 두고 신생아가 음성군에 출생신고 되어있는 바우처 서비스 이용 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000134",
+      "policyName": "참전유공자 및 유족 명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101621&bnefType=all&svcId=447000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "음성군에 주소를 두고 있는 참전유공자와 그 유족(배우자)-음성군 참전유공자 지원조례 제4조"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "음성군에 주소를 두고 있는 참전유공자와 그 유족(배우자)-음성군 참전유공자 지원조례 제4조"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000135",
+      "policyName": "독립유공자 보훈 명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101622&bnefType=all&svcId=447000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 및 유족으로서 지급일 현재 음성군에 주소를 두고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 및 유족으로서 지급일 현재 음성군에 주소를 두고 있는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "음성군 독립유공자 지원조례 제4조"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000136",
+      "policyName": "국가보훈대상자 보훈 예우 수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101623&bnefType=all&svcId=447000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자,특수임무유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "국가보훈대상자,특수임무유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000144",
+      "policyName": "음성군 중고등학생 온라인 강의지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114603&bnefType=all&svcId=447000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "주민등록주소지가 음성군인 관내 중 고등학교 재학 중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록주소지가 음성군인 관내 중 고등학교 재학 중인 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "주민등록주소지가 음성군인 관내 중 고등학교 재학 중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록주소지가 음성군인 관내 중 고등학교 재학 중인 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "주민등록주소지가 음성군인 관내 중 고등학교 재학 중인 학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000146",
+      "policyName": "음성군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128765&bnefType=all&svcId=447000000146",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "43770", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "43770"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "447000000157",
+      "policyName": "음성군 난임부부 약제비 지원(시술 후 원외 약제비 신청)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191228&bnefType=all&svcId=447000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00034500002",
+      "policyName": "하수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001802&bnefType=all&svcId=O00034500002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 의한 국민기초생활보장 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 의한 국민기초생활보장 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

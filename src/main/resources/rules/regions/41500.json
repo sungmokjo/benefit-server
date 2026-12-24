@@ -1,0 +1,297 @@
+{
+  "area": "경기도 이천시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000890",
+      "policyName": "보훈대상자 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000890&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준", "excerpt": "보훈대상자(국가유공자 등)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000894",
+      "policyName": "장애인 이동권보장(휠체어 등 수리비 지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000894&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "이천시에 거주하는 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "장애인 이동 편의를 위한 휠체어 등 수리비 지원"},
+        {"name": "장애 유형", "excerpt": "이천시에 거주하는 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000895",
+      "policyName": "재가장애인 식사배달사업비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000895&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "중증 재가 장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "중증 재가 장애인"},
+        {"name": "수급 자격·선정 기준·그 밖의 대상 조건", "excerpt": "기초생활수급자 및 차상위계층 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000103",
+      "policyName": "가사·간병 방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001698&bnefType=all&svcId=407000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 65세 미만의 기준중위소득70% 이하 계층(생계,의료,주거,교육급여 수급자, 차상위계층) 중 아래에 해당하는 사람"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 미만의 기준중위소득70% 이하 계층(생계,의료,주거,교육급여 수급자, 차상위계층) 중 아래에 해당하는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 65세 미만의 기준중위소득70% 이하 계층(생계,의료,주거,교육급여 수급자, 차상위계층) 중 아래에 해당하는 사람"},
+        {"name": "장애 정도·수급 자격", "excerpt": "만 65세 미만의 기준중위소득70% 이하 계층(생계,의료,주거,교육급여 수급자, 차상위계층) 중 아래에 해당하는 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기타 시군구청장이 인정하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000104",
+      "policyName": "이천시 다자녀(셋째이상) 가정 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001699&bnefType=all&svcId=407000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋 이상의 자녀와 함께 이천시에 주민등록을 두고 실제 거주하는 가정의 만1세~6세(12개월~84개월)인 셋째 이후 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "셋 이상의 자녀와 함께 이천시에 주민등록을 두고 실제 거주하는 가정의 만1세~6세(12개월~84개월)인 셋째 이후 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000105",
+      "policyName": "보훈대상자 예우 및 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001700&bnefType=all&svcId=407000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "전상군경, 공상군경, 전몰군경, 순직군경, 무공수훈자, 보국수훈자,5.18민주유공자, 고엽제후유증, 6.25참전, 참전유공, 사망한 참전유공자의 배우자, 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 사람, 보훈대상자 지원에 관한 법률에 적용을 받는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "전상군경, 공상군경, 전몰군경, 순직군경, 무공수훈자, 보국수훈자,5.18민주유공자, 고엽제후유증, 6.25참전, 참전유공, 사망한 참전유공자의 배우자, 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 사람, 보훈대상자 지원에 관한 법률에 적용을 받는 사람"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000109",
+      "policyName": "폭염대비 에너지복지 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004780&bnefType=all&svcId=407000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급(생계, 의료, 주거) 및 차상위계층, 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급(생계, 의료, 주거) 및 차상위계층, 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급(생계, 의료, 주거) 및 차상위계층, 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000111",
+      "policyName": "저소득 한부모가족 자녀 특기교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004834&bnefType=all&svcId=407000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 65%이하 한부모가족 자녀"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기준중위소득 65%이하 한부모가족 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기준중위소득 65%이하 한부모가족 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000112",
+      "policyName": "이천시 장수수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005222&bnefType=all&svcId=407000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 90, "core": true, "excerpt": "이천시 1년 이상 거주, 90세 이상 기초연금 미수급자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "이천시 1년 이상 거주, 90세 이상 기초연금 미수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 90}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000116",
+      "policyName": "행복장애수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006435&bnefType=all&svcId=407000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세 이상의 등록한 경증장애인이면서 국민기초생활 보장수급자 및 차상위계층"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 18세 이상의 등록한 경증장애인이면서 국민기초생활 보장수급자 및 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 18세 이상의 등록한 경증장애인이면서 국민기초생활 보장수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 18세 이상의 등록한 경증장애인이면서 국민기초생활 보장수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000117",
+      "policyName": "저소득어르신 틀니 및 임플란트 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006505&bnefType=all&svcId=407000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "이천시 1년이상 주민등록상 주소를 두고 실제로 거주하는 65세이상 노인으로 의료급여수급자 또는 차상위 본인부담경감대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "이천시 1년이상 주민등록상 주소를 두고 실제로 거주하는 65세이상 노인으로 의료급여수급자 또는 차상위 본인부담경감대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "이천시 1년이상 주민등록상 주소를 두고 실제로 거주하는 65세이상 노인으로 의료급여수급자 또는 차상위 본인부담경감대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000118",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006676&bnefType=all&svcId=407000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "이천시에 출생신고를 한 출생아로 아래 거주요건에 해당하는 경우 (2023년 출생아부터 해당)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "이천시에 출생신고를 한 출생아로 아래 거주요건에 해당하는 경우 (2023년 출생아부터 해당)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "이천시에 출생신고를 한 출생아로 아래 거주요건에 해당하는 경우 (2023년 출생아부터 해당)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "이천시에 출생신고를 한 출생아로 아래 거주요건에 해당하는 경우 (2023년 출생아부터 해당)"},
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "거주요건 충족 : 출생일 기준 부 또는 모가 6개월 이전부터 이천시에 주민등록을 두고 실제 거주(6개월 미만 거주한 경우, 전입일부터 계속하여 1년이상 이천시에 주민 등록을 두고 실제 거주)"},
+        {"name": "제외 대상", "excerpt": "부 또는 모가 출산하기 전에 이천시로 전입할 계획이 있었으나, 출산예정일보다 이른 출산으로 출생아의 출생일 당시 이천시에 주민등록을 두고 있지 않은 경우 출생아가 이천시에 출생신고 된 날로부터 주민등록을 두고 1년 이상 계속 거주한 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000516",
+      "policyName": "휠체어 등 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120008&bnefType=all&svcId=407000000516",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "이천시 거주 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "이천시 거주 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000518",
+      "policyName": "이천시 난임부부 시술비 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126801&bnefType=all&svcId=407000000518",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000519",
+      "policyName": "이천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128483&bnefType=all&svcId=407000000519",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41500", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41500"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "407000000522",
+      "policyName": "이천시 1인 자영업자 등 출산급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170146&bnefType=all&svcId=407000000522",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "1인 자영업자, 특수형태근로자, 프리랜서, 농업인 등 소득활동을 하나 고용보험 출산휴가급여를 받을 수 없는 출산여성(유·사산 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "1인 자영업자, 특수형태근로자, 프리랜서, 농업인 등 소득활동을 하나 고용보험 출산휴가급여를 받을 수 없는 출산여성(유·사산 포함)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "1인 자영업자, 특수형태근로자, 프리랜서, 농업인 등 소득활동을 하나 고용보험 출산휴가급여를 받을 수 없는 출산여성(유·사산 포함)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

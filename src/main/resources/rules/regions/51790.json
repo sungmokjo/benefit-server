@@ -1,0 +1,346 @@
+{
+  "area": "강원특별자치도 화천군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000383",
+      "policyName": "경로식당 무료급식사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000383&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 65세 이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·선정 기준·그 밖의 대상 조건", "excerpt": "노인건강증진 기여"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000385",
+      "policyName": "아동급식지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000385&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "아동급식지원대상자 중 지역 및 가정여건상 결식우려가 있는 아동에게 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동급식지원대상자 중 지역 및 가정여건상 결식우려가 있는 아동에게 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "아동급식지원대상자 중 지역 및 가정여건상 결식우려가 있는 아동에게 지원"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활보장법에 의한 수급자 및 차상위계층아동한부모가족지원법에 의한 지원대상자가 양육하는 아동긴급복지지원법에 의한 지원대상자 가구의 아동보호자 사망, 행방불명 등 보호가 필요한 아동보호자 질병 등 보호자가 양육할 수 없는 아동당임교사, 사회복지사, 담당공무원등이 추천하는 아동으로"},
+        {"name": "선정 기준", "excerpt": "국민기초생활보장법에 의한 수급자 및 차상위계층아동한부모가족지원법에 의한 지원대상자가 양육하는 아동긴급복지지원법에 의한 지원대상자 가구의 아동보호자 사망, 행방불명 등 보호가 필요한 아동보호자 질병 등 보호자가 양육할 수 없는 아동당임교사, 사회복지사"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000409",
+      "policyName": "화천군 저소득자녀 학업안정지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000409&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "기초생활보장수급자와 차상위본인부담경감대상자 및 가구의 대학생 자녀"},
+        {"name": "선정 기준", "excerpt": "기초수급자 및 차상위본인부담경감 가구의 대학재학생 직전학기 성정 2.5이상"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000101",
+      "policyName": "재단법인 화천군인재육성(재능개발지원금)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000113&bnefType=all&svcId=431000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000102",
+      "policyName": "재단법인 화천군인재육성(우수지원금, 거주공간지원금)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000154&bnefType=all&svcId=431000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000103",
+      "policyName": "다자녀 가정 기저귀 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000485&bnefType=all&svcId=431000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "다자녀(셋째아 이상)이면서 만2세 미만의 영아를 둔 가구"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "다자녀(셋째아 이상)이면서 만2세 미만의 영아를 둔 가구"},
+        {"name": "제외 대상", "excerpt": "저소득층 기저귀·조제분유 지원사업 대상자 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "2가지 모두 충족 필요"},
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "영아 출생일 기준 부·모가 화천군에 1년 이상 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000105",
+      "policyName": "경로식당 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000894&bnefType=all&svcId=431000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "식사를 거를 우려가 있는 65세 이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "식사를 거를 우려가 있는 65세 이상 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000106",
+      "policyName": "신장장애인 혈액 및 복막투석비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001873&bnefType=all&svcId=431000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "화천군에 거주하는 장애의 정도가 심한 신장장애인으로 가구소득 인정액이 최저생계비의 200% 이하인 계층"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "화천군에 거주하는 장애의 정도가 심한 신장장애인으로 가구소득 인정액이 최저생계비의 200% 이하인 계층"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "화천군에 거주하는 장애의 정도가 심한 신장장애인으로 가구소득 인정액이 최저생계비의 200% 이하인 계층"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000107",
+      "policyName": "다자녀가정 대학등록금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001874&bnefType=all&svcId=431000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "보호자가 신청일 전 6개월 이상 관내에 주민등록을 두고 계속 거주하는 셋째아 이상대학생 중 만 24세 이하인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "보호자가 신청일 전 6개월 이상 관내에 주민등록을 두고 계속 거주하는 셋째아 이상대학생 중 만 24세 이하인 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51790", "core": false, "excerpt": "보호자가 신청일 전 6개월 이상 관내에 주민등록을 두고 계속 거주하는 셋째아 이상대학생 중 만 24세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·자녀 나이", "excerpt": "보호자가 신청일 전 6개월 이상 관내에 주민등록을 두고 계속 거주하는 셋째아 이상대학생 중 만 24세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51790"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000111",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003479&bnefType=all&svcId=431000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "식사를 거를 우려가 있으며 거동이 불편한 65세 이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "식사를 거를 우려가 있으며 거동이 불편한 65세 이상 노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "식사를 거를 우려가 있으며 거동이 불편한 65세 이상 노인", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000114",
+      "policyName": "재단법인 화천군인재육성(특별지원금)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004334&bnefType=all&svcId=431000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "학생의 부모 모두 또는 실질적으로 부양한 보호자가 주민등록상 3년이상 관내에 주소를 둔 실거주자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000115",
+      "policyName": "저소득 주민자녀 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004681&bnefType=all&svcId=431000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자, 차상위본인부담경감대상자 가구의 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "수급자, 차상위본인부담경감대상자 가구의 대학생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000116",
+      "policyName": "어르신 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005090&bnefType=all&svcId=431000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "화천군에 주민등록을 두고 거주 중인 65세 이상 노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000117",
+      "policyName": "저소득층 명절위문품 및 난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005101&bnefType=all&svcId=431000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층 중 65세이상, 18세미만, 장애의 정도가 심한 장애인이 포함된 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자 및 차상위계층 중 65세이상, 18세미만, 장애의 정도가 심한 장애인이 포함된 가구"},
+        {"name": "가구 구성", "excerpt": "65세이상, 18세미만, 장애의 정도가 심한 장애인이 포함된 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000118",
+      "policyName": "장애인가정출산 및 양육 지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005102&bnefType=all&svcId=431000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀의 출생일을 기준으로 관내에 거주한 기간이 1년 이상인 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀의 출생일을 기준으로 관내에 거주한 기간이 1년 이상인 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀의 출생일을 기준으로 관내에 거주한 기간이 1년 이상인 장애인가정"}
+        ]},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인 중 국민기초생활보장법에 의한 차상위계층까지의 저소득층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "등록장애인 중 국민기초생활보장법에 의한 차상위계층까지의 저소득층"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "자녀의 출생일을 기준으로 관내에 거주한 기간이 1년 이상인 장애인가정"},
+        {"name": "수급 자격", "excerpt": "등록장애인 중 국민기초생활보장법에 의한 차상위계층까지의 저소득층"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "등록장애인 중 국민기초생활보장법에 의한 차상위계층까지의 저소득층"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "disability": true, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000121",
+      "policyName": "장애인 비급여 보장구 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006554&bnefType=all&svcId=431000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인 중 기초생활보장 의료급여 수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "등록장애인 중 기초생활보장 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "등록장애인 중 기초생활보장 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431000000122",
+      "policyName": "산전 검사비 및 임신축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006617&bnefType=all&svcId=431000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "예비 임산부 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "예비 임산부 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "예비 임산부 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "431100000002",
+      "policyName": "화천군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128610&bnefType=all&svcId=431100000002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51790", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51790"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

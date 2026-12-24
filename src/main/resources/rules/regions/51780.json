@@ -1,0 +1,255 @@
+{
+  "area": "강원특별자치도 철원군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000381",
+      "policyName": "출산장려금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000381&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산아동에 대한 출산 장려금 및 출산아동의 첫돌이 되는 첫돌축하금"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산아동에 대한 출산 장려금 및 출산아동의 첫돌이 되는 첫돌축하금"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산아동에 대한 출산 장려금 및 출산아동의 첫돌이 되는 첫돌축하금"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산아동에 대한 출산 장려금 및 출산아동의 첫돌이 되는 첫돌축하금"},
+        {"name": "거주 기간·선정 기준", "excerpt": "철원군 주소를 두고 3개월이상 거주한 자."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000382",
+      "policyName": "행여자 구호",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000382&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "다음 어느 하나에 해당하는 사람 중 18세 이상인 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상당한 기간 동안 주거로서의 적절성이 현저히 낮은 곳에서 생활하는 사람"},
+        {"name": "선정 기준", "excerpt": "행여자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000132",
+      "policyName": "저소득층 명절 위문품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000514&bnefType=all&svcId=430000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "철원군 관내 주민 중 기초생활수급자 및 차상위계층, 중위소득 100% 이하의 취약계층 총 1,200가구 (설, 추석 기준"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "철원군 관내 주민 중 기초생활수급자 및 차상위계층, 중위소득 100% 이하의 취약계층 총 1,200가구 (설, 추석 기준"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지원가구 수: 총 1,200가구(연 2회 기준)/ 1회당 600가구 대상"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000133",
+      "policyName": "고령자 진료비(본인부담금) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001144&bnefType=all&svcId=430000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "철원군에 주민등록을 두고 관내 보건의료기관을 이용하는 70세 이상 진료 환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "철원군에 주민등록을 두고 관내 보건의료기관을 이용하는 70세 이상 진료 환자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000138",
+      "policyName": "저소득 국가유공자 위문품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001950&bnefType=all&svcId=430000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 저소득 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 저소득 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000142",
+      "policyName": "두루웰 천사 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003482&bnefType=all&svcId=430000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득기준 : 중위소득 100% 이하(기준중위소득 참조)"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "2억원 이하[(일반재산+금융재산+보험, 청약저축)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000146",
+      "policyName": "철원군보훈수당지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004566&bnefType=all&svcId=430000000146",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "철원군보훈수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "훈대상자, 참전유공자, 6.25참전유공자의 미망인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(지원대상 및 내용) 지원기준일 현재 철원군에 주소를 두고 있는 국가보훈대상자, 참전유공자, 6.25참전유공자의 미망인 등의 국가보훈대상자 사망 시에는 사망위로"},
+        {"name": "예외", "excerpt": "국가보훈대상자* : 월 20만원"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000147",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004589&bnefType=all&svcId=430000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금 : 철원군 3개월이상거주 부모(철원군 출생 등록한 아동)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 : 철원군 3개월이상거주 부모(철원군 출생 등록한 아동)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 : 철원군 3개월이상거주 부모(철원군 출생 등록한 아동)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산장려금 : 철원군 3개월이상거주 부모(철원군 출생 등록한 아동)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000148",
+      "policyName": "결식이 우려되는 저소득층 거동불편 노인 도시락 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004648&bnefType=all&svcId=430000000148",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "결식이 우려되는 저소득층 거동불편 노인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "결식이 우려되는 저소득층 거동불편 노인"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "결식이 우려되는 저소득층 거동불편 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000151",
+      "policyName": "초등학생 무상우유 급식",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005602&bnefType=all&svcId=430000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 재학중인 초등학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51", "core": true, "excerpt": "관내 재학중인 초등학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "51780", "core": false, "excerpt": "관내 재학중인 초등학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이", "excerpt": "관내 재학중인 초등학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "51780"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000152",
+      "policyName": "다문화가족 자녀 언어발달지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006043&bnefType=all&svcId=430000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만12세 이하 다문화가족 자녀"},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "만12세 이하 다문화가족 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만12세 이하 다문화가족 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000153",
+      "policyName": "저소득 노인가구 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006067&bnefType=all&svcId=430000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "최저보험료이하를 납부하고 있는 65세 이상 독거노인 및 노인부부세대"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "최저보험료이하를 납부하고 있는 65세 이상 독거노인 및 노인부부세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "최저보험료 이하 65세 이상 독거노인 및 노인부부세대(저소득 노인가구)의 건강보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430000000155",
+      "policyName": "지역사랑상품권(철원사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006409&bnefType=all&svcId=430000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51780", "core": true, "excerpt": "주민전체"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51780"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "430100000001",
+      "policyName": "철원군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128608&bnefType=all&svcId=430100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51780", "core": true, "excerpt": "철원군에 주민등록이 되어있는 모든 주민(외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51780"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

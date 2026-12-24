@@ -1,0 +1,113 @@
+{
+  "area": "전남광주통합특별시 광산구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "363000000101",
+      "policyName": "둘째아 이상 출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000397&bnefType=all&svcId=363000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광산구에 주민등록을 두고 거주하며 둘째아 이상을 출생한 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기", "excerpt": "광산구에 주민등록을 두고 거주하며 둘째아 이상을 출생한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "363000000103",
+      "policyName": "(재)광산장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001537&bnefType=all&svcId=363000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "일반장학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "일반장학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12330", "core": false, "excerpt": "공고일 기준 광산구에 주민등록을 두고 1년이상 거주하고 있는 주민과 그 주민의 자녀로 재학중인 학생 혹은 학교 밖 청소년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "공고일 기준 광산구에 주민등록을 두고 1년이상 거주하고 있는 주민과 그 주민의 자녀로 재학중인 학생 혹은 학교 밖 청소년"},
+        {"name": "자녀 나이", "excerpt": "예능·체육·기능 분야에 재능이 뛰어나면서 당해 교육과정 이수기간 중 국내외의 공신력 있는 단체가 주관하는 전국단위 규모 이상의 대회에서 3위 이상의 성적으로 입상한 중, 고등학생"},
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다자녀, 다문화, 북한이탈주민가정 등 소외계층과 사회적 귀감이 되면서 일반장학생의 성적요건을 충족하는 대학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "가정형편이 어려운 대학생* *('26년 기준) 신청자 직계가족 국민건강보험료가 전국가구 중위소득 100% 이내"},
+        {"name": "성적 기준", "excerpt": "대학교(전문대 포함) : 직전 학기 평균 평점이 3.0점 이상이거나(4.5점 만점) 수능 3등급 이내인 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12330"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "582500000001",
+      "policyName": "장수축하물품지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187418&bnefType=all&svcId=582500000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "해당연도 100세 장수노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 100}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "582500000002",
+      "policyName": "아픈아이긴급병원동행서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187721&bnefType=all&svcId=582500000002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광산구 주민등록, 생후 3개월 이상 ~ 12세 이하 아동을 둔 가정으로, 보호자의 근로·질병·부재 등으로 긴급한 양육공백이 발생한 경우"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "광산구 주민등록, 생후 3개월 이상 ~ 12세 이하 아동을 둔 가정으로, 보호자의 근로·질병·부재 등으로 긴급한 양육공백이 발생한 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260722005400213297",
+      "policyName": "2026년 광산구 구직청년 자격증 취득비용 지원사업",
+      "version": 1,
+      "sourceUrl": "https://youth.gwangju.go.kr/www/51?siteId=www&plcyNo=20260408005400212632&url=%2Fwww%2Fpolicy%2FallYgPolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "광산구에 주민등록을 둔 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "광산구에 주민등록을 둔 미취업 청년"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214135",
+      "policyName": "청청플랫폼 활력옷장",
+      "version": 1,
+      "sourceUrl": "https://www.newsprime.co.kr/news/article/?no=658002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12330", "core": false, "excerpt": "광산구 소재 대학 출신 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고등학교 졸업생 및 동등학력 소지자로서 취업 준비중인 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "12330"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

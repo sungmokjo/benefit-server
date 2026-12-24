@@ -1,0 +1,418 @@
+{
+  "area": "전남광주통합특별시 해남군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000427",
+      "policyName": "노인에 대한 성인용 보행기 구입 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000427&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "해남군에 거주하는 65세 이상 거동이 불편한 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "해남군에 거주하는 65세 이상 거동이 불편한 어르신"},
+        {"name": "제외 대상", "excerpt": "(지원제외) 다른 법령에 의해 지원을 받았거나 그 밖의 사업을 통해 성인용 보행기를 지원받은 어르신은 지원 제외"},
+        {"name": "예외", "excerpt": "외부 신체 기능의 장애인*으로 등록되어있거나 의사 소견서를 제출하여 보행이 불편하다고 인정된 자"},
+        {"name": "선정 기준", "excerpt": "(지원대상) 관내 거주하는 65세 이상 보행이 불편한 어르신 - 장기요양등급외자(국민건강관리공단에서 정한 등급외자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000113",
+      "policyName": "해남형 청년 주거비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003082&bnefType=all&svcId=493000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "관내 거주 18~49세 이하이며 가구소득인정액이 기준중위 소득 150%이하이고 전세(대출금 1억원 이하) 또는 월세(월 임대료 60만원 이하) 주택 계약 거주자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주 18~49세 이하이며 가구소득인정액이 기준중위 소득 150%이하이고 전세(대출금 1억원 이하) 또는 월세(월 임대료 60만원 이하) 주택 계약 거주자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "관내 거주 18~49세 이하이며 가구소득인정액이 기준중위 소득 150%이하이고 전세(대출금 1억원 이하) 또는 월세(월 임대료 60만원 이하) 주택 계약 거주자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주 18~49세 이하이며 가구소득인정액이 기준중위 소득 150%이하이고 전세(대출금 1억원 이하) 또는 월세(월 임대료 60만원 이하) 주택 계약 거주자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000118",
+      "policyName": "난임부부 진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003721&bnefType=all&svcId=493000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 해남군에 주민등록을 두고 법적 혼인상태에 있거나"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "1년 이상 사실상 혼인 관계를 유지하였다고 보건소로부터 확인된 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "1년 이상 사실상 혼인 관계를 유지하였다고 보건소로부터 확인된 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000124",
+      "policyName": "다문화가정 행복장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004231&bnefType=all&svcId=493000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "결혼신고일 당시 해남군에 주민등록을 두고 혼인신고 후 배우자가 입국하여 외국인 등록을 한 날부터 혼인상태 유지기간이 6개월 미만인 사람으로 교육을 90% 이상 이수한자"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "결혼신고일 당시 해남군에 주민등록을 두고 혼인신고 후 배우자가 입국하여 외국인 등록을 한 날부터 혼인상태 유지기간이 6개월 미만인 사람으로 교육을 90% 이상 이수한자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000125",
+      "policyName": "희망스터디 교육 바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004294&bnefType=all&svcId=493000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초수급자 및 차상위계층 초중고 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초수급자 및 차상위계층 초중고 재학생"}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위계층 초중고 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초수급자 및 차상위계층 초중고 재학생"},
+        {"name": "자녀 나이", "excerpt": "초등학생 연 20만원, 중학생 연 30만원, 고등학생 연 40만원 한도의 교육바우처 카드제공"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000132",
+      "policyName": "지역화폐(해남사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005353&bnefType=all&svcId=493000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "카드,QR 상품권: 만 14세 이상 이면 누구든지 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지류 상품권: 만 19세 이상 이면 누구든지 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000141",
+      "policyName": "다문화가정 자녀 분유지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006640&bnefType=all&svcId=493000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "24개월이하 다문화가정 분유 구입비 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "24개월이하 다문화가정 분유 구입비 지원"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000144",
+      "policyName": "해남군 보훈예우 및 참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104410&bnefType=all&svcId=493000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전명예수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "(본인) 해남군에 주소를 두고 국가보훈부에 등록된 자(참전유공자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000151",
+      "policyName": "대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110219&bnefType=all&svcId=493000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 해남군민(기초생활수급자 및 차상위 제외 일반 대상)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "65세 이상 해남군민(기초생활수급자 및 차상위 제외 일반 대상)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "65세 이상 해남군민(기초생활수급자 및 차상위 제외 일반 대상)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000152",
+      "policyName": "산모·신생아 건강관리사 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110220&bnefType=all&svcId=493000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000156",
+      "policyName": "귀농귀촌인 이사비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110134&bnefType=all&svcId=493000000156",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "전입일로부터 1년 이내인 65세 이하의 세대주이며, 자가 혹은 2년 이상 주택 임대차 계약을 맺은 귀농,귀촌,귀향인"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·세대주 여부·그 밖의 대상 조건", "excerpt": "전입일로부터 1년 이내인 65세 이하의 세대주이며, 자가 혹은 2년 이상 주택 임대차 계약을 맺은 귀농,귀촌,귀향인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000157",
+      "policyName": "장애인 가족사랑여행 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110156&bnefType=all&svcId=493000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 저소득층(기준중위소득 120%이내)장애인 가족 여행경비 지원"}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구", "excerpt": "장애인 가정 여행비 지원"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 저소득층(기준중위소득 120%이내)장애인 가족 여행경비 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 저소득층(기준중위소득 120%이내)장애인 가족 여행경비 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000269",
+      "policyName": "북한이탈주민 정착지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117201&bnefType=all&svcId=493000000269",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "북한이탈주민 중 해남군 전입 후 1년이 경과한 자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "북한이탈주민 중 해남군 전입 후 1년이 경과한 자"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000297",
+      "policyName": "산모신생아 건강관리사업 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117325&bnefType=all&svcId=493000000297",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000300",
+      "policyName": "다자녀가정 양육장려금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117224&bnefType=all&svcId=493000000300",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "신청일을 기준으로 다자녀 가정의 부모가 자녀와 함께 군에 주민등록을 두고 1년 이상 실제 거주하는 다자녀가정(3자녀 이상)의 아동수당 종료되는 달의 다음 달부터 19세 생일이 포함되는 달의 전달까지 연령의 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·자녀 나이·거주 기간", "excerpt": "신청일을 기준으로 다자녀 가정의 부모가 자녀와 함께 군에 주민등록을 두고 1년 이상 실제 거주하는 다자녀가정(3자녀 이상)의 아동수당 종료되는 달의 다음 달부터 19세 생일이 포함되는 달의 전달까지 연령의 자녀 대상이며"},
+        {"name": "제외 대상", "excerpt": "신청일을 기준으로 다자녀 가정의 부모가 자녀와 함께 군에 주민등록을 두고 1년 이상 실제 거주하는 다자녀가정(3자녀 이상)의 아동수당 종료되는 달의 다음 달부터 19세 생일이 포함되는 달의 전달까지 연령의 자녀 대상이며, 제외대상은 해남군 다자녀 학자금 지원사업 수혜자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일을 기준으로 다자녀 가정의 부모가 자녀와 함께 군에 주민등록을 두고 1년 이상 실제 거주하는 다자녀가정(3자녀 이상)의 아동수당 종료되는 달의 다음 달부터 19세 생일이 포함되는 달의 전달까지 연령의 자녀 대상이며, 제외대상은 해남군 다자녀 학자금 지원사업 수혜자, 관외"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000301",
+      "policyName": "세자녀 이상 다자녀가정 대학교 학자금지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117401&bnefType=all&svcId=493000000301",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양으로 셋째 이상 자녀를 양육하는 다자녀 가정의 자녀"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "출산 또는 입양으로 셋째 이상 자녀를 양육하는 다자녀 가정의 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "출산 또는 입양으로 셋째 이상 자녀를 양육하는 다자녀 가정의 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000303",
+      "policyName": "장애인보조기기 수리 및 소모품 교체 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117402&bnefType=all&svcId=493000000303",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "해남군에 주민 등록을 두고 실제 거주하는 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000305",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117502&bnefType=all&svcId=493000000305",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000307",
+      "policyName": "해남군 어르신 목욕 이미용 바우처카드 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117504&bnefType=all&svcId=493000000307",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "80세이상 기초연금 수령자(해남군 주민등록 거주자)"}
+      ]},
+      "unstructured": [
+        {"name": "기초연금 수급 여부", "field": "recognizedIncome", "excerpt": "80세이상 기초연금 수령자(해남군 주민등록 거주자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 80}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000311",
+      "policyName": "전라남도 해남군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128780&bnefType=all&svcId=493000000311",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12790", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12790"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "493000000320",
+      "policyName": "해남아이 키움수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2179118&bnefType=all&svcId=493000000320",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
+        {"name": "자녀 나이", "excerpt": "지원내용: 1세부터 7세까지 월 20만원(모바일 해남사랑상품권) 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250108005400210092",
+      "policyName": "청년 어학 자격 시험 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250108005400210092",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "만 18세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "차상위계층 및 국민기초생활수급자 우선 선정"},
+        {"name": "제외 대상", "excerpt": "취업자 및 사업자 기타 유사사업 해당연도 수혜자"},
+        {"name": "취업 상태", "excerpt": "취업자 및 사업자"},
+        {"name": "학력·재학 상태", "excerpt": "만 18세 ~ 49세"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "차상위계층 및 국민기초생활수급자 우선 선정"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

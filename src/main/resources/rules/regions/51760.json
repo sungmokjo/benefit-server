@@ -1,0 +1,170 @@
+{
+  "area": "강원특별자치도 평창군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000101",
+      "policyName": "평일 결식아동 급식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000018&bnefType=all&svcId=428000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "저소득층 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 아동"},
+        {"name": "자녀 나이", "excerpt": "18세 미만의 취학 및 미취학 아동 (아동복지법 제3조)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보호자가 사망, 가출, 행방불명, 구금시설에 수용되는 등의 사유로 보호가 필요한 아동"},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법 제2조제2호에 따른 수급자 가구의 아동, 차상위 계층 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000102",
+      "policyName": "결혼이민자 및 다문화가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000353&bnefType=all&svcId=428000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자 운전면허 취득 지원: 신청일 기준 6개월 이내 운전면허를 신규 취득한 결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "결혼이민자 운전면허 취득 지원: 신청일 기준 6개월 이내 운전면허를 신규 취득한 결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000106",
+      "policyName": "노인 안질환 의료비(백내장) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002025&bnefType=all&svcId=428000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만 60세 이상 지역주민(관내 1년이상 거주자) 수술후 1년 이내 신청(1년 초과 신청시 미지원대상)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 기준 중위소득 100%이하 가구"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "만 60세 이상 지역주민(관내 1년이상 거주자) 수술후 1년 이내 신청(1년 초과 신청시 미지원대상)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000114",
+      "policyName": "국가유공자 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004109&bnefType=all&svcId=428000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "관내로 주민등록되어 있는 국가보훈대상자 및 병역명문가"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내로 주민등록되어 있는 국가보훈대상자 및 병역명문가"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000116",
+      "policyName": "저소득 노인 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005134&bnefType=all&svcId=428000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "평창군 지역가입자 중 보건복지부 장관이 고시한 월별 건강보험료 하한액 이하인 만65세 이상 저소득 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "평창군 지역가입자 중 보건복지부 장관이 고시한 월별 건강보험료 하한액 이하인 만65세 이상 저소득 노인가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "평창군 지역가입자 중 보건복지부 장관이 고시한 월별 건강보험료 하한액 이하인 만65세 이상 저소득 노인가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428000000119",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006602&bnefType=all&svcId=428000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 또는 입양일 기준으로 1년 전부터 계속하여 평창군에 주민등록을 두고 실제 거주하며"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "신생아 출생일 또는 입양일 기준으로 1년 전부터 계속하여 평창군에 주민등록을 두고 실제 거주하며"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신생(입양)아와 함께 주민등록이 군에 등재되어 있는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428100000005",
+      "policyName": "평창군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128458&bnefType=all&svcId=428100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51760", "core": true, "excerpt": "평창군 지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51760"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "428100000006",
+      "policyName": "평창군 청년 자격증 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128827&bnefType=all&svcId=428100000006",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "2026. 1. 1. 기준, 평창군에 거주하는 18세 이상 ~ 49세 이하 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "응시관련: 2026. 1. 1. 부터 시행된 자격증 시험에 실제 응시한 자(합격 여부 무관)"},
+        {"name": "거주 기간", "excerpt": "2026. 1. 1. 부터 신청일까지 평창군에 주민등록이 되어 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00043100001",
+      "policyName": "평창인재육성장학재단 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002169&bnefType=all&svcId=O00043100001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 보호자가 평창군에 3년 이상 계속해서 거주"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 기준 보호자가 평창군에 3년 이상 계속해서 거주"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51760", "core": false, "excerpt": "공고일 기준 보호자가 평창군에 3년 이상 계속해서 거주"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "관내 중학생, 도내 고등학생(세부기준공고확인)"},
+        {"name": "거주 기간", "excerpt": "공고일 기준 보호자가 평창군에 3년 이상 계속해서 거주"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51760"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

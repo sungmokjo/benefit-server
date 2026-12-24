@@ -1,0 +1,192 @@
+{
+  "area": "경기도 가평군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000943",
+      "policyName": "다문화가족 정착장려금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000943&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정착장려금 지원대상은 국제결혼 혼인 신고일 당시 가평군에 주민등록을 두고 혼인신고 배우자가 입국하여 외국인등록을 한 날부터 혼인 상태 유지기간이 1년 이상 5년미만인 사람"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "정착장려금 지원대상은 국제결혼 혼인 신고일 당시 가평군에 주민등록을 두고 혼인신고 배우자가 입국하여 외국인등록을 한 날부터 혼인 상태 유지기간이 1년 이상 5년미만인 사람"},
+        {"name": "선정 기준", "excerpt": "다문화가족중 교육 이수자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002656",
+      "policyName": "아이돌봄서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002656&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생후 3개월~만12세 이하 아동이 있는 아이돌봄서비스 이용 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "생후 3개월~만12세 이하 아동이 있는 아이돌봄서비스 이용 가정"},
+        {"name": "선정 기준", "excerpt": "관내 주민 등록을 두고 아이돌봄서비스를 이용하는 가정의 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000103",
+      "policyName": "광복회원 위로금(가평) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000386&bnefType=all&svcId=416000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "가평군에 거주하고 있는 독립유공자 중 광복회원"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "가평군에 거주하고 있는 독립유공자 중 광복회원"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000105",
+      "policyName": "고혈압·당뇨병 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002121&bnefType=all&svcId=416000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 가평군민(주민등록상 주소지) 중 고혈압 당뇨병 진단을 받고 약을 처방받아 복용하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 65세 이상 가평군민(주민등록상 주소지) 중 고혈압 당뇨병 진단을 받고 약을 처방받아 복용하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000108",
+      "policyName": "가평보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002138&bnefType=all&svcId=416000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "가평군에 거주하고 있으면서 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 국가유공자 본인 또는 유족(참전명예수당과 중복지급 불가)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "가평군에 거주하고 있으면서 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 국가유공자 본인 또는 유족(참전명예수당과 중복지급 불가)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000114",
+      "policyName": "가평참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004336&bnefType=all&svcId=416000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "가평군에 거주하고 있으면서 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 6.25 및 월남전 참전용사(보훈명예수당과 중복지급 불가)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "가평군에 거주하고 있으면서 국가유공자 등 예우 및 지원에 관한 법률의 적용을 받는 6.25 및 월남전 참전용사(보훈명예수당과 중복지급 불가)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000117",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005104&bnefType=all&svcId=416000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 또는 입양일을 기준으로 6개월 전부터 군에 주민등록을 두고 신생아 또는 입양아와 함께 실제 군에 계속 거주하는 부 또는 모"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일 또는 입양일을 기준으로 6개월 전부터 군에 주민등록을 두고 신생아 또는 입양아와 함께 실제 군에 계속 거주하는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000118",
+      "policyName": "지역사랑상품권(가평GP페이)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006129&bnefType=all&svcId=416000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 및 구입 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 발급 및 구입 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000263",
+      "policyName": "경기도 가평군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128460&bnefType=all&svcId=416000000263",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41820", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41820"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "416000000267",
+      "policyName": "[가평군] 난임부부 시술비 약제비 지원(난임시술 이후 원외 약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2179816&bnefType=all&svcId=416000000267",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자(가평군민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자(가평군민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자(가평군민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250108005400210084",
+      "policyName": "청년 면접 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250108005400210084",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "관내 주민등록을 둔 19세 ~ 39세 구직 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

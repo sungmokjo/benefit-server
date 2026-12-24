@@ -1,0 +1,306 @@
+{
+  "area": "경기도 양평군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000944",
+      "policyName": "국가보훈대상자 지원(보훈명예수당, 참전명예수당 등)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000944&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전명예수당 : 6.25 및 월남 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "배우자복지수당 : 사망한 참전유공자의 배우자3. 6.25전몰군경유자녀복지수당 : 6.25 전몰군경유자녀(수권자)"},
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당 : 6.25 및 월남 참전유공자"},
+        {"name": "선정 기준", "excerpt": "국가유공자, 참전유공자 및 사망한 참전유공자의 배우자로 양평군에 거주하고 신청한 경우 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000107",
+      "policyName": "장애인 자립생활 정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001277&bnefType=all&svcId=417000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "경기도내 거주시설(개인시설 포함) 장애인 및 체험홈 퇴거 장애인으로서 자립을 목적으로 시설에서 퇴소하는 장애인(소득기준 적용 안함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "경기도내 거주시설(개인시설 포함) 장애인 및 체험홈 퇴거 장애인으로서 자립을 목적으로 시설에서 퇴소하는 장애인(소득기준 적용 안함)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "경기도내 거주시설(개인시설 포함) 장애인 및 체험홈 퇴거 장애인으로서 자립을 목적으로 시설에서 퇴소하는 장애인(소득기준 적용 안함)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000108",
+      "policyName": "치매조기검진지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001278&bnefType=all&svcId=417000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양평군치매안심센터에서 진행한 1단계(선별검사) 결과 인지저하자로 협약병원에서 진단검사 또는 감별검사가 필요한 자 중 기준중위소득 120%이하의 만 60세 이상 치매환자"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "양평군치매안심센터에서 진행한 1단계(선별검사) 결과 인지저하자로 협약병원에서 진단검사 또는 감별검사가 필요한 자 중 기준중위소득 120%이하의 만 60세 이상 치매환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "양평군치매안심센터에서 진행한 1단계(선별검사) 결과 인지저하자로 협약병원에서 진단검사 또는 감별검사가 필요한 자 중 기준중위소득 120%이하의 만 60세 이상 치매환자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000111",
+      "policyName": "임산부 엽산제 및 철분제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001281&bnefType=all&svcId=417000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신 준비 여성 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신 준비 여성 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신 준비 여성 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000112",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001282&bnefType=all&svcId=417000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "(※ 군에 거주한 기간이 6개월 미만인 경우 6개월이 경과한 후 지원할 수 있음. 단, 아이 출생일 이전부터 양평군에 거주)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000115",
+      "policyName": "양평군 보훈대상자 수당지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001429&bnefType=all&svcId=417000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈명예수당 : 양평군 거주 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당 : 양평군 거주 참전유공자(6.25, 월남)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "배우자복지수당 : 양평군 거주, 사망한 참전유공자의 배우자"},
+        {"name": "거주 기간", "excerpt": "사망위로금 : 양평군 거주 국가보훈대상자 사망 시(사망 후 1년이내 신청)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000121",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003834&bnefType=all&svcId=417000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000125",
+      "policyName": "저소득 한부모가정 난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004670&bnefType=all&svcId=417000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 가족"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모 가족"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000131",
+      "policyName": "무료급식 대상자 특별식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005624&bnefType=all&svcId=417000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세 이상 저소득(기초생활수급자 및 차상위계층) 노인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "60세 이상 저소득(기초생활수급자 및 차상위계층) 노인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "60세 이상 노인(기초생활수급 노인 및 차상위계층)으로 거동이 불편하여 경로식당 이용이 어려워서 결식이 우려되는 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000135",
+      "policyName": "아토피 피부염 환자 보습제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806050&bnefType=all&svcId=417000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 만 18세 이하 아토피피부염 환아"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 만 18세 이하 아토피피부염 환아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 만 18세 이하 아토피피부염 환아"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000136",
+      "policyName": "취약계층 알레르기질환 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806051&bnefType=all&svcId=417000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·제외 대상·그 밖의 대상 조건", "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000, "householdType": "GENERAL", "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000145",
+      "policyName": "양평군 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109509&bnefType=all&svcId=417000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "417000000468",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173216&bnefType=all&svcId=417000000468",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가.「국민기초생활 보장법」에 따른 생계 및 의료급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "세대주 또는 그 배우자가 「장애인복지법」 제32조에 따라 등록된 장애인 중 장애 정도가 심한 장애인인 경우"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "다.「국가유공자 등 예우 및 지원에 관한 법률」에 따른 세대주 또는 그 배우자가 상이등급 5급 이상의 국가유공자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "18세 미만인 자녀가 3명 이상인 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "excerpt": "가.「국민기초생활 보장법」에 따른 생계 및 의료급여 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "다.「국가유공자 등 예우 및 지원에 관한 법률」에 따른 세대주 또는 그 배우자가 상이등급 5급 이상의 국가유공자"},
+        {"name": "자녀 나이", "excerpt": "18세 미만인 자녀가 3명 이상인 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00008600002",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001591&bnefType=all&svcId=O00008600002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계 및 의료급여 수급자)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "다자녀가구 (만18세 미만 자녀가 3명이상인 가구)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 (세대주 또는그 배우자의 장애정도가 심한 장애인)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 (세대주 또는그 배우자가 상이등급이 5급 이상)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자(생계 및 의료급여 수급자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국가유공자 (세대주 또는그 배우자가 상이등급이 5급 이상)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260910005400213401",
+      "policyName": "병역입영지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.yp21.go.kr/www/selectWelfareWebList.do?key=1330",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 37], "core": true, "excerpt": "만 19세 ~ 37세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "입영통지일로부터 입영지원금 신청일까지 계속하여 양평군에 주민등록을 두고, 병역법에 따라 입영하는 병역의무대상자"},
+        {"name": "특화 분야", "excerpt": "만 19세 ~ 37세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

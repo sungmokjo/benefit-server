@@ -1,0 +1,430 @@
+{
+  "area": "서울특별시 영등포구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000770",
+      "policyName": "장애인활동지원 구비추가 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000770&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 국고 보조사업 대상자로 서비스 제공기관과 동주민센터에서 추가지원이 필요하다고 추천한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 국고 보조사업 대상자로 서비스 제공기관과 동주민센터에서 추가지원이 필요하다고 추천한 자"},
+        {"name": "선정 기준", "excerpt": "경제적수준(0~30시간), 종합조사점수(20~60시간), 가구환경(10시간)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002536",
+      "policyName": "보훈대상자 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002536&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "영등포구에 거주하는 국가보훈대상자에게 위문금 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "영등포구에 거주하는 국가보훈대상자에게 위문금 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002538",
+      "policyName": "저소득주민 국민건강보험료 등 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002538&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민건강보험공단 영등포지사의 지역가입자 중 기준 중위소득 50% 이하 저소득주민으로서"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민건강보험공단 영등포지사의 지역가입자 중 기준 중위소득 50% 이하 저소득주민으로서"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험공단에서 통보된 명단에 의거 기준 중위소득 50%이하 선정기준에 적합한 대상자"},
+        {"name": "선정 기준", "excerpt": "소득인정액 기준중위소득 50%이하인 자 중 보험료 부과금액이 보건복지부 장관이 정한 월 최저보험료 이하인 65세이상 노인,등록장애인, 한부모가족, 국가유공자, 희귀난치성질환 가구 중 건강보험공단 영등포지사에서 선정한 대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000101",
+      "policyName": "장애인가정 출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000539&bnefType=all&svcId=318000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 관내에 주민등록을 두고 1년이상 거주한 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 관내에 주민등록을 두고 1년이상 거주한 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 관내에 주민등록을 두고 1년이상 거주한 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아 출생일을 기준으로 1년 전부터 관내에 주민등록을 두고 1년이상 거주한 장애인가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "거주기간이 1년 미만인 경우에는 1년이상 경과하면 지원대상이 됨"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000107",
+      "policyName": "의료급여 수급권자 일반검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001770&bnefType=all&svcId=318000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "일반건강검진: 영등포구 관내 의료급여 수급권자 중 해당년도 대상자(20세~64세)"},
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "일반건강검진: 영등포구 관내 의료급여 수급권자 중 해당년도 대상자(20세~64세)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "일반건강검진: 영등포구 관내 의료급여 수급권자 중 해당년도 대상자(20세~64세)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000110",
+      "policyName": "취약계층 독감 무료접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001773&bnefType=all&svcId=318000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "14~64세(1962년생~2012년생) 주민등록상 영등포구민 중"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "생계ˑ의료급여 수급권자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000112",
+      "policyName": "기초수급자 명절 위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001775&bnefType=all&svcId=318000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여, 의료급여"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000114",
+      "policyName": "기초수급자 유료방송 이용요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003276&bnefType=all&svcId=318000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여 수급자 중 만 70세 이상"},
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "생계급여, 의료급여 수급자 중 만 70세 이상"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여, 의료급여 수급자 중 만 70세 이상"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000118",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004755&bnefType=all&svcId=318000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 의거한 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 의거한 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000119",
+      "policyName": "장애인휠체어 등 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004943&bnefType=all&svcId=318000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영등포구 등록장애인 중 저소득층 및 일반 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "영등포구 등록장애인 중 저소득층 및 일반 장애인"},
+        {"name": "장애 유형", "excerpt": "영등포구 등록장애인 중 저소득층 및 일반 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000122",
+      "policyName": "중증장애인 명절위문품(금) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006608&bnefType=all&svcId=318000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영등포구 거주 중증장애인(심한장애인)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "기초생계, 의료수급자 제외(중복수령금지)"},
+        {"name": "장애 유형", "excerpt": "영등포구 거주 중증장애인(심한장애인)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000401",
+      "policyName": "장애인가정 양육지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142329&bnefType=all&svcId=318000000401",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 본인 또는 배우자가 출산한 7세 미만의 아동을 양육하면서, 신청일 기준으로 1년 전부터 계속하여 영등포구에 주민등록을 두고 거주하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "장애인 본인 또는 배우자가 출산한 7세 미만의 아동을 양육하면서, 신청일 기준으로 1년 전부터 계속하여 영등포구에 주민등록을 두고 거주하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000404",
+      "policyName": "생활공구 대여서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151717&bnefType=all&svcId=318000000404",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11560", "core": true, "excerpt": "영등포구 구민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11560"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000408",
+      "policyName": "장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166933&bnefType=all&svcId=318000000408",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 95, "core": true, "excerpt": "관내 거주하는 95세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "사망, 전출, 국외 거주 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장기입원자 인정"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000409",
+      "policyName": "EM(유용 미생물)발효액 무상 배부",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167221&bnefType=all&svcId=318000000409",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11560", "core": true, "excerpt": "영등포구 거주 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11560"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000411",
+      "policyName": "교통약자를 위한 무료셔틀버스 지원(어르신)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167425&bnefType=all&svcId=318000000411",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "영등포노인종합복지관 이용 어르신(복지관 회원)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "영등포노인종합복지관 이용 어르신(복지관 회원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000413",
+      "policyName": "청년 국가자격시험 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167716&bnefType=all&svcId=318000000413",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "19~39세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "시험종류: 당해연도 실시한 어학, 한국사, 국가공인자격시험(국가기술, 국가전문, 국가공인민간) 등"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 1개월 이상 영등포구에 주민등록을 두고 있는 자"},
+        {"name": "사업 요건", "excerpt": "근로이력: 신청일 현재 미취업자 및 사업자등록사실이 없는 자(사업자등록사실이 있는 경우 휴업중인 자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000414",
+      "policyName": "취약계층을 위한 공공일자리 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167719&bnefType=all&svcId=318000000414",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "사업대상: 청년, 중장년, 어르신, 장애인, 노숙인, 취약계층 등"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 85, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소득이 기준중위소득 85%이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소득이 기준중위소득 85%이하인 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소득이 기준중위소득 85%이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000415",
+      "policyName": "영등포구 힐링캠프상담실 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167628&bnefType=all&svcId=318000000415",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "서울시 영등포 거주 19세 이상 대상자(영등포구 소재 직장인 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울시 영등포 거주 19세 이상 대상자(영등포구 소재 직장인 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000417",
+      "policyName": "취약계층을 위한 우리동네 동물병원 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167920&bnefType=all&svcId=318000000417",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고 개 또는 고양이를 기르는 취약계층(기초생활수급자, 차상위계층, 한부모가족)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 주민등록을 두고 개 또는 고양이를 기르는 취약계층(기초생활수급자, 차상위계층, 한부모가족)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(가구당 2마리까지 신청 가능)"},
+        {"name": "수급 자격", "excerpt": "관내 주민등록을 두고 개 또는 고양이를 기르는 취약계층(기초생활수급자, 차상위계층, 한부모가족)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000420",
+      "policyName": "중장년 어르신 국가자격시험 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167652&bnefType=all&svcId=318000000420",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 40, "core": true, "excerpt": "40세 이상"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "응시기준: 당해연도 실시한 시험에 응시한 자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 영등포구에 1개월 이상 주민등록을 하고 있는 자"},
+        {"name": "사업 요건", "excerpt": "근로이력: 신청일 현재 미취업자 및 사업자등록 사실이 없는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 40}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000424",
+      "policyName": "어르신 대상 불소도포 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168416&bnefType=all&svcId=318000000424",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 65세 이상 어르신(주민등록지 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 전체 틀니 이용자 및 임플란트· 씌운 치아 등이 많을 경우 지원 대상 제외"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000425",
+      "policyName": "어린이 대상 불소도포 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168417&bnefType=all&svcId=318000000425",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 3세 ∼ 초등학생 아동(주민등록지 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 3세 ∼ 초등학생 아동(주민등록지 기준)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "318000000431",
+      "policyName": "청년 중개보수 감면 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169518&bnefType=all&svcId=318000000431",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,511 @@
+{
+  "area": "경기도 성남시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001274",
+      "policyName": "장애인가정 출산지원금지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001274&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 180일 전부터 신청일 현재 성남시 거주 장애인가정(부 또는 모가 등록장애인)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 180일 전부터 신청일 현재 성남시 거주 장애인가정(부 또는 모가 등록장애인)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 180일 전부터 신청일 현재 성남시 거주 장애인가정(부 또는 모가 등록장애인)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 180일 전부터 신청일 현재 성남시 거주 장애인가정(부 또는 모가 등록장애인)"},
+        {"name": "선정 기준", "excerpt": "장애인가정, 출생일기준 180일이전부터 성남시거주, 영유아의 부모가 성남시에 180일 미만 거주시 영유아의 출생신고일로부터 180일이 경과된 시점 신청가능함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001276",
+      "policyName": "저소득가구 전세임대 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001276&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "입주대상 : 아래 요건을 갖춘 무주택 세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활보장수급자 및 차상위계층(기중 중위소득 50% 이하)에 속하는 세대"},
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자 및 차상위계층(기중 중위소득 50% 이하)에 속하는 세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "입주대상 : 아래 요건을 갖춘 무주택 세대"},
+        {"name": "거주 기간", "excerpt": "주거 소유 형태가 월세 및 무료 임대(신청일 현재 6개월이상 거주자) 등 주거환경 취약세대"},
+        {"name": "선정 기준", "excerpt": "성남시 거주 1년이상 계속 거주 세대"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001297",
+      "policyName": "저소득중증청각장애인재활치료비지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001297&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료기관이 수술가능자로 확인한 등록 청각장애인(단, 영유아(만5세미만)의 경우 청각장애가 예견되어 수술이"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "사업량 초과신청 시 시설입소 장애인, 소득이 낮은 제가 장애인 등 순으로 우선 선정."},
+        {"name": "예외·장애 유형", "excerpt": "의료기관이 수술가능자로 확인한 등록 청각장애인(단, 영유아(만5세미만)의 경우 청각장애가 예견되어 수술이"},
+        {"name": "그 밖의 대상 조건", "excerpt": "필요하다고 의사의 소견(진단)이 있을 경우 가능."},
+        {"name": "제외 대상", "excerpt": "(※ ‘13년부터 수술후 효과성을 감안하여 선정기준에 18세이하로 연령제한을 명시할 예정임.)"},
+        {"name": "선정 기준", "excerpt": "도지원사업으로 인공달팽이관 수술비를 지원받은자, 1인당 년간 3,000천원 이내 재활치료비 지원, 수술다음년도 부터 3년간 지원"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "의료기관이 수술가능자로 확인한 등록 청각장애인(단, 영유아(만5세미만)의 경우 청각장애가 예견되어 수술이", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001298",
+      "policyName": "중증장애인 사회적응활동 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001298&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 52, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "성남시 거주 중위소득 52% 이내 심한장애인(22명)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성남시 거주 중위소득 52% 이내 심한장애인(22명)"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "심사표기준표에 의한 고득점자순으로 선정"},
+        {"name": "장애 유형", "excerpt": "성남시 거주 중위소득 52% 이내 심한장애인(22명)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001629",
+      "policyName": "성남시 아동의료비 본인부담 100만원 상한제 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001629&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "지원대상자로 결정된 사람의 기준 중위소득이 50퍼센트 이하인 경우: 연간 100만원을 초과하는 의료비 중 비급여 금액의 100퍼센트를 지급"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원대상자로 결정된 사람의 기준 중위소득이 50퍼센트 이하인 경우: 연간 100만원을 초과하는 의료비 중 비급여 금액의 100퍼센트를 지급"},
+        {"name": "선정 기준", "excerpt": "지원대상자로 결정된 사람의 기준 중위소득이 50퍼센트 이하인 경우: 연간 100만원을 초과하는 의료비 중 비급여 금액의 100퍼센트를 지급○ 지원대상자로 결정된 사람의 기준 중위소득이 50퍼센트 초과하는 경우:1."}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001968",
+      "policyName": "하나원 수료 최초 정착 탈북민 생활안정 및 적응을 위한 지역상품권 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001968&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "하나원 수료 후 최초 정착 북한이탈주민세대"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "하나원 수료 후 최초 정착 북한이탈주민세대"},
+        {"name": "선정 기준", "excerpt": "성남사랑 상품권 200만원(1회에 한하여 지급)"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000135",
+      "policyName": "성남시 다자녀가구 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000279&bnefType=all&svcId=378000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "성남시에 거주하는 무주택 다자녀가구(기준 중위소득 180%이하, 18세 이하 자녀가 3명 이상인 가구)"},
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "성남시에 거주하는 무주택 다자녀가구(기준 중위소득 180%이하, 18세 이하 자녀가 3명 이상인 가구)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "성남시에 거주하는 무주택 다자녀가구(기준 중위소득 180%이하, 18세 이하 자녀가 3명 이상인 가구)"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000137",
+      "policyName": "아동 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000732&bnefType=all&svcId=378000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "성남시에 주민등록을 두고 실제 거주하는 18세 미만 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000138",
+      "policyName": "경증장애인 장애수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000779&bnefType=all&svcId=378000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국비 장애수당 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국비 장애수당 대상자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000139",
+      "policyName": "성남시 1인가구 간병비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001267&bnefType=all&svcId=378000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 90, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 90% 이하 성남시 거주 1인가구로 관내 2차 의료기관 이상 입원하여 간병을 요하는 자"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "기준중위소득 90% 이하 성남시 거주 1인가구로 관내 2차 의료기관 이상 입원하여 간병을 요하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기준중위소득 90% 이하 성남시 거주 1인가구로 관내 2차 의료기관 이상 입원하여 간병을 요하는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000140",
+      "policyName": "성남시 대상포진 예방접종",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001268&bnefType=all&svcId=378000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "성남시 60세 이상 기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여 모두 포함) 및 차상위계층(차상위장애인, 차상위본인부담 경감, 차상위자활, 차상위계층확인, 한부모가족 모두 포함)"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "성남시 60세 이상 기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여 모두 포함) 및 차상위계층(차상위장애인, 차상위본인부담 경감, 차상위자활, 차상위계층확인, 한부모가족 모두 포함)"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "성남시민 65세 이상 어르신"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "성남시 60세 이상 기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여 모두 포함) 및 차상위계층(차상위장애인, 차상위본인부담 경감, 차상위자활, 차상위계층확인, 한부모가족 모두 포함)"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "성남시 60세 이상 기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여 모두 포함) 및 차상위계층(차상위장애인, 차상위본인부담 경감, 차상위자활, 차상위계층확인, 한부모가족 모두 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000142",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001315&bnefType=all&svcId=378000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 도비 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "장애인활동지원 도비 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 도비 수급자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000143",
+      "policyName": "성남시 출산장려 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001316&bnefType=all&svcId=378000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산가정 및 다자녀 양육가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산가정 및 다자녀 양육가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산가정 및 다자녀 양육가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "출산가정 및 다자녀 양육가정"},
+        {"name": "자녀 나이", "excerpt": "다자녀사랑 안심보험 : 12개월미만의 셋째자녀 이상 출생(입양)아 단체보험 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000145",
+      "policyName": "아동수당플러스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001318&bnefType=all&svcId=378000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성남시에 주민등록이 되어 있는 8세 미만 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "성남시에 주민등록이 되어 있는 8세 미만 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000147",
+      "policyName": "저소득 노인가구 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001320&bnefType=all&svcId=378000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "주민등록상 65세 이상 개별가구로서 『국민건강보험법』 제6조제3항에 의한 지역가입자중 건강보험료가 월15,970원(부과보험료) 이하인 개별가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "주민등록상 65세 이상 개별가구로서 『국민건강보험법』 제6조제3항에 의한 지역가입자중 건강보험료가 월15,970원(부과보험료) 이하인 개별가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "주민등록상 65세 이상 개별가구로서 『국민건강보험법』 제6조제3항에 의한 지역가입자중 건강보험료가 월15,970원(부과보험료) 이하인 개별가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000150",
+      "policyName": "임산부 유축기 대여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003416&bnefType=all&svcId=378000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 중 1명이 실거주지 및 수령지 모두 성남시 주민등록 주소지인 출산 후 3개월 이내의 산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 중 1명이 실거주지 및 수령지 모두 성남시 주민등록 주소지인 출산 후 3개월 이내의 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "부부 중 1명이 실거주지 및 수령지 모두 성남시 주민등록 주소지인 출산 후 3개월 이내의 산모"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000152",
+      "policyName": "장애인가정 출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004041&bnefType=all&svcId=378000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 계속하여 성남시 관내에 주민등록을 두고 실제 거주하고 있는 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영유아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 계속하여 성남시 관내에 주민등록을 두고 실제 거주하고 있는 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영유아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 계속하여 성남시 관내에 주민등록을 두고 실제 거주하고 있는 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "영유아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 계속하여 성남시 관내에 주민등록을 두고 실제 거주하고 있는 장애인가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "영유아의 부모가 성남시 180일 미만 거주자일 경우 출생신고일로부터 180일이 경과된 때까지 주민등록을 두고 실제 계속 거주하였을 경우 지원 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000153",
+      "policyName": "산모·신생아 건강관리 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004273&bnefType=all&svcId=378000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구가 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구가 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구가 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구가 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자 등 해당가구가 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000155",
+      "policyName": "의료 특수장비 촬영비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004837&bnefType=all&svcId=378000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "성남시 1년이상 거주자로서, 비급여 대상 특수장비 촬영한 의료급여수급자 중 보건복지부 장관이 고시한 질환자(희귀난치성 질환, 중증질환 등록자, 만성 고시질환자, 만65세이상 척추질환자)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "성남시 1년이상 거주자로서, 비급여 대상 특수장비 촬영한 의료급여수급자 중 보건복지부 장관이 고시한 질환자(희귀난치성 질환, 중증질환 등록자, 만성 고시질환자, 만65세이상 척추질환자)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000157",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005223&bnefType=all&svcId=378000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "매월1일 현재 성남시 거주 국가유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "매월1일 현재 성남시 거주 국가유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000159",
+      "policyName": "입양아동 양육수당(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005282&bnefType=all&svcId=378000000159",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "『입양특례법』상 허가를 받은 입양기관에서 입양한 가정 중 성남시 1년 이상 거주 가정, 신청일부터 입양아동이 만18세가 될 때까지 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "『입양특례법』상 허가를 받은 입양기관에서 입양한 가정 중 성남시 1년 이상 거주 가정, 신청일부터 입양아동이 만18세가 될 때까지 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "『입양특례법』상 허가를 받은 입양기관에서 입양한 가정 중 성남시 1년 이상 거주 가정, 신청일부터 입양아동이 만18세가 될 때까지 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000162",
+      "policyName": "북한이탈주민 지역사회 정착 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006087&bnefType=all&svcId=378000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "성남시 거주 북한이탈주민"}
+      ]},
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "LIKELY"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000164",
+      "policyName": "성남시 노동취약계층 유급병가비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806103&bnefType=all&svcId=378000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구원 합산 기준, 소득이 보건복지부장관 고시 기준중위소득 120%이하이고, 재산이 일반재산(금융재산 및 자동차 제외) 4억원 이하"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "입원치료 또는 국민건강보험공단 일반건강검진을 받은 사람(조산원 및 요양병원 제외, 미용·성형·출산·요양 등 질병 치료 목적이 아닌 입원 제외)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "입원일(검진일) 전월 포함 3개월 동안 24일 이상 근로한 사람(근로소득자) 또는 45일 이상 사업장을 유지한 사람(사업소득자)"},
+        {"name": "거주 기간", "excerpt": "입원일(검진일) 기준 1개월 전부터 심사 완료일까지 성남시에 주민등록 되어 있는 사람(외국인 제외)"},
+        {"name": "재산 기준", "excerpt": "가구원 합산 기준, 소득이 보건복지부장관 고시 기준중위소득 120%이하이고, 재산이 일반재산(금융재산 및 자동차 제외) 4억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000167",
+      "policyName": "성남시 다자녀가구 대학생 등록금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809988&bnefType=all&svcId=378000000167",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상: 성남시 다자녀가구(자녀 3명 이상)의 셋째 이상 미혼 대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "지원대상: 성남시 다자녀가구(자녀 3명 이상)의 셋째 이상 미혼 대학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 29, "core": true, "excerpt": "지원대상: 성남시 다자녀가구(자녀 3명 이상)의 셋째 이상 미혼 대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "지원대상: 성남시 다자녀가구(자녀 3명 이상)의 셋째 이상 미혼 대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "성적 기준·그 밖의 대상 조건", "excerpt": "직전학기 12학점 이상을 이수하고, 평균 성적 B학점(100점 만점 80점)이상 취득"},
+        {"name": "거주 기간·학교 조건", "excerpt": "공고일 현재 학생과 보호자(1명이상) 모두 1년이상 성남시에 주소를 두고, 지급일까지 자격 유지"},
+        {"name": "제외 대상", "excerpt": "첫째, 둘째는 지원 제외"},
+        {"name": "자녀 나이", "excerpt": "30세 미만(당해년도 1월 1일 기준)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000182",
+      "policyName": "성남시 저소득 한부모가족 냉난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114236&bnefType=all&svcId=378000000182",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원사업 복지급여 대상자(에너지바우처 지원 대상 세대 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "한부모가족지원사업 복지급여 대상자(에너지바우처 지원 대상 세대 제외)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모가족 선정 시 당연 지급대상으로 별도 신청 불필요(기준일:해당 월 20일 저소득 한부모가족 자격유지자)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "378000000185",
+      "policyName": "성남시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128709&bnefType=all&svcId=378000000185",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41130", "core": true, "excerpt": "성남시에 주민등록을 두고 있는 모든 시민(외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41130"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

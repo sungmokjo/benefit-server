@@ -1,0 +1,169 @@
+{
+  "area": "충청남도 금산군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001289",
+      "policyName": "공공근로사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001289&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "신청일 현재 만 18세 이상인 자로서"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 70%이하, 재산 4억원이하 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "실업자 또는 정기소득이 없는 일용근로자로서 구직등록을 한 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "실업자 또는 정기소득이 없는 일용근로자로서 구직등록을 한 자"},
+        {"name": "재산 기준·선정 기준", "excerpt": "기준중위소득 70%이하, 재산 4억원이하 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000109",
+      "policyName": "출생지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002254&bnefType=all&svcId=455000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출생한 자녀와 함께 군에 주민등록이 되어있으며 자녀의 출생일 이전에 군에 주민등록을 두고 1년이상 계속 거주하고 있는자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출생한 자녀와 함께 군에 주민등록이 되어있으며 자녀의 출생일 이전에 군에 주민등록을 두고 1년이상 계속 거주하고 있는자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출생한 자녀와 함께 군에 주민등록이 되어있으며 자녀의 출생일 이전에 군에 주민등록을 두고 1년이상 계속 거주하고 있는자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 출생한 자녀와 함께 군에 주민등록이 되어있으며 자녀의 출생일 이전에 군에 주민등록을 두고 1년이상 계속 거주하고 있는자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000110",
+      "policyName": "농어촌 여성 건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003314&bnefType=all&svcId=455000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 40, "core": true, "excerpt": "만 40세 이상 농어촌 여성"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "만 40세 이상 농어촌 여성"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 40세 이상 농어촌 여성"}
+      ],
+      "examples": [
+        {"profile": {"age": 40, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000113",
+      "policyName": "출산축하꾸러미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003871&bnefType=all&svcId=455000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해년도 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "당해년도 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "당해년도 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "당해년도 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000115",
+      "policyName": "충청남도 참전명예(복지)수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004695&bnefType=all&svcId=455000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "금산군에 주민등록이 되어 있는 참전유공자증을 소지하고 있는 자 , 배우자 및 전몰군경유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "금산군에 주민등록이 되어 있는 참전유공자증을 소지하고 있는 자 , 배우자 및 전몰군경유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000117",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005857&bnefType=all&svcId=455000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자로 금산군에 주민등록이 되어 있는 국가유공자증 및 국가유공자 유족증을 소지하고 있는 자 및 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈대상자로 금산군에 주민등록이 되어 있는 국가유공자증 및 국가유공자 유족증을 소지하고 있는 자 및 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000121",
+      "policyName": "대장암 자가검진 키트 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809745&bnefType=all&svcId=455000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 64], "core": true, "excerpt": "20세이상 65세미만 고위험군 군민/400명"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고위험군 : 대장암 가족력, 대장질환 의심자 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000125",
+      "policyName": "지역사회 청년쉐어하우스 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128346&bnefType=all&svcId=455000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "금산군에 거주 또는 직장을 두거나, 활동 및 생활하고자 하는 18 ~ 45세 무주택 청년"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "금산군에 거주 또는 직장을 두거나, 활동 및 생활하고자 하는 18 ~ 45세 무주택 청년"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44710", "core": false, "excerpt": "금산군에 거주 또는 직장을 두거나, 활동 및 생활하고자 하는 18 ~ 45세 무주택 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "금산군에 거주 또는 직장을 두거나, 활동 및 생활하고자 하는 18 ~ 45세 무주택 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "sigunguCode": "44710"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "455000000127",
+      "policyName": "금산군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128810&bnefType=all&svcId=455000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44710", "core": true, "excerpt": "금산군에 주민등록을 둔 모든 군민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44710"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

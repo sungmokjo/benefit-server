@@ -1,0 +1,237 @@
+{
+  "area": "경기도 동두천시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000786",
+      "policyName": "장애인 보장구 수리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000786&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "동두천시 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "기초생활수급자, 차상위계층 : 수리비용 전액 지원(연간 20만원 이내)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002004",
+      "policyName": "동두천시 초등학생 입학 축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002004&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "매년 입학일 기준으로 시에 주민등록을 두고 초등학교에 최초 입학하는 학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "매년 입학일 기준으로 시에 주민등록을 두고 초등학교에 최초 입학하는 학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000105",
+      "policyName": "청년 합격지원세트 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001831&bnefType=all&svcId=392000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "동두천 거주 만19세~만39세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000106",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001832&bnefType=all&svcId=392000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생일 또는 입양 일을 기준으로 1년 이상 계속하여 동두천시에 주민등록을 두고 거주한 부 또는 모(거주기간 1년 미만시 주민등록상 거주 기간 1년이 경과한 날 지원 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "영아의 출생일 또는 입양 일을 기준으로 1년 이상 계속하여 동두천시에 주민등록을 두고 거주한 부 또는 모(거주기간 1년 미만시 주민등록상 거주 기간 1년이 경과한 날 지원 가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000107",
+      "policyName": "여성장애인 출산지원금 및 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003648&bnefType=all&svcId=392000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산한 등록여성장애인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산한 등록여성장애인"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산한 등록여성장애인"}
+        ]},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산한 등록여성장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산한 등록여성장애인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000109",
+      "policyName": "출산 및 돌 축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004083&bnefType=all&svcId=392000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "돌 축하용품 : 동두천시에 출생신고를 하고 돌까지 거주한 가구 대상 영아별 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000110",
+      "policyName": "다문화가족 모국방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004897&bnefType=all&svcId=392000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "3년 이상 동두천시 거주, 3년 이상 모국을 방문하지 못한 결혼이민자 가정"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "3년 이상 동두천시 거주, 3년 이상 모국을 방문하지 못한 결혼이민자 가정"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000112",
+      "policyName": "보훈명예수당 등 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005443&bnefType=all&svcId=392000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈명예수당 : 동두천시에 계속하여 1개월 이상 주민등록 되어 있는 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "6.25참전유공자 수당 : 6.25참전유공자 및 사망한 6.25참전유공자의 배우자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "불우보훈대상자 위로금(설, 추석) : 동두천시에 주민등록 되어 있는 저소득계층 보훈대상자(명단별도 통보)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "불우보훈대상자 위로금(설, 추석) : 동두천시에 주민등록 되어 있는 저소득계층 보훈대상자(명단별도 통보)"},
+        {"name": "거주 기간", "excerpt": "보훈명예수당 : 동두천시에 계속하여 1개월 이상 주민등록 되어 있는 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000115",
+      "policyName": "동두천사랑카드 구매할인 혜택 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006386&bnefType=all&svcId=392000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000116",
+      "policyName": "장애인 보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006533&bnefType=all&svcId=392000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "동두천시 거주 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000162",
+      "policyName": "신혼부부· 청년 전·월세 보증금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114209&bnefType=all&svcId=392000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(신혼부부) 혼인일 기준 7년 이내 85㎡이하의 주택에서 임차하여 살고 있는 중위소득 180% 이내 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(신혼부부) 혼인일 기준 7년 이내 85㎡이하의 주택에서 임차하여 살고 있는 중위소득 180% 이내 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000164",
+      "policyName": "강남구청 인터넷수능방송 수강료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117510&bnefType=all&svcId=392000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·학교 조건", "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "해당연도 외 출생자는 학생증 또는 재학증명서 제출"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "392000000169",
+      "policyName": "[경기도 동두천시] 난임부부 시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2184116&bnefType=all&svcId=392000000169",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

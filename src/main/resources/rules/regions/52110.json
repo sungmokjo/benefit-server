@@ -1,0 +1,344 @@
+{
+  "area": "전북특별자치도 전주시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000103",
+      "policyName": "차상위계층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000362&bnefType=all&svcId=464000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "최저보험료 이하 지역건강보험료 부과대상자 중 차상위계층 이하 65세 이상 세대"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "최저보험료 이하 지역건강보험료 부과대상자 중 차상위계층 이하 65세 이상 세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "최저보험료 이하 지역건강보험료 부과대상자 중 차상위계층 이하 65세 이상 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "최저보험료 이하 지역건강보험료 부과대상자 중 차상위계층 이하 65세 이상 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000109",
+      "policyName": "지역화폐(전주사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002795&bnefType=all&svcId=464000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000115",
+      "policyName": "독거노인 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004164&bnefType=all&svcId=464000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 국민기초생활수급자ㆍ차상위계층 독거어르신 및 재가보호어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "65세이상 국민기초생활수급자ㆍ차상위계층 독거어르신 및 재가보호어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000117",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004480&bnefType=all&svcId=464000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000118",
+      "policyName": "열린교육바우처",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004746&bnefType=all&svcId=464000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」제7조에 따른 국민기초생활수급자(생계, 의료, 교육, 주거) 중 초,증학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "「국민기초생활 보장법」제7조에 따른 국민기초생활수급자(생계, 의료, 교육, 주거) 중 초,증학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "「국민기초생활 보장법」제7조에 따른 국민기초생활수급자(생계, 의료, 교육, 주거) 중 초,증학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "「국민기초생활 보장법」제7조에 따른 국민기초생활수급자(생계, 의료, 교육, 주거) 중 초,증학생"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 전주시에 주민등록을 두고 계속 거주 중인 경우"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000119",
+      "policyName": "장애인가정 양육비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004747&bnefType=all&svcId=464000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "24개월 미만 아이를 양육하면서, 신청일 현재 전주시 관내에 주민등록을 두고 거주하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "24개월 미만 아이를 양육하면서, 신청일 현재 전주시 관내에 주민등록을 두고 거주하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000120",
+      "policyName": "기초학력 학습지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004847&bnefType=all&svcId=464000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "전주시 관내 거주 수급자 가정 중학생(2~3학년) 자녀"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "전주시 관내 거주 수급자 가정 중학생(2~3학년) 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "전주시 관내 거주 수급자 가정 중학생(2~3학년) 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "전주시 관내 거주 수급자 가정 중학생(2~3학년) 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000123",
+      "policyName": "장애인가정 출산비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005459&bnefType=all&svcId=464000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000125",
+      "policyName": "주택바우처(전주형 주거급여)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005548&bnefType=all&svcId=464000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "정부 주거급여 지원에서 제외된 전주시 거주 기준중위소득 60%이하 민간 월세 주택 임차 가구"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "국민기초생활보장(생계·의료·주거급여)수급자, 긴급복지(주거비) 지원자, 공공임대주택(국민임대, 영구임대, 매입임대, 전세임대 등) 거주 가구, 사회주택 등 공공지원주택 입주자 지원제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "정부 주거급여 지원에서 제외된 전주시 거주 기준중위소득 60%이하 민간 월세 주택 임차 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000127",
+      "policyName": "장애인 이동기기 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006066&bnefType=all&svcId=464000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "이동기기 수리가 필요한 전주시 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "이동기기 수리가 필요한 전주시 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000128",
+      "policyName": "임신부 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006247&bnefType=all&svcId=464000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000130",
+      "policyName": "치매 무료검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006516&bnefType=all&svcId=464000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "치매로 진단받지 않은 60세 이상 주민등록상 전주시민(1년 이내 검진이력이 있는 자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·거주 기간·그 밖의 대상 조건", "excerpt": "치매로 진단받지 않은 60세 이상 주민등록상 전주시민(1년 이내 검진이력이 있는 자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000131",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006546&bnefType=all&svcId=464000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 160%이하 출산 가정에 한하여 지원 : 첫째아"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 160%이하 출산 가정에 한하여 지원 : 첫째아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 160%이하 출산 가정에 한하여 지원 : 첫째아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 160%이하 출산 가정에 한하여 지원 : 첫째아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "기준중위소득 160%이하 출산 가정에 한하여 지원 : 첫째아"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소득기준 관계없이 서비스 지원 : 희귀난치성질환자산모, 장애인산모, 쌍생아이상, 둘째아이상, 새터민산모, 결혼이민 산모, 미혼모산모(만24세 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000134",
+      "policyName": "전주시 수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100818&bnefType=all&svcId=464000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장법 에따른 수급자 중 생계급여, 의료급여 수급자(장애인 감면 과 중복감면불가)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "국민기초생활보장법 에따른 수급자 중 생계급여, 의료급여 수급자(장애인 감면 과 중복감면불가)"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": false, "excerpt": "전주시에 주민등록을 두고, 2명의 자녀를 둔 가정 중 1명이상의 자녀가 만19세 미만인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·수급 자격·장애 정도", "excerpt": "국민기초생활보장법 에따른 수급자 중 생계급여, 의료급여 수급자(장애인 감면 과 중복감면불가)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인복지법에 따른 등록된 장애의 정도가 심한 장애인(기초생활 감면 과 중복감면불가)"},
+        {"name": "자녀 나이", "excerpt": "전주시에 주민등록을 두고, 2명의 자녀를 둔 가정 중 1명이상의 자녀가 만19세 미만인 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "464000000136",
+      "policyName": "노인맞춤형 운동처방서비스 관리사",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108604&bnefType=all&svcId=464000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인복지관 이용 노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "노인복지관 이용 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260428005400212894",
+      "policyName": "2026년 청년 면접정장 무료대여 지원",
+      "version": 1,
+      "sourceUrl": "https://www.jeonju.go.kr/youth/index.9is",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "18세 ∼ 39세 이하 전주시 거주 구직 청년(1인당 최대 3회)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18세 ∼ 39세 이하 전주시 거주 구직 청년(1인당 최대 3회)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260428005400212899",
+      "policyName": "웨딩 in 전주 공공예식장",
+      "version": 1,
+      "sourceUrl": "https://www.jeonju.go.kr/youth/index.9is",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공공예식장 이용 예비부부 10쌍(예산 소진 시까지)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260428005400212901",
+      "policyName": "전주시 산하기관 채용정보 모아-JOB 운영",
+      "version": 1,
+      "sourceUrl": "https://www.jeonju.go.kr/reserve/index.9is",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "공공부문 채용정보를 제공받고 싶어하는 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

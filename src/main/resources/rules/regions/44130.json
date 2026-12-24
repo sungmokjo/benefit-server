@@ -1,0 +1,896 @@
+{
+  "area": "충청남도 천안시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001652",
+      "policyName": "기초생계,의료급여 수급자 상하수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001652&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 의한 기초생계,의료급여수급자(가구단위)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법에 의한 기초생계,의료급여수급자(가구단위)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초생활보장 제도의 가구범위로 동일 적용"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 40%"},
+        {"name": "선정 기준", "excerpt": "기준중위소득 40%"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001780",
+      "policyName": "장애인 운전면허 취득지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001780&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 의거 등록한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "자격증 취득일 기준 천안시에 6개월 이상 주민등록이"},
+        {"name": "선정 기준", "excerpt": "지원대상 외의 특별한 선정기준 없으며 예산소진시 까지 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001782",
+      "policyName": "천안시 대학생 학자금 대출이자 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001782&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 천안에 주소를 두거나 직계존속이 1년 이상 주민등록이 되어 있는 대학 재·휴학생 또는 졸업 후 2년 내 미취업자 중 대출 당시 가구소득이 1~8분위에 속한 자"},
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "공고일 기준 천안에 주소를 두거나 직계존속이 1년 이상 주민등록이 되어 있는 대학 재·휴학생 또는 졸업 후 2년 내 미취업자 중 대출 당시 가구소득이 1~8분위에 속한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44130", "core": false, "excerpt": "공고일 기준 천안에 주소를 두거나 직계존속이 1년 이상 주민등록이 되어 있는 대학 재·휴학생 또는 졸업 후 2년 내 미취업자 중 대출 당시 가구소득이 1~8분위에 속한 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·학교 조건·그 밖의 대상 조건", "excerpt": "공고일 기준 천안에 주소를 두거나 직계존속이 1년 이상 주민등록이 되어 있는 대학 재·휴학생 또는 졸업 후 2년 내 미취업자 중 대출 당시 가구소득이 1~8분위에 속한 자"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "공고일 기준 천안에 주소를 두거나 직계존속이 1년 이상 주민등록이 되어 있는 대학 재·휴학생 또는 졸업 후 2년 내 미취업자 중 대출 당시 가구소득이 1~8분위에 속한 자"},
+        {"name": "선정 기준", "excerpt": "한국장학재단 학자금 대출 신청에 적용된 소득분위(1~10) 중, 1~8분위에 해당하는 대출 학자금(단, 2017년부터 대출받은 것에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "44130"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001829",
+      "policyName": "저소득층 자격취득지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001829&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001989",
+      "policyName": "천안시 보훈명예수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001989&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상 : 국가보훈대상자의 선순위 유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대상자의 신청에 의한 수당지급대상자 결정"},
+        {"name": "선정 기준", "excerpt": "신청일 현재 천안시에 주민등록이 되어있고 국가보훈부에 발급한 유족증 소지자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001994",
+      "policyName": "천안시 아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001994&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 8세 미만 자녀를 대상으로 육아휴직을 한 천안시 1년이상 거주 남성근로자"},
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "만 8세 미만 자녀를 대상으로 육아휴직을 한 천안시 1년이상 거주 남성근로자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "만 8세 미만 자녀를 대상으로 육아휴직을 한 천안시 1년이상 거주 남성근로자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "만 8세 미만 자녀를 대상으로 육아휴직을 한 천안시 1년이상 거주 남성근로자"},
+        {"name": "제외 대상", "excerpt": "남성육아휴직자의 육아휴직대상자가 천안시에 주민등록을 두고 거주중인자* 제외대상 : 고용보험법 시행령 제95조2 및 제95조3에 따른"},
+        {"name": "선정 기준", "excerpt": "3가지 조건 모두 충족이 되는자1. 고용보험법 제70조에 따른 육아휴직급여지급대상자2. 천안시에 주민등록을 두고 거주기간이 1년 이상인 남성육아휴직자3."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "gender": "MALE", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002009",
+      "policyName": "조손가정 수당지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002009&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "천안시에 거주하는 조부모와 만18세 미만의 손자녀로 구성된 세대(단, 고등학교에 재학중인 아동은 18세 이상이라도 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "가정위탁세대는 제외"},
+        {"name": "가족의 나이·그 밖의 대상 조건", "excerpt": "천안시에 거주하는 조부모와 만18세 미만의 손자녀로 구성된 세대(단, 고등학교에 재학중인 아동은 18세 이상이라도 포함)"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "선정기준 - 1층 : 조부모와 손자녀가 모두 국민기초생활보장수급자로 구성된 세대 - 2층 : 손자녀만 국민기초생활보장 수급자인 세대 - 3층 : 차상위 계층"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "GRANDPARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000101",
+      "policyName": "수급자 및 차상위계층 자산형성지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000213&bnefType=all&svcId=449000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "희망저축계좌 I : 일하는 생계·의료 수급가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "희망저축계좌 I : 일하는 생계·의료 수급가구"},
+        {"name": "나이 기준", "excerpt": "청년내일저축"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000105",
+      "policyName": "어르신 효도복지서비스권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000450&bnefType=all&svcId=449000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세이상 기초생계급여 대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "70세이상 기초생계급여 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "70세이상 기초생계급여 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000107",
+      "policyName": "관외 고등학생 입학 둘째아 교복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000604&bnefType=all&svcId=449000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "입학일 기준으로 1년 전부터 신청일까지 계속하여 부 또는 모와 함께 천안시에 주민등록을 두고 둘째자녀 이상이 괸외고등학교 입학한 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "입학일 기준으로 1년 전부터 신청일까지 계속하여 부 또는 모와 함께 천안시에 주민등록을 두고 둘째자녀 이상이 괸외고등학교 입학한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000108",
+      "policyName": "출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002322&bnefType=all&svcId=449000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간", "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(단, 출생신고 전 6개월 자격 기준이 미달인 대상은 천안시에 출생등록 후 6개월 되는 시점 이후 신청 가능 )"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000111",
+      "policyName": "(서북구)혈압·혈당 측정기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002337&bnefType=all&svcId=449000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 20, "core": true, "excerpt": "서북구 보건소 통합건강상담실(1층)을 방문하는 서북구 관내 주민 중 심뇌혈관질환 관리가 필요한 만 20세 이상 시민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서북구 보건소 통합건강상담실(1층)을 방문하는 서북구 관내 주민 중 심뇌혈관질환 관리가 필요한 만 20세 이상 시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000113",
+      "policyName": "지역사랑상품권(천안사랑카드)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002339&bnefType=all&svcId=449000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000118",
+      "policyName": "한부모가족 자녀 교육활동비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002345&bnefType=all&svcId=449000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모가족으로 선정된 가구의 초.중.고등학교 재학 자녀"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득 한부모가족으로 선정된 가구의 초.중.고등학교 재학 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 한부모가족으로 선정된 가구의 초.중.고등학교 재학 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "저소득 한부모가족으로 선정된 가구의 초.중.고등학교 재학 자녀"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모가족으로 선정된 가구의 초.중.고등학교 재학 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000119",
+      "policyName": "천안시민 인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003005&bnefType=all&svcId=449000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "field": "recognizedIncome", "excerpt": "14세~59세 기초생활수급자 · 장애의 정도가 심한 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "60~64세 주민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000124",
+      "policyName": "(천안시 동남구) 조손가정수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004656&bnefType=all&svcId=449000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "천안시에 거주하는 조부모와 만18세 미만의 손자녀로 구성된 세대(단, 고등학교에 재학중인 아동은 18세 이상이라도 포함), 가정위탁세대는 제외"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "GRANDPARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000125",
+      "policyName": "(천안시 동남구) 여성중증장애인 출산지원금 추가 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004657&bnefType=all&svcId=449000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·장애 유형", "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000129",
+      "policyName": "(천안시 서북구) 여성중증장애인 출산비 추가지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006369&bnefType=all&svcId=449000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·장애 유형", "excerpt": "신생아 출생일 기준 6개월 전부터 신청일까지 계속 천안시에 주민등록을 둔 여성장애인"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000131",
+      "policyName": "(천안시 서북구) 조손가정수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804793&bnefType=all&svcId=449000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "천안시에 거주하는 조부모와 만18세 미만의 손자녀로 구성된 세대(단, 고등학교에 재학중인 아동은 18세 이상이라도 포함), 가정위탁세대는 제외"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "조부모와 손자녀가 모두 국민기초생활보장 수급자로 구성된 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "GRANDPARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000142",
+      "policyName": "임산부 차량 주차증 (공공주차장 이용)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=812702&bnefType=all&svcId=449000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "천안시에 주민등록을 두고 거주중인 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "천안시에 주민등록을 두고 거주중인 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "천안시에 주민등록을 두고 거주중인 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "주소지 보건소에서 발급한 임산부 주차증(자동차표지)를 부착한 차량에 한해 가능"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000143",
+      "policyName": "청년도전 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=812800&bnefType=all&svcId=449000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "천안시 거주 18~39세 이하 미취업 청년"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "천안시 거주 18~39세 이하 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "6개월 이상 취업 및 직업훈련 참여 이력이 없는 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000144",
+      "policyName": "참전유공자 명예(복지)수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100003&bnefType=all&svcId=449000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전유공자 명예수당 : 65세 이상의 참전유공자로서 천안시에 주민등록을 하고 거주하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자 명예수당 : 65세 이상의 참전유공자로서 천안시에 주민등록을 하고 거주하는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "복지수당 : 사망한 참전유공자의 배우자로서 천안시에 주민등록을 하고 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000145",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100004&bnefType=all&svcId=449000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자 본인(애국지사, 전상·공상군경, 무공수훈자, 특수임무유공자, 고엽제후유의증) 및 18개 분야 국가보훈대상자의 선순위 유족 대상 월 10만원의 수당 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈대상자 본인(애국지사, 전상·공상군경, 무공수훈자, 특수임무유공자, 고엽제후유의증) 및 18개 분야 국가보훈대상자의 선순위 유족 대상 월 10만원의 수당 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000147",
+      "policyName": "행복 출산을 함께하는 천안형 산후조리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104324&bnefType=all&svcId=449000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아기 출생일 기준 6개월 전부터 천안시에 주민등록을 둔 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아기 출생일 기준 6개월 전부터 천안시에 주민등록을 둔 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아기 출생일 기준 6개월 전부터 천안시에 주민등록을 둔 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간", "excerpt": "아기 출생일 기준 6개월 전부터 천안시에 주민등록을 둔 부 또는 모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부부 중 한명은 한국 국적이여야 함(결혼 이민자 포함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000152",
+      "policyName": "관내 고등학교 신입생 및 1학년 전·편입생 교복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104625&bnefType=all&svcId=449000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 2026년도 관내 고등학교 신입생 및 1학년 전,편입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 2026년도 관내 고등학교 신입생 및 1학년 전,편입생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "지원대상 : 2026년도 관내 고등학교 신입생 및 1학년 전,편입생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44130", "core": false, "excerpt": "지원대상 : 2026년도 관내 고등학교 신입생 및 1학년 전,편입생"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "천안시 교복 지원 조례 제5조 제2항에 해당하는 학생"},
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "2026년도 관내 고등학교 신입생 및 1학년 전,편입생"},
+        {"name": "자녀 나이", "excerpt": "지원대상 : 2026년도 관내 고등학교 신입생 및 1학년 전,편입생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "44130"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000153",
+      "policyName": "임산부 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106302&bnefType=all&svcId=449000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준으로 6개월 이상 계속하여 천안시에 주민등록을 두고 실제 거주하고 있는 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준으로 6개월 이상 계속하여 천안시에 주민등록을 두고 실제 거주하고 있는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 기준으로 6개월 이상 계속하여 천안시에 주민등록을 두고 실제 거주하고 있는 임산부"},
+        {"name": "제외 대상", "excerpt": "신청일 현재 임신(12주 이상) 중이거나 출산 후 3개월이 경과하지 않은 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가, 나 기준을 충족하는 다문화가족 외국인 임산부(부부 모두 외국인인 경우 제외)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000508",
+      "policyName": "(충남 천안시 서북구)난임부부 시술비 원외약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113226&bnefType=all&svcId=449000000508",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000513",
+      "policyName": "(충남 천안시 동남구)난임부부 시술비 원외약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2121205&bnefType=all&svcId=449000000513",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임시술비 지원 대상자 중 원외약처방 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000519",
+      "policyName": "(서북구) 저소득층 노인 치과의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170432&bnefType=all&svcId=449000000519",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "[저소득층 노인 의치, 임플란트 의료비 지원]"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000520",
+      "policyName": "청년성장프로젝트",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170434&bnefType=all&svcId=449000000520",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "18세~39세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000521",
+      "policyName": "청년인턴",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170435&bnefType=all&svcId=449000000521",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "18세~39세 미취업청년"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "18세~39세 미취업청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000522",
+      "policyName": "천안형 청년 채용연계 프로그램 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170436&bnefType=all&svcId=449000000522",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "18세~39세 미취업청년"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "18세~39세 미취업청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000523",
+      "policyName": "청년 행정체험 프로그램 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170437&bnefType=all&svcId=449000000523",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "주민등록상 천안시에 거주하는 18세~39세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000526",
+      "policyName": "(동남구) 저소득층 노인 치과의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170440&bnefType=all&svcId=449000000526",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "65세 이상 노인 중 의료급여수급자(1,2종), 차상위본인부담경감자(천안시 1년 이상 거주자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "[저소득층 노인 의치, 임플란트 의료비 지원]"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000527",
+      "policyName": "지역사회와 함께하는 출생축하 쌀케이크 지원 서비스 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170620&bnefType=all&svcId=449000000527",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 출생 아동으로 천안시에 부 또는 모가 주민등록을 두고 천안시에 출생신고를 한 아동"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 출생 아동으로 천안시에 부 또는 모가 주민등록을 두고 천안시에 출생신고를 한 아동"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025. 1. 1. 이후 출생 아동으로 천안시에 부 또는 모가 주민등록을 두고 천안시에 출생신고를 한 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "2025. 1. 1. 이후 출생 아동으로 천안시에 부 또는 모가 주민등록을 두고 천안시에 출생신고를 한 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000528",
+      "policyName": "네자녀 이상 다자녀가정 프리미엄 행복바우처 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170623&bnefType=all&svcId=449000000528",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "네 자녀 이상 다자녀 가정 중 7세, 13세, 16세에 도달하는 자녀가 있는 가정(2026년 사업대상 : 2019년생, 2013년생, 2010년생)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "네 자녀 이상 다자녀 가정 중 7세, 13세, 16세에 도달하는 자녀가 있는 가정(2026년 사업대상 : 2019년생, 2013년생, 2010년생)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000530",
+      "policyName": "(서북구) 저소득층 아동 치과의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170628&bnefType=all&svcId=449000000530",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "(대상) 18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"},
+        {"name": "수급 자격·거주 기간", "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모가정(천안시 1년 이상 거주자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "[저소득층 아동 치과의료비 지원]"}
+      ],
+      "examples": [
+        {"profile": {"age": 16, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000531",
+      "policyName": "면접정장지원사업(청년취업패키지)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170629&bnefType=all&svcId=449000000531",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "미취업 청년"}
+      ]},
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000532",
+      "policyName": "(동남구) 저소득층 아동 치과의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170630&bnefType=all&svcId=449000000532",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "(대상) 18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"},
+        {"name": "수급 자격·거주 기간", "excerpt": "18세 미만 아동 중 기초생활수급자, 차상위본인부담경감자, 한부모 가정(천안시 1년 이상 거주자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "[저소득층 아동 치과의료비 지원]"}
+      ],
+      "examples": [
+        {"profile": {"age": 16, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000533",
+      "policyName": "청년 마음건강 바우처(허심탄회 개인상담)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170631&bnefType=all&svcId=449000000533",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "심리적으로 어려움을 경험하는 청년 대상(정신건강, 진로, 대인관계 등)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "심리적으로 어려움을 경험하는 청년 대상(정신건강, 진로, 대인관계 등)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000534",
+      "policyName": "청년 1인 가구 안심보안캠",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170632&bnefType=all&svcId=449000000534",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "천안시 전입 1인 가구 청년 (6개월 이상 거주)"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "천안시 전입 1인 가구 청년 (6개월 이상 거주)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "천안시 전입 1인 가구 청년 (6개월 이상 거주)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000535",
+      "policyName": "이주청년 웰컴키트(행복꾸러미)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170633&bnefType=all&svcId=449000000535",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "천안시 전입 1인가구 청년(6개월 이상 거주)"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "천안시 전입 1인가구 청년(6개월 이상 거주)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "천안시 전입 1인가구 청년(6개월 이상 거주)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000536",
+      "policyName": "어린이 · 청소년 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170816&bnefType=all&svcId=449000000536",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "충청남도에 주소를 둔 어린이, 청소년 (만18세 미만)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "충청남도에 주소를 둔 어린이, 청소년 (만18세 미만)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "충청남도에 주소를 둔 어린이, 청소년 (만18세 미만)"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "449000000540",
+      "policyName": "(동남구) 혈압·혈당 측정기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170933&bnefType=all&svcId=449000000540",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 20, "core": true, "excerpt": "동남구 청수건강생활지원센터(6층) 방문하는 동남구 관내 주민 중 심뇌혈관질환 관리가 필요한 만 20세 이상 시민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "동남구 청수건강생활지원센터(6층) 방문하는 동남구 관내 주민 중 심뇌혈관질환 관리가 필요한 만 20세 이상 시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00033500001",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000749&bnefType=all&svcId=O00033500001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상(중복수혜 불가)"},
+        {"name": "수급 자격·자녀 나이·장애 정도·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "childCount": 0, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00033500002",
+      "policyName": "하수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001930&bnefType=all&svcId=O00033500002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·장애 정도·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계/의료), 국가보훈자(유공자), 다자녀가구(자녀 3명 이상 세대 중 18세 이하 자녀 1명 이상), 장애 정도가 심한 장애인, 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "childCount": 0, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250715005400211262",
+      "policyName": "대학로 청년문화예술 활성화 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250715005400211262",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "area": "경상북도 봉화군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000103",
+      "policyName": "장애인 복지센터 행복한 급식소",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000249&bnefType=all&svcId=524000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "봉화군 관내 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000113",
+      "policyName": "출산육아지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001333&bnefType=all&svcId=524000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000124",
+      "policyName": "시각장애인 점자 교육 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001351&bnefType=all&svcId=524000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "봉화군 관내 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "봉화군 관내 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000132",
+      "policyName": "임산부 영양보충제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001387&bnefType=all&svcId=524000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소에 등록된 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소에 등록된 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소에 등록된 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000134",
+      "policyName": "지역화폐(봉화사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001854&bnefType=all&svcId=524000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 구입 충전 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 구입 충전 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000137",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001862&bnefType=all&svcId=524000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "관내 주민등록을 두고 거주하는 국가유공자 등 예우 및 지원에 관한 법률 제4조제1항제1호부터 제18호까지의 국가유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 거주하는 국가유공자 등 예우 및 지원에 관한 법률 제4조제1항제1호부터 제18호까지의 국가유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000140",
+      "policyName": "장애인 복지콜",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003309&bnefType=all&svcId=524000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "봉화군 관내 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000170",
+      "policyName": "태아·출생아 건강보험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005809&bnefType=all&svcId=524000000170",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "봉화군에 주민등록을 둔 둘째 이상 자녀를 임신한 사람, 둘째 이상 출생아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·임신·출산 여부·그 밖의 대상 조건", "excerpt": "봉화군에 주민등록을 둔 둘째 이상 자녀를 임신한 사람, 둘째 이상 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000171",
+      "policyName": "장애인 보장구 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005846&bnefType=all&svcId=524000000171",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "봉화군 관내 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000190",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134628&bnefType=all&svcId=524000000190",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "봉화군에 출생아 신고를 하고 봉화군에 6개월이상 주민등록을 둔 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "봉화군에 출생아 신고를 하고 봉화군에 6개월이상 주민등록을 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "봉화군에 출생아 신고를 하고 봉화군에 6개월이상 주민등록을 둔 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000192",
+      "policyName": "20대 결혼축하 혼수비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172316&bnefType=all&svcId=524000000192",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 29], "core": true, "excerpt": "18~29세 경북 거주 신혼부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "18~29세 경북 거주 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "18~29세 경북 거주 신혼부부"},
+        {"name": "예외", "excerpt": "2025. 1. 1. 이후 혼인신고를 한 부부 *생애 1회 지급"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(단, 신청일 기준 부부 모두 경북에 주민등록을 두고 있어야 함)"},
+        {"name": "거주 기간", "excerpt": "부부 중 1명만 혼인신고일을 포함하여 신청일까지 계속해서 6개월 이상 경북에 주민등록을 두고 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "524000000193",
+      "policyName": "작지만 특별한 결혼식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172918&bnefType=all&svcId=524000000193",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "결혼식일 기준 만 19세~39세인 신혼부부 중 1인 이상이 주민등록상 도내 6개월 이상 연속하여 거주, 정산서류 제출일까지 주소를 유지"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "결혼식일 기준 만 19세~39세인 신혼부부 중 1인 이상이 주민등록상 도내 6개월 이상 연속하여 거주, 정산서류 제출일까지 주소를 유지"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "결혼식일 기준 만 19세~39세인 신혼부부 중 1인 이상이 주민등록상 도내 6개월 이상 연속하여 거주, 정산서류 제출일까지 주소를 유지"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214140",
+      "policyName": "로컬크리에이터 활성화 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.impactsquare.com/news-1/isq-local-2026-731-1800",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·그 밖의 대상 조건", "excerpt": "(예비) 청년 창업가"},
+        {"name": "취업 상태", "excerpt": "ㅇ (대상) (예비) 청년 창업가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

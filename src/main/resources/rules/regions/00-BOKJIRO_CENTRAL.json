@@ -1,0 +1,1391 @@
+{
+  "area": "전국",
+  "policies": [
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000024",
+      "policyName": "아이돌봄서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000024&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동의 연령이 12세 이하"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 250, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구 기준중위소득 250% 이하인 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "아동의 연령이 12세 이하"},
+        {"name": "양육 공백", "excerpt": "부모의 취업 등으로 양육공백 발생"},
+        {"name": "제외 대상", "excerpt": "자녀양육 정부지원 중복 금지 기준"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000026",
+      "policyName": "장애인자립자금대여",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000026&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기준중위소득 50% 초과 100% 이하 가구의 19세 이상의 등록장애인을 지원합니다."},
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "기준중위소득 50% 초과 100% 이하 가구의 19세 이상의 등록장애인을 지원합니다."},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구의 소득인정액이 「국민기초생활보장법」에 의한 기준중위소득 50% 초과 100% 이하 가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 50%이하의 장애인의 경우, 미소금융재단의 장애인대출 상품을 이용할 수 있습니다"},
+        {"name": "제외 대상", "excerpt": "자격제한 : 대여희망자 또는 보증인이 융자기관 내규 여신 취급제한자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000056",
+      "policyName": "의료급여(요양비)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000056&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "그 의료급여에 상당하는 금액을 수급권자에게 요양비로 지급합니다."}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "그 의료급여에 상당하는 금액을 수급권자에게 요양비로 지급합니다."},
+        {"name": "지원 상황", "excerpt": "의료급여기관을 이용할 수 없거나 의료급여기관이 없는 사유로 인하여 질병·부상·출산"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000061",
+      "policyName": "의료급여 임신·출산 진료비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000061&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀를 지원합니다."},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀를 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀를 지원합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀를 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·임신·출산 여부·출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000064",
+      "policyName": "발달장애인 부모상담지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000064&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "발달장애인(「장애인복지법」상 지적·자폐성 장애인)으로 등록된 자녀의 부모 및 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀의 장애 여부", "excerpt": "발달장애인(「장애인복지법」상 지적·자폐성 장애인)으로 등록된 자녀의 부모 및 보호자"},
+        {"name": "예외", "excerpt": "부모를 대신하여 발달장애인을 돌보는 보호자(2촌 이내)도 이용 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000078",
+      "policyName": "청소년특별지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000078&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9세 이상 24세 이하 청소년 중 아래 대상자를 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 이상 24세 이하 청소년 중 아래 대상자를 지원합니다."}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "청소년이 속한 가구의 소득이 일정 기준금액(중위소득 100%) 이하인 청소년을 대상으로 합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보호자가 없거나, 실질적으로 보호자의 보호를 받지 못하는 청소년"},
+        {"name": "자녀 나이", "excerpt": "9세 이상 24세 이하 청소년 중 아래 대상자를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 22, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000092",
+      "policyName": "저소득층 기저귀·조제분유 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000092&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 가구의 영아(0~24개월)를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 가구의 영아(0~24개월)를 지원합니다."},
+        {"name": "자녀 나이·수급 자격", "excerpt": "만2세 미만의 영아를 둔 기초생활보장, 차상위계층, 한부모가족 수급 가구를 대상으로 영아별로 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기저귀 지원대상 중 산모의 사망·특정질병, 의식 기능의 현저한 저하 등으로 모유수유가 불가능하다고 의사가 판단하는 경우* 특정질병 : 에이즈, HTLV감염, 악성신생물, 방사선·항암제 치료 등"},
+        {"name": "장애인이 있는 가구", "excerpt": "차상위 본인부담경감대상, 차상위 자활, 차상위 장애인, 차상위계층확인서발급 가구"},
+        {"name": "선정 기준", "excerpt": "기저귀 바우처 지원대상은 다음과 같습니다. 만2세 미만의 영아를 둔 기초생활보장, 차상위계층, 한부모가족 수급 가구를 대상으로 영아별로 지원 - 「국민기초생활보장법」 상 생계·의료·주거·교육급여 수급 가구 - 차상위 본인부담경감대상, 차상위 자활, 차상위 장애인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000781",
+      "policyName": "여성청소년 생리용품 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000781&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장급여(생계,의료,주거,교육) 수급자, 법정 차상위계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족 지원대상자 가구에 해당하는 9~24세 여성청소년"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9~24세 여성청소년을 대상으로 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9~24세 여성청소년을 대상으로 지원합니다."}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "9~24세 여성청소년을 대상으로 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9~24세 여성청소년을 대상으로 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장급여(생계,의료,주거,교육) 수급자, 법정 차상위계층, 한부모가족 지원대상자 가구에 해당하는"},
+        {"name": "자녀 나이", "excerpt": "9~24세 여성청소년을 대상으로 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000838",
+      "policyName": "고용보험 미적용자 출산급여 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000838&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 지원합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 지원합니다."},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 지원합니다."},
+        {"name": "선정 기준", "excerpt": "출산 전 18개월중 3개월 이상, 그리고 출산일 현재도 소득활동을 하고 있어야 하며 소득이 발생하여야 합니다. 출산일 현재 소득활동 유형별 세부기준은 다음과 같습니다. (근로자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000867",
+      "policyName": "방과후학교 자유수강권",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000867&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초·중·고교 재학생을 대상으로 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중·고교 재학생을 대상으로 지원합니다."}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "초·중·고교 재학생을 대상으로 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중·고교 재학생을 대상으로 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "초·중·고교 재학생을 대상으로 지원합니다."},
+        {"name": "선정 기준", "excerpt": "(1순위) 우선지원대상자- 기초생활수급자(생계·의료·주거·교육급여), 한부모가정, 법정 차상위대상자 (2순위) 소득에 따른 지원 대상자 - (1순위 우선지원대상자 제외) 기준 중위소득 100% 범위 내에서 시도교육청의 예산 범위 내에서 지원 대상자 선정"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자(생계·의료·주거·교육급여), 한부모가정, 법정 차상위대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00000969",
+      "policyName": "유아학비 지원(3~5세 누리과정 지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000969&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "국공립 및 사립유치원에 다니는 3~5세 유아를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "국공립 및 사립유치원에 다니는 3~5세 유아를 지원합니다."},
+        {"name": "제외 대상", "excerpt": "가정 양육수당 및 어린이집 보육료를 지원받고 있는 유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001060",
+      "policyName": "대학생 근로장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001060&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대한민국 국적을 소지한 사업 참여대학의 재학생을 대상으로 합니다. (입학예정자 포함)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대한민국 국적을 소지한 사업 참여대학의 재학생을 대상으로 합니다. (입학예정자 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "대한민국 국적을 소지한 사업 참여대학의 재학생을 대상으로 합니다. (입학예정자 포함)"},
+        {"name": "다자녀 기준", "excerpt": "다자녀가정 자녀"},
+        {"name": "선정 기준", "excerpt": "기본 선발 요건은 다음과 같습니다. - (성적기준) 직전학기 성적 C0 수준(70점/100점 만점) 이상- (소득기준) 학자금 지원 9구간 이하 대학생 우선선발 기준은 다음과 같습니다. (경제적 수준) - (1순위) 학자금 지원 4구간 이하(기초생활수급자, 차상위계층 포함)"},
+        {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "(소득기준) 학자금 지원 9구간 이하 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001067",
+      "policyName": "장애아보육료지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001067&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인복지카드(등록증)를 소유한 미취학 12세 이하의 장애아동을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "장애인복지카드(등록증)를 소유한 미취학 12세 이하의 장애아동을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001068",
+      "policyName": "한부모가족 아동양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001068&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "아동양육비 : 지원대상자로 결정된 저소득 한부모가구의 18세 미만의 아동*"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "조손가족 및 35세 이상 미혼 한부모가족의 5세 이하 자녀"}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "복지급여 : 기준 중위소득 65% 이하 한부모 및 조손가족"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "아동양육비 : 지원대상자로 결정된 저소득 한부모가구의 18세 미만의 아동*"},
+        {"name": "지원 종류", "excerpt": "학용품비 : 한부모가족(조손가족 포함)의 초등학생, 중학생 및 고등학생 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001087",
+      "policyName": "가사·간병 방문 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001087&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 65세 미만의 기준중위소득 70% 이하 계층 중 가사·간병 서비스가 필요한 자를 지원합니다."},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 미만의 기준중위소득 70% 이하 계층 중 가사·간병 서비스가 필요한 자를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "아래에 해당하는 경우 지원대상에서 제외합니다."},
+        {"name": "그 밖의 대상 조건", "excerpt": "국고로 지원되는 아래의 동일 또는 유사 돌봄서비스를 받고 있는자"},
+        {"name": "장애 정도", "excerpt": "장애의 정도가 심한 장애인"},
+        {"name": "수급 자격", "excerpt": "만 65세 미만의 의료급여 수급자 중 장기입원 사례관리 퇴원자"},
+        {"name": "선정 기준", "excerpt": "6개월 이상 치료를 요하는 중증질환자 ※ 보건복지부장관이 고시한 중증질환 상병 해당자로, 최근 3개월 이내 발행된 진단서 또는 소견서 첨부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001088",
+      "policyName": "고위험 임산부 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001088&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "19대 고위험 임신질환*으로 진단받고 입원치료 받은 임산부를 대상으로 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "19대 고위험 임신질환*으로 진단받고 입원치료 받은 임산부를 대상으로 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "19대 고위험 임신질환*으로 진단받고 입원치료 받은 임산부를 대상으로 지원합니다."},
+        {"name": "질환", "excerpt": "조기진통, 분만관련 출혈, 중증 임신중독증, 양막의 조기파열, 태반조기박리, 전치태반"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001089",
+      "policyName": "교육급여(맞춤형 급여)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001089&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득의 50% 이하인 가구의 초·중·고등학생을 지원합니다."},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "소득인정액이 기준중위소득의 50% 이하인 가구의 초·중·고등학생을 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준중위소득의 50% 이하인 가구의 초·중·고등학생을 지원합니다."},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "소득인정액이 기준중위소득의 50% 이하인 가구의 초·중·고등학생을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "다음 각 호의 학교 또는 시설에 입학 또는 재학하는 기초생활보장 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001103",
+      "policyName": "초중고 교육비 지원사업(고교학비 지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001103&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초중고 학생 교육비 지원 대상자는 다음과 같습니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초중고 학생 교육비 지원 대상자는 다음과 같습니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "저소득층 수급 자격을 보유하거나, 가구의 소득인정액이 지원기준에 해당하는 학생"},
+        {"name": "제외 대상", "excerpt": "공무원 및 기업체, 은행 등 직장에서 학비보조를 받는 자의 자녀"},
+        {"name": "자녀 나이", "excerpt": "고등학교 입학금, 수업료, 학교운영지원비를 납부 면제합니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001104",
+      "policyName": "한부모가족자녀 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001104&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "초중고에 재학 중인 한부모가족 보호대상자(한부모가족지원법상 한부모가족)를 대상으로 합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초중고에 재학 중인 한부모가족 보호대상자(한부모가족지원법상 한부모가족)를 대상으로 합니다."}
+        ]},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "초중고에 재학 중인 한부모가족 보호대상자(한부모가족지원법상 한부모가족)를 대상으로 합니다."},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 63, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 중위소득의 63% 이하인 한부모가족을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "초중고에 재학 중인 한부모가족 보호대상자(한부모가족지원법상 한부모가족)를 대상으로 합니다."},
+        {"name": "선정 기준", "excerpt": "소득인정액이 중위소득의 63% 이하인 한부모가족을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001109",
+      "policyName": "청소년한부모 아동양육 및 자립지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001109&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."},
+        {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 72, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."},
+        {"name": "예외·선정 기준·그 밖의 대상 조건", "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서, 소득이 기준 중위소득 65% 이하인 한부모 가구를 지원합니다. * (참고) 한부모가족증명서 발급 기준 : 기준중위소득 72% 이하(비급여)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "아동을 양육하는 부 또는 모가 24세 이하이면서 기준 중위소득 65% 이하인 한부모 가구를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "age": 22, "householdSize": 3, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001114",
+      "policyName": "이주배경 청소년 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001114&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "다문화가족의 청소년, 탈북 청소년, 중도입국 청소년 등 이주배경청소년을 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가족의 청소년, 탈북 청소년, 중도입국 청소년 등 이주배경청소년을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "이주배경 여부·자녀 나이", "excerpt": "다문화가족의 청소년, 탈북 청소년, 중도입국 청소년 등 이주배경청소년을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001135",
+      "policyName": "해산급여",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001135&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 의료, 주거급여 수급자가 출산한 경우(출산예정 포함) 해산급여를 지급합니다."},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생계, 의료, 주거급여 수급자가 출산한 경우(출산예정 포함) 해산급여를 지급합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "생계, 의료, 주거급여 수급자가 출산한 경우(출산예정 포함) 해산급여를 지급합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "생계, 의료, 주거급여 수급자가 출산한 경우(출산예정 포함) 해산급여를 지급합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "생계, 의료, 주거급여 수급자가 출산한 경우(출산예정 포함) 해산급여를 지급합니다."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001138",
+      "policyName": "자활근로(기초, 차상위)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001138&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 수급자 및 차상위 계층을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활보장법」에 따른 수급자 및 차상위 계층을 지원합니다."},
+        {"name": "그 밖의 대상 조건", "excerpt": "자활급여특례자：의료급여 수급자가 자활근로, 자활기업 등 자활사업 또는 국민취업지원제도에 참가하여 발생한 소득으로 인하여 소득인정액이 기준 중위소득의 40%를 초과한 자(「국민기초생활보장사업안내」 자활급여 특례 참조)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "자활급여특례자：의료급여 수급자가 자활근로, 자활기업 등 자활사업 또는 국민취업지원제도에 참가하여 발생한 소득으로 인하여 소득인정액이 기준 중위소득의 40%를 초과한 자(「국민기초생활보장사업안내」 자활급여 특례 참조)"},
+        {"name": "선정 기준", "excerpt": "조건부수급자：자활사업 참여를 조건으로 생계급여를 지급받는 수급자 ※ 자활근로사업에는 조건부수급자를 우선적으로 선정하여야 함(「기초생활보장법」 시행규칙 제26조) ※ 조건부과여부 판단은 생계급여수급(권)자만을 대상으로 함"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001140",
+      "policyName": "방과후보육료지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001140&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "12세 이하 초등학교 취학아동을 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "12세 이하 초등학교 취학아동을 대상으로 지원합니다."},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "차상위 이하(법정 저소득층 포함) 및 장애아동에 해당되는 취학아동이 방과후에 어린이집을 일일 4시간 이상 이용하는 경우 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001155",
+      "policyName": "노인일자리 및 사회활동 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001155&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "65세 이상 어르신을 지원하며, 일부 사업의 경우 60세 이상인 분들도 지원 가능합니다."}
+      ]},
+      "unstructured": [
+        {"name": "기초연금 수급 여부", "field": "recognizedIncome", "excerpt": "(노인공익활동사업) 65세 이상 기초연금수급자, 직역연금수급자"},
+        {"name": "제외 대상", "excerpt": "「국민기초생활보장법」에 의한 생계급여 수급자(취업지원(취업알선형) 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001161",
+      "policyName": "표준모자보건수첩 제공",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001161&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "임산부 및 0~36개월 영유아의 부모를 대상으로 합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부 및 0~36개월 영유아의 부모를 대상으로 합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 및 0~36개월 영유아의 부모를 대상으로 합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "임산부 및 0~36개월 영유아의 부모를 대상으로 합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001164",
+      "policyName": "기초연금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001164&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상인 어르신으로서 소득인정액이 매년 보건복지부장관이 정하여 고시하는 금액 이하인 사람에게 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 65세 이상인 어르신으로서 소득인정액이 매년 보건복지부장관이 정하여 고시하는 금액 이하인 사람에게 지원합니다."},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 65세 이상인 어르신으로서 소득인정액이 매년 보건복지부장관이 정하여 고시하는 금액 이하인 사람에게 지원합니다."},
+        {"name": "제외 대상", "excerpt": "공무원, 사립학교교직원, 군인, 별정우체국직원 등 직역연금의 수급권자와 그 배우자는 기초연금 지급대상에서 제외"},
+        {"name": "선정 기준", "excerpt": "연령 : 만 65세이상인 자 소득인정액 : 가구의 소득인정액이 선정기준액 이하인 자, 소득인정액은 아래와 같이 계산합니다. 2026도 선정기준액은 단독가구는 2,470,000원, 부부가구는 3,952,000원 소득인정액 = 소득평가액 + 재산의 소득환산액"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001165",
+      "policyName": "발달장애인 주간활동서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001165&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 18세이상 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."},
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세이상 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001171",
+      "policyName": "아동수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001171&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 9세미만 아동에게 지급합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만 9세미만 아동에게 지급합니다."},
+        {"name": "제외 대상", "excerpt": "「난민법」에 따른 난민인정자 포함 * 단, 난민인정 신청에 대한 심사진행 중인 경우 등은 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "사회복지 전산관리번호(의료급여 전산관리번호) 부여 대상자 포함"},
+        {"name": "선정 기준", "excerpt": "대한민국 국적을 보유한 아동에게 지급합니다. 「국적법」에 따른 복수국적자 포함 「난민법」에 따른 난민인정자 포함 * 단, 난민인정 신청에 대한 심사진행 중인 경우 등은 제외 「재한외국인처우기본법」에 따른 특별기여자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001178",
+      "policyName": "청소년 발달장애인 방과후활동서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001178&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 6세 이상 ~ 만18세 미만의 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 6세 이상 ~ 만18세 미만의 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "만 18세 이상의 재학생의 경우 방과후활동서비스(재학증명서* 필수)와 주간활동서비스(기본형에 한함) 중 택 1 가능"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 6세 이상 ~ 만18세 미만의 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 6세 이상 ~ 만18세 미만의 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."},
+        {"name": "자녀 나이", "excerpt": "만 6세 이상 ~ 만18세 미만의 「장애인복지법」상 등록된 지적 및 자폐성 장애인을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 16, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001183",
+      "policyName": "다문화보육료지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001183&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족 자녀 중 초등학교 취학전 0세~5세아를 지원합니다."},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가족 자녀 중 초등학교 취학전 0세~5세아를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "다문화가족 자녀 중 초등학교 취학전 0세~5세아를 지원합니다."},
+        {"name": "출산 여부와 시기", "excerpt": "다문화가족의 결혼이민자(인지신고 또는 귀화허가를 받은 자 포함)와 대한민국 국적을 취득한 자 사이에서 출생한 자녀는 동일세대 여부와 상관없이 지원합니다."},
+        {"name": "제외 대상", "excerpt": "다문화가족의 결혼이민자(인지신고 또는 귀화허가를 받은 자 포함)와 대한민국 국적을 취득한 자 사이에서 출생한 자녀가 아닌 전처 또는 전 남편과의 사이에서 출생한 자녀는 다문화 가족과 동일 세대원으로 생계를 같이 하는 경우 지원 가능"},
+        {"name": "선정 기준", "excerpt": "보호자의 소득수준에 관계없이 지원합니다. 다문화가족의 결혼이민자(인지신고 또는 귀화허가를 받은 자 포함)와 대한민국 국적을 취득한 자 사이에서 출생한 자녀는 동일세대 여부와 상관없이 지원합니다. 다음의 아동에 대해서는 예외적으로 지원할 수 있습니다."}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00001188",
+      "policyName": "산모·신생아 건강관리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001188&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "국내에 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "국내에 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "국내에 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "예외·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "국내에 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다. * 단, 부부 모두가 외국인인 경우 각각의 국내 체류자격 비자(사증) 종류가 F-2(거주), F-5(영주), F-6(결혼이민)인 경우에 한함"},
+        {"name": "임신·출산 여부·수급 자격·선정 기준", "field": "recognizedIncome", "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정 * 차상위본인부담경감, 차상위자활, 차상위장애인, 차상위자격확인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003178",
+      "policyName": "긴급복지 해산비지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003178&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생계곤란 등의 위기상황에 처하여 도움이 필요한 긴급복지 주지원(생계지원,주거지원,의료지원,사회시설 이용지원) 중인 대상자(가구구구성원 포함)가 출산(출산 예정도 포함)한 경우 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "생계곤란 등의 위기상황에 처하여 도움이 필요한 긴급복지 주지원(생계지원,주거지원,의료지원,사회시설 이용지원) 중인 대상자(가구구구성원 포함)가 출산(출산 예정도 포함)한 경우 지원합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "생계곤란 등의 위기상황에 처하여 도움이 필요한 긴급복지 주지원(생계지원,주거지원,의료지원,사회시설 이용지원) 중인 대상자(가구구구성원 포함)가 출산(출산 예정도 포함)한 경우 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원대상 : 주소득자의 실직으로 소득상실, 중한 질병 등 위기사유로 생계유지 등이 어렵게 된 위기상황에 처한 가구"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "생계곤란 등의 위기상황에 처하여 도움이 필요한 긴급복지 주지원(생계지원,주거지원,의료지원,사회시설 이용지원) 중인 대상자(가구구구성원 포함)가 출산(출산 예정도 포함)한 경우 지원합니다."},
+        {"name": "재산 기준", "excerpt": "소득 ･재산 기준"},
+        {"name": "선정 기준", "excerpt": "긴급복지지원 지원대상은 다음과 같습니다. 지원대상 : 주소득자의 실직으로 소득상실, 중한 질병 등 위기사유로 생계유지 등이 어렵게 된 위기상황에 처한 가구 위기상황 1. 주소득자(主所得者)가 사망, 가출, 행방불명, 구금시설에 수용되는 등의 사유로 소득을 상실한 경우 2."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003192",
+      "policyName": "다문화가족 방문교육 서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003192&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "방문 한국어교육 서비스는 최초 입국 5년 이하*의 결혼이민자와 중도입국 자녀를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "입국 시기", "excerpt": "최초 입국 5년 이하*의 결혼이민자와 중도입국 자녀를 지원합니다."},
+        {"name": "자녀 나이", "excerpt": "방문 자녀생활 서비스는 만 3세~만 12세 이하의 다문화가족 자녀, 중도입국 자녀를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003198",
+      "policyName": "장애아동수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003198&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 미만의 등록 장애인으로 국민기초생활보장수급자 및 차상위계층을 지원합니다."},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 20, "core": true, "excerpt": "18~20세로서「초중등교육법」 제 2조에 따른 학교*에 재학(휴학 포함) 중인 자는 포함"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 등록 장애인으로 국민기초생활보장수급자 및 차상위계층을 지원합니다."}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "18세 미만의 등록 장애인으로 국민기초생활보장수급자 및 차상위계층을 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 등록 장애인으로 국민기초생활보장수급자 및 차상위계층을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장수급자 및 차상위계층을 지원합니다."},
+        {"name": "자녀 나이", "excerpt": "18세 미만의 등록 장애인으로 국민기초생활보장수급자 및 차상위계층을 지원합니다."},
+        {"name": "장애 여부", "excerpt": "18세 미만의 등록 장애인으로"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003201",
+      "policyName": "주거급여(맞춤형 급여)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003201&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 48, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액(소득평가액+재산의 소득환산액)이 기준중위소득의 48% 이하인 가구를 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "가구 구성", "excerpt": "(원칙) 가구단위 보장, 필요한 경우 개인단위 보장"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003211",
+      "policyName": "장애인보조기기 교부",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003211&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따른 등록장애인으로서 지원품목별 장애유형에 해당되는"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 수급자 및 차상위 계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모 가족지원, 차상위 자산형성 지원 등"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "「장애인복지법」에 따른 등록장애인으로서 지원품목별 장애유형에 해당되는"},
+        {"name": "수급 자격", "excerpt": "「국민기초생활보장법」에 따른 수급자 및 차상위 계층"},
+        {"name": "적격성 검사", "excerpt": "국민연금공단이 실시하는 최소적격성 검사에서"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003213",
+      "policyName": "인플루엔자 국가예방접종 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003213&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 64, "core": true, "excerpt": "65세이상 어르신(1960.12.31.이전 출생자)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생후 6개월~13세 어린이(2012.1.1.~2025.8.31.출생자)*"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신부(임신 여부를 확인할 수 있는 산모 수첩, 고운맘 카드 등 지참)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신부(임신 여부를 확인할 수 있는 산모 수첩, 고운맘 카드 등 지참)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출생 연도", "excerpt": "접종대상 상세기준(출생연도)은 매년 보도자료"},
+        {"name": "자녀 나이", "excerpt": "생후 6개월~13세 어린이(2012.1.1.~2025.8.31.출생자)*"},
+        {"name": "임신·출산 여부", "excerpt": "임신부(임신 여부를 확인할 수 있는 산모 수첩, 고운맘 카드 등 지참)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003227",
+      "policyName": "초.중.고 학생 교육정보화 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003227&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 한부모가족, 차상위계층 등 저소득층 가구"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 한부모가족, 차상위계층 등 저소득층 가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득층 가구의 초·중·고등학생 자녀를 지원합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 가구의 초·중·고등학생 자녀를 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "저소득층 가구의 초·중·고등학생 자녀를 지원합니다."},
+        {"name": "시도별 기준", "excerpt": "시도교육청의 기준에 따라 지원대상 및 학년의 범위가 다를 수 있습니다."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003249",
+      "policyName": "장애인연금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003249&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "18세 이상의 등록한 중중장애인 중 소득인정액이 보건복지부장관이 매년 결정·고시하는 금액 이하인 경우에 지원합니다."},
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "18세 이상의 등록한 중중장애인 중 소득인정액이 보건복지부장관이 매년 결정·고시하는 금액 이하인 경우에 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "18세 이상의 등록한 중중장애인 중 소득인정액이 보건복지부장관이 매년 결정·고시하는 금액 이하인 경우에 지원합니다."},
+        {"name": "장애 정도", "excerpt": "장애인연금법상의 중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003250",
+      "policyName": "영유아보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003250&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집을 이용하는 0~5세 아동의 보육료를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "어린이집을 이용하는 0~5세 아동의 보육료를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003253",
+      "policyName": "가정양육수당 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003253&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가정에서 양육되는 영유아로서 초등학교 미취학 24개월 이상~86개월 미만 아동을 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "가정에서 양육되는 영유아로서 초등학교 미취학 24개월 이상~86개월 미만 아동을 대상으로 지원합니다."},
+        {"name": "보육 시설 이용 여부", "excerpt": "어린이집·유치원(특수학교 포함)·종일제 아이돌봄서비스 등을 이용하지 않고"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003254",
+      "policyName": "청소년방과후아카데미운영지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003254&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "방과 후 돌봄이 필요한 취약계층 청소년(초4~중3)을 대상으로 합니다."},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "방과 후 돌봄이 필요한 취약계층 청소년(초4~중3)을 대상으로 합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "방과 후 돌봄이 필요한 취약계층 청소년(초4~중3)을 대상으로 합니다."},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자·차상위계층, 한부모·조손·다문화·장애·맞벌이·2자녀 이상 가정등 방과후 돌봄이 필요한 청소년"},
+        {"name": "선정 기준", "excerpt": "우선순위 지원기준은 다음과 같습니다. 기초생활수급자·차상위계층, 한부모·조손·다문화·장애·맞벌이·2자녀 이상 가정등 방과후 돌봄이 필요한 청소년 기타 지원기준은 다음과 같습니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003257",
+      "policyName": "이동통신요금감면",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003257&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 의료, 주거, 교육급여 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 따른 지원대상자"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "「기초연금법」 제2조 제3호에 따른 기초연금 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "(장애인) 「장애인복지법」에 의한 장애인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "(국가유공자) 감면대상 보훈대상 코드가"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "(차상위계층) 「국민기초생활보장법」에 따라 소득 인정액이 기준 중위소득의 100분의 50% 이하이며"},
+        {"name": "기초연금 수급 여부", "excerpt": "「기초연금법」 제2조 제3호에 따른 기초연금 수급자"},
+        {"name": "보훈 대상 종류", "excerpt": "(국가유공자) 감면대상 보훈대상 코드가"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "age": 40, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003258",
+      "policyName": "아동발달지원계좌(디딤씨앗통장)지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003258&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 0세부터 만 17세까지 아동 중 신규 선정하여 만 18세 미만까지 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 0세부터 만 17세까지 아동 중 신규 선정하여 만 18세 미만까지 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 0세부터 만 17세까지 아동 중 신규 선정하여 만 18세 미만까지 지원"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "생계, 의료, 주거, 교육 급여, 차상위계층 수급가구의 만 0세부터 만 17세까지 아동"},
+        {"name": "보호대상아동", "excerpt": "만 18세 미만의 아동복지시설(아동양육시설, 공동생활가정) 보호아동, 가정위탁 보호아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003260",
+      "policyName": "장애인활동지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003260&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "6세 이상 ~ 64세 등록장애인 중 활동지원 서비스지원 종합조사 결과 활동지원등급 판정을 받은 사람"},
+        {"field": "age", "operator": "LTE", "value": 64, "core": false, "excerpt": "6세 이상 ~ 64세 등록장애인 중 활동지원 서비스지원 종합조사 결과 활동지원등급 판정을 받은 사람"}
+      ]},
+      "unstructured": [
+        {"name": "활동지원등급", "excerpt": "활동지원 서비스지원 종합조사 결과 활동지원등급 판정을 받은 사람"},
+        {"name": "예외", "excerpt": "장애인활동지원서비스를 받는 도중에 65세가 도래하여 장기요양인정 신청을 하였으나 등급외 판정을 받아 장기요양 수급자에서 제외된 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003262",
+      "policyName": "장애아가족양육지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003262&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만의 장애정도가 심한 장애아동을 양육하는 가정을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "만 18세 미만의 장애정도가 심한 장애아동을 양육하는 가정을 지원합니다."},
+        {"name": "제외 대상", "excerpt": "다음에 해당하는 경우 지원대상에서 제외합니다."},
+        {"name": "선정 기준", "excerpt": "돌봄서비스 대상자 선정기준은 다음과 같습니다. (연령기준) 만 18세 미만 중증장애아동 - 대상자로 선정된 후 사업기간 중 18세 도래 시에는 해당 사업 기간 종료일까지 자격 유지 (소득기준) 기준중위소득 120% 이하 무료, 소득 초과 가정은 이용료의 40% 본인부담 (장애정도)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003265",
+      "policyName": "장애수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003265&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "18세 이상의 등록한 장애인 중 「장애인연금법」상 중증장애인이 아닌 국민기초생활보장수급자 및 차상위 계층에게 지원합니다."},
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "18세 이상의 등록한 장애인 중 「장애인연금법」상 중증장애인이 아닌 국민기초생활보장수급자 및 차상위 계층에게 지원합니다."},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 이상의 등록한 장애인 중 「장애인연금법」상 중증장애인이 아닌 국민기초생활보장수급자 및 차상위 계층에게 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "「장애인연금법」상 중증장애인이 아닌 국민기초생활보장수급자 및 차상위 계층에게 지원합니다."},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장수급자 및 차상위 계층에게 지원합니다."},
+        {"name": "학교 조건", "excerpt": "18~20세로서「초중등교육법」 제 2조에 따른 학교**에 재학(휴학도 포함) 중인 자는 제외"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003271",
+      "policyName": "내집마련 디딤돌 대출",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003271&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "출산가구는 연소득 1.3억원(맞벌이 2억원)이하), 순자산가액 5.11억원 이하 무주택 세대주를 대상으로 합니다."}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·세대주 여부·그 밖의 대상 조건", "excerpt": "부부합산 연소득 6천만원 이하(생애최초 주택구입자, 2자녀이상 가구는 연소득 7천만원, 신혼가구는 연소득 8.5천만원 이하, 출산가구는 연소득 1.3억원(맞벌이 2억원)이하), 순자산가액 5.11억원 이하 무주택 세대주를 대상으로 합니다."},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부합산 연소득 6천만원 이하(생애최초 주택구입자, 2자녀이상 가구는 연소득 7천만원, 신혼가구는 연소득 8.5천만원 이하, 출산가구는 연소득 1.3억원(맞벌이 2억원)이하), 순자산가액 5.11억원 이하 무주택 세대주를 대상으로 합니다."}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003278",
+      "policyName": "여성장애인 출산비용지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003278&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록 여성장애인 중 2026년도 1월 1일 이후, 출산 또는 유산, 사산(임신기간 4개월(16주) 이상)한 경우 출산비용을 지원합니다."},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "등록 여성장애인 중 2026년도 1월 1일 이후, 출산 또는 유산, 사산(임신기간 4개월(16주) 이상)한 경우 출산비용을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "등록 여성장애인 중 2026년도 1월 1일 이후, 출산 또는 유산, 사산(임신기간 4개월(16주) 이상)한 경우 출산비용을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003279",
+      "policyName": "언어발달지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003279&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 12세 미만 비장애아동(한쪽부모 및 조손가정의 한쪽 조부모가 시각·청각·언어·지적·자폐성·뇌병변 등록장애인)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 120% 이하 (소득별 차등지원)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기준중위소득 120% 이하 (소득별 차등지원)"},
+        {"name": "자녀 나이·장애 여부", "excerpt": "만 12세 미만 비장애아동(한쪽부모 및 조손가정의 한쪽 조부모가 시각·청각·언어·지적·자폐성·뇌병변 등록장애인)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003282",
+      "policyName": "다문화가족 자녀 언어발달지원서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003282&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "언어평가 및 언어교육이 필요한 만12세 이하의 다문화가정의 자녀를 지원합니다. ※ 초등학교 재학 중인 경우, 12세를 초과하여도 대상에 포함"},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "언어평가 및 언어교육이 필요한 만12세 이하의 다문화가정의 자녀를 지원합니다. ※ 초등학교 재학 중인 경우, 12세를 초과하여도 대상에 포함"}
+      ]},
+      "unstructured": [
+        {"name": "예외·자녀 나이·그 밖의 대상 조건", "excerpt": "언어평가 및 언어교육이 필요한 만12세 이하의 다문화가정의 자녀를 지원합니다. ※ 초등학교 재학 중인 경우, 12세를 초과하여도 대상에 포함"},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장 수급자, 기준 중위소득 52% 이하인 가정"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활보장 수급자, 기준 중위소득 52% 이하인 가정"},
+        {"name": "선정 기준", "excerpt": "아래의 대상을 우선선정합니다. 국민기초생활보장 수급자, 기준 중위소득 52% 이하인 가정 한부모가정, 조손가정, 맞벌이가정, 다자녀가정(3자녀 이상), 가구원에 장애가 있거나 요양이 필요한 질병이 있는 경우 섬·벽지 지역 거주가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00003283",
+      "policyName": "아동통합서비스지원(드림스타트사업)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003283&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "0세(임산부) 이상 12세 이하(초등학생 이하) 취약계층 아동 및 가족을 대상으로 합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "0세(임산부) 이상 12세 이하(초등학생 이하) 취약계층 아동 및 가족을 대상으로 합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "0세(임산부) 이상 12세 이하(초등학생 이하) 취약계층 아동 및 가족을 대상으로 합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "0세(임산부) 이상 12세 이하(초등학생 이하) 취약계층 아동 및 가족을 대상으로 합니다."},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "「국민기초생활보장법」에 따른 수급자 또는 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00004639",
+      "policyName": "전기요금 복지할인",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004639&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "(기초생활수급자) 「국민기초생활보장법」에서 정한 생계급여, 의료급여, 주거급여, 교육급여 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "한부모가족지원법 제5조(소득인정액이 최저생계비의 100분의 130 이하인자 포함)"},
+          {"field": "householdSize", "operator": "GTE", "value": 5, "core": false, "excerpt": "가구원수가 5인 이상인 가구"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "가구원 중 자녀가 3인 이상인 가구"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": false, "excerpt": "가구원수가 5인 이상인 가구, 가구원 중 자녀가 3인 이상인 가구"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "(장애인) 「장애인복지법」에 의한 1~3급 장애인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "(상이유공자) 「국가유공자 등 예우 및 지원에 관한 법률」 및 「5.18 민주유공자 예우에 관한 법률」에서 정한 1~3급상이자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "(차상위계층) 「국민기초생활보장법」에서 정한 차상위계층으로 다음에 해당하는 자"},
+        {"name": "장애 정도", "excerpt": "(장애인) 「장애인복지법」에 의한 1~3급 장애인"},
+        {"name": "보훈 대상 종류", "excerpt": "(독립유공자) 「독립유공자 예우에 관한 법률」에 의한 독립유공자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "childCount": 0, "disability": false, "veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00004656",
+      "policyName": "첫만남이용권",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004656&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동(2024년 이후 출생아로서 주민등록상 생년월일로부터 2년이 초과되지 않는 출생아)을 대상으로 합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동(2024년 이후 출생아로서 주민등록상 생년월일로부터 2년이 초과되지 않는 출생아)을 대상으로 합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동(2024년 이후 출생아로서 주민등록상 생년월일로부터 2년이 초과되지 않는 출생아)을 대상으로 합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·제외 대상·그 밖의 대상 조건", "excerpt": "출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동(2024년 이후 출생아로서 주민등록상 생년월일로부터 2년이 초과되지 않는 출생아)을 대상으로 합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00004657",
+      "policyName": "부모급여 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004657&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2세 미만의 아동(0~23개월)에게 지원합니다.※ 2세부터는 가정양육수당을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "예외·자녀 나이·그 밖의 대상 조건", "excerpt": "2세 미만의 아동(0~23개월)에게 지원합니다.※ 2세부터는 가정양육수당을 지원합니다."},
+        {"name": "출산 여부와 시기", "excerpt": "2025.1.1 이후 출생한 0세 아동과 '2024. 1. 1~2024. 12. 31'에 출생한 1세 아동"},
+        {"name": "선정 기준", "excerpt": "2025.1.1 이후 출생한 0세 아동과 '2024. 1. 1~2024. 12. 31'에 출생한 1세 아동 별도의 소득인정액 기준 없음 대한민국 국적을 보유한 아동(부모가 모두 외국인이라도 아동이 한국 국적이면 지원 가능) - 「국적법」에 따른 복수국적자 포함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00004658",
+      "policyName": "과학문화 바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004658&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "6세 이상(2019.12.31 이전 출생자) 기초생활수급자, 차상위계층, 법정한부모가족을 대상으로 지원합니다."},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "6세 이상(2019.12.31 이전 출생자) 기초생활수급자, 차상위계층, 법정한부모가족을 대상으로 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "6세 이상(2019.12.31 이전 출생자) 기초생활수급자, 차상위계층, 법정한부모가족을 대상으로 지원합니다."},
+        {"name": "학교 조건", "excerpt": "학령기 학생(초, 중, 고) 및 그와 동일한 연령 신청자 학령기 학생(초, 중, 고) 및 그와 동일한 연령을 둔 부모"},
+        {"name": "선정 기준", "excerpt": "학령기 학생(초, 중, 고) 및 그와 동일한 연령 신청자 학령기 학생(초, 중, 고) 및 그와 동일한 연령을 둔 부모 과학문화 바우처 이용 경험이 없는 신규 기초생활수급자 과학문화바우처 이용 경험이 없는 신규 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00005411",
+      "policyName": "일상돌봄 서비스 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005411&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "일상생활에 돌봄이 필요한 청·중장년(13~64세)"}
+      ]},
+      "unstructured": [
+        {"name": "돌봄 필요", "excerpt": "질병, 부상 등으로 일상 생활에 어려움이 있는 자"},
+        {"name": "가족을 돌보는 청년", "excerpt": "가족을 돌보는 청년(9~39세 이하)"},
+        {"name": "가구 구성", "excerpt": "돌봄을 수행할 가족 등이 없는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00005440",
+      "policyName": "대중교통비 환급 지원(모두의카드)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005440&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상 국민 중 월 15회 이상 대중교통 이용자를 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세 이상 국민 중 월 15회 이상 대중교통 이용자를 대상으로 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00005858",
+      "policyName": "임신 사전건강관리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005858&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 49], "core": true, "excerpt": "모든 20~49세 남녀 중 검사 희망자(결혼, 자녀 여부 불문)를 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지원 신청시 보건소에서 대상자 여부 확인하여 지원결정 및 검사의뢰서 발급"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006196",
+      "policyName": "자활성공지원금 지급·관리",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006196&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(지급대상) 자활근로사업에 참여하던 생계급여 수급자가 민간시간 취·창업으로 생계급여 탈수급한 경우 지급합니다."}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·창업 여부", "excerpt": "(지급대상) 자활근로사업에 참여하던 생계급여 수급자가 민간시간 취·창업으로 생계급여 탈수급한 경우 지급합니다."},
+        {"name": "그 밖의 대상 조건", "excerpt": "일정기간(6개월·1년) 경과 모두 충족시 지급"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006251",
+      "policyName": "중증장애인확인서 발급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006251&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록 장애인 대상"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "등록 장애인 대상"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006265",
+      "policyName": "연탄쿠폰",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006265&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "소득이 중위소득의 50%이하인 가구"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "주민등록등본상 만65세 이상인 자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "｢장애인복지법｣에서 규정하는 장애인"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "한부모 가구 (「한부모가족지원법」 제5조)"},
+          {"field": "age", "operator": "LTE", "value": 18, "core": false, "excerpt": "소년소녀가정(보건복지부에서 정한 아동분야 사업 중 소년소녀가정 지원대상에 해당하는 사람"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득이 중위소득의 50% 이하로서 부양의무자가 없거나 부양의무자가 있어도 부양받을 수 없는 가구"},
+        {"name": "가구 구성", "excerpt": "만 65세 이상의 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006282",
+      "policyName": "보훈가족 심리재활서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006282&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자(보훈관계법령에 따라 지원받는 본인 및 유가족)를 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈대상자(보훈관계법령에 따라 지원받는 본인 및 유가족)를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006298",
+      "policyName": "자동차사고 피해자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006298&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 수급자 또는 차상위계층에 해당하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 따른 수급자 또는 차상위계층에 해당하는 자"},
+        {"name": "교통사고 피해", "excerpt": "자동차 사고(교통사고)로 인해 사망하거나, 중증후유장애가 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006317",
+      "policyName": "발달장애인 자기주도 재직자 훈련",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006317&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "발달장애 근로자를 대상으로 지원합니다."},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "발달장애 근로자를 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "발달장애 근로자를 대상으로 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_CENTRAL",
+      "sourcePolicyId": "WLF00006324",
+      "policyName": "무료법률구조",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00006324&wlfareInfoReldBztpCd=01",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 125, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준 중위소득 125% 이하(4인기준 811만 8,423원) 국민 등을 대상으로 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상세 지원기준은 대한법률구조공단 사이트 대상자 참조"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    }
+  ]
+}

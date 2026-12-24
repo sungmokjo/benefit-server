@@ -1,0 +1,320 @@
+{
+  "area": "인천광역시 부평구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000772",
+      "policyName": "구추가 저소득장애인 진단비 및 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000772&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인연금 자산기준에는 적합하나 장애 진단비용 등의 부담으로 장애인연금을 신청하지 못하는 중증장애인에게 진단 및 검사비용을 지원합니다.보건복지부 저소득 장애인 진단비 및 검사비 지원사업 대상자는 중복 지원되지 않습니다"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "장애인연금 자산기준에는 적합하나 장애 진단비용 등의 부담으로 장애인연금을 신청하지 못하는 중증장애인에게 진단 및 검사비용을 지원합니다.보건복지부 저소득 장애인 진단비 및 검사비 지원사업 대상자는 중복 지원되지 않습니다"},
+        {"name": "재산 기준·제외 대상·장애 정도·그 밖의 대상 조건", "excerpt": "장애인연금 자산기준에는 적합하나 장애 진단비용 등의 부담으로 장애인연금을 신청하지 못하는 중증장애인에게 진단 및 검사비용을 지원합니다.보건복지부 저소득 장애인 진단비 및 검사비 지원사업 대상자는 중복 지원되지 않습니다"},
+        {"name": "선정 기준", "excerpt": "장애인연금 신청자 중 국민기초생활보장수급자 및 차상위계층을 제외한 소득인정액이 선정기준액 이하인 대상자보건복지부 저소득 장애인 진단비 및 검사비 지원사업 대상자는 중복 지원되지 않습니다"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000773",
+      "policyName": "출산 축하용품(출생 축하카드 포함) 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000773&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부평구에 출생신고하는 출생아의 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부평구에 출생신고하는 출생아의 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부평구에 출생신고하는 출생아의 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "부평구에 출생신고하는 출생아의 부 또는 모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "자녀의 출생신고일부터 축하용품 신청일까지 부평구 주민등록자(부 또는 모, 출생아 모두)"},
+        {"name": "선정 기준", "excerpt": "지원자격 : 자녀의 출생신고일부터 축하용품 신청일까지 부평구 주민등록자(부 또는 모, 출생아 모두)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002487",
+      "policyName": "국가보훈대상자 건강생활지원수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002487&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인천광역시부평구 조례에 따라 참전유공자 명예수당 및 보훈예우수당을 지급받고 있는 사람(부평구 거주하는 만65세 이상 참전유공자 및 국가보훈대상자)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "인천광역시부평구 조례에 따라 참전유공자 명예수당 및 보훈예우수당을 지급받고 있는 사람(부평구 거주하는 만65세 이상 참전유공자 및 국가보훈대상자)"},
+        {"name": "선정 기준", "excerpt": "인천광역시부평구 조례에 따라 참전유공자 명예수당 및 보훈예우수당을 지급받고 있는 사람별도 신청절차 없음."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000103",
+      "policyName": "기초생활수급자 쓰레기 처리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000008&bnefType=all&svcId=354000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계, 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000104",
+      "policyName": "부평구 저소득장애인 진단비 및 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000140&bnefType=all&svcId=354000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인연금 선정기준액(단독가구 140만원, 부부가구 224만원) 이하인 자 중 국만기초생활보장 수급자 및 차상위계층에 해당하지 않는 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "장애인연금 선정기준액(단독가구 140만원, 부부가구 224만원) 이하인 자 중 국만기초생활보장 수급자 및 차상위계층에 해당하지 않는 자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "장애인연금 선정기준액(단독가구 140만원, 부부가구 224만원) 이하인 자 중 국만기초생활보장 수급자 및 차상위계층에 해당하지 않는 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000106",
+      "policyName": "장애인 출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003671&bnefType=all&svcId=354000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부가 등록장애인으로 출산일 기준으로 1년 전부터 부평구에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부가 등록장애인으로 출산일 기준으로 1년 전부터 부평구에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부가 등록장애인으로 출산일 기준으로 1년 전부터 부평구에 주민등록을 두고 거주하고 있는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 부가 등록장애인으로 출산일 기준으로 1년 전부터 부평구에 주민등록을 두고 거주하고 있는 가정"},
+        {"name": "제외 대상", "excerpt": "단, 여성장애인출산비용지원사업과 중복지급 불가"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000107",
+      "policyName": "저소득 어르신 틀니 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006180&bnefType=all&svcId=354000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 의료급여 수급권자 중 틀니 시술을 완료한 자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 의료급여 수급권자 중 틀니 시술을 완료한 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세 이상 의료급여 수급권자 중 틀니 시술을 완료한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000113",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810106&bnefType=all&svcId=354000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 국가유공자 또는 수권자로 지정된 유족에게 매월 12~13만원 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만65세 이상 국가유공자 또는 수권자로 지정된 유족에게 매월 12~13만원 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000114",
+      "policyName": "건강생활지원수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810110&bnefType=all&svcId=354000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 부평구에 거주하는 보훈예우수당 또는 참전명예수당을 지급받고 있는자에게 매 반기 5만원 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만65세 이상 부평구에 거주하는 보훈예우수당 또는 참전명예수당을 지급받고 있는자에게 매 반기 5만원 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000118",
+      "policyName": "장애인 전동보조기구 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104430&bnefType=all&svcId=354000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급권자 중 장애인복지법에 따라 등록한 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료급여 수급권자 중 장애인복지법에 따라 등록한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "의료급여 수급권자 중 장애인복지법에 따라 등록한 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지체(하지절단, 하지관절, 하지기능, 척추장애, 변형등의 장애, 척수장애)·뇌병변·심장·호흡기 장애"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000120",
+      "policyName": "참전유공자 명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104564&bnefType=all&svcId=354000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 참전유공자에게 매월 25일 21~23만원 지급"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 참전유공자에게 매월 25일 21~23만원 지급"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "만65세 이상 참전유공자에게 매월 25일 21~23만원 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "354000000129",
+      "policyName": "산모신생아 건강관리 서비스 인천시 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128826&bnefType=all&svcId=354000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "인천시에 주민등록을 둔 산모신생아 건강관리서비스 이용자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "인천시에 주민등록을 둔 산모신생아 건강관리서비스 이용자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "인천시에 주민등록을 둔 산모신생아 건강관리서비스 이용자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "인천시에 주민등록을 둔 산모신생아 건강관리서비스 이용자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213170",
+      "policyName": "(부평구) 부평 청년주간행사 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "인천시 거주 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "인천시 거주 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213172",
+      "policyName": "(부평구) 청년 맞춤형 주거안정 지원 교육",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "인천 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "인천 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213173",
+      "policyName": "(부평구) 청년공간 유유기지부평 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/space/bupyeong/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "인천 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "인천 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213175",
+      "policyName": "(부평구) 청년정책조정위원회 및 청년네트워크 구성·운영",
+      "version": 1,
+      "sourceUrl": "https://www.icbp.go.kr/main/life/youth/network.jsp",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "부평구에 거주하거나 활동하는 청년"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28237", "core": false, "excerpt": "부평구에 거주하거나 활동하는 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "부평구에 거주하거나 활동하는 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "28237"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260724005400213305",
+      "policyName": "2026년 부평 청년주간행사 추진단 모집",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=460",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "공고일 현재 19세 이상 39세 이하인 청년 중 아래 조건을 1개 이상 충족하는 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28237", "core": false, "excerpt": "부평구 소재 학교에서 수학한 청년(재학·휴학·졸업생 모두 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "청년 관련 문화 행사에 다양한 경험이 있는 부평구 생활권자"},
+        {"name": "제외 대상", "excerpt": "특정 정당 및 후보의 지지, 지원 등 선거활동을 목적으로 하거나 특정 종교의 교리 전파를 목적으로 하는 자, 특정 개인 또는 단체의 이익이나 영리를 목적으로 하는 자 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "28237"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

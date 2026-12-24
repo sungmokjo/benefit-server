@@ -1,0 +1,408 @@
+{
+  "area": "전북특별자치도 무주군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000103",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000152&bnefType=all&svcId=474000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "무주군에 주민등록을 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주군에 주민등록을 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "무주군에 주민등록을 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000107",
+      "policyName": "국가보훈대상자 보훈수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000554&bnefType=all&svcId=474000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000118",
+      "policyName": "지역자율형사회서비스투자사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002711&bnefType=all&svcId=474000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 140% ~ 160% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 140% ~ 160% 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000119",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002712&bnefType=all&svcId=474000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀의 보호자가 자녀의 출생일 또는 입양일을 기준으로 군에 1년 이상 주민등록을 두고 거주하고 있는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "자녀의 보호자가 자녀의 출생일 또는 입양일을 기준으로 군에 1년 이상 주민등록을 두고 거주하고 있는 사람"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000120",
+      "policyName": "혈액투석환자 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002713&bnefType=all&svcId=474000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "무주군에 주소를 둔 신장장애인 중 주 2회 이상 혈액투석환자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "무주군에 주소를 둔 신장장애인 중 주 2회 이상 혈액투석환자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000130",
+      "policyName": "어르신 이·미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003250&bnefType=all&svcId=474000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "관내에 주소를 두고 거주하는 70세 이상자(단, 시설 입소자 및 미거주자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내에 주소를 두고 거주하는 70세 이상자(단, 시설 입소자 및 미거주자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474000000133",
+      "policyName": "임산부.영유아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003712&bnefType=all&svcId=474000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "무주군에 주민등록을 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주군에 주민등록을 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "무주군에 주민등록을 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000002",
+      "policyName": "임신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123223&bnefType=all&svcId=474100000002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 1년 전부터 관내 주민등록을 두고 있는 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 1년 전부터 관내 주민등록을 두고 있는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 1년 전부터 관내 주민등록을 두고 있는 임산부"},
+        {"name": "출산 여부와 시기", "excerpt": "임신 24주~ 출산 후 1년까지 신청"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000003",
+      "policyName": "출생 축하 첫통장 개설 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123225&bnefType=all&svcId=474100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생 신고한 날부터 지원 신청일까지 관내 주민등록을 두고 계속 거주한 출생아동"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생 신고한 날부터 지원 신청일까지 관내 주민등록을 두고 계속 거주한 출생아동"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생 신고한 날부터 지원 신청일까지 관내 주민등록을 두고 계속 거주한 출생아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "(출생신고 후 전입한 아동 제외)"},
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출생 신고한 날부터 지원 신청일까지 관내 주민등록을 두고 계속 거주한 출생아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000010",
+      "policyName": "무주군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128797&bnefType=all&svcId=474100000010",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52730", "core": true, "excerpt": "무주군에 주민등록을 두고 거주하는 모든 군민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52730"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000011",
+      "policyName": "무주군 어르신 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150319&bnefType=all&svcId=474100000011",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "해당지역(무주읍 전체, 무풍면 삼거리, 설천면 삼공리 및 심곡리)에 주소를 두고 거주하는 70세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "해당지역(무주읍 전체, 무풍면 삼거리, 설천면 삼공리 및 심곡리)에 주소를 두고 거주하는 70세 이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000015",
+      "policyName": "한방 난임치료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167923&bnefType=all&svcId=474100000015",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전북특별자치도에 주민등록을 두고 거주하는 결혼 1년 이상된 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전북특별자치도에 주민등록을 두고 거주하는 결혼 1년 이상된 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "전북특별자치도에 주민등록을 두고 거주하는 결혼 1년 이상된 난임부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "본 사업이 정하는 기준에 따라 4개월 이상 지속적인 한방요법 치료를 받으려는 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000017",
+      "policyName": "무주군 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167697&bnefType=all&svcId=474100000017",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": false, "excerpt": "무주군에 거주하는 만 19세 ~ 만 49세 이하 신청일 기준, 아래 요건을 모두 충족하는 자"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 6개월이 경과 하지 않은 자"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·제외 대상·그 밖의 대상 조건", "excerpt": "혼인신고일로부터 6개월이 경과 하지 않은 자"},
+        {"name": "거주 기간", "excerpt": "혼인신고일 전까지 부부 중 한명이라도 무주군에 1년 이상 주민등록을 두고 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000020",
+      "policyName": "결혼이민자 등 국적취득 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167703&bnefType=all&svcId=474100000020",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "대한민국 국적을 취득한 결혼이민자 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대한민국 국적을 취득한 결혼이민자 등"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000021",
+      "policyName": "무주군 장애인 평생교육이용권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167704&bnefType=all&svcId=474100000021",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "무주군 관내 만19세 이상 장애인 복지법에 따른 등록된 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "무주군 관내 만19세 이상 장애인 복지법에 따른 등록된 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 평생교육바우처, 국가장학금 등 유사사업 수혜자는 지원 불가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000025",
+      "policyName": "난임 진단 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170021&bnefType=all&svcId=474100000025",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주군에 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "무주군에 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "무주군에 주민등록을 둔 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000026",
+      "policyName": "임산부 영양제(철분제, 엽산제) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170022&bnefType=all&svcId=474100000026",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "무주군에 주소를 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주군에 주소를 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "무주군에 주소를 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000029",
+      "policyName": "장애인주택 개조 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170128&bnefType=all&svcId=474100000029",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "전년도 도시근로자 가구당 월평균 소득액 이하"},
+        {"name": "제외 대상", "excerpt": "유사 주택개조 지원을 받고 3년이 경과하지 아니한 자는 지원제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전년도 도시근로자 가구당 월평균 소득액 이하"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000031",
+      "policyName": "거동불편노인 보행보조기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170134&bnefType=all&svcId=474100000031",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "「노인장기요양보험법」제15조제2항에 따른 장기요양 등급외 판정자이거나 거동불편 노인으로 「국민기초생활보장법」 제20조에 따라 설치된 지방생활보장위원회에서 성인용 보행기를 지원하기로 결정한 사람으로 다음 각 호의"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·수급 자격·제외 대상·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "「노인장기요양보험법」제15조제2항에 따른 장기요양 등급외 판정자이거나 거동불편 노인으로 「국민기초생활보장법」 제20조에 따라 설치된 지방생활보장위원회에서 성인용 보행기를 지원하기로 결정한 사람으로 다음 각 호의 어느 하나에 해당하는 노인. (단, 시설입소자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000033",
+      "policyName": "무주형 아이돌봄 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170145&bnefType=all&svcId=474100000033",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모가 무주군에 주민등록상 주소를 두고, 실제 거주하면서 양육공백이 발생하여 아이돌봄 서비스를 이용하는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부모가 무주군에 주민등록상 주소를 두고, 실제 거주하면서 양육공백이 발생하여 아이돌봄 서비스를 이용하는 가정"},
+        {"name": "자녀 나이", "excerpt": "부모가 무주군에 주민등록상 주소를 두고, 실제 거주하면서 3개월 ~12세 아동이 있는 양육 공백 가정을 대상으로"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000035",
+      "policyName": "셋째아 이상 육아용품 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170318&bnefType=all&svcId=474100000035",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "무주군에 주민등록을 둔 셋째아 이상 출산가정(전년도 신청자* 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "무주군에 주민등록을 둔 셋째아 이상 출산가정(전년도 신청자* 포함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "474100000038",
+      "policyName": "출산·육아용품 무료 대여 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170617&bnefType=all&svcId=474100000038",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "무주군에 주민등록을 둔 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주군에 주민등록을 둔 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "무주군에 주민등록을 둔 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "무주군에 주민등록을 둔 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

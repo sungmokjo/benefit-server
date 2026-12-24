@@ -1,0 +1,618 @@
+{
+  "area": "경기도 광주시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000101",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000245&bnefType=all&svcId=554000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 고령운전자 중 운전면허 자진반납 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만65세 이상 고령운전자 중 운전면허 자진반납 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000102",
+      "policyName": "장애인 휠체어 등 수리지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000364&bnefType=all&svcId=554000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "광주시에 6개월 이상 거주한 등록장애인 중 국민기초수급자 및 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "광주시에 6개월 이상 거주한 등록장애인 중 국민기초수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·장애 유형", "excerpt": "광주시에 6개월 이상 거주한 등록장애인 중 국민기초수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000103",
+      "policyName": "셋째이상 자녀 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000366&bnefType=all&svcId=554000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "광주시 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 관내 거주한 셋째아 이상"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·거주 기간·자녀 나이", "excerpt": "광주시 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 관내 거주한 셋째아 이상"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "거주기간 180일 초과하지 않는 경우, 180일이 속하는 달부터 지원대상이 됨"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000105",
+      "policyName": "신혼부부 전월세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001902&bnefType=all&svcId=554000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공고일 기준 광주시에 주민등록 등재된 혼인 7년 이내 신혼부부 (세대구성원 모두 전국 기준 무주택)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 기준 광주시에 주민등록 등재된 혼인 7년 이내 신혼부부 (세대구성원 모두 전국 기준 무주택)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000106",
+      "policyName": "임산부 물품 및 영양제(엽산제, 철분제) 택배발송(경기도 광주시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001936&bnefType=all&svcId=554000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 주소지 광주시로 등재되어 있는 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 주소지 광주시로 등재되어 있는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "주민등록상 주소지 광주시로 등재되어 있는 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "맘편한임신 등록 임산부(맘편한임신 미등록한 경우 임신확인서 첨부 필수)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000109",
+      "policyName": "차상위 국민건강보험료 및 장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004042&bnefType=all&svcId=554000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료수급을 받지 않는 자로서 국민건강보험공단 광주시지역가입자이며, 국민건강보험료와 노인장기요양보험료의 합이 보건복지부 장관이 고시한 최저보험료 이하이고 법정 차상위계층 세대로서 아래에 해당되는 사람"},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "등록장애인"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "의료수급을 받지 않는 자로서 국민건강보험공단 광주시지역가입자이며, 국민건강보험료와 노인장기요양보험료의 합이 보건복지부 장관이 고시한 최저보험료 이하이고 법정 차상위계층 세대로서 아래에 해당되는 사람"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "의료수급을 받지 않는 자로서 국민건강보험공단 광주시지역가입자이며, 국민건강보험료와 노인장기요양보험료의 합이 보건복지부 장관이 고시한 최저보험료 이하이고 법정 차상위계층 세대로서 아래에 해당되는 사람"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000111",
+      "policyName": "법정저소득층아동 어린이집 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004113&bnefType=all&svcId=554000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "법정 저소득층 관내 어린이집 이용 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "법정 저소득층 관내 어린이집 이용 아동"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41", "core": true, "excerpt": "법정 저소득층 관내 어린이집 이용 아동"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41610", "core": false, "excerpt": "법정 저소득층 관내 어린이집 이용 아동"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득층 관내 어린이집 이용 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "「한부모가족지원법」에 따른 보호대상자로 선정된 한부모 가정 아동"},
+        {"name": "자녀 나이", "excerpt": "법정 저소득층 관내 어린이집 이용 아동"},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법 제7조제1항제1호 생계급여 및 제3호 의료급여수급권자 및 그 가구원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18, "sigunguCode": "41610"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000113",
+      "policyName": "경기도 광주시 기초생활수급자 가구 감면(상·하수도)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004316&bnefType=all&svcId=554000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여 또는 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여 또는 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000114",
+      "policyName": "산모·신생아 건강관리 지원(경기도 광주시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004541&bnefType=all&svcId=554000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 주소지가 광주시로 등재되어 있는 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 주소지가 광주시로 등재되어 있는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "주민등록상 주소지가 광주시로 등재되어 있는 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000115",
+      "policyName": "경기도 광주시 다자녀 가구 감면(상·하수도)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005265&bnefType=all&svcId=554000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "주민등록표에 기재 되어 있는 3자녀 이상을 양육하는 가정 중 만18세 이하의 자녀가 1명 이상인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "주민등록표에 기재 되어 있는 3자녀 이상을 양육하는 가정 중 만18세 이하의 자녀가 1명 이상인 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000116",
+      "policyName": "장애인활동지원급여 지원(시비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005427&bnefType=all&svcId=554000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 활동지원 수급자 중 최중증 1인가구/취약가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인 활동지원 수급자 중 최중증 1인가구/취약가구"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000117",
+      "policyName": "경기도 광주시 장애인 가구 감면(상·하수도)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005520&bnefType=all&svcId=554000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000119",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005636&bnefType=all&svcId=554000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광주시에 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 계속하여 광주시에 주민등록을 두고 있는 자녀"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광주시에 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 계속하여 광주시에 주민등록을 두고 있는 자녀"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광주시에 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 계속하여 광주시에 주민등록을 두고 있는 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "광주시에 출생신고 된 아동 중, 출생일 또는 입양일 기준 보호자가 180일 이전부터 계속하여 광주시에 주민등록을 두고 있는 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000120",
+      "policyName": "경기도 광주시 한부모 가구 감면(상·하수도)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806094&bnefType=all&svcId=554000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」제5조·제5조의2에 따른 한부모가족 및 조손가족"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "「한부모가족지원법」제5조·제5조의2에 따른 한부모가족 및 조손가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「한부모가족지원법」제5조·제5조의2에 따른 한부모가족 및 조손가족"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000122",
+      "policyName": "건강치아멘토링 아동치과주치의사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809702&bnefType=all&svcId=554000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"},
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "관내 만 18세 미만 취약계층아동(국민기초생활수급자, 차상위, 지역아동센터 아동)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000125",
+      "policyName": "치매감별검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809809&bnefType=all&svcId=554000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "치매 감별검사가 필요한 만 60세 이상인 자(초로기 환자도 선정 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "치매 감별검사가 필요한 만 60세 이상인 자(초로기 환자도 선정 가능)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000130",
+      "policyName": "비인가 대안교육기관 등 학생교복 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809901&bnefType=all&svcId=554000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "비인가 대안학교 중, 고 입학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "비인가 대안학교 중, 고 입학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "비인가 대안학교 중, 고 입학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000131",
+      "policyName": "기형아 검사비 지원(경기도 광주시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809738&bnefType=all&svcId=554000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 등본 상 광주시민인 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 등본 상 광주시민인 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "신청일 기준 등본 상 광주시민인 임신부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(기형아 검사일로부터 6개월 이내 신청)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000151",
+      "policyName": "학생승마체험 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809793&bnefType=all&svcId=554000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 초,중,고등학생 및 학교 밖 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 초,중,고등학생 및 학교 밖 청소년"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41", "core": true, "excerpt": "관내 초,중,고등학생 및 학교 밖 청소년"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41610", "core": false, "excerpt": "관내 초,중,고등학생 및 학교 밖 청소년"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 초,중,고등학생 및 학교 밖 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 22, "sigunguCode": "41610"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000174",
+      "policyName": "광주시 꿈이룸프로젝트",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810344&bnefType=all&svcId=554000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "광주시에 주민등록을 둔 18~39세 청년 구직자(고교 졸업 예정자 포함)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "광주시에 주민등록을 둔 18~39세 청년 구직자(고교 졸업 예정자 포함)"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "41610", "core": true, "excerpt": "지원 대상 : 광주시에 주민등록을 둔 18~39세 청년 구직자(고교 졸업 예정자 포함)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "광주시 소재 대학교에 재학(휴학) 중인 취업준비생 / 고용24에 구직등록되어 있는 구직청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41610", "core": false, "excerpt": "광주시 소재 대학교에 재학(휴학) 중인 취업준비생 / 고용24에 구직등록되어 있는 구직청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광주시에 주민등록을 둔 18~39세 청년 구직자(고교 졸업 예정자 포함)"},
+        {"name": "학교 조건", "excerpt": "광주시 소재 대학교에 재학(휴학) 중인 취업준비생 / 고용24에 구직등록되어 있는 구직청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING", "sigunguCode": "41610"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000178",
+      "policyName": "산모·신생아 건강관리 서비스 본인부담금 지원(경기도 광주시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104230&bnefType=all&svcId=554000000178",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용 종료 후 60일 이내인 가정으로 신생아 출생일 기준 180일 전부터"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용 종료 후 60일 이내인 가정으로 신생아 출생일 기준 180일 전부터"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "관내 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 서비스 이용 종료 후 60일 이내인 가정으로 신생아 출생일 기준 180일 전부터"},
+        {"name": "거주 기간", "excerpt": "다만, 180일 미만인 경우, 계속해서 거주한 기간이 180일 되는 날로부터 60일 이내 신청 가능(광주시에서 서비스 등록한 경우에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000183",
+      "policyName": "광주시 청년지원센터 더누림 플랫폼 창업누림운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128541&bnefType=all&svcId=554000000183",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "광주시에 거주사는 19~39세 청년(예비)창업가"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "광주시에 거주사는 19~39세 청년(예비)창업가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000184",
+      "policyName": "청년챙김프로젝트",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128553&bnefType=all&svcId=554000000184",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "광주시 청년 중 최근 1년간 취업 및 교육, 직업 훈련 참여 이력 없고 구직 단념청년 문답표 21점 이상 19~39세 청년 또는 자립준비청년*"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "광주시 청년 중 최근 1년간 취업 및 교육, 직업 훈련 참여 이력 없고 구직 단념청년 문답표 21점 이상 19~39세 청년 또는 자립준비청년*"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000185",
+      "policyName": "독립응원패키지(청년 1인가구 이사비 지원)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128557&bnefType=all&svcId=554000000185",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "광주시 청년 무주택 1인 가구 (19세~39세), 중위소득 150%이하 가구, 전.월세 2억원 이하"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "광주시 청년 무주택 1인 가구 (19세~39세), 중위소득 150%이하 가구, 전.월세 2억원 이하"},
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "광주시 청년 무주택 1인 가구 (19세~39세), 중위소득 150%이하 가구, 전.월세 2억원 이하"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "광주시 청년 무주택 1인 가구 (19세~39세), 중위소득 150%이하 가구, 전.월세 2억원 이하"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "광주시 청년 무주택 1인 가구 (19세~39세), 중위소득 150%이하 가구, 전.월세 2억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "householdSize": 1, "age": 25, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000186",
+      "policyName": "경기도 광주시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128489&bnefType=all&svcId=554000000186",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41610", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41610"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000195",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161846&bnefType=all&svcId=554000000195",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자(장기복무제대군인 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "국가유공자(장기복무제대군인 제외)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000196",
+      "policyName": "참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161847&bnefType=all&svcId=554000000196",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자 예우 및 단체설립에 관한 법률에 의한 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자 예우 및 단체설립에 관한 법률에 의한 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000198",
+      "policyName": "유축기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161851&bnefType=all&svcId=554000000198",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 광주시민인 산모에 한하여, 출산 후 1달 이내 신청한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 광주시민인 산모에 한하여, 출산 후 1달 이내 신청한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "주민등록상 광주시민인 산모에 한하여, 출산 후 1달 이내 신청한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000205",
+      "policyName": "다태임신 임산부 교통비 지원(광주시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168221&bnefType=all&svcId=554000000205",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 6개월 이상 광주시에 주민등록 된 다태임신 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 6개월 이상 광주시에 주민등록 된 다태임신 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 6개월 이상 광주시에 주민등록 된 다태임신 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000208",
+      "policyName": "광주시 임신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191425&bnefType=all&svcId=554000000208",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기본지원: 2027년 1월 1일 이후 임신확인을 받은 광주시 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기본지원: 2027년 1월 1일 이후 임신확인을 받은 광주시 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "기본지원: 2027년 1월 1일 이후 임신확인을 받은 광주시 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "배우자가 대한민국 국적인 경우에 한함."}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "554000000209",
+      "policyName": "광주시 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191426&bnefType=all&svcId=554000000209",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생일부터 신청일까지 계속하여 광주시에 주민등록이 되어 있고 실제 거주하는 모 또는 부"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "기본지원: 2027년 1월 1일 이후 출산한 광주시 가정"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영아의 출생일부터 신청일까지 계속하여 광주시에 주민등록이 되어 있고 실제 거주하는 모 또는 부"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210262",
+      "policyName": "꿈이룸 프로젝트",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210262",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "증명사진촬영지원은 고용24에 구직등록을 한 청년으로 한정됨"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "증명사진촬영지원은 고용24에 구직등록을 한 청년으로 한정됨"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "area": "전남광주통합특별시 곡성군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000363",
+      "policyName": "취약계층 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000363&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002019",
+      "policyName": "교육비 및 교복구입비 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002019&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"},
+        {"name": "선정 기준", "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 2~3학년생 교복구입비 : 곡성군에 주소를 두고 관내 중고등학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000101",
+      "policyName": "근로능력평가용 진단서 발급비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000046&bnefType=all&svcId=486000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000111",
+      "policyName": "결혼이민자 국적취득 비용(수수료) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003450&bnefType=all&svcId=486000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "곡성군에 주소를 둔 결혼이민자로 그 배우자가 6개월 이전부터 도내에 주소를 계속 두면서 2016. 6. 1. 이후 국적을 취득한 결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "곡성군에 주소를 둔 결혼이민자로 그 배우자가 6개월 이전부터 도내에 주소를 계속 두면서 2016. 6. 1. 이후 국적을 취득한 결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000113",
+      "policyName": "저소득 장애인 휠체어 등 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003575&bnefType=all&svcId=486000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 장애인 중 기초수급자, 차상위자, 일반 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형", "field": "recognizedIncome", "excerpt": "장애인복지법 제32조에 따른 등록 장애인 중 기초수급자, 차상위자, 일반 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000116",
+      "policyName": "곡성군 아이돌봄서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004587&bnefType=all&svcId=486000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모의 맞벌이 등의 사유로 양육공백이 발생한 가정의 만 12세 이하 아동 대상"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부모의 맞벌이 등의 사유로 양육공백이 발생한 가정의 만 12세 이하 아동 대상"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000118",
+      "policyName": "고혈압·당뇨 합병증 검사 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004883&bnefType=all&svcId=486000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 30, "core": true, "excerpt": "만 30세 이상 고혈압, 당뇨병 환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 30세 이상 고혈압, 당뇨병 환자"}
+      ],
+      "examples": [
+        {"profile": {"age": 30}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 29}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000122",
+      "policyName": "소상공인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005653&bnefType=all&svcId=486000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "대상 자격을 갖춘 관내 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대상 자격을 갖춘 관내 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000123",
+      "policyName": "국가유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005820&bnefType=all&svcId=486000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전유공자, 보훈유공자, 참전유공자의 미망인"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자, 보훈유공자, 참전유공자의 미망인"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000124",
+      "policyName": "우리동네 복지기동대",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803514&bnefType=all&svcId=486000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "대상자: 수급자, 차상위 등"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "수급자, 차상위 등"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000131",
+      "policyName": "산모 신생아 건강관리서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803560&bnefType=all&svcId=486000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 기준중위소득 150%이하 가정"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 기준중위소득 150%이하 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000133",
+      "policyName": "신혼부부·다자녀가정 보금자리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804299&bnefType=all&svcId=486000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "세대주 본인 및 가구 구성원(배우자 및 자녀) 모두가 무주택"},
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "나머지 가구 구성원(배우자 및 자녀)은 전남도에 주소가 있으면 신청 가능"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": false, "excerpt": "(사업대상) 한국주택금융공사 등 다음 지원대상 상품의 대출심사를 통과한 신혼부부 또는 다자녀가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국토교통부의 주택전산망 조회 결과 유주택자로 판명되더라도 신청일 기준 해당주택을 처분한 것이 공부상 입증되거나 한국주택금융공사 신청대상 자격요건 중 [무주택으로 보는 경우]에 해당하면 무주택으로 간주"},
+        {"name": "제외 대상", "excerpt": "무주택이란 지원대상 주택 외에 다른 주택을 소유하지 않은 것을 의미"},
+        {"name": "혼인 기간·다자녀 기준", "excerpt": "한국주택금융공사 등 다음 지원대상 상품의 대출심사를 통과한 신혼부부 또는 다자녀가정"},
+        {"name": "자녀 나이", "excerpt": "신혼부부(결혼예정자) : 혼인신고 이후, 주택을 구입한 신혼부부로 혼인관계증명서상 혼인신고일이 한국주택금융공사 대출심사 신청일로부터 7년 이내이고, 부부 모두 만 49세 이하인 경우(한국주택금융공사 대출실행일로부터 3개월 이내에 혼인신고 할 결혼예정자도 인정)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(소득기준)"},
+        {"name": "세대주 여부", "excerpt": "세대주 본인 및 가구 구성원(배우자 및 자녀) 모두가 무주택"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000136",
+      "policyName": "저소득층 가사.간병 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804988&bnefType=all&svcId=486000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 65세 미만의 기준중위소득 70% 이하 계층 중 아래에 해당하는 사람으로 가사 간병 서비스가 필요한 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 미만의 기준중위소득 70% 이하 계층 중 아래에 해당하는 사람으로 가사 간병 서비스가 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "장애정도가 심한 장애인"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "기타 시·군·구청장이 예산의 범위 내에서 장애 정도가 심하지 않은 장애인, 부상으로 인한 장기 치료자 등 가사·간병 서비스가 필요하다고 인정하는 자"},
+        {"name": "예외", "excerpt": "희귀난치성 질환자(보건복지부장관이 고시한 희귀난치성 질환 상병 해당자로, 진단서 또는 소견서 첨부, 단, \"행복e음\"을 통해 산정특례 등록여부 확인이 가능한"},
+        {"name": "수급 자격", "excerpt": "만 65세미만의 의료급여수급자 중 장기입원 사례관리 퇴원자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000137",
+      "policyName": "지역사회서비스투자사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809978&bnefType=all&svcId=486000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준 중위소득 160% 이하(단, 지자체 및 서비스에 따라 상이)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "3인가수 : 6,601천원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000139",
+      "policyName": "곡성군 청년창업 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106001&bnefType=all&svcId=486000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "486000000366",
+      "policyName": "2026년 곡성군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128757&bnefType=all&svcId=486000000366",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12720", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12720"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214139",
+      "policyName": "곡성형 청년부부 결혼축하금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gokseong.go.kr/board/GosiView.do?menuNo=102001003000&pageIndex=1&searchCnd=0¬_ancmt_mgt_no=33717¬_ancmt_se_code=&list_gubun=&srhCate=title&searchWrd=%EA%B2%B0%ED%98%BC%EC%B6%95%ED%95%98%EA%B8%88",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전남형 결혼축하금 지원사업을 신청한 부부의 경우"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "1회차 지급 시 부부 모두 곡성형 결혼축하금 수령 이력이 없어야 함(생애 1회)"},
+        {"name": "거주 기간", "excerpt": "2023. 1. 1. 이후 혼인신고 한 부부가, 부부 모두 곡성군에 6개월 이상 주소를 두고 거주하며 전남형 결혼축하금을 지급받지 못한 부부"},
+        {"name": "혼인 기간", "excerpt": "2023. 1. 1. 이후 혼인신고 한 부부가, 전남형 청년부부 결혼축하금 지급일로부터 부부 모두 계속해서 곡성군에 주소를 두고 거주한 자"},
+        {"name": "혼인 상태", "excerpt": "전남형 결혼축하금 지원사업을 신청한 부부의 경우"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214189",
+      "policyName": "2026 곡성군 청년창업 공유사무실 입주자 모집",
+      "version": 1,
+      "sourceUrl": "https://www.gokseong.go.kr/board/GosiView.do?menuNo=102001003000&pageIndex=1&searchCnd=0¬_ancmt_mgt_no=34821¬_ancmt_se_code=&list_gubun=&srhCate=title&searchWrd=%EA%B3%B5%EC%9C%A0%EC%82%AC%EB%AC%B4%EC%8B%A4",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "중앙정부·전국 지자체에서 유사 지원사업 중복 수혜자 및 제재 중인 자 - 국세, 지방세 체납자 또는 휴·폐업 중인 자 - 기타 입주 대상에 부적합하다고 인정되는 경우에 해당하는 기업"},
+        {"name": "취업 상태", "excerpt": "신청일 기준 관내 주소지를 둔 19세 이상 49세 이하 예비 창업자 또는 5년 이내 창업자 공유사무실 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214203",
+      "policyName": "2026 전남형 청년부부 결혼축하금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gokseong.go.kr/board/GosiView.do?menuNo=102001003000&pageIndex=1&searchCnd=0¬_ancmt_mgt_no=33716¬_ancmt_se_code=&list_gubun=&srhCate=title&searchWrd=%EC%B2%AD%EB%85%84%EB%B6%80%EB%B6%80",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "혼인신고일 기준, 6개월이 경과되는 날부터 신청가능하며 혼인신고일 기준 1년 6개월 이내 신청"},
+        {"name": "거주 기간", "excerpt": "결혼축하금 신청일 직전까지 부부모두 계속해서 도내에 6개월 이상 주소를 두고 거주"},
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214236",
+      "policyName": "2026년 곡성군 청년도전지원사업 상시 모집",
+      "version": 1,
+      "sourceUrl": "https://www.gokseong.go.kr/kr/board/view.do?bbsId=BBS_000000000000150&pageIndex=1&nttId=112936&menuNo=102001001000&searchCategory1=&searchCategory2=&searchCategory3=",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "지역특화청년 (만 35세 ~ 49세) : 곡성군 조례에 따라 참여 연령이 만 49세까지 확대 적용된 지역 청년"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "거주지 무관"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "구직단념청년 (만 18세 ~ 34세) : 사업 신청일 이전 6개월 이상 취·창업 / 교육 / 직업훈련 참여 이력이 없는 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

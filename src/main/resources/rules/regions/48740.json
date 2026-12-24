@@ -1,0 +1,440 @@
+{
+  "area": "경상남도 창녕군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000244",
+      "policyName": "장애인의 날 행사 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000244&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법에 따라 등록된 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "장애인의 날 기념 행사 및 장애인 한마음대회"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001630",
+      "policyName": "산모 신생아 건강관리 서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001630&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 180% 이상인 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000101",
+      "policyName": "산모 신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000128&bnefType=all&svcId=541000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000102",
+      "policyName": "노인 건강진단 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000756&bnefType=all&svcId=541000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 의료급여 수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만65세 이상 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000105",
+      "policyName": "인재육성 장학금 지원(우수대진학생)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001211&bnefType=all&svcId=541000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 학교 학생 및 대학진학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 학교 학생 및 대학진학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48740", "core": false, "excerpt": "관내 학교 학생 및 대학진학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "관내 학교 학생 및 대학진학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "48740"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000107",
+      "policyName": "국가보훈대상자 보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003205&bnefType=all&svcId=541000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "국가보훈대상자 및 사망한 참전유공자의 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈대상자 및 사망한 참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000109",
+      "policyName": "독거어르신 월동용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004177&bnefType=all&svcId=541000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 독거노인"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "만65세 이상 독거노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000111",
+      "policyName": "인재육성 장학금(예·체능대회 입상자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004997&bnefType=all&svcId=541000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 학교 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 학교 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48", "core": true, "excerpt": "관내 학교 학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "48740", "core": false, "excerpt": "관내 학교 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "관내 학교 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "48740"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000113",
+      "policyName": "출산장려 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005663&bnefType=all&svcId=541000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."},
+        {"name": "그 밖의 대상 조건", "excerpt": "단, 부모가 주민등록을 하고 실제 거주한 기간이 3개월 미만인 경우 출생신고 후 3개월이 경과한 날부터 지원가능함."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000114",
+      "policyName": "노인 무료급식 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006366&bnefType=all&svcId=541000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 저소득 노인(기초생활수급자, 차상위계층 등)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만65세 이상 저소득 노인(기초생활수급자, 차상위계층 등)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000118",
+      "policyName": "상하수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806397&bnefType=all&svcId=541000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계·의료 급여수급자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애 정도가 심한 장애인"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인회"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족 및 조손가족의 만 18세 미만 아동"},
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "한부모가족 및 조손가족의 만 18세 미만 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "한부모가족 및 조손가족의 만 18세 미만 아동"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "한부모가족 및 조손가족의 만 18세 미만 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "excerpt": "생계·의료 급여수급자"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인회"},
+        {"name": "자녀 나이", "excerpt": "한부모가족 및 조손가족의 만 18세 미만 아동"},
+        {"name": "다자녀 기준", "excerpt": "만 19세 미만의 자녀가 3명 이상인 다자녀 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false, "age": 40, "householdType": "GENERAL", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000120",
+      "policyName": "공공산림가꾸기 일자리 제공(숲가꾸기패트롤, 산림자원조사단)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806319&bnefType=all&svcId=541000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "신청일 현재 만 18세 이상인 자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "저소득층, 장애인, 결혼이민자, 북한이탈주민, 위기청소년 등을 포함한 취업취약계층 우선 선발"},
+        {"name": "제외 대상", "excerpt": "재정지원일자리사업 종합지침 적용하여 반복참여 제한, 소득 자산 기준초과자 참여 제한"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층, 장애인, 결혼이민자, 북한이탈주민, 위기청소년 등을 포함한 취업취약계층 우선 선발"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000131",
+      "policyName": "어르신 폐렴구균 예방접종사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806454&bnefType=all&svcId=541000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 64, "core": true, "excerpt": "만65세 이상 어르신(1961. 12. 31. 이전 출생자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "어르신 폐렴구균 백신 무료 접종 대상"},
+        {"name": "출생 연도", "excerpt": "만65세 이상 어르신(1961. 12. 31. 이전 출생자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000132",
+      "policyName": "어린이 국가예방접종 실시",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806455&bnefType=all&svcId=541000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "접종대상: 만12세 이하 어린이(2012. 1. 1. 이후 출생자)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "접종대상: 만12세 이하 어린이(2012. 1. 1. 이후 출생자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000141",
+      "policyName": "행복지기 일자리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806370&bnefType=all&svcId=541000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 75], "core": true, "excerpt": "18세 이상 75세 이하인 창녕군 주소지를 둔 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "재산 4억원 미만, 기준중위소득 70%를 초과하지않는 자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·재산 기준·그 밖의 대상 조건", "excerpt": "재산 4억원 미만, 기준중위소득 70%를 초과하지않는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000143",
+      "policyName": "공공근로 일자리 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806371&bnefType=all&svcId=541000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 64], "core": true, "excerpt": "일반: 사업개시일 현재 18세 이상 64세 이하인 창녕군 주소지를 둔 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "재산 4억원 미만, 기준중위소득 70%를 초과하지않는 자 등"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·재산 기준·그 밖의 대상 조건", "excerpt": "재산 4억원 미만, 기준중위소득 70%를 초과하지않는 자 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000149",
+      "policyName": "다자녀가구 학생 도서구입비",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104336&bnefType=all&svcId=541000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가구 학생 도서구입비"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다자녀가구 학생 도서구입비"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·학교 조건", "excerpt": "다자녀가구 학생 도서구입비"},
+        {"name": "자녀 나이", "excerpt": "초․중․고등학교에 재학 중인 둘째 이상 자녀"},
+        {"name": "그 밖의 대상 조건", "excerpt": "사망 또는 이혼으로 부 또는 모가 없을 때 부모 중 1명, 부모가 사망했을 때 실제 아동을 대리 양육하는 사람이 군내 주민등록"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000150",
+      "policyName": "결혼축하금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104337&bnefType=all&svcId=541000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일을 기준으로 3개월 이상 계속하여 군내에 주민등록을 하고 있고 1년 이내 결혼축하금 신청한 사람(단, 19~49세인 부부)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "혼인신고일을 기준으로 3개월 이상 계속하여 군내에 주민등록을 하고 있고 1년 이내 결혼축하금 신청한 사람(단, 19~49세인 부부)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000155",
+      "policyName": "청년 및 신혼부부 주거자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104342&bnefType=all&svcId=541000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "신혼부부: 혼인신고일을 기준으로 군내에 주민등록을 하고 1년 이상 실제 거주하는 신혼부부(단, 19~49세이고, 기준 중위 소득 180% 이하 무주택자인 신혼부부)"},
+          {"field": "age", "operator": "LTE", "value": 49, "core": false, "excerpt": "청년: 신청일을 기준으로 군내에 주민등록을 하고 1년 이상 실제 거주하는 청년(단, 19~49세이고, 기준 중위소득 180%이하 무주택자인 세대주)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신혼부부: 혼인신고일을 기준으로 군내에 주민등록을 하고 1년 이상 실제 거주하는 신혼부부(단, 19~49세이고, 기준 중위 소득 180% 이하 무주택자인 신혼부부)"},
+        {"name": "혼인 기간·거주 기간", "excerpt": "신혼부부: 혼인신고일을 기준으로 군내에 주민등록을 하고 1년 이상 실제 거주하는 신혼부부(단, 19~49세이고, 기준 중위 소득 180% 이하 무주택자인 신혼부부)"},
+        {"name": "나이 기준·세대주 여부", "excerpt": "청년: 신청일을 기준으로 군내에 주민등록을 하고 1년 이상 실제 거주하는 청년(단, 19~49세이고, 기준 중위소득 180%이하 무주택자인 세대주)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "군내 주택(아파트)에 거주하기 위하여 주택구입․전세자금 대출을 낸 신혼부부 및 청년"},
+        {"name": "제외 대상", "excerpt": "당해연도 신혼부부 및 청년 주거자금 대출이자 중복지원 불가"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "age": 50}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000250",
+      "policyName": "창녕군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128464&bnefType=all&svcId=541000000250",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48740", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48740"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "541000000253",
+      "policyName": "창녕 청년층 숙박비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134216&bnefType=all&svcId=541000000253",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "창녕군에 주민등록한 청년 또는 나도창청인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "창녕군에 주민등록한 청년 또는 나도창청인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250917005400211703",
+      "policyName": "청년 고독사 고위험군 지원",
+      "version": 1,
+      "sourceUrl": "https://youth.gyeongnam.go.kr/youth/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "19 ~ 39세 청년 고독사 위험군"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251001005400211796",
+      "policyName": "나도 창청인 양성 및 청년층 숙박비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.cng.go.kr/00596/00776/00778.web",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "‘나도창청인’ 선정을 통한 청년 생활인구 유입 유도 및 활동지원금 지급(2만원, 창녕사랑상품권, 최초 1회)"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

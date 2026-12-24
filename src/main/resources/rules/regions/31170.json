@@ -1,0 +1,250 @@
+{
+  "area": "울산광역시 동구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002528",
+      "policyName": "쓰레기 종량제",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002528&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자(생계,의료)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자(생계,의료)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액 선정기준 이하"},
+        {"name": "선정 기준", "excerpt": "소득인정액 선정기준 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002547",
+      "policyName": "저소득층 맞춤형지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002547&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활보장 수급자·차상위계층 및 중위소득 80%이하 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장 수급자·차상위계층 및 중위소득 80%이하 가구"},
+        {"name": "재산 기준", "excerpt": "재산 135백만원 이하, 금융 5백만원 이하 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 질병, 실직, 노령, 장애, 이혼 등으로 생활에 어려움을 겪고 있는 사람"},
+        {"name": "선정 기준", "excerpt": "기준 중위소득 80%이하 / 재산 13,500만원 이하/ 금융 500만원이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002550",
+      "policyName": "출산장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002550&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울산광역시 동구에 출생 신고한 모든 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "울산광역시 동구에 출생 신고한 모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "울산광역시 동구에 출생 신고한 모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "울산광역시 동구에 출생 신고한 모든 출산가정"},
+        {"name": "자녀 나이", "excerpt": "1개월 미만인 경우, 동구에 주민등록을 두고 계속 거주한 기간이 1개월이 되는 날부터 신청 가능"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 부 또는 모가 대한민국 국적자로 출생일 기준으로 1개월 전부터 울산광역시 동구에 거주 및 주민등록상에 등재되어 있어야 함."},
+        {"name": "선정 기준", "excerpt": "출생일 기준 1개월 전부터 울산광역시 동구 거주 및 주민등록 등재, 부모 중 한 명이상이 대한민국 국적 * 1개월 미만인 경우, 동구에 주민등록을 두고 계속 거주한 기간이 1개월이 되는 날부터 신청 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000104",
+      "policyName": "동구 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002698&bnefType=all&svcId=371000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울산 동구 관내에 출생신고한 모든 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "울산 동구 관내에 출생신고한 모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "울산 동구 관내에 출생신고한 모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "울산 동구 관내에 출생신고한 모든 출산가정"},
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "부모 중 1명 이상이 출생일 기준 1개월 전부터 동구 거주 및 주민등록상 등재되어 있어야 함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000105",
+      "policyName": "취약계층 아동·청소년 구강주치의 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002699&bnefType=all&svcId=371000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "취약계층 아동, 청소년(6~17세)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "취약계층 아동, 청소년(6~17세)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "취약계층 아동, 청소년(6~17세)"},
+        {"name": "수급 자격", "excerpt": "지역아동센터 이용자 또는 기초생활수급자, 의료급여 대상자 중 보호자 동의가 있는 아동"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "지역아동센터 이용자 또는 기초생활수급자, 의료급여 대상자 중 보호자 동의가 있는 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000106",
+      "policyName": "저소득층 맞춤형 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002700&bnefType=all&svcId=371000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득의 80%이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "금융 : 5,000천원 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000108",
+      "policyName": "저소득주민자녀 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002726&bnefType=all&svcId=371000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급자, 차상위계층 등 저소득주민 자녀"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활수급자, 차상위계층 등 저소득주민 자녀"}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자, 차상위계층 등 저소득주민 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기초생활수급자, 차상위계층 등 저소득주민 자녀"},
+        {"name": "자녀 나이", "excerpt": "기초생활수급자, 차상위계층 등 저소득주민 자녀 중 학업성적이 우수한 중·고등학생(20명)에게 연2회 장학금 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000110",
+      "policyName": "기초생활보장수급자 쓰레기 종량제 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004281&bnefType=all&svcId=371000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여, 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "371000000111",
+      "policyName": "학대피해아동 응급조치비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004752&bnefType=all&svcId=371000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 18세 미만의 아동 중 의료적 처치가 필요한 학대피해 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만의 아동 중 의료적 처치가 필요한 학대피해 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만 18세 미만의 아동 중 의료적 처치가 필요한 학대피해 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20240722005400200027",
+      "policyName": "울산 동구 청년센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/ulsanyouth_dong9/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20240722005400200042",
+      "policyName": "울산 동구 취업 및 문화 특강 운영",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250524005400210875",
+      "policyName": "울산 동구 청년문화 구축 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/us_stageon/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "선정 및 협약 체결 : ’25. 4월"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250524005400210878",
+      "policyName": "울산 동구 청년스테이지ON 운영",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/us_stageon/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

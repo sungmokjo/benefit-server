@@ -1,0 +1,333 @@
+{
+  "area": "인천광역시 서해구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000017",
+      "policyName": "서구 아빠육아휴직 장려금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000017&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "육아휴직을 사용한 남성근로자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "육아휴직을 사용한 남성근로자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "육아휴직을 사용한 남성근로자"},
+        {"name": "거주 기간", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 서구에 주민등록이 되어있는 경우"},
+        {"name": "선정 기준", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 서구에 주민등록이 되어있는 경우- 육아휴직의 대상 자녀가 신청일 기준 서구에 주민등록이 된 경우- 『고용보험법』제70조에 따른 육아휴직 급여의 지급조건을 충족하고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001240",
+      "policyName": "서구 저소득 복지대상자 출산축하용품비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001240&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "조사대상 가구원 포함),「한부모가족지원법」 제5조 및 제5조의2에 의한 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "‘19.7.1. 이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자, 같은법 제2조 제10호 및 각 개별법에 의한 차상위계층(가구원 중 일부만 차상위계층인 경우, 조사대상 가구원 포함),「한부모가족지원법」 제5조 및 제5조의2에"},
+        {"name": "출산 여부와 시기·수급 자격", "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001617",
+      "policyName": "국가유공자 건강생활지원수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001617&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세이상"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "보훈청 등록 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "설 추석이 있는 달에 서해구에 주민등록이 되어있는자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000101",
+      "policyName": "A인천서해구)산모신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000147&bnefType=all&svcId=356000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000102",
+      "policyName": "발달장애인 안심지킴이 기기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000326&bnefType=all&svcId=356000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 등록 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "관내 등록 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000104",
+      "policyName": "저소득 한부모가족 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002899&bnefType=all&svcId=356000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "건강보험 최저보험료 이하인 저소득 한부모 가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험 최저보험료 이하인 저소득 한부모 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험 최저보험료 이하인 저소득 한부모 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000106",
+      "policyName": "아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002926&bnefType=all&svcId=356000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "2019.7.1.이후 육아휴직 한 남성 근로자"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "육아휴직 대상 자녀가 신청일 기준 관내에 주민등록이 되어있는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 관내에 주민등록이 되어있는 경우"},
+        {"name": "그 밖의 대상 조건", "excerpt": "「고용보험법」 제70조에 따른 육아휴직 급여 지급 조건을 충족하고 있는 경우"},
+        {"name": "자녀 나이", "excerpt": "육아휴직 대상 자녀가 신청일 기준 관내에 주민등록이 되어있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000109",
+      "policyName": "저소득 장애인세대 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002929&bnefType=all&svcId=356000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "서구에 주소를 두고 거주하는 기초생활수급자 장애인세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애인이 있는 가구", "excerpt": "서구에 주소를 두고 거주하는 기초생활수급자 장애인세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000110",
+      "policyName": "저소득 노인 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002930&bnefType=all&svcId=356000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 노인세대 중 건강보험료 부과금액이 최저보험료(22,340원) 이하인 세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만65세 이상 노인세대 중 건강보험료 부과금액이 최저보험료(22,340원) 이하인 세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "만65세 이상 노인세대 중 건강보험료 부과금액이 최저보험료(22,340원) 이하인 세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000113",
+      "policyName": "저소득 복지대상자 출산축하용품비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005998&bnefType=all&svcId=356000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "2019.7.1. 이후 출생·입양아로 서구에 주민등록 두고 출생·입양일 기준 1년 이전부터 계속 서구에 주민등록 두고 거주하는 부 또는 모 중 기초생활수급자, 법정 차상위계층, 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "2019.7.1. 이후 출생·입양아로 서구에 주민등록 두고 출생·입양일 기준 1년 이전부터 계속 서구에 주민등록 두고 거주하는 부 또는 모 중 기초생활수급자, 법정 차상위계층, 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "2019.7.1. 이후 출생·입양아로 서구에 주민등록 두고 출생·입양일 기준 1년 이전부터 계속 서구에 주민등록 두고 거주하는 부 또는 모 중 기초생활수급자, 법정 차상위계층, 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356000000236",
+      "policyName": "청년센터 서해구1939 공간 대관",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128334&bnefType=all&svcId=356000000236",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "청년(만 19세 이상 39세 이하)"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356100000003",
+      "policyName": "취업성공 디딤돌 청년인턴 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186922&bnefType=all&svcId=356100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "19~34세 미취업 인천광역시 서해구 청년"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "19~34세 미취업 인천광역시 서해구 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "19~34세 미취업 인천광역시 서해구 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356100000004",
+      "policyName": "중소기업 재직청년 복지공유제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186923&bnefType=all&svcId=356100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "중소기업에 6개월 이상 재직 중인 인천광역시 서해구, 검단구 청년"},
+          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "중소기업에 6개월 이상 재직 중인 인천광역시 서해구, 검단구 청년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "중소기업에 6개월 이상 재직 중인 인천광역시 서해구, 검단구 청년"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "SEEKING", "age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "356100000005",
+      "policyName": "청년e음 청년스타트업 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186924&bnefType=all&svcId=356100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "인천 거주하는 청년 중 예비 창업가, 3년미만 초기창업가"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·그 밖의 대상 조건", "excerpt": "인천 거주하는 청년 중 예비 창업가, 3년미만 초기창업가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260406005400212427",
+      "policyName": "(서해구) 취업성공 디딤돌 청년인턴 사업",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=60",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 34, "core": true, "excerpt": "공고일 전일 주민등록상 인천광역시 서구 거주하는 34세 이하 미취업 청년"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "공고일 전일 주민등록상 인천광역시 서구 거주하는 34세 이하 미취업 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260406005400212433",
+      "policyName": "(서해구) 청년센터 서해구1939 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/space/seogu/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "서구 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "서구 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260406005400212434",
+      "policyName": "(서해구) 청년정책위원회 및 청년참여단 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=62",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "서구에 주민등록을 한 만19세 ~ 만39세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260724005400213302",
+      "policyName": "(서해구) 인천시 청년월세 지원사업",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=464",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "◎ 소득 : (청년독립가구) 기준 중위소득 60%이하 (원가구) 기준 중위소득 100% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "◎ 재산 : (청년독립가구) 재산 122백만원 이하 (원가구) 재산 470백만원 이하"},
+        {"name": "전입 여부", "excerpt": "◎ 주택 : 전입신고 필수"},
+        {"name": "제외 대상", "excerpt": "부모와 함께 거주(원가구와 세대분리하지 않은 자)하는 경우 ○ 주택 소유자(분양권, 입주권 포함) ○ 직계존속, 형제, 자매 등 2촌이내 주택을 임차한 경우(배우자의 2촌 이내 혈족 포함) ○ 공공주택특별법에 따른 공공임대주택 거주자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

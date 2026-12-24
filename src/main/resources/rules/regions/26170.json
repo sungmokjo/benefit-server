@@ -1,0 +1,185 @@
+{
+  "area": "부산광역시 동구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000101",
+      "policyName": "어린이집 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000590&bnefType=all&svcId=327000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 어린이집 입학 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 어린이집 입학 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000102",
+      "policyName": "저소득 노인세대 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001151&bnefType=all&svcId=327000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "부과된 보험료가 최저보험료이하인 저소득노인세대"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "부과된 보험료가 최저보험료이하인 저소득노인세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부과된 보험료가 최저보험료이하인 저소득노인세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000103",
+      "policyName": "저소득 독거노인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001453&bnefType=all&svcId=327000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "저소득 독거 어르신(팔순 도래자)"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "저소득 독거 어르신(팔순 도래자)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "저소득 독거 어르신(팔순 도래자)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 독거 어르신(팔순 도래자)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000105",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001736&bnefType=all&svcId=327000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동구 거주 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동구 거주 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "동구 거주 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000107",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003366&bnefType=all&svcId=327000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 출산 가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 출산 가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 출산 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "동구에 주민등록을 두고 실제 거주하고 있는 출산 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000109",
+      "policyName": "인공지능(AI) 감성케어 돌봄서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004024&bnefType=all&svcId=327000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 취약계층 독거노인"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "65세이상 취약계층 독거노인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 취약계층 독거노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세이상 취약계층 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000112",
+      "policyName": "부산동구 초등학생 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006281&bnefType=all&svcId=327000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "입학일 기준 부산광역시 동구에 주민등록 되어있는 초등학교 최초 입학 자녀가 있는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "입학일 기준 부산광역시 동구에 주민등록 되어있는 초등학교 최초 입학 자녀가 있는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000113",
+      "policyName": "동구 여성청소년 보건위생용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806165&bnefType=all&svcId=327000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "주민등록 주소지가 부산광역시 동구인 연 나이 11세~18세 여성청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록 주소지가 부산광역시 동구인 연 나이 11세~18세 여성청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "주민등록 주소지가 부산광역시 동구인 연 나이 11세~18세 여성청소년"},
+        {"name": "출생 연도·그 밖의 대상 조건", "excerpt": "2026년 사업 기준 2008년~2015년생(생일 상관없음)"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000114",
+      "policyName": "어르신 품위유지비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810334&bnefType=all&svcId=327000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 75, "core": true, "excerpt": "부산광역시 동구에 주민등록을 둔 75세 이상"}
+      ]},
+      "examples": [
+        {"profile": {"age": 75}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "327000000250",
+      "policyName": "부산광역시 동구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128720&bnefType=all&svcId=327000000250",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26170", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26170"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "area": "전남광주통합특별시 순천시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000190",
+      "policyName": "저소득 세대 건강보험료 및 장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000190&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": false, "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료(장기요양보험료 포함) 보건복지부에서 정한 최저보험료 이하에 해당하는 저소득 세대(만 65세 이상 노인, 장애인, 한부모·조손가정 세대)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000192",
+      "policyName": "출산장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000192&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2021.1.1.이후 관내 출생아 중 부모 모두 6개월 이상 관내 주민등록을 두고 거주중인 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2021.1.1.이후 관내 출생아 중 부모 모두 6개월 이상 관내 주민등록을 두고 거주중인 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2021.1.1.이후 관내 출생아 중 부모 모두 6개월 이상 관내 주민등록을 두고 거주중인 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "2021.1.1.이후 관내 출생아 중 부모 모두 6개월 이상 관내 주민등록을 두고 거주중인 출산가정"},
+        {"name": "자녀 나이", "excerpt": "출생아 만 0세부터 5세까지 출생 시 출산장려금 일시금100만원, 이후 5년간 분할지급"},
+        {"name": "그 밖의 대상 조건", "excerpt": "첫째아 : 500만원(100만원 일시금, 매년 생일달 80만원*5회)"},
+        {"name": "선정 기준", "excerpt": "출생순위별 차등지급(2023년 이후 출생아)- 첫째아 : 500만원(100만원 일시금, 매년 생일달 80만원*5회)- 둘째아 : 1,000만원(100만원 일시금, 매년 생일달 180만원*5회)- 셋째아 : 1,500만원(100만원 일시금"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001263",
+      "policyName": "출산모 비타민D제 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001263&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산 1년 이내 임산부에게 VitD 영양제 지급"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산 1년 이내 임산부에게 VitD 영양제 지급"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 출산 1년 이내 임산부에게 VitD 영양제 지급"},
+        {"name": "선정 기준", "excerpt": "분만 1년 이내 관내 출산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000106",
+      "policyName": "영구임대주택 공동전기요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003108&bnefType=all&svcId=482000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 의료수급자, 국가유공자, 5.18민주유공자, 한부모가족, 북한이탈주민"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "생계, 의료수급자, 국가유공자, 5.18민주유공자, 한부모가족, 북한이탈주민"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "생계, 의료수급자, 국가유공자, 5.18민주유공자, 한부모가족, 북한이탈주민"},
+          {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "생계, 의료수급자, 국가유공자, 5.18민주유공자, 한부모가족, 북한이탈주민"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "생계, 의료수급자, 국가유공자, 5.18민주유공자, 한부모가족, 북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "householdType": "GENERAL", "northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000108",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003110&bnefType=all&svcId=482000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생신고아의 부모 모두 6개월이상 관내에 주민등록을 두고 거주중인 출산가정(관외 전출 시 지급 중단)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출생신고아의 부모 모두 6개월이상 관내에 주민등록을 두고 거주중인 출산가정(관외 전출 시 지급 중단)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출생신고아의 부모 모두 6개월이상 관내에 주민등록을 두고 거주중인 출산가정(관외 전출 시 지급 중단)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "관내 출생신고아의 부모 모두 6개월이상 관내에 주민등록을 두고 거주중인 출산가정(관외 전출 시 지급 중단)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000109",
+      "policyName": "임산부 영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003111&bnefType=all&svcId=482000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 : 관내 거주중인 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신부 : 관내 거주중인 임신부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신부 : 관내 거주중인 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신부 : 관내 거주중인 임신부"},
+        {"name": "자녀 나이", "excerpt": "영유아 : 관내 거주중인 영유아"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "출산모 : 분만 후 1년 이내 출산모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000115",
+      "policyName": "순천시 신혼부부 주택전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003380&bnefType=all&svcId=482000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "신청일 기준 부부 모두가 순천시에 주소를 둔 만18세~45세 무주택자(혼인신고일 5년 이내)"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 부부 모두가 순천시에 주소를 둔 만18세~45세 무주택자(혼인신고일 5년 이내)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부부합산 연소득 7,500만원 이하(외벌이 5,000만원 이하)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부합산 연소득 7,500만원 이하(외벌이 5,000만원 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000117",
+      "policyName": "사회복지시설 생계급여 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004552&bnefType=all&svcId=482000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부양의무자 기준과 소득인정액 기준이 생계급여 또는 의료급여 선정 기준을 만족하여 생계급여 또는 의료급여수급자로 선정된 사람"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "부양의무자 기준과 소득인정액 기준이 생계급여 또는 의료급여 선정 기준을 만족하여 생계급여 또는 의료급여수급자로 선정된 사람"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000119",
+      "policyName": "장애인 보장구 수리 및 대여사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005722&bnefType=all&svcId=482000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "보장구 수리 : 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "보장구 소모품 교체비 지원 : 저소득 등록 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보장구 소모품 교체비 지원 : 저소득 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000121",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005740&bnefType=all&svcId=482000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "<참전/보훈명예수당>"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "<참전/보훈명예수당>"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000125",
+      "policyName": "지역사랑상품권(순천사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006337&bnefType=all&svcId=482000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "(상품권구입) 만19세 이상 누구나"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "(가맹점신청) 제한업종 외 순천시 관내 모든업소"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(상품권구입) 만19세 이상 누구나"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000138",
+      "policyName": "자녀학습서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110247&bnefType=all&svcId=482000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 3세~만 12세 이하 취약계층 자녀"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 3세~만 12세 이하 취약계층 자녀"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "대상기준 : 중위소득 150% 이하의 취약계층 가정(다문화, 한부모, 다자녀, 기초수급, 차상위 포함) 대상"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "482000000587",
+      "policyName": "대학(원)생 전입장려금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128427&bnefType=all&svcId=482000000587",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "순천시 소재 대학교 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "순천시 소재 대학교 재학생"},
+        {"name": "제외 대상", "excerpt": "휴학생 제외"},
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "다른 시군구에 6개월 이상 주소를 두고 있다가 순천시에 전입한 순천시 소재 대학교 및 대학원 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250114005400210257",
+      "policyName": "순천시 공유오피스멤버십 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250114005400210257",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·거주 기간", "excerpt": "순천시에 주소를 둔 예비~7년 이내 청년창업가 / 00개 社"},
+        {"name": "취업 상태", "excerpt": "대상: 순천시에 주소를 둔 예비~7년 이내 청년창업가 / 00개 社"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250114005400210258",
+      "policyName": "순천시 수요창업상담 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250114005400210258",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·나이 기준·그 밖의 대상 조건", "excerpt": "창업에 고민 있는 관내 청년 창업가 및 예비 창업가 / 월 4명 내외(선착순)"},
+        {"name": "취업 상태", "excerpt": "장 소 : 생태비즈니스센터 창업연당 2층 회의실"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250114005400210261",
+      "policyName": "순천시 청춘창고",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250114005400210261",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210286",
+      "policyName": "2025년 순천시 대학생 직장 체험",
+      "version": 1,
+      "sourceUrl": "https://www.suncheon.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 순천시에 주민등록이 되어있는 대학교 재학생 또는 휴학생(타지역 대학교 재학생 또는 휴학생 지원 가능)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 순천시에 주민등록이 되어있는 대학교 재학생 또는 휴학생(타지역 대학교 재학생 또는 휴학생 지원 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "공고일 현재 순천시에 주민등록이 되어있는 대학교 재학생 또는 휴학생(타지역 대학교 재학생 또는 휴학생 지원 가능)"},
+        {"name": "제외 대상·취업 상태", "excerpt": "취업자 및 기참여자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210290",
+      "policyName": "순천시 위원회 청년위원 20% 확대",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210290",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210304",
+      "policyName": "순천시 청년정책 114 운영",
+      "version": 1,
+      "sourceUrl": "https://www.suncheon.go.kr/youth/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "area": "경기도 오산시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000108",
+      "policyName": "임산부 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001375&bnefType=all&svcId=400000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "오산시 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "오산시 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "오산시 등록 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "오산시 신혼(예비)부부 : 임신 준비중 3개월분 1회 지원"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000109",
+      "policyName": "오산화폐 오색전 인센티브 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001376&bnefType=all&svcId=400000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000110",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001377&bnefType=all&svcId=400000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "6세 이상부터 65세 미만의 「장애인복지법」상 등록장애인 중 장애인 활동지원사업 수급자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "6세 이상부터 65세 미만의 「장애인복지법」상 등록장애인 중 장애인 활동지원사업 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "활동지원 수급 여부", "excerpt": "6세 이상부터 65세 미만의 「장애인복지법」상 등록장애인 중 장애인 활동지원사업 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000113",
+      "policyName": "저소득 성인여성 위생용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004781&bnefType=all&svcId=400000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [25, 49], "core": true, "excerpt": "저소득 만 25세~49세 성인여성, 오산거주 기준중위소득 52%이하 사회보장급여 대상자 중 신청자에게"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 52, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득 만 25세~49세 성인여성, 오산거주 기준중위소득 52%이하 사회보장급여 대상자 중 신청자에게"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "6개월분 생리대(현물) 지원, 연 2회 택배 발송"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000114",
+      "policyName": "보완적 출산장려 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005221&bnefType=all&svcId=400000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 오산시에 주소를두고 출생신고를 한 경우"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 오산시에 주소를두고 출생신고를 한 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 오산시에 주소를두고 출생신고를 한 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 오산시에 주소를두고 출생신고를 한 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000115",
+      "policyName": "산모 · 신생아 건강관리 지원 서비스(확대)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005365&bnefType=all&svcId=400000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%초과 금액에 해당하는 출산가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000116",
+      "policyName": "저소득 한부모가정 지원(안경구입비 지원)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006148&bnefType=all&svcId=400000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 가족 초,중,고등학생 자녀(한부모증명서 발급자)"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득 한부모 가족 초,중,고등학생 자녀(한부모증명서 발급자)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 한부모 가족 초,중,고등학생 자녀(한부모증명서 발급자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "저소득 한부모 가족 초,중,고등학생 자녀(한부모증명서 발급자)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모 가족 초,중,고등학생 자녀(한부모증명서 발급자)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000117",
+      "policyName": "중증장애인 택시요금 할인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006150&bnefType=all&svcId=400000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 시행규칙 제2조에 따른 장애의 정도가 심한 등록장애인(※시설 입소 장애인 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·제외 대상·장애 유형·그 밖의 대상 조건", "excerpt": "장애인복지법 시행규칙 제2조에 따른 장애의 정도가 심한 등록장애인(※시설 입소 장애인 제외)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000124",
+      "policyName": "오산시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128482&bnefType=all&svcId=400000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41370", "core": true, "excerpt": "오산시에 주민등록을 둔 모든 시민 (등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41370"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "400000000128",
+      "policyName": "35세 이상 고위험 임산부 기형아 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2171919&bnefType=all&svcId=400000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "검사일 기준 6개월 이전부터 청구일까지 지속적으로 오산시에 주민등록주소를 두고 거주한 35세 이상 임산부*"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "검사일 기준 6개월 이전부터 청구일까지 지속적으로 오산시에 주민등록주소를 두고 거주한 35세 이상 임산부*"}
+        ]},
+        {"field": "age", "operator": "GTE", "value": 34, "core": true, "excerpt": "검사일 기준 6개월 이전부터 청구일까지 지속적으로 오산시에 주민등록주소를 두고 거주한 35세 이상 임산부*"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "검사일 기준 6개월 이전부터 청구일까지 지속적으로 오산시에 주민등록주소를 두고 거주한 35세 이상 임산부*"},
+        {"name": "출생 연도", "excerpt": "검사일 기준 연 나이 35세 이상으로 1991년생 이상"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "age": 35}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "area": "제주특별자치도 제주시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001786",
+      "policyName": "장애인 자동차운전면허 취득교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001786&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "도내 등록 장애인 중 운전면허 취득한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "도내 등록 장애인 중 운전면허 취득한 자"},
+        {"name": "제외 대상", "excerpt": "1,2종 보통 1인당 500천원이내, 대형 1인당 650천원 이내 지원지원제외"},
+        {"name": "선정 기준", "excerpt": "1,2종 보통 1인당 500천원이내, 대형 1인당 650천원 이내 지원지원제외: 국립재활원 장애인운전교육 지원사업 대상자(2016.07.01.시행) 및 제주장애인 운전지원센터지원사업 지원대상자단"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001800",
+      "policyName": "신장장애인 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001800&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 국민건강보험대상자로 신장장애인-혈관 및 복막 투석비 : 투석 받고 있는 자(도내의료기관에 한정)-이식수술 사전검사비"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험대상자로 신장장애인-혈관 및 복막 투석비 : 투석 받고 있는 자(도내의료기관에 한정)-이식수술 사전검사비 : 신장 이식을 위한 검사가 필요한 자-투석 혈관수술비 : 투석을 위해 혈관수술이 필요한 자* 「국민건강보험 요양급여의 기준에 관한 규칙」 진료비"},
+        {"name": "예외·제외 대상", "excerpt": "투석을 위해 혈관수술이 필요한 자* 「국민건강보험 요양급여의 기준에 관한 규칙」 진료비 계산서·영수증(별지6호서식)의 급여비용중 기본항목 및 선택항목에 따른 모든 비용지원(전액본인부담액 제외)"},
+        {"name": "선정 기준", "excerpt": "혈관 및 복막 투석비 : 투석비용 중 본인부담액의 50%지원 -이식수술 사전검사비 : 본인부담액 최대 100만원 한도내 지원(연1회) -투석 혈관수술비 : 본인부담액 최대 20만원 한도내 지원(연1회) ※ 제외대상 : 의료급여대상자 및 희귀난치성질환자 의료비 지원대상자"},
+        {"name": "장애 유형", "excerpt": "지원대상: 국민건강보험대상자로 신장장애인-혈관 및 복막 투석비 : 투석 받고 있는 자(도내의료기관에 한정)-이식수술 사전검사비"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001801",
+      "policyName": "청각장애인 인공달팽이관 수술지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001801&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자 및 차상위계층으로 시설, 재가 청각장애인 중 수술적격자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자 및 차상위계층으로 시설, 재가 청각장애인 중 수술적격자"},
+        {"name": "제외 대상", "excerpt": "동 사업으로 기존에 지원을 받은 자는 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(2순위) 재가 장애인의 경우 소득기준 적용"},
+        {"name": "선정 기준", "excerpt": "지원제외 및 불가대상 - 동 사업으로 기존에 지원을 받은 자는 제외 - 인공달팽이관 시술 및 재활이 가능한 전문병원이 아닌 곳에서 수술가능확인서를 제출한 자는 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001951",
+      "policyName": "아동급식지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001951&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세미만의 취학 및 미취학아동(아동복지법 제2조)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세미만의 취학 및 미취학아동(아동복지법 제2조)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세미만의 취학 및 미취학아동(아동복지법 제2조)"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "「국민기초생활보장법」 제2조2호에 따른 수급자 가구의 아동, 차상위계층"},
+        {"name": "선정 기준", "excerpt": "아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동 -「국민기초생활보장법」 제2조2호에 따른 수급자 가구의 아동, 차상위계층 -「한부모가족지원법」제5조에 따른 지원대상자가 양육하는 아동 -「긴급복지지원법」에 따른 긴급복지 지원대상 가구의 아동 - 보호자가 사망, 가출"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001953",
+      "policyName": "중증장애인 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001953&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민건강보험대상자로 중증장애인 중 '19.7.1.이전 1급 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·장애 유형·그 밖의 대상 조건", "excerpt": "국민건강보험대상자로 중증장애인 중 '19.7.1.이전 1급 장애인"},
+        {"name": "제외 대상", "excerpt": "공통 : 의료급여대상자 및 차상위 본인부담경감대상자 등 기타 타 법령으로 지원 받는 자"},
+        {"name": "선정 기준", "excerpt": "ㅇ 기존 : '19.7.1이전 1급 장애인(장애인등급제 폐지 이전 1급 장애인) ㅇ 제외대상자 - 공통 : 의료급여대상자 및 차상위 본인부담경감대상자 등 기타 타 법령으로 지원 받는 자 - 기존 : 장애정도 재판정시 경증으로 결정된 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001979",
+      "policyName": "참전용사 TV수신료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001979&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전용사"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전용사"},
+        {"name": "그 밖의 대상 조건", "excerpt": "순수 참전용사 등록자에 한함"},
+        {"name": "제외 대상·선정 기준", "excerpt": "참전용사전몰군경 등 방송법 상 지원대상자 제외"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002003",
+      "policyName": "희귀난치성질환 및 중증질환자 도외 병원 수진 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002003&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자 및 차상위 본인부담 경감대상자 중 산정특례자로 등록된 희귀난성질환 및 중증질환자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "의료급여 수급자 및 차상위 본인부담 경감대상자 중 산정특례자로 등록된 희귀난성질환 및 중증질환자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "【 희귀난치성 질환자 도외병원 수진 교통비 지원】"},
+        {"name": "가족의 나이·선정 기준", "excerpt": "희귀난치성질환자 및 중증질환으로 등록된 의료급여수급자 및 차상위본인부담경감대상자,만18세미만 아동환자, 80세이상 고령환자의 동반 보호자 1인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250715005400211237",
+      "policyName": "제주시 취업준비 청년 국내기업 견학프로그램 행사 운영",
+      "version": 1,
+      "sourceUrl": "https://www.jejusi.go.kr/news/communite/cardNews.do?mode=detail¬ice_id=3ea014097b1143c8aeececf406bdb8a9¤tPageNo=1&searchText=%ec%b2%ad%eb%85%84",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

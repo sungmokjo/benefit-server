@@ -1,0 +1,317 @@
+{
+  "area": "서울특별시 강서구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002510",
+      "policyName": "국가유공자 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002510&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "보훈예우수당: 강서구에 주민등록을 두고 거주하고 있는 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "사망위로금: 강서구에 1년 이상 주민등록을 두고 거주한 국가유공자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "명절, 보훈의 달 위문금: 지급월 기준 강서구에 주민등록이 되어 있는 국가보훈대상자 및 유족"},
+        {"name": "선정 기준", "excerpt": "국가보훈대상자 여부, 강서구 거주 여부"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002511",
+      "policyName": "국민기초생활보장사업지원(저소득주민 명절위문금)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002511&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계,의료급여 수급자 가구(입양대상아동 및 시설수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "기초생계,의료급여 수급자 가구(입양대상아동 및 시설수급자 제외)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "생계급여수급자(기준중위소득 32% 이하), 의료급여수급자(기준중위소득 40% 이하)"},
+        {"name": "선정 기준", "excerpt": "생계급여수급자(기준중위소득 32% 이하), 의료급여수급자(기준중위소득 40% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000104",
+      "policyName": "저소득 한부모 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001470&bnefType=all&svcId=315000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 주민등록을 두고, 법정 저소득 한부모가구(중위소득65% 이하) 지원(단, 생계, 의료급여 지원가구는 제외)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고, 법정 저소득 한부모가구(중위소득65% 이하) 지원(단, 생계, 의료급여 지원가구는 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 주민등록을 두고, 법정 저소득 한부모가구(중위소득65% 이하) 지원(단, 생계, 의료급여 지원가구는 제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고, 법정 저소득 한부모가구(중위소득65% 이하) 지원(단, 생계, 의료급여 지원가구는 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000105",
+      "policyName": "지역화폐(서울강서사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001471&bnefType=all&svcId=315000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 구입 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 구입 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000106",
+      "policyName": "강서구 국가보훈대상 보훈예우수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001760&bnefType=all&svcId=315000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈예우수당 : 국가유공자법에 따라 등록된 유공자 본인 및 선순위 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "본인 및 유족 : 순국선열, 애국지사, 전몰순직군경, 전(공)상군경, 무공수훈자, 6·25참전 재일학도의용군인, 4·19혁명부상자(공로자), 5·18민주화운동부상·희생자(행방불명자), 특수임무사망·부상·공로자(행방불명자)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000107",
+      "policyName": "장애인 이동보조기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001762&bnefType=all&svcId=315000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "강서구 거주 등록장애인 중 이동보조기기 이용자 등(실버카 수리 지원대상: 등록장애인 중 65세 이상)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "강서구 거주 등록장애인 중 이동보조기기 이용자 등(실버카 수리 지원대상: 등록장애인 중 65세 이상)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000108",
+      "policyName": "저소득시민 명절위문품비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004239&bnefType=all&svcId=315000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생계 또는 의료급여 수급자 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생계 또는 의료급여 수급자 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000111",
+      "policyName": "강서구 다자녀가정 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005826&bnefType=all&svcId=315000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "관내 주민등록을 두고 거주 중인 5세 이하 셋째아 이상 양육가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 주민등록을 두고 거주 중인 5세 이하 셋째아 이상 양육가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000113",
+      "policyName": "학대피해아동 심리검사 및 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006538&bnefType=all&svcId=315000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만18세 미만의 학대피해아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만18세 미만의 학대피해아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만18세 미만의 학대피해아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000114",
+      "policyName": "미혼모·부 양육지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806439&bnefType=all&svcId=315000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": false, "excerpt": "지원대상 공통기준 : 서울 강서구에 주민등록을 두고 혼인 기록 및 실제 사실혼 관계가 없는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지 급일 : 매월 25일경"},
+        {"name": "제외 대상", "excerpt": "청소년 미혼모부는 중위소득 72% 이하까지 지원대상이며, 기초생활수급(생계급여) 중복 여부 관계없이 지원하되, 에너지 바우처 지원대상자는 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "한부모가족증명서 발급대상자 가구(중위소득 65% 이하) 중 미혼모 또는 미혼부가 양육하는 만 5세 이하 아동"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000262",
+      "policyName": "수수료 감면대상자 종량제봉투 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2112701&bnefType=all&svcId=315000000262",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "「국민기초생활 보장법」상 생계급여 또는 의료급여 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "「한부모가족지원법」제5조에 의한 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」상 생계급여 또는 의료급여 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 구청장이 인정하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000267",
+      "policyName": "EM 발효액 배부",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113212&bnefType=all&svcId=315000000267",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11500", "core": true, "excerpt": "강서구 구민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11500"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000282",
+      "policyName": "마을변호사 상담",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169326&bnefType=all&svcId=315000000282",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11500", "core": true, "excerpt": "관내 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11500"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000283",
+      "policyName": "마을법무사 상담",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169327&bnefType=all&svcId=315000000283",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11500", "core": true, "excerpt": "관내 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11500"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000285",
+      "policyName": "(강서구)임산부 건강관리 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168584&bnefType=all&svcId=315000000285",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주민등록을 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000288",
+      "policyName": "(강서구)난임부부 지원(시술 후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169516&bnefType=all&svcId=315000000288",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000290",
+      "policyName": "한의약 치매 건강증진서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169522&bnefType=all&svcId=315000000290",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만 60세 이상 주민등록상 강서구민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 60}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "315000000298",
+      "policyName": "마곡안전체험관 안전체험교육 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169638&bnefType=all&svcId=315000000298",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 5, "core": true, "excerpt": "5세 이상"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 4}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

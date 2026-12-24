@@ -1,0 +1,372 @@
+{
+  "area": "경기도 광명시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000893",
+      "policyName": "아이소망 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000893&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "2026년 건강보험료 기준 중위소득 180% 이하 난임 부부"},
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2026년 건강보험료 기준 중위소득 180% 이하 난임 부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026년 건강보험료 기준 중위소득 180% 이하 난임 부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "2026년 건강보험료 기준 중위소득 180% 이하 난임 부부"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "2026년 건강보험료 기준 중위소득 180% 이하 난임 부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "체외수정 신선배아 정부지원 1-4차 신청대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001261",
+      "policyName": "장애인 이동 특장차 운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001261&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "이동에 어려움이 있는 이용 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "이동에 어려움이 있는 이용 장애인"},
+        {"name": "제외 대상·선정 기준", "excerpt": "이동특장차 : 이동이 불편한 장애인 및 희망카 예약이 안 되었거나 희망카 이용대상이 아닌 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001448",
+      "policyName": "광명시 저소득층 아동 치과주치의 의료지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001448&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "광명시 지역아동센터 이용 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광명시 지역아동센터 이용 아동"}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "평균가구소득 100%이하 / 관내 의료급여 아동"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "관내 의료급여 아동 (중복지원 안됨)"},
+        {"name": "자녀 나이", "excerpt": "광명시 지역아동센터 이용 아동"},
+        {"name": "선정 기준", "excerpt": "지역아동센터 이용 아동 - 평균가구소득 100%이하 / 관내 의료급여 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001449",
+      "policyName": "기형아 검사 쿠폰 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001449&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 14~18주 광명시 관내 보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 14~18주 광명시 관내 보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임신 14~18주 광명시 관내 보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001450",
+      "policyName": "보훈명예수당 및 위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001450&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "광명시에 주소들 두고 거주하는 국가보훈 대상자 및 사망 참전유공자의 배우자(연령제한 없음)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "광명시에 주소들 두고 거주하는 국가보훈 대상자 및 사망 참전유공자의 배우자(연령제한 없음)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001469",
+      "policyName": "산전 검사 쿠폰 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001469&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 6~10주 광명시 관내 보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 6~10주 광명시 관내 보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임신 6~10주 광명시 관내 보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001470",
+      "policyName": "장애인 휠체어 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001470&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 장애인으로서「국민기초생활보장법」에 따른 생계급여 또는 의료급여 수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 장애인으로서「국민기초생활보장법」에 따른 생계급여 또는 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형", "excerpt": "관내 장애인으로서「국민기초생활보장법」에 따른 생계급여 또는 의료급여 수급자"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내 장애인으로서 상기에 해당하지 않는 차상위 계층의 사람"},
+        {"name": "선정 기준", "excerpt": "광명시 등록 장애인 중 「국민기초생활보장법」에 따른 생계급여 및 의료급여 수급자에게 연간20만원, 차상위계층에게 연간10만원의 휠체어 수리비를 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001472",
+      "policyName": "저소득장애인 생활안정지원 사업(청각장애아동 인공달팽이관 재활치료)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001472&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "인공달팽이관 재활치료 : 의료기관이 수술가능자로 확인한 등록 청각장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "인공달팽이관 재활치료 : 인공달팽이관수술 대상자로 선정된 자(경기도 선정)"},
+        {"name": "장애 유형", "excerpt": "인공달팽이관 재활치료 : 의료기관이 수술가능자로 확인한 등록 청각장애인"},
+        {"name": "선정 기준", "excerpt": "관내 거주"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "인공달팽이관 재활치료 : 의료기관이 수술가능자로 확인한 등록 청각장애인", "note": "정책 이름에 저소득 장애인이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000105",
+      "policyName": "장애인활동지원(광명시 추가지원)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001838&bnefType=all&svcId=390000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기본 : 장애인복지법상 등록 장애인 중 서비스 지원 종합조사결과 산출된 종합점수에 따른 활동지원 등급을 받은 자(10시간 지원)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기본 : 장애인복지법상 등록 장애인 중 서비스 지원 종합조사결과 산출된 종합점수에 따른 활동지원 등급을 받은 자(10시간 지원)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000106",
+      "policyName": "임산부 산전 및 기형아 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001883&bnefType=all&svcId=390000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광명시보건소에서 등록을 한 관내 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광명시보건소에서 등록을 한 관내 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "광명시보건소에서 등록을 한 관내 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000109",
+      "policyName": "합병증 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001935&bnefType=all&svcId=390000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 30, "core": true, "excerpt": "만30세 이상 고혈압 당뇨병 등록관리사업 등록자(필수교육 이수 완료자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만30세 이상 고혈압 당뇨병 등록관리사업 등록자(필수교육 이수 완료자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 30}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 29}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000112",
+      "policyName": "경로목욕 및 이·미용권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004082&bnefType=all&svcId=390000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만70세 이상 국민기초수급자 및 차상위 어르신을 대상"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만70세 이상 국민기초수급자 및 차상위 어르신을 대상"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "만70세 이상 국민기초수급자 및 차상위 어르신을 대상"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000113",
+      "policyName": "출산축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004098&bnefType=all&svcId=390000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"},
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "(단, 출산일 기준 광명시 거주 기간이 1년 미만인 경우 1년이 경과하는 시점에 신청 가능, 전입일은 최종 전입일 기준)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000114",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004278&bnefType=all&svcId=390000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "광명시에 주소를 두고 운전면허를 반납하여 실효된 만 65세 이상의 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광명시에 주소를 두고 운전면허를 반납하여 실효된 만 65세 이상의 사람"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000115",
+      "policyName": "저소득 장애인 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004492&bnefType=all&svcId=390000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성장애인 출산비 지원"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "여성장애인 출산비 지원"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "여성장애인 출산비 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "여성장애인 출산 및 임신기간 4개월 이상의 태아를 유산, 사산한 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "여성장애인 출산비 지원", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000127",
+      "policyName": "광명시 노인 대중교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=807693&bnefType=all&svcId=390000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "대상 : 광명시 거주 노인(만65세 이상,대한민국 국적자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "주민등록주소 기준이며, 소득 등 다른 기준·요건 없음"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000430",
+      "policyName": "광명시 어린이청소년 대중교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120308&bnefType=all&svcId=390000000430",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "광명시 거주 9세~18세 어린이, 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광명시 거주 9세~18세 어린이, 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "광명시 거주 9세~18세 어린이, 청소년"},
+        {"name": "그 밖의 대상 조건", "excerpt": "2026년 기준 : 9세(생일 지난 2017년생) ~ 18세(생일 안 지난 2007년생)"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000432",
+      "policyName": "고혈압·당뇨병 진료비, 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125704&bnefType=all&svcId=390000000432",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 거주 만 65세 이상 고혈압·당뇨병 환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주 만 65세 이상 고혈압·당뇨병 환자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "390000000436",
+      "policyName": "광명시 난임부부 시술비 약제비 지원(난임시술 이후 원외처방 약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152418&bnefType=all&svcId=390000000436",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

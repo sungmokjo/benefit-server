@@ -1,0 +1,627 @@
+{
+  "area": "경기도 안양시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000763",
+      "policyName": "중증장애인 콜 승합차 운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000763&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "안양시에 거주하는 거동이 불편한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "안양시에 거주하는 거동이 불편한 장애인"},
+        {"name": "선정 기준", "excerpt": "장애인복지회 회원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000764",
+      "policyName": "지체장애인 특장차량 운영비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000764&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "안양시에 거주하는 거동이 불편한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "안양시에 거주하는 거동이 불편한 장애인"},
+        {"name": "선정 기준", "excerpt": "관내 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001808",
+      "policyName": "안양 청년 전월세보증금 대출이자 지원(청년 인터레스트(人.터.Rest)사업 )",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001808&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "안양시에 주민등록을둔 만19~39세 무주택 세대주(예정 포함) 청년"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "안양시에 주민등록을둔 만19~39세 무주택 세대주(예정 포함) 청년"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "청년가구 기준중위소득 180% 이하"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41170", "core": false, "excerpt": "2025년 이후 선정자는 본 사업으로 생애 2회까지 지원 가능 ·계약체결 및 시작일, 전입이 신청기간 이후인 자(신청기간 이후 사후보완 불가)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임차보증금 3억원 이하이면서 전월세 전환율 6.3% 이하 안양시 소재의 주택 및 주거용 오피스텔 임대차계약을 체결한 자[신규]"},
+        {"name": "재산 기준", "excerpt": "기존 안양시 청년 전월세보증금 대출이자 지원사업을 통하여 대출을 실행한 자 중 연장신청이 가능한 자"},
+        {"name": "세대주 여부", "excerpt": "안양시에 주민등록을둔 만19~39세 무주택 세대주(예정 포함) 청년"},
+        {"name": "선정 기준", "excerpt": "지원대상 : 19~39세 무주택 청년으로서 금융권에서 전․월세보증금 대출을 받아 안양시에 주민등록을 둔 가구(신청일 기준 거주자) ❍ 소득기준 : 청년가구 기준중위소득 180% 이하 ※ 청년가구는 신청자 및 동거중인 2촌 이내의 친족을 포함함(부모 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000, "sigunguCode": "41170"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002479",
+      "policyName": "장애학생 통학용 차량 운영비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002479&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 장애 학생"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 장애 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "관내 장애 학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002552",
+      "policyName": "저소득한부모가족 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002552&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 및 조손가족(생계급여 및 증명서 제외)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "저소득 한부모 및 조손가족(생계급여 및 증명서 제외)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모 및 조손가족(생계급여 및 증명서 제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "저소득 한부모 및 조손가족(생계급여 및 증명서 제외)"},
+        {"name": "선정 기준", "excerpt": "기준 중위소득 52%"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000101",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000390&bnefType=all&svcId=383000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 모든 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 모든 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "바우처 사용 유효기간: 출산일로부터 90일 이내"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000103",
+      "policyName": "아이좋아 행복꾸러미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000520&bnefType=all&svcId=383000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "안양시에 태어나는 모든 출생아(2026년도 출생아)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안양시에 태어나는 모든 출생아(2026년도 출생아)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안양시에 태어나는 모든 출생아(2026년도 출생아)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "안양시에 태어나는 모든 출생아(2026년도 출생아)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000110",
+      "policyName": "임신축하금 지원/출산지원금 지원(동안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001402&bnefType=all&svcId=383000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신축하금"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "관내 거주 3개월 이상 임신부(다만, 외국인 임신부인 경우 남편이 대한민국 국적인 경우에 한함)"},
+        {"name": "출산 여부와 시기", "excerpt": "출산지원금"},
+        {"name": "자녀 나이", "excerpt": "거주기간이 12개월 미만인 경우 전입일로부터 12개월이 경과한 때 신청, 출생아를 안양시에 출생신고해야 함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000112",
+      "policyName": "신혼부부 주택매입 및 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001404&bnefType=all&svcId=383000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아래 조건을 모두 충족하는 신혼부부"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "▸7년 이내 혼인신고를 완료한 부부 중 연소자가 만49세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "아래 조건을 모두 충족하는 신혼부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "▸ 부부 합산 연소득 8천만원 이하이며, 금융권 대출 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "▸ 부부 합산 연소득 8천만원 이하이며, 금융권 대출 세대"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000119",
+      "policyName": "저소득주민지원복지기금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004087&bnefType=all&svcId=383000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "「국민기초생활보장법」에 따른 수급자(생계, 의료,주거,교육),차상위본인부담경감대상자, 한부모가족(60%급여), 생계형자살자(장제)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "「국민기초생활보장법」에 따른 수급자(생계, 의료,주거,교육),차상위본인부담경감대상자, 한부모가족(60%급여), 생계형자살자(장제)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "「국민기초생활보장법」에 따른 수급자(생계, 의료,주거,교육),차상위본인부담경감대상자, 한부모가족(60%급여), 생계형자살자(장제)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000125",
+      "policyName": "저소득주민 생활안정지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005280&bnefType=all&svcId=383000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 20, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자가 아닌 소득인정액이 기준중위 20%미만 가구 중 노인, 장애인 등 근로무능력자로 구성된 가구(65세이상 노인, 중증장애인, 중증질환 및 희귀중증난치질환자 등)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자가 아닌 소득인정액이 기준중위 20%미만 가구 중 노인, 장애인 등 근로무능력자로 구성된 가구(65세이상 노인, 중증장애인, 중증질환 및 희귀중증난치질환자 등)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000127",
+      "policyName": "임신축하금 지원/출산지원금 지원(만안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005771&bnefType=all&svcId=383000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신축하금"},
+        {"name": "출산 여부와 시기", "excerpt": "출산지원금"},
+        {"name": "자녀 나이·거주 기간", "excerpt": "신청일 기준으로 3개월 이전부터 계속하여 안양시 관내에 주민등록이 되어 있고 실제 거주하는 임신부"},
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "(단, 출산일 이전부터 안양시에 주민등록을 두었지만 거주기간이 12개월 미만인 경우 전입일로부터 계속하여 12개월 이상 거주한 때 지원대상으로 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000128",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005772&bnefType=all&svcId=383000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000133",
+      "policyName": "안양청년옷장",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803387&bnefType=all&svcId=383000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "지원대상 : 안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "지원대상 : 안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "지원대상 : 안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000134",
+      "policyName": "안양청년 면접스타일링",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803388&bnefType=all&svcId=383000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "안양시 주민등록 청년구직자(19 ~ 39세) 및 특성화고 졸업예정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000135",
+      "policyName": "대학생 행정체험연수",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803389&bnefType=all&svcId=383000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 1년 이상 안양시에 주민등록이 되어 있으며 국내 소재 대학에 재학 중인 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "공고일 기준 1년 이상 안양시에 주민등록이 되어 있으며 국내 소재 대학에 재학 중인 대학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "휴학생은 불가하나, 제대군인(보충역복무자 포함)은 전역일로부터 도래하는 첫 연수기간까지 재학생으로 보아 지원 가능"},
+        {"name": "제외 대상", "excerpt": "제외대상: 최근1년 이내 참여자(우선선발자 포함), 대학원생, 평생교육원생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000137",
+      "policyName": "안양시 청소년의 날 기념 9세 축하이용권 지급(청소년증 발급시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803301&bnefType=all&svcId=383000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대상 : 안양시 거주 만 9세"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "신청일 기준 만 9세 청소년으로"},
+        {"name": "제외 대상", "excerpt": "②+③ 모두 충족할 것, 재발급은 지원불가"},
+        {"name": "그 밖의 대상 조건", "excerpt": "최초로 청소년증 발급을 신청하여 교부받은 사람"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000140",
+      "policyName": "발달장애인 생활일자리",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803392&bnefType=all&svcId=383000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "발달장애인 : 안양시 거주 중인 18세 이상 지적, 자폐성 등록 장애인으로 일자리 사업 수행이 가능한 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "발달장애인 : 안양시 거주 중인 18세 이상 지적, 자폐성 등록 장애인으로 일자리 사업 수행이 가능한 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "발달장애인 : 안양시 거주 중인 18세 이상 지적, 자폐성 등록 장애인으로 일자리 사업 수행이 가능한 자"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "직무지도원 : 지방공무원법 제31조에 의거 결격사유에 해당하지 않는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000141",
+      "policyName": "임신부 산전검사(초기검사)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803303&bnefType=all&svcId=383000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안양시 거주 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안양시 거주 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "안양시 거주 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000142",
+      "policyName": "유축기 대여 서비스 제공(만안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803304&bnefType=all&svcId=383000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 출산 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000143",
+      "policyName": "예비부모 건강검진 지원(만안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803305&bnefType=all&svcId=383000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "주민등록상 안양시 거주 신혼부부, 예비부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "주민등록상 안양시 거주 신혼부부, 예비부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000144",
+      "policyName": "출산준비교육",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803306&bnefType=all&svcId=383000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000145",
+      "policyName": "노인 개안수술 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803393&bnefType=all&svcId=383000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세 이상 노인 중「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "60세 이상 노인 중「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "60세 이상 노인 중「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
+        {"name": "그 밖의 대상 조건", "excerpt": "차상위계층: 차상위장애인, 차상위본인부담 경감, 차상위자활, 차상위계층확인, 한부모가족"},
+        {"name": "제외 대상", "excerpt": "행려환자, 타법적용자(국가유공자, 이재민 등) 의료급여 1종은 지원 불가"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000147",
+      "policyName": "임산부 자동차표지 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803595&bnefType=all&svcId=383000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000156",
+      "policyName": "유축기 대여 서비스(동안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803498&bnefType=all&svcId=383000000156",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000161",
+      "policyName": "환경개선부담금 감면 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803518&bnefType=all&svcId=383000000161",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제2조제1호에 따른 수급권자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활 보장법 제2조제1호에 따른 수급권자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000168",
+      "policyName": "안양시 소상공인 이자보전 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803631&bnefType=all&svcId=383000000168",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "안양시 관내에 사업장을 두고 신용등급이 6~9등급인 소상공인으로"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "안양시 관내에 사업장을 두고 신용등급이 6~9등급인 소상공인으로"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000186",
+      "policyName": "쓰레기종량제봉투 수수료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803547&bnefType=all&svcId=383000000186",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장법에 따른 생계·의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법에 따른 생계·의료급여 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그밖에 시정조정위원회에서 시장이 필요하다고 인정하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000194",
+      "policyName": "내 생에 첫 도서관",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804004&bnefType=all&svcId=383000000194",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000195",
+      "policyName": "두루두루",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804005&bnefType=all&svcId=383000000195",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "⓷ 등록장애인 회원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "⓶ 거주하는 시·군 공공도서관의 관외대출회원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "383000000554",
+      "policyName": "경기도 안양시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128487&bnefType=all&svcId=383000000554",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41170", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41170"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

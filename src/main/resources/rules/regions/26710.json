@@ -1,0 +1,188 @@
+{
+  "area": "부산광역시 기장군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001671",
+      "policyName": "결혼이민자 국적취득신청수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001671&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 국적 미취득 결혼이민자(배우자가 6개월 이전 기장군 주소를 두어야 함)로서 국적취득에 성공한 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "관내 국적 미취득 결혼이민자(배우자가 6개월 이전 기장군 주소를 두어야 함)로서 국적취득에 성공한 자"},
+        {"name": "선정 기준", "excerpt": "결혼이민자의 배우자가 6개월 이전 기장군 주소를 두어야 함. 국적취득 시험에 합격하여 대한민국 귀화증서를 취득하여야 함."}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002692",
+      "policyName": "참전유공자 명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002692&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "6.25 및 월남 참전 유공자 중 국가보훈부에 등록되어 있으며 기장군에 1년이상 거주한 자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·거주 기간", "excerpt": "6.25 및 월남 참전 유공자 중 국가보훈부에 등록되어 있으며 기장군에 1년이상 거주한 자"},
+        {"name": "선정 기준", "excerpt": "참전유공자 중 현재 기장군 1년이상 거주자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000103",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000593&bnefType=all&svcId=340000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 정도·그 밖의 대상 조건", "excerpt": "장애정도에 따라 출산지원금 차등지급"},
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"},
+        {"name": "제외 대상", "excerpt": "정도가 심하지 않은 장애인 80만원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000106",
+      "policyName": "기장군 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001605&bnefType=all&svcId=340000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 부모 또는 학생 본인이 주민등록상 연속하여 1년 이상 기장군에 계속 거주하고 있는 자로서 각 장학금 종류의 신청 자격을 충족하는 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 기준 부모 또는 학생 본인이 주민등록상 연속하여 1년 이상 기장군에 계속 거주하고 있는 자로서 각 장학금 종류의 신청 자격을 충족하는 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "26710", "core": false, "excerpt": "공고일 기준 부모 또는 학생 본인이 주민등록상 연속하여 1년 이상 기장군에 계속 거주하고 있는 자로서 각 장학금 종류의 신청 자격을 충족하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 기준 부모 또는 학생 본인이 주민등록상 연속하여 1년 이상 기장군에 계속 거주하고 있는 자로서 각 장학금 종류의 신청 자격을 충족하는 자"},
+        {"name": "자녀 나이", "excerpt": "초·중·고등학생 (특기장학금): 1인당 50만원"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "26710"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000112",
+      "policyName": "어린이집 신입생 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001714&bnefType=all&svcId=340000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "입학준비금 신청일 기준 우리군에 주소를 두고, 2019년 1월 1일 이후 어린이집 입학한 영유아 중 부모가 부담하는 입학준비금 납부 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "입학준비금 신청일 기준 우리군에 주소를 두고, 2019년 1월 1일 이후 어린이집 입학한 영유아 중 부모가 부담하는 입학준비금 납부 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000115",
+      "policyName": "다자녀 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003706&bnefType=all&svcId=340000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘째 출산지원금 지원 : 출생일 현재 보호자와 함께 기장군에 주민등록을 두고 거주하고 있는 둘째 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "둘째 출산지원금 지원 : 출생일 현재 보호자와 함께 기장군에 주민등록을 두고 거주하고 있는 둘째 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "둘째 출산지원금 지원 : 출생일 현재 보호자와 함께 기장군에 주민등록을 두고 거주하고 있는 둘째 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서", "excerpt": "둘째 출산지원금 지원 : 출생일 현재 보호자와 함께 기장군에 주민등록을 두고 거주하고 있는 둘째 출생아"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "셋째이상 출생자녀 입학축하금 지원: 입학일 현재 보호자와 함께 기장군 주민등록을 두고 거주하여야 하며 셋째 이상의 자녀가 최초 어린이집(또는 유치원)"},
+        {"name": "출생 연도", "excerpt": "셋째이상 출생자녀 건강보험료 지원 : 출생일 현재 보호자와 함께 기장군 주민등록을 두고 거주하고 있는 2007년 1월 1일 이후의 셋째이상 출생아"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "셋째이상 출생자녀 건강보험료 지원 : 출생일 현재 보호자와 함께 기장군 주민등록을 두고 거주하고 있는 2007년 1월 1일 이후의 셋째이상 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000119",
+      "policyName": "노인·장애인 구강건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005011&bnefType=all&svcId=340000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 국민기초생활 의료급여 수급자 및 차상위 건강보험 전환자(희귀난치, 중증질환, 만성질환자 관련코드 C,E,F)"},
+        {"field": "age", "operator": "GTE", "value": 50, "core": true, "excerpt": "만 50세 이상 국민기초생활 의료급여 수급자 및 차상위 건강보험 전환자 중 장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 국민기초생활 의료급여 수급자 및 차상위 건강보험 전환자(희귀난치, 중증질환, 만성질환자 관련코드 C,E,F)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 50세 이상 국민기초생활 의료급여 수급자 및 차상위 건강보험 전환자 중 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만 65세 이상 국민기초생활 의료급여 수급자 및 차상위 건강보험 전환자(희귀난치, 중증질환, 만성질환자 관련코드 C,E,F)"},
+        {"name": "제외 대상", "excerpt": "(단, 자비로 건강보험 및 의료급여 의치(틀니)를 지원을 받은 경우 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 50, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000122",
+      "policyName": "보훈단체 및 회원 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006320&bnefType=all&svcId=340000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전명예수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당"},
+        {"name": "그 밖의 대상 조건", "excerpt": "단순참전자격을 가진 사망한 참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "340000000133",
+      "policyName": "저소득 중증장애인 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169323&bnefType=all&svcId=340000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」상 장애정도가 심한장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」상 기초수급자 또는 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "아래 세가지 요건을 모두 충족하는 대상자"},
+        {"name": "장애 정도·장애 유형", "excerpt": "「장애인복지법」상 장애정도가 심한장애인"},
+        {"name": "수급 자격", "excerpt": "「국민기초생활보장법」상 기초수급자 또는 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

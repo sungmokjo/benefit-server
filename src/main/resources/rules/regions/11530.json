@@ -1,0 +1,627 @@
+{
+  "area": "서울특별시 구로구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000730",
+      "policyName": "기초생활보장수급자 노인 생신축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000730&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계.의료급여수급자중 만65세이상 노인"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초생계.의료급여수급자중 만65세이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생계.의료급여수급자중 만65세이상 노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000753",
+      "policyName": "저소득주민 명절위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000753&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계.의료급여 수급권자, 독립유공자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초 생계.의료급여 수급권자, 독립유공자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·보훈 대상 종류·그 밖의 대상 조건", "excerpt": "기초 생계.의료급여 수급권자, 독립유공자"},
+        {"name": "선정 기준", "excerpt": "기초생계,의료급여수급자, 독립유공자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002700",
+      "policyName": "사랑의 음료",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002700&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급(생계, 의료, 주거),차상위계층 독거노인 중 동거가족이 없고 혼자사는 만 65세 이상 어르신 300명(단, 친지 및 지인의 집에 무료임차로 거주하는 어르신 제외)"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "기초생활수급(생계, 의료, 주거),차상위계층 독거노인 중 동거가족이 없고 혼자사는 만 65세 이상 어르신 300명(단, 친지 및 지인의 집에 무료임차로 거주하는 어르신 제외)"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초생활수급(생계, 의료, 주거),차상위계층 독거노인 중 동거가족이 없고 혼자사는 만 65세 이상 어르신 300명(단, 친지 및 지인의 집에 무료임차로 거주하는 어르신 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "기초생활수급(생계, 의료, 주거),차상위계층 독거노인 중 동거가족이 없고 혼자사는 만 65세 이상 어르신 300명(단, 친지 및 지인의 집에 무료임차로 거주하는 어르신 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000101",
+      "policyName": "누리과정 차액보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000039&bnefType=all&svcId=316000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기관보육료 지원 어린이집 재원 3~5세 유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "기관보육료 지원 어린이집 재원 3~5세 유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000102",
+      "policyName": "0세아 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000040&bnefType=all&svcId=316000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 80%이하 가구의 0세아"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 80%이하 가구의 0세아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "기준중위소득 80%이하 가구의 0세아"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000103",
+      "policyName": "저소득구민 쓰레기봉투 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000432&bnefType=all&svcId=316000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여, 의료급여 수급자, 타법의료급여를 갖고 있는 국가유공자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생계급여, 의료급여 수급자, 타법의료급여를 갖고 있는 국가유공자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생계급여, 의료급여 수급자, 타법의료급여를 갖고 있는 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000104",
+      "policyName": "저소득가구 명절 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000499&bnefType=all&svcId=316000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계·의료 수급자 및 독립유공자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생계·의료 수급자 및 독립유공자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생계·의료 수급자 및 독립유공자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000106",
+      "policyName": "기초생활보장수급노인 생신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001164&bnefType=all&svcId=316000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계·의료 수급자 중 만 65세노인"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초생계·의료 수급자 중 만 65세노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생계·의료 수급자 중 만 65세노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000109",
+      "policyName": "저소득 어르신 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001687&bnefType=all&svcId=316000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "경로식당(만60세이상), 주 6회 제공"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "경로식당(만60세이상), 주 6회 제공"},
+        {"name": "선정 순위", "excerpt": "1순위 : 생계급여수급자 기준 부적합으로 탈락된 생활이 어려운 독거어르신으로서 실제 부양가족이 없는 자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "1순위 : 생계급여수급자 기준 부적합으로 탈락된 생활이 어려운 독거어르신으로서 실제 부양가족이 없는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000111",
+      "policyName": "홀몸 어르신 사랑의 음료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001689&bnefType=all&svcId=316000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 단독 가구"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "65세 이상 단독 가구"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급권자(생계,의료,주거급여) 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장수급권자(생계,의료,주거급여) 및 차상위계층"},
+        {"name": "그 밖의 대상 조건", "excerpt": "타 재가서비스 미 이용자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000112",
+      "policyName": "장애인 재활보조기구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001765&bnefType=all&svcId=316000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전동휠체어, 전동스쿠터, 수동휠체어의 수리가 필요한 관내 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "전동휠체어, 전동스쿠터, 수동휠체어의 수리가 필요한 관내 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000113",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001766&bnefType=all&svcId=316000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성인발달장애인(지적,자폐성)중 인정점수 320점이상(1~2등급) /x1 점수 230점 이상"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "성인발달장애인(지적,자폐성)중 인정점수 320점이상(1~2등급) /x1 점수 230점 이상"},
+        {"name": "제외 대상", "excerpt": "국고보조사업 x2, x3 추가점수 부여자 제외"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000114",
+      "policyName": "저소득 장애인 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001767&bnefType=all&svcId=316000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초등학교 입학자녀 학용품비 지원 : 저소득(수급자 및 차상위계층) 가구 중 초등학교 입학자녀가 있는 가구"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "초등학교 입학자녀 학용품비 지원 : 저소득(수급자 및 차상위계층) 가구 중 초등학교 입학자녀가 있는 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "중고등학교 입학자녀 학용품비 지원 : 저소득(수급자 및 차상위계층) 가구 중 중고등학교 입학자녀가 있는 가구"},
+        {"name": "자녀 나이·수급 자격", "excerpt": "초등학교 입학자녀 학용품비 지원 : 저소득(수급자 및 차상위계층) 가구 중 초등학교 입학자녀가 있는 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000122",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005795&bnefType=all&svcId=316000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "구로구 거주 국가유공자(유족증 소지한 선순위 유족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "구로구 거주 국가유공자(유족증 소지한 선순위 유족 포함)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000124",
+      "policyName": "(구로구)난임부부 지원(시술 후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101303&bnefType=all&svcId=316000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(구로구민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(구로구민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(구로구민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000128",
+      "policyName": "구로구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128716&bnefType=all&svcId=316000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11530", "core": true, "excerpt": "구로구에 주민등록된 모든 구민(등록 외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11530"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000129",
+      "policyName": "[구로구](보건복지부)영유아 발달 정밀검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2138916&bnefType=all&svcId=316000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사 : K-DST)에서 '심화평가 권고'로 판정된 영유아(구로구 주민등록)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사 : K-DST)에서 '심화평가 권고'로 판정된 영유아(구로구 주민등록)"},
+        {"name": "제외 대상", "excerpt": "심화평가 권고 판정 받은 영역에 발달지연 확진 판정을 받아 치료중이거나 동일 유형의 발달장애인 등록자는 지원 제외"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "영유아 건강검진을 받은 날로부터 1년 이내에 발달 정밀검사를 받고, 정밀검사를 실시한 해의 다음연도 상반기(6월 말)까지 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000130",
+      "policyName": "서울특별시 구로구 장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151418&bnefType=all&svcId=316000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "지급기준일 현재 구로구에 1년 이상 계속하여 주민등록을 두고 거주하고 있는 만 100세 도래 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "지급기준일 현재 구로구에 1년 이상 계속하여 주민등록을 두고 거주하고 있는 만 100세 도래 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000131",
+      "policyName": "다자녀 출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152017&bnefType=all&svcId=316000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서", "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "출생일로부터 1년 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000133",
+      "policyName": "암표지자 검사 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166516&bnefType=all&svcId=316000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 15, "core": true, "excerpt": "검사를 희망하는 만15세이상 서울시민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "검사를 희망하는 만15세이상 서울시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 14}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000135",
+      "policyName": "갑상선검사 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166517&bnefType=all&svcId=316000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 15, "core": true, "excerpt": "검사를 희망하는 만15세이상 서울시민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "검사를 희망하는 만15세이상 서울시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 14}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000136",
+      "policyName": "구로형 산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164749&bnefType=all&svcId=316000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 구로구 거주 출산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 구로구 거주 출산모"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구당 기준중위소득 80%이하"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가정 임산부 포함 (부부 모두 외국인인 경우 제외)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "신청일 기준 구로구 거주 출산모"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "다문화 가정 임산부 포함 (부부 모두 외국인인 경우 제외)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE", "householdSize": 1, "householdMonthlyIncome": 9000000, "multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000137",
+      "policyName": "장애인 전동보장구 보험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166616&bnefType=all&svcId=316000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 등록장애인 및 65세 이상 노인 중 전동보장구 이용자"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 등록장애인 및 65세 이상 노인 중 전동보장구 이용자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 등록장애인 및 65세 이상 노인 중 전동보장구 이용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000142",
+      "policyName": "구로형 자립정착금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166722&bnefType=all&svcId=316000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세 이상 구로구에서 보호 종료된 자립준비청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 18세 이상 구로구에서 보호 종료된 자립준비청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000149",
+      "policyName": "한의약 치매 건강증진사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167521&bnefType=all&svcId=316000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만 60세 이상 구로구 지역 주민 중 치매 위험군(인지저하)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 60세 이상 구로구 지역 주민 중 치매 위험군(인지저하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000151",
+      "policyName": "취약계층 반려동물 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167718&bnefType=all&svcId=316000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000152",
+      "policyName": "구로구 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167627&bnefType=all&svcId=316000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "초,중,고등학교 1학년 입학생(2026년)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초,중,고등학교 1학년 입학생(2026년)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "초,중,고등학교 1학년 입학생(2026년)"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11530", "core": false, "excerpt": "초,중,고등학교 1학년 입학생(2026년)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "초,중,고등학교 1학년 입학생(2026년)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "11530"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000153",
+      "policyName": "아동·청소년 심리지원서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168017&bnefType=all&svcId=316000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000155",
+      "policyName": "원어민 영어방학특강",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168320&bnefType=all&svcId=316000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "구로구 관내 초등학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "구로구 관내 초등학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11530", "core": false, "excerpt": "구로구 관내 초등학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "구로구 관내 초등학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "11530"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000157",
+      "policyName": "여성청소년 위생용품 맞춤형 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168328&bnefType=all&svcId=316000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "구로구에 주민등록된 만 11세~18세 여성청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "구로구에 주민등록된 만 11세~18세 여성청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "구로구에 주민등록된 만 11세~18세 여성청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000160",
+      "policyName": "[구로구] 찾아가는 구로맘 수유 온 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170418&bnefType=all&svcId=316000000160",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구로구 관내 출산 후 60일 이내 출산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구로구 관내 출산 후 60일 이내 출산모"}
+        ]},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가족 출산모(제외: 부부 모두 외국인인 경우)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "구로구 관내 출산 후 60일 이내 출산모"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "다문화 가족 출산모(제외: 부부 모두 외국인인 경우)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000163",
+      "policyName": "저소득층 눈의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2180122&bnefType=all&svcId=316000000163",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 또는 차상위계층(60세 이상)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 수급자 또는 차상위계층(60세 이상)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "316000000165",
+      "policyName": "아동·청소년 정서발달지원서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191020&bnefType=all&svcId=316000000165",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

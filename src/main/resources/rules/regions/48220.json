@@ -1,0 +1,437 @@
+{
+  "area": "경상남도 통영시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000405",
+      "policyName": "공상군경,전상군경,무공수훈자,보국수훈자 유족 수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000405&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "공상군경,전상군경,무공수훈자,보국수훈자 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "공상군경,전상군경,무공수훈자,보국수훈자 유족"},
+        {"name": "선정 기준", "excerpt": "지급 신청일 현재 통영시에 주소를 둔 공상군경,전상군경,무공수훈자,보국수훈자 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000407",
+      "policyName": "전상군경,공상군경, 보국수훈자 ,무공수훈자 명예수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000407&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "전상 및 공상 군경, 무공수훈자, 보국수훈자 수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "전상 및 공상 군경, 무공수훈자, 보국수훈자 수당"},
+        {"name": "선정 기준", "excerpt": "전상 및 공상 군경, 보국수훈자, 무공수훈자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000408",
+      "policyName": "청소년증 발급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000408&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세 이상 ~ 18세 이하 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 이상 ~ 18세 이하 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "9세 이상 ~ 18세 이하 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001438",
+      "policyName": "사립유치원 교육과정 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001438&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "매달 15일 기준으로 통영시에 주소를 둔 사립유치원 만3세~만5세 원아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "매달 15일 기준으로 통영시에 주소를 둔 사립유치원 만3세~만5세 원아"},
+        {"name": "선정 기준", "excerpt": "매월 15일 기준 사립유치원에 등록된 만3세~만5세 원아 수를 기준으로 부모부담금 일부(원아 1인당 월 50,000원)를 사립유치원에 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001956",
+      "policyName": "임산부를 위한 마더박스 (출산축하용품) 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001956&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "통영시에 주민등록을 두고 있는 2026년 1월1일 이후 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "통영시에 주민등록을 두고 있는 2026년 1월1일 이후 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "통영시에 주민등록을 두고 있는 2026년 1월1일 이후 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "통영시에 주민등록을 두고 있는 2026년 1월1일 이후 출생아"},
+        {"name": "선정 기준", "excerpt": "통영시에 주소를 둔 2026년 1월 1일 이후 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000101",
+      "policyName": "정신질환자 생명사랑 치료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000200&bnefType=all&svcId=533000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "외래치료비(진료비 및 약제비) : 기준 중위소득 120%이하(통영시 주소를 둔 통영시정신건강복지센터 등록자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "응급후송비 : 소득기준 없음(타거주자가능,자타해위험자)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000102",
+      "policyName": "지역사회중심재활 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000248&bnefType=all&svcId=533000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 대상 재활서비스 제공을 통한 건강관리"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "중증 재가장애인 대상 방문 재활운동 및 장애관리 등 맞춤형 건강관리서비스 제공"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000107",
+      "policyName": "둘째이후 자녀 보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001085&bnefType=all&svcId=533000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "가정양육아동 또는 국공립 유치원 재원 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가정양육아동 또는 국공립 유치원 재원 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "가정양육아동 또는 국공립 유치원 재원 아동"},
+        {"name": "거주 기간", "excerpt": "통영시에 부모와 함께 3개월 이상 계속하여 주민등록이 되어 있고 실제 거주하는 둘째 이후 자녀를 둔 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000109",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001087&bnefType=all&svcId=533000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 6개월 전부터 그 부 또는 모가 계속하여 관내에 주민등록을 두고 거주하는 등록 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 6개월 전부터 그 부 또는 모가 계속하여 관내에 주민등록을 두고 거주하는 등록 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 6개월 전부터 그 부 또는 모가 계속하여 관내에 주민등록을 두고 거주하는 등록 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·장애인이 있는 가구·거주 기간", "excerpt": "신생아 출생일 6개월 전부터 그 부 또는 모가 계속하여 관내에 주민등록을 두고 거주하는 등록 장애인 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000110",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001108&bnefType=all&svcId=533000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000112",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001110&bnefType=all&svcId=533000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만6세~만65세 미만의 장애인이면서 국비 장애인활동지원 대상자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만6세~만65세 미만의 장애인이면서 국비 장애인활동지원 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만6세~만65세 미만의 장애인이면서 국비 장애인활동지원 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000114",
+      "policyName": "저소득층 노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003253&bnefType=all&svcId=533000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만60세 저소득층 노인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만60세 저소득층 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000120",
+      "policyName": "임신 축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004505&bnefType=all&svcId=533000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소지를 둔 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000123",
+      "policyName": "산후조리원 이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005270&bnefType=all&svcId=533000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구건강보험료 본인부담금 합산액이 기준 중위소득 80% 이하"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 10개월 이상 통영시 주민등록을 둔 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 10개월 이상 통영시 주민등록을 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 현재 10개월 이상 통영시 주민등록을 둔 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가구건강보험료 본인부담금 합산액이 기준 중위소득 80% 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000124",
+      "policyName": "노인 목욕비 및 이·미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005546&bnefType=all&svcId=533000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "통영시에 주소를 둔 만 70세 이상 기초연금 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "기초연금 수급 여부", "field": "recognizedIncome", "excerpt": "통영시에 주소를 둔 만 70세 이상 기초연금 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000128",
+      "policyName": "인재육성(기금) 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006169&bnefType=all&svcId=533000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "공고일 현재 통영시 관할 학교를 6년 이상 다니고 주민등록상 6년 이상 통영시에 주소를 둔 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 통영시 관할 학교를 6년 이상 다니고 주민등록상 6년 이상 통영시에 주소를 둔 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 통영시 관할 학교를 6년 이상 다니고 주민등록상 6년 이상 통영시에 주소를 둔 청소년"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득대학생 장학금 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000130",
+      "policyName": "마더박스(출산축하용품) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006389&bnefType=all&svcId=533000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "533000000137",
+      "policyName": "통영시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128613&bnefType=all&svcId=533000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48220", "core": true, "excerpt": "통영시에 주민등록을 둔 모든 시민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48220"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210316",
+      "policyName": "청년 시간제 일자리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.tongyeong.go.kr/00973/05468/05469.web",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "청년 시간제 근로자의 인건비 일부 지원(개소당 1명/월 50만원, 5개월)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210320",
+      "policyName": "청년사업가 도움만땅 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.tongyeong.go.kr/00973/05468/05469.web",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "연령: 만 18세 ~ 45세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48220", "core": false, "excerpt": "지원대상: 공고일 기준 18세 이상 45세 이하인 청년사업자 중 관내 사업장 주소를 두고 거주 또는 거주예정인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공고일 기준 18세 이상 45세 이하인 청년사업자 중 관내 사업장 주소를 두고 거주 또는 거주예정인 자"},
+        {"name": "사업자 여부·취업 상태", "excerpt": "지원대상: 공고일 기준 18세 이상 45세 이하인 청년사업자 중 관내 사업장 주소를 두고 거주 또는 거주예정인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "48220"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210321",
+      "policyName": "통영전입청년 웰컴박스 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250117005400210321",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210325",
+      "policyName": "청년동아리 육성 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.tongyeong.go.kr/00973/05468/05469.web",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "연령: 만 18세 ~ 45세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48220", "core": false, "excerpt": "사업내용: 공통의 주제를 가지고 모여 활동하는 청년동아리 활동비 지원(월 1회 이상 정기적 모임)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공고일 기준 통영시 거주 또는 생활권 있는 18세~45세 청년 2/3 이상을 구성원으로 하는 5인 이상의 동아리"},
+        {"name": "단체 요건", "excerpt": "사업내용: 공통의 주제를 가지고 모여 활동하는 청년동아리 활동비 지원(월 1회 이상 정기적 모임)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "48220"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210326",
+      "policyName": "청년주택 임차보증금 이자 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.tongyeong.go.kr/00973/05468/05469.web",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

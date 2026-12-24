@@ -1,0 +1,261 @@
+{
+  "area": "인천광역시 남동구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002484",
+      "policyName": "보훈대상자 건강생활지원수당 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002484&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국가보훈부에 등록된 만65세 이상의 보훈대상자로 남동구에 주민등록을 두거나 거소신고를 하고 거주하는 자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈부에 등록된 만65세 이상의 보훈대상자로 남동구에 주민등록을 두거나 거소신고를 하고 거주하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈부에 등록된 만65세 이상의 보훈대상자로 남동구에 주민등록을 두거나 거소신고를 하고 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002485",
+      "policyName": "아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002485&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·자녀 나이·그 밖의 대상 조건", "excerpt": "육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
+        {"name": "거주 기간", "excerpt": "남성 육아휴직자가 신청일 기준 1년 전부터 남동구에 거주"},
+        {"name": "선정 기준", "excerpt": "4가지 조건 모두 충족자 - 남성 육아휴직자가 신청일 기준 1년 전부터 남동구에 거주 - 육아휴직의 대상 자녀가 남동구에 거주 - 고용보험법 제 70조에 따른 육아휴직 급여의 지급조건을 충족하는 자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)- 공공기관에서"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002697",
+      "policyName": "남동구 영주귀국 사할린한인 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002697&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000104",
+      "policyName": "중증장애인 시 추가 활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002897&bnefType=all&svcId=353000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "6세 이상~65세 미만의 등록장애인 중 서비스지원 종합조사 1~12구간으로 국비외 추가시간이 필요한 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "6세 이상~65세 미만의 등록장애인 중 서비스지원 종합조사 1~12구간으로 국비외 추가시간이 필요한 수급자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000106",
+      "policyName": "장애인 전동보조기기 안전커버 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003011&bnefType=all&svcId=353000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000107",
+      "policyName": "저소득 노인 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003012&bnefType=all&svcId=353000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "최저 보험료 이하의 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "최저 보험료 이하의 노인가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "최저 건강보험료 이하의 노인가구에게 보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000108",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003421&bnefType=all&svcId=353000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국가보훈처에 등록된 만65세 이상의 국가보훈대상자로 남동구에 주민등록(또는 거소신고)을 하고 거주하는 자에게 지원"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "◎ 국가보훈대상자 수당"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "사망 참전유공자의 만65세 이상의 법적 배우자로 남동구에 주민등록(또는 거소신고)을 하고 거주하는 자에게 지원"},
+        {"name": "제외 대상", "excerpt": "(타 보훈수당 지원 대상자의 경우, 지원 불가)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000109",
+      "policyName": "일시위탁 보호비 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003438&bnefType=all&svcId=353000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000111",
+      "policyName": "재가 중증장애인 생계보조수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005381&bnefType=all&svcId=353000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000191",
+      "policyName": "[남동구]산모·신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127702&bnefType=all&svcId=353000000191",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자 또는 차상위계층"},
+        {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "예외지원 : 둘째아 이상 출산가정, 쌍생아 이상 출산 가정, 희귀난치성질환 산모, 장애인 산모 및 장애 신생아, 새터민 산모, 결혼이민 산모, 미혼모 산모, 이른둥이(미숙아)출산 가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 이하 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "353000000199",
+      "policyName": "[남동구] 난임부부 시술 개인약제비 지원(시술 후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2192522&bnefType=all&svcId=353000000199",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210276",
+      "policyName": "남동형 청년재직자 내일채움공제 플러스 사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210276",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "연령: 만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "청년근로자 : 직무기여도가 높아 기업의 대표자가 장기재직이 필요하다고 지정한 근로자 (18세 이상 39세 미만)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기업 : 제조, 건설업 영위 50인 미만 중소기업"},
+        {"name": "취업 상태", "excerpt": "청년근로자 : 직무기여도가 높아 기업의 대표자가 장기재직이 필요하다고 지정한 근로자 (18세 이상 39세 미만)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210280",
+      "policyName": "남동구 청년공간 청년꿈터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210280",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260406005400212403",
+      "policyName": "(남동구) 청년참여단 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=448",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "인천시 내에 주민등록을 한 19세~39세 청년 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

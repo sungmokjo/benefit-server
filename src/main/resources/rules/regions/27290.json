@@ -1,0 +1,209 @@
+{
+  "area": "대구광역시 달서구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001834",
+      "policyName": "다자녀가정 입학준비금(중학생) 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001834&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2026년도 중학교 1학년에 입학한 달서구 거주 둘째 이상 자녀지원기준: 입학일부터 신청일까지 대상자녀와 부 또는 모, 세대주의 주민등록지가 달서구"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "2026년도 중학교 1학년에 입학한 달서구 거주 둘째 이상 자녀지원기준: 입학일부터 신청일까지 대상자녀와 부 또는 모, 세대주의 주민등록지가 달서구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2026년도 중학교 1학년에 입학한 달서구 거주 둘째 이상 자녀지원기준: 입학일부터 신청일까지 대상자녀와 부 또는 모, 세대주의 주민등록지가 달서구"},
+        {"name": "세대주 여부·선정 기준", "excerpt": "입학년도에 한하여 1회 정액 지원중학교 입학일 기준으로 신청일 현재까지 지원대상자의 주민등록지가 달서구일 것지원대상자와 신청인(부 또는 모, 세대주)은 동일 세대원 일 것"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000106",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002584&bnefType=all&svcId=347000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "모든 출산가정에 산후조리 및 신생아 돌봄 지원(출산순위 및 소득기준에 따라 지원금액 상이)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "모든 출산가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(출산순위 및 소득수준에 따라 지원금액 상이)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(출산순위 및 소득수준에 따라 지원금액 상이)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000107",
+      "policyName": "암 예방 및 다문화 이주여성 암검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002585&bnefType=all&svcId=347000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "달서구 관내에 주민등록을 두고 실제 거주하고 있는 다문화 결혼 이주여성이면서 검진대상자 선정"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "달서구 관내에 주민등록을 두고 실제 거주하고 있는 다문화 결혼 이주여성이면서 검진대상자 선정"},
+        {"name": "선정 순위", "excerpt": "당해연도(짝수, 홀수)에 따라 해당 출생연도(짝수, 홀수) 대상자 및 저소득가정 대상자가 우선순위 대상임."}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000108",
+      "policyName": "달서구 다자녀 가정 중학생 자녀 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003993&bnefType=all&svcId=347000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 거주자 중 중학교에 입학하는 둘째이상 자녀(중학교 입학일 기준으로 신청일 현재까지 대상자 및 부 또는 모의 주민등록지가 달서구 일 것)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 거주자 중 중학교에 입학하는 둘째이상 자녀(중학교 입학일 기준으로 신청일 현재까지 대상자 및 부 또는 모의 주민등록지가 달서구 일 것)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 거주자 중 중학교에 입학하는 둘째이상 자녀(중학교 입학일 기준으로 신청일 현재까지 대상자 및 부 또는 모의 주민등록지가 달서구 일 것)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000111",
+      "policyName": "달서구 조손가족 수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006017&bnefType=all&svcId=347000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자 중 조부모와 손자녀로만 구성된 세대"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"},
+          {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 관련법령에 의한 소년소녀가정 지원금, 가정위탁아동양육비를 지원받는 세대는 제외"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 조부모와 손자녀로만 구성된 세대"},
+        {"name": "자녀 나이", "excerpt": "조부모 만65세이상, 아동 만18세미만(20세 이하 중고등학교 재학생 포함)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000112",
+      "policyName": "달서구 출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006428&bnefType=all&svcId=347000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대구시 달서구에 출생 신고한 둘째 이상 출생아의 부 또는 모"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서", "excerpt": "대구시 달서구에 출생 신고한 둘째 이상 출생아의 부 또는 모"},
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "부모(부 또는 모)가 대상 자녀 출생일 기준으로 1년 전부터 지원금 신청일까지 달서구에 주민등록을 두고 실제 거주하고 있을 것"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000113",
+      "policyName": "달서구 임산부 산전관리 및 검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006625&bnefType=all&svcId=347000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000114",
+      "policyName": "달서구 의료급여수급권자 입원 진료비 지원(무료진료비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006682&bnefType=all&svcId=347000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지정의료기관 입원 진료 중인 국민기초생활보장법상 의료급여수급권자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "위급한 상태를 요하나 본인부담금과 비급여 진료비의 납부능력이 없는자"},
+        {"name": "수급 자격", "excerpt": "지정의료기관 입원 진료 중인 국민기초생활보장법상 의료급여수급권자"},
+        {"name": "제외 대상", "excerpt": "단, 만성질환인 알코올중독, 정신질환, 만성신부전 등 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000118",
+      "policyName": "달서 Happy 육아용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109107&bnefType=all&svcId=347000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 달서구에 출생신고(입양 포함)한 첫째 자녀의 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원대상 : 달서구에 출생신고(입양 포함)한 첫째 자녀의 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원대상 : 달서구에 출생신고(입양 포함)한 첫째 자녀의 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대상자녀(첫째아)와 지원대상(부 또는 모)은 주민등록상 동일 세대원일 것"},
+        {"name": "출산 여부와 시기", "excerpt": "달서구에 출생신고(입양 포함)한 첫째 자녀의 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "347000000501",
+      "policyName": "달서구 청년부부 결혼축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126102&bnefType=all&svcId=347000000501",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고 후 6개월 이상 달서구에 계속 거주하는 청년부부(혼인신고일 기준 19세~39세까지의 부부)"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "혼인신고 후 6개월 이상 달서구에 계속 거주하는 청년부부(혼인신고일 기준 19세~39세까지의 부부)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부부 중 한 명 이상이 내국인"},
+        {"name": "혼인 기간·나이 기준·거주 기간", "excerpt": "혼인신고 후 6개월 이상 달서구에 계속 거주하는 청년부부(혼인신고일 기준 19세~39세까지의 부부)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

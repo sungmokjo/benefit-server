@@ -1,0 +1,614 @@
+{
+  "area": "전남광주통합특별시 여수시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000102",
+      "policyName": "홀로사는 노인 안부살피기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000470&bnefType=all&svcId=481000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자(4,617명)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자(4,617명)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000103",
+      "policyName": "호국보훈의 달 국가유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000511&bnefType=all&svcId=481000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "여수시 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000107",
+      "policyName": "미인가 대안교육시설 급식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001117&bnefType=all&svcId=481000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000108",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002681&bnefType=all&svcId=481000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "장애인가정 : 신생아의 부 또는 모가「장애인복지법」제32조에 따라 등록한 장애인으로서 주민등록을 같이하는 세대"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000109",
+      "policyName": "귀농인 농가주택 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002682&bnefType=all&svcId=481000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·제외 대상·세대주 여부·가구 구성·그 밖의 대상 조건", "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000110",
+      "policyName": "귀어 정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002683&bnefType=all&svcId=481000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 64], "core": true, "excerpt": "만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·제외 대상·세대주 여부·그 밖의 대상 조건", "excerpt": "농어촌이외의 지역에서 1년이상 거주하다 만3년이 지나지 않은시점에 세대주가 가족과 함께(단독세대 가능) 전입하여 실제 어업에 종사하는 자로 어촌지역 전입일 기준 3개월 이상 거주한자, 만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000111",
+      "policyName": "도서지역 어르신 대중목욕탕 이용권 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002684&bnefType=all&svcId=481000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "도서지역(남면, 화정면, 삼산면)에 주민등록을 두고 거주하는 70세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상 : 공중목욕장 소재 리 지역 거주자 제외, 사회복지시설 입소자 및 병원 장기입원자 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "도서지역(남면, 화정면, 삼산면)에 주민등록을 두고 거주하는 70세 이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000112",
+      "policyName": "국가유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002685&bnefType=all&svcId=481000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 지원 (설, 추석)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 및 유족 지원(삼일절, 광복절)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국가유공자 지원 (설, 추석)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000113",
+      "policyName": "난임 기초 검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002686&bnefType=all&svcId=481000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000120",
+      "policyName": "여수형 농어촌 아동수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005325&bnefType=all&svcId=481000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 8세 미만* 농어촌(읍·면**) 지역에 주소를 둔 아동"}
+      ]},
+      "unstructured": [
+        {"name": "예외·자녀 나이", "excerpt": "만 8세 미만* 농어촌(읍·면**) 지역에 주소를 둔 아동"},
+        {"name": "제외 대상", "excerpt": "단, 돌산우두택지(5, 13~16통) 및 죽림1·2지구단위계획구역(31~46통) 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "읍·면지역(일부 제외) : 돌산읍, 소라·율촌·화양·남·화정·삼산면"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000121",
+      "policyName": "장애인 휠체어 등 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005726&bnefType=all&svcId=481000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "여수시에 주민등록을 두고 실제 거주하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "여수시에 주민등록을 두고 실제 거주하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000123",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006058&bnefType=all&svcId=481000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000364",
+      "policyName": "대학생 전입장려금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128422&bnefType=all&svcId=481000000364",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "타 시군구 1년 이상 거주 후 여수시 전입 후 6개월 이상 거주 관내 소재 대학생(전남대 여수캠퍼스, 한영대)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "타 시군구 1년 이상 거주 후 여수시 전입 후 6개월 이상 거주 관내 소재 대학생(전남대 여수캠퍼스, 한영대)"},
+        {"name": "제외 대상", "excerpt": "재학생만 인정(수료, 휴학, 제적, 졸업생 신청 불가)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000365",
+      "policyName": "여수시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128773&bnefType=all&svcId=481000000365",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12130", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12130"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000368",
+      "policyName": "청년부부 결혼축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152617&bnefType=all&svcId=481000000368",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고 이후, 부부 모두 전남광주통합특별시에 6개월 이상 거주"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일 기준, 남녀 모두 만 49세 이하인 부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청시기 : 혼인신고일 기준, 6개월 경과 후 신청 가능 혼인신고일로부터 1년 6개월 이내 신청"},
+        {"name": "거주 기간", "excerpt": "혼인신고 이후, 부부 모두 전남광주통합특별시에 6개월 이상 거주"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000369",
+      "policyName": "여수시 장애인 상하수도 요금 감면 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152524&bnefType=all&svcId=481000000369",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따른 장애의 정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "「장애인복지법」에 따른 장애의 정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000370",
+      "policyName": "여수시 다자녀 상하수도 요금 감면 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152525&bnefType=all&svcId=481000000370",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000373",
+      "policyName": "여수시 임신축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152530&bnefType=all&svcId=481000000373",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "지원제외 : 부부 외국인 임신부"},
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000374",
+      "policyName": "여수시 임산부 공영주차장 무료이용 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152531&bnefType=all&svcId=481000000374",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000375",
+      "policyName": "여수시 임산부 공영주차장 무료이용 차량변경 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152532&bnefType=all&svcId=481000000375",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000376",
+      "policyName": "여수시 신혼부부 보금자리 지원(신규)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152533&bnefType=all&svcId=481000000376",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
+        {"name": "혼인 기간", "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신혼부부 합산 연소득 85백만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000377",
+      "policyName": "여수시 다자녀가정 보금자리 지원(신규)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152534&bnefType=all&svcId=481000000377",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "연소득 1억원 이하"},
+        {"name": "자녀 나이", "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000378",
+      "policyName": "여수시 신혼부부 보금자리 지원 중단 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152535&bnefType=all&svcId=481000000378",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "여수시 신혼부부 주택구입 대출이자 일부 지원 사업 대상자 중 아래 해지 사유 발생으로 해지 신청"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "여수시 신혼부부 주택구입 대출이자 일부 지원 사업 대상자 중 아래 해지 사유 발생으로 해지 신청"},
+        {"name": "그 밖의 대상 조건", "excerpt": "1가구 다주택 소유자(분양권 포함) : 보금자리 지원대상 주택 외 추가 주택등기를접수한 달까지 지급"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000379",
+      "policyName": "여수시 다자녀가정 보금자리 지원 중단 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152536&bnefType=all&svcId=481000000379",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "여수시 다자녀가정 주택구입 대출이자 일부 지원 사업 대상자 중 아래 해지 사유 발생으로 해지 신청"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "여수시 다자녀가정 주택구입 대출이자 일부 지원 사업 대상자 중 아래 해지 사유 발생으로 해지 신청"},
+        {"name": "그 밖의 대상 조건", "excerpt": "1가구 다주택 소유자(분양권 포함) : 보금자리 지원대상 주택 외 추가 주택등기를접수한 달까지 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000380",
+      "policyName": "여수시 신혼부부 주택 전세자금 대출이자 지원(신규)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152537&bnefType=all&svcId=481000000380",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고 7년 이내"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(주민등록) 부부 모두 주민등록상 주소가 여수시여야 하고, 부부 중 한 명 이상 해당 주택에 거주"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "(주택기준) 부부 모두 전국기준 무주택자, 여수시 소재 전용면적 85㎡ 이하 주택(단독, 아파트, 주거용 오피스텔 등)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "국가나 지방자치단체 등으로부터 주거급여 지원을 받고 있는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "해제사유: 타지역 전출, 대출금 상환, 다주택 소유자, 분양권 소유 등"},
+        {"name": "혼인 기간", "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고 7년 이내"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부 합산 연소득 1억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED", "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000381",
+      "policyName": "여수시 신혼부부 주택 전세자금 대출이자 지원(기 선정자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152538&bnefType=all&svcId=481000000381",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고 7년 이내"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(주민등록) 부부 모두 주민등록상 주소가 여수시여야 하고, 부부 중 한 명 이상 해당 주택에 거주"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "(주택기준) 부부 모두 전국기준 무주택자, 여수시 소재 전용면적 85㎡ 이하 주택(단독, 아파트, 주거용 오피스텔 등)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "국가나 지방자치단체 등으로부터 주거급여 지원을 받고 있는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기존 신청자(2020~2022) 중 2023년도에 신청하지 않은 대상자 및 지원중단자는 신규지원 신청을 하여야 하며(신규 지원자 자격기준에 충족하여야 함) 지원 기간은 60개월 중 남은 잔여 개월로함"},
+        {"name": "혼인 기간", "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고 7년 이내"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부 합산 연소득 1억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED", "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000382",
+      "policyName": "여수시 신혼부부 보금자리 지원(기 선정자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152539&bnefType=all&svcId=481000000382",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
+        {"name": "혼인 기간", "excerpt": "(신혼부부) 부부모두 49세 이하, 혼인신고일이 대출심사일로부터 7년 이내"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신혼부부 합산 연소득 85백만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "481000000383",
+      "policyName": "여수시 다자녀가정 보금자리 지원(기 선정자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152540&bnefType=all&svcId=481000000383",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "연소득 1억원 이하"},
+        {"name": "자녀 나이", "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "578500000001",
+      "policyName": "여수시 민원 사전 상담 예약",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187722&bnefType=all&svcId=578500000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12130", "core": true, "excerpt": "모든 시민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12130"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260408005400212645",
+      "policyName": "여수형 지역사회 거점형 양육지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.yeosuchildcare.or.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여수시 내 영유아를 둔 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·혼인 상태", "excerpt": "여수시 내 영유아를 둔 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261022005400214254",
+      "policyName": "2027 청년거리문화한마당 지원사업",
+      "version": 1,
+      "sourceUrl": "https://yeosu.go.kr/www",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "여수시에 주민등록을 둔 청년 포함하여 개최 예정 읍면동 지역주민과 함께 구성된 추진위원회"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261022005400214255",
+      "policyName": "여수시 청년도서 구입비 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://yslib.yeosu.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214601",
+      "policyName": "청년 소상공인맞춤형 방문컨설팅사업",
+      "version": 1,
+      "sourceUrl": "https://www.yeosu.go.kr/www/govt/news/notify",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "여수시에 주소지를 둔 창업기간 6개월 이상 5년 미만 연 매출액 2억원 이하인 만 18세~만 45세 이하 청년 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·거주 기간·사업 요건·그 밖의 대상 조건", "excerpt": "여수시에 주소지를 둔 창업기간 6개월 이상 5년 미만 연 매출액 2억원 이하인 만 18세~만 45세 이하 청년 소상공인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

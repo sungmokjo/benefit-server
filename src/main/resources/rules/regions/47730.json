@@ -1,0 +1,346 @@
+{
+  "area": "경상북도 의성군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000604",
+      "policyName": "저소득노인 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000604&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "실제 혼자 살고 있는 만65세 이상 무의탁 독거노인 중 취약정도에 따른 읍면 자체 선정"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "실제 혼자 살고 있는 만65세 이상 무의탁 독거노인 중 취약정도에 따른 읍면 자체 선정"},
+          {"field": "age", "operator": "GTE", "value": 100, "core": true, "excerpt": "장수노인(100세 이상)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "실제 혼자 살고 있는 만65세 이상 무의탁 독거노인 중 취약정도에 따른 읍면 자체 선정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "실제 혼자 살고 있는 만65세 이상 무의탁 독거노인 중 취약정도에 따른 읍면 자체 선정", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001634",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001634&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "의성군 거주 국가보훈부에 등록된 국가보훈대상자 본인 및 유족(순국선열, 애국지사, 전몰군경, 전상군경 유족 등)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "의성군 거주 국가보훈부에 등록된 국가보훈대상자 본인 및 유족(순국선열, 애국지사, 전몰군경, 전상군경 유족 등)"},
+        {"name": "선정 기준", "excerpt": "등록된 국가유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000101",
+      "policyName": "출산지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000013&bnefType=all&svcId=515000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "2025. 6. 30. 이전 출생아: 별도 문의 필요"},
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000120",
+      "policyName": "지역화폐(의성사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006662&bnefType=all&svcId=515000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000138",
+      "policyName": "아이사랑육아용품대여사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803690&bnefType=all&svcId=515000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 및 영유아 가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 및 영유아 가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 및 영유아 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 임산부 및 영유아 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000164",
+      "policyName": "625참전유공자 교통비지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803806&bnefType=all&svcId=515000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "6.25참전유공자(본인)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "6.25참전유공자(본인)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000169",
+      "policyName": "의성군 신혼부부 주거비용 지원(인구늘리기 시책)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128386&bnefType=all&svcId=515000000169",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 중 한명 이상이 혼인신고일 기준 1년 이전부터 의성군에 주민등록상 거주하였으며"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "부부 중 한명 이상이 혼인신고일 기준 1년 이전부터 의성군에 주민등록상 거주하였으며"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "515000000170",
+      "policyName": "의성군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128476&bnefType=all&svcId=515000000170",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47730", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47730"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00070900001",
+      "policyName": "의성군장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000447&bnefType=all&svcId=O00070900001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 초,중,고등학교 재학생 및 관내 고등학교 졸업 대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 초,중,고등학교 재학생 및 관내 고등학교 졸업 대학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 초,중,고등학교 재학생 및 관내 고등학교 졸업 대학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47730", "core": false, "excerpt": "관내 초,중,고등학교 재학생 및 관내 고등학교 졸업 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "관내 초,중,고등학교 재학생 및 관내 고등학교 졸업 대학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "47730"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250902005400211589",
+      "policyName": "청년기업 융자지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/ko/page.do?not_ancmt_mgt_no=36139&mnu_uid=157&board_code=04&cmd=2",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "(목적)관내 청년기업 융자지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250904005400211626",
+      "policyName": "신혼부부주거비용지원",
+      "version": 1,
+      "sourceUrl": "https://usc.go.kr/ko/page.do?mnu_uid=594&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 49세 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250904005400211627",
+      "policyName": "결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://usc.go.kr/ko/page.do?mnu_uid=593&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 49세 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250904005400211628",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/515000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 4세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 4세 이하"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260325005400212274",
+      "policyName": "청춘가 청년주거지 운영",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/youth/page.do?cmd=258&bod_uid=124012&srchEnable=1&srchSDate=&srchKwd=&initDay=&srchColumn=&listType=&initYear=&srchVote=-1&initMonth=&pageNo=1&srchBgpUid=-1&srchEDate=&mnu_uid=2014&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260330005400212317",
+      "policyName": "신혼부부 주거비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/ko/page.do?mnu_uid=594&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 49], "core": false, "excerpt": "만 15세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고 2년 이하 관내 무주택 신혼부부"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "혼인신고 2년 이하 관내 무주택 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고 2년 이하 관내 무주택 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED", "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260330005400212323",
+      "policyName": "창업허브센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/youth/page.do?mnu_uid=2018&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260330005400212326",
+      "policyName": "결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/ko/page.do?mnu_uid=593&",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": false, "excerpt": "만 1세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고 2년 이하 관내 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고 2년 이하 관내 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260330005400212327",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr/ko/page.do?mnu_uid=539&",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생아 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출생아 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출생아 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 출생아 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214081",
+      "policyName": "스마트팜 연계 청년주거지 운영",
+      "version": 1,
+      "sourceUrl": "https://www.usc.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "입주 조건", "excerpt": "(주요내용) 청년주거지 시설 운영관리"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

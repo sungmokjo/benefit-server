@@ -1,0 +1,400 @@
+{
+  "area": "경기도 수원시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001268",
+      "policyName": "공공하수도 사용료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001268&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "'기초생활보장법\" 제7조제1항제1호에 따른 생계급여수급자 또는 제3호에 따른 의료급여수급자가 거주하는세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "'장애인복지법'에 따른 장애등급 1급 ~ 3급까지 등록된 장애인이 거주하는 세대"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "수원시에 주소를 두고 세대별 주민등록표상 만 18세 이하 자녀가 3명이상 등록된 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "excerpt": "'기초생활보장법\" 제7조제1항제1호에 따른 생계급여수급자 또는 제3호에 따른 의료급여수급자가 거주하는세대"},
+        {"name": "자녀 나이", "excerpt": "수원시에 주소를 두고 세대별 주민등록표상 만 18세 이하 자녀가 3명이상 등록된 세대"},
+        {"name": "선정 기준", "excerpt": "1.「국민기초생활 보장법」제7조제1항제1호에 따른 생계급여 수급자 또는 같은 항 제3호에 따른 의료급여 수급자가 거주하는 세대 (개정 2014.04.30) (개정 2016.11.14) (개정 2018.09.28)2."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001476",
+      "policyName": "저소득층 선택 예방접종사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001476&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기초생활수급자, 차상위계층 및 한부모가정 중 A형간염 접종력 없는 만15세 (2011년생)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 기초생활수급자, 차상위계층 및 한부모가정 중 A형간염 접종력 없는 만15세 (2011년생)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 15, "core": true, "excerpt": "관내 기초생활수급자, 차상위계층 및 한부모가정 중 A형간염 접종력 없는 만15세 (2011년생)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기초생활수급자, 차상위계층 및 한부모가정 중 A형간염 접종력 없는 만15세 (2011년생)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 기초생활수급자, 차상위계층 및 한부모가정 중 A형간염 접종력 없는 만15세 (2011년생)"},
+        {"name": "선정 기준", "excerpt": "기초생활보장수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 15}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001479",
+      "policyName": "효사랑 지원금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001479&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 85, "core": true, "excerpt": "85세이상으로 수원시 1년 이상 거주자 중 기초연금 미수령자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "85세이상으로 수원시 1년 이상 거주자 중 기초연금 미수령자"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000105",
+      "policyName": "청각장애인 재활지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000780&bnefType=all&svcId=374000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "경기도 사업 : 청각장애인 인공달팽이관 수술 지원 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "경기도 사업 : 청각장애인 인공달팽이관 수술 지원 대상자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000109",
+      "policyName": "기초생활보장 교육급여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001326&bnefType=all&svcId=374000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"},
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "소득인정액이 기준중위소득 50% 이하인 가구의 초등학생, 중학생, 고등학생 교육급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000121",
+      "policyName": "수원시 효사랑 지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001354&bnefType=all&svcId=374000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 85, "core": true, "excerpt": "85세 이상으로 수원시에 1년이상 거주하고 있는 기초연금 미수급 노인에게 지급"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "85세 이상으로 수원시에 1년이상 거주하고 있는 기초연금 미수급 노인에게 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000125",
+      "policyName": "저소득장애인 이사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003146&bnefType=all&svcId=374000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초(생계,의료)수급 장애인이 관내 전입 등 이사로 인해 비용이 발생한 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초(생계,의료)수급 장애인이 관내 전입 등 이사로 인해 비용이 발생한 자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·수급 자격·그 밖의 대상 조건", "excerpt": "국민기초(생계,의료)수급 장애인이 관내 전입 등 이사로 인해 비용이 발생한 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000130",
+      "policyName": "장애인가정 출산 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004049&bnefType=all&svcId=374000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 6개월전부터 또는 신생아 출생일 기준 6개월 이후 계속해서 수원시에 주민등록을 두고 거주한 등록 장애인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 6개월전부터 또는 신생아 출생일 기준 6개월 이후 계속해서 수원시에 주민등록을 두고 거주한 등록 장애인"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 6개월전부터 또는 신생아 출생일 기준 6개월 이후 계속해서 수원시에 주민등록을 두고 거주한 등록 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준 6개월전부터 또는 신생아 출생일 기준 6개월 이후 계속해서 수원시에 주민등록을 두고 거주한 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000135",
+      "policyName": "자립지원 두드림통장",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005277&bnefType=all&svcId=374000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 법정한부모가족 고3학년 재학생(디딤씨앗 및 희망키움통장 등 자산형성지원사업 중복 참여 가구 제외)"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "저소득 법정한부모가족 고3학년 재학생(디딤씨앗 및 희망키움통장 등 자산형성지원사업 중복 참여 가구 제외)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 법정한부모가족 고3학년 재학생(디딤씨앗 및 희망키움통장 등 자산형성지원사업 중복 참여 가구 제외)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·재산 기준·제외 대상·그 밖의 대상 조건", "excerpt": "저소득 법정한부모가족 고3학년 재학생(디딤씨앗 및 희망키움통장 등 자산형성지원사업 중복 참여 가구 제외)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 법정한부모가족 고3학년 재학생(디딤씨앗 및 희망키움통장 등 자산형성지원사업 중복 참여 가구 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000141",
+      "policyName": "지역화폐(수원페이)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006142&bnefType=all&svcId=374000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000142",
+      "policyName": "국가보훈대상자 예우 및 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006207&bnefType=all&svcId=374000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 보훈대상자 또는 참전유공자, 또는 1년 이내 사망한 보훈(참전)대상자의 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "만65세 이상 보훈대상자 또는 참전유공자, 또는 1년 이내 사망한 보훈(참전)대상자의 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000556",
+      "policyName": "수원시 난임부부 원외처방 약제비 지원(장안구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125401&bnefType=all&svcId=374000000556",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000557",
+      "policyName": "수원시 난임부부 원외처방 약제비 지원(팔달구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125501&bnefType=all&svcId=374000000557",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000558",
+      "policyName": "수원시 난임부부 원외처방 약제비 지원(영통구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125606&bnefType=all&svcId=374000000558",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000559",
+      "policyName": "수원시 난임부부 원외처방 약제비 지원(권선구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125610&bnefType=all&svcId=374000000559",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000565",
+      "policyName": "(수원시 장안구) 유축기 대여 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165216&bnefType=all&svcId=374000000565",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000566",
+      "policyName": "(수원시 권선구) 유축기 대여 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165217&bnefType=all&svcId=374000000566",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 수원시에 거주하는 출산 후 1개월 이내 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 수원시에 거주하는 출산 후 1개월 이내 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "주민등록상 수원시에 거주하는 출산 후 1개월 이내 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000567",
+      "policyName": "(수원시 팔달구) 유축기 대여 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165218&bnefType=all&svcId=374000000567",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000568",
+      "policyName": "(수원시 영통구) 유축기 대여 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165219&bnefType=all&svcId=374000000568",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "주민등록상 수원시에 거주하며, 출산 후 1개월 이내 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부 또는 모의 주민등록상 주소지가 수원시여야 함"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "374000000583",
+      "policyName": "(수원시) 둘째자녀 이상 출산여성 산후조리 한약할인 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167124&bnefType=all&svcId=374000000583",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 1개월 전 수원시에 주민등록을 두고 거주하는 둘째아 이상 출산 여성"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 1개월 전 수원시에 주민등록을 두고 거주하는 둘째아 이상 출산 여성"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서", "excerpt": "출산일 1개월 전 수원시에 주민등록을 두고 거주하는 둘째아 이상 출산 여성"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "area": "전북특별자치도 임실군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000368",
+      "policyName": "현충일 유족위로금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000368&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈부에 등록한 국가유공자 및 유족으로 임실군에 거주하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임실군 보훈단체 추천대상자"},
+        {"name": "선정 기준", "excerpt": "관내 거주하며 보훈단체 추천대상자(유공자 및 유족)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000556",
+      "policyName": "노인 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000556&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 작은목욕탕 이용이 어려운 7개 읍면에 거주하는 주민등록상 65세 이상인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 작은목욕탕 이용이 어려운 7개 읍면에 거주하는 주민등록상 65세 이상인 자"},
+        {"name": "선정 기준", "excerpt": "작은목욕탕 이용이 어려운 지역(8개읍면)의 주민등록상 65세 이상 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000558",
+      "policyName": "출산장려금(산후조리비) 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000558&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산전 임산부 주소가 임실군인 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산전 임산부 주소가 임실군인 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출산전 임산부 주소가 임실군인 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002344",
+      "policyName": "대상포진 예방접종비 감면",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002344&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 50, "core": true, "excerpt": "만50세 이상 ~ 64세 이하 군민"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "field": "recognizedIncome", "excerpt": "만60세이상 기초생활수급자, 차상위계층, 1~3급 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "임실군에 주민등록 주소를 둔"}
+      ],
+      "examples": [
+        {"profile": {"age": 50}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002346",
+      "policyName": "수급자가정 방문방역사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002346&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층확인서 발급 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 및 차상위계층확인서 발급 가구"},
+        {"name": "선정 기준", "excerpt": "기초생활수급자 및 차상위계층 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002347",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002347&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만, 관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을"},
+        {"name": "예외", "excerpt": "이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만"},
+        {"name": "출산 여부와 시기", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다."},
+        {"name": "자녀 나이", "excerpt": "관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을 기준일로 본다.출생신고일 현재 부모가 관내에서 1년 미만 거주한 경우에는 실제 거주기간이 1년이 지나면 지원이 가능하다.출생장려금 지급방법은 신청 시 1차분 50퍼센트를 지급하고"},
+        {"name": "자녀 순서", "excerpt": "첫째 신생아 300만 원"},
+        {"name": "거주 기간", "excerpt": "이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다."},
+        {"name": "제외 대상", "excerpt": "부모 또는 양육권자 등 보호자가 관외로 전출할 경우에는 2차분은 지급하지 아니한다."},
+        {"name": "선정 기준", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000109",
+      "policyName": "산모·신생아 건강관리 서비스 이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002674&bnefType=all&svcId=476000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000114",
+      "policyName": "3.1절, 현충일, 광복절 유족위로금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002800&bnefType=all&svcId=476000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "3.1절, 광복절 유족위로금: 임실군에 주소를 둔 독립유공자 후손"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "현충일 유족위로금: 임실군에 주소를 둔 국가유공자 중 보훈단체의 추천을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000132",
+      "policyName": "출생장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004743&bnefType=all&svcId=476000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "출생신고일 현재 부모가 관내 1년 미만 거주한 경우, 실제 거주기간이 1년 경과 후 지원 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000134",
+      "policyName": "임산부 철분제·엽산제 구입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005086&bnefType=all&svcId=476000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군에 주민등록을 두고 있는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임실군에 주민등록을 두고 있는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임실군에 주민등록을 두고 있는 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000135",
+      "policyName": "취약계층 명절위로금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005107&bnefType=all&svcId=476000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "차상위수급자 중 65세 이상 노인, 장애인, 다문화가족/법정한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000137",
+      "policyName": "여성농업인 농작업 편의장비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005787&bnefType=all&svcId=476000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군 관내에 거주하는 전업 여성 농업인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임실군 관내에 거주하는 전업 여성 농업인"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000142",
+      "policyName": "기저귀 지원(정부지원제외대상)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006473&bnefType=all&svcId=476000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아(0~24개월)와 부 또는 모가 임실군에 주민등록이 되어 있고, 실제 거주하는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영아(0~24개월)와 부 또는 모가 임실군에 주민등록이 되어 있고, 실제 거주하는 가정"},
+        {"name": "제외 대상", "excerpt": "저소득층 기저귀 조제분유 지원사업 대상자는 신청 불가"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000143",
+      "policyName": "지역화폐(임실사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006517&bnefType=all&svcId=476000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000159",
+      "policyName": "결혼이주여성 친정가족 초청지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804093&bnefType=all&svcId=476000000159",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "임실군 3년 이상 계속 거주한 결혼이주여성 중 친정가족의 한국방문 경험이 없는 자"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임실군 3년 이상 계속 거주한 결혼이주여성 중 친정가족의 한국방문 경험이 없는 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "임실군 3년 이상 계속 거주한 결혼이주여성 중 친정가족의 한국방문 경험이 없는 자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000161",
+      "policyName": "결혼이주여성 한국예절 및 생활요리교육",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804094&bnefType=all&svcId=476000000161",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이주여성(신규대상자 우선)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "결혼이주여성(신규대상자 우선)"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000162",
+      "policyName": "다문화가정 한국사회 적응활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804095&bnefType=all&svcId=476000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이주여성"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "결혼이주여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "결혼이주여성"}
+        ]}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true, "gender": "FEMALE"}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000187",
+      "policyName": "산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804389&bnefType=all&svcId=476000000187",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산후조리비용 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산후조리비용 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "출생일 기준으로 산모가 임실군에 주민등록을 두고 실제 거주하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476000000188",
+      "policyName": "출산축하용품지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804390&bnefType=all&svcId=476000000188",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산축하용품지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산축하용품지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산축하용품지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산축하용품지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "임실군 출산가정에게 1회 출산용품 지원(150,000원 상당)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476100000006",
+      "policyName": "임실군장애인 평생교육이용권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120927&bnefType=all&svcId=476100000006",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "주민등록상 임실군에 거주하는 '장애인복지법'제32조에 따라 등록된 19세 이상 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "주민등록상 임실군에 거주하는 '장애인복지법'제32조에 따라 등록된 19세 이상 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 평생교육바우처, 국가장학금 등 유사사업 수혜자는 지원 불가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476100000008",
+      "policyName": "임실군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128803&bnefType=all&svcId=476100000008",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52750", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52750"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "476100000023",
+      "policyName": "어르신 이미용권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169639&bnefType=all&svcId=476100000023",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "관내 70세 이상 주민등록 군민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 70}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00104700001",
+      "policyName": "애향장학생 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001266&bnefType=all&svcId=O00104700001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학생 및 고등학생 중 신청요건 충족자"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대학생 및 고등학생 중 신청요건 충족자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대학생 및 고등학생 중 신청요건 충족자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "대학생 및 고등학생 중 신청요건 충족자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

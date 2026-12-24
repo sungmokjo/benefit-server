@@ -1,0 +1,906 @@
+{
+  "area": "서울특별시 광진구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002162",
+      "policyName": "국가보훈대상자 예우 및 공훈선양",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002162&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈예우수당 및 위문금 : 광진구 거주 국가보훈대상자(본인 또는 선순위 유족 1명)-배우자복지수당: 광진구 거주 사망 참전유공자의 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "보훈예우수당 및 위문금 : 광진구 거주 국가보훈대상자(본인 또는 선순위 유족 1명)-배우자복지수당: 광진구 거주 사망 참전유공자의 배우자"},
+        {"name": "선정 기준", "excerpt": "관내 거주 국가보훈대상자(국가유공자 및 선순위 유족 1명), 사망 참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002664",
+      "policyName": "장애인 특별지원(장애인 가정 출산지원금)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002664&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 출산지원금 : 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인. (신생아의 부 또는 모가 장애인)"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인 출산지원금 : 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인. (신생아의 부 또는 모가 장애인)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "장애인 출산지원금 : 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인. (신생아의 부 또는 모가 장애인)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인 출산지원금 : 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인. (신생아의 부 또는 모가 장애인)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "장애인 출산지원금 : 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인. (신생아의 부 또는 모가 장애인)"},
+        {"name": "선정 기준", "excerpt": "광진구 1년이상 거주한 등록 장애인(출산비용지원)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002667",
+      "policyName": "첫돌축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002667&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일포함 첫돌축하금 지원일 까지 계속하여 신생아와 동일 세대 구에 주민등록을 두고 실제 거주하고 있는 신생아의 부 또는 모, 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "신생아의 출생일포함 첫돌축하금 지원일 까지 계속하여 신생아와 동일 세대 구에 주민등록을 두고 실제 거주하고 있는 신생아의 부 또는 모, 보호자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "첫째아 1,000천원 / 둘째아 1,000천원 /셋째아 1,000천원/ 넷째아2,000천원/ 다섯째아 이상 3,000천원"},
+        {"name": "자녀 나이·선정 기준", "excerpt": "신생아의 출생일부터 지원신청일 현재까지 광진구에 주민등록을 두고 거주하며, 신생아와 주민등록표상 동일세대원인 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000102",
+      "policyName": "장애인가정 출산비용 지원(구비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001585&bnefType=all&svcId=304000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인가정에 지원함."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인가정에 지원함."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인가정에 지원함."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서울특별시 광진구에 주민등록을 두고 거주하는 장애인가정에 지원함."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000103",
+      "policyName": "장애인 활동지원(구비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001586&bnefType=all&svcId=304000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "활동지원서비스를 이용하는 대상자 중 급여가 부족한 최중증, 독거·취약가구 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·그 밖의 대상 조건", "excerpt": "활동지원서비스를 이용하는 대상자 중 급여가 부족한 최중증, 독거·취약가구 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000105",
+      "policyName": "장애인가정 양육지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000106",
+      "policyName": "법정 한부모가족 명절격려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001589&bnefType=all&svcId=304000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "법정한부모가족(소득인정액 기준중위소득 63% 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "법정한부모가족(소득인정액 기준중위소득 63% 이하)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "법정한부모가족(소득인정액 기준중위소득 63% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000108",
+      "policyName": "첫돌(출산)축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001591&bnefType=all&svcId=304000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1.이후 출생아로 출생일 포함하여 지원일까지 계속하여 동일세대로 광진구 거주하고 있는 부모 또는 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "2025. 1. 1.이후 출생아로 출생일 포함하여 지원일까지 계속하여 동일세대로 광진구 거주하고 있는 부모 또는 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000112",
+      "policyName": "장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003352&bnefType=all&svcId=304000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 90, "core": true, "excerpt": "지급기준일 현재 광진구에 1년이상 주민등록을 두고 계속하여 거주하고있는 만90세이상 국민기초생활수급자(생계,의료)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지급기준일 현재 광진구에 1년이상 주민등록을 두고 계속하여 거주하고있는 만90세이상 국민기초생활수급자(생계,의료)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "지급기준일 현재 광진구에 1년이상 주민등록을 두고 계속하여 거주하고있는 만90세이상 국민기초생활수급자(생계,의료)"}
+      ],
+      "examples": [
+        {"profile": {"age": 90, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000113",
+      "policyName": "저소득 어르신 낙상예방 및 안전물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004266&bnefType=all&svcId=304000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자, 차상위계층, 기초연금 등 만65세 이상 저소득 어르신가구"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초수급자, 차상위계층, 기초연금 등 만65세 이상 저소득 어르신가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초수급자, 차상위계층, 기초연금 등 만65세 이상 저소득 어르신가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000117",
+      "policyName": "국민기초생활보장 문화체험활동경비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005247&bnefType=all&svcId=304000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건", "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"},
+        {"name": "자녀 나이", "excerpt": "초등학교 6학년 : 10만원"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기준중위소득 40% 이하의 생계, 의료급여 수급자 가구의 초6, 중2, 고2 재학생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000120",
+      "policyName": "재가급여 본인부담금 지원(구비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006703&bnefType=all&svcId=304000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 또는 65세 미만 노인성질환을 가진 국민기초생활보장 생계·의료급여, 기타의료수급자로 장기요양등급 판정을 받고 재가서비스를 이용하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세이상 또는 65세 미만 노인성질환을 가진 국민기초생활보장 생계·의료급여, 기타의료수급자로 장기요양등급 판정을 받고 재가서비스를 이용하는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000124",
+      "policyName": "저소득가구 명절위문비 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006707&bnefType=all&svcId=304000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급(생계, 의료) 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급(생계, 의료) 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000127",
+      "policyName": "임산부 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006710&bnefType=all&svcId=304000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신중이거나 분만 후 6개월 미만인 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신중이거나 분만 후 6개월 미만인 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임신중이거나 분만 후 6개월 미만인 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000130",
+      "policyName": "광진형 긴급복지 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803190&bnefType=all&svcId=304000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자 포함 중위소득 120% 이내, 재산 326백만원 이하, 금융 1,000만원 이하의 저소득 위기가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활수급자 포함 중위소득 120% 이내, 재산 326백만원 이하, 금융 1,000만원 이하의 저소득 위기가정"},
+        {"name": "재산 기준", "excerpt": "국민기초생활수급자 포함 중위소득 120% 이내, 재산 326백만원 이하, 금융 1,000만원 이하의 저소득 위기가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "화재, 사고 등으로 긴급지원이 필요하나 정부기준을 초과하는 가구로 지원이 필요하다고 인정되는 가구 등"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000131",
+      "policyName": "저소득 위기가정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803191&bnefType=all&svcId=304000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 120% 이내 가구 중 생계 곤란으로 지원이 필요하다고 인정되는 가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 120% 이내 가구 중 생계 곤란으로 지원이 필요하다고 인정되는 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "중위소득 120% 이내 가구 중 생계 곤란으로 지원이 필요하다고 인정되는 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000133",
+      "policyName": "고독사 예방 똑똑안부확인 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803193&bnefType=all&svcId=304000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "1인가구를 우선적으로 고려하되, 위기 상황 대응이 어려워 사회적 고립이 우려되는 다인 가구 포함(노인, 장애인 돌봄 가구 등)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "1인가구를 우선적으로 고려하되, 위기 상황 대응이 어려워 사회적 고립이 우려되는 다인 가구 포함(노인, 장애인 돌봄 가구 등)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000135",
+      "policyName": "장애인 전동보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803195&bnefType=all&svcId=304000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "광진구에 주소를 둔 등록장애인 중 휠체어 및 전동 스쿠터 소유자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광진구에 주소를 둔 등록장애인 중 휠체어 및 전동 스쿠터 소유자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000136",
+      "policyName": "어르신복지카드 발급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803196&bnefType=all&svcId=304000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "광진구에 거주하는 만 65세 이상 어르신"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000140",
+      "policyName": "안전카시트 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803293&bnefType=all&svcId=304000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광진구에 거주하는 6세 미만의 영유아 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "광진구에 거주하는 6세 미만의 영유아 가정"},
+        {"name": "선정 순위", "excerpt": "1순위: 장애인, 기초생활수급자, 한부모, 다문화가정, 다자녀(2인 이상) 가정, 국가유공자 가족"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000141",
+      "policyName": "출생아 작명 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803294&bnefType=all&svcId=304000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "법정 저소득층 및 다문화 가정, 장애인, 2자녀 이상 가정 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "법정 저소득층 및 다문화 가정, 장애인, 2자녀 이상 가정 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "법정 저소득층 및 다문화 가정, 장애인, 2자녀 이상 가정 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득층 및 다문화 가정, 장애인, 2자녀 이상 가정 출생아"},
+        {"name": "자녀 순서·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "법정 저소득층 및 다문화 가정, 장애인, 2자녀 이상 가정 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000142",
+      "policyName": "백일(돌)상 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803296&bnefType=all&svcId=304000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주 백일(돌)을 맞은 영아가정에 백일(돌)상 물품 대여"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "백일상은 4개월 이하, 돌상은 14개월 이하 가정 대상"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주 백일(돌)을 맞은 영아가정에 백일(돌)상 물품 대여"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000150",
+      "policyName": "인터넷 수능방송 지원(강남인강)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803604&bnefType=all&svcId=304000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11215", "core": false, "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "광진구 거주 또는 학교에 재학중인 중·고등학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "age": 19, "sigunguCode": "11215"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000151",
+      "policyName": "체계적인 진학(대입,고입) 로드맵 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803605&bnefType=all&svcId=304000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초·중·고등학생 및 학부모"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중·고등학생 및 학부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "초·중·고등학생 및 학부모"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000158",
+      "policyName": "50+ 사회공헌 일자리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803505&bnefType=all&svcId=304000000158",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [50, 64], "core": true, "excerpt": "광진구 50+세대(50세 ~ 64세)"}
+      ]},
+      "examples": [
+        {"profile": {"age": 50}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000161",
+      "policyName": "행복일자리사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803611&bnefType=all&svcId=304000000161",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세 이상 근로능력 있는 광진구민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 18세 이상 근로능력 있는 광진구민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000162",
+      "policyName": "청년 행정아르바이트",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803612&bnefType=all&svcId=304000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "모집 공고일 현재 광진구에 주민등록이 되어있는 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "모집 공고일 현재 광진구에 주민등록이 되어있는 청년"},
+        {"name": "그 밖의 대상 조건", "excerpt": "청년고용촉진특별법 준용 19세~29세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000164",
+      "policyName": "폐지수집 어르신 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803616&bnefType=all&svcId=304000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "광진구에 주민등록을 두고 실제 거주하는 65세 이상 또는 차상위 계층 기준 소득인정액 150%이하"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 75, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "광진구에 주민등록을 두고 실제 거주하는 65세 이상 또는 차상위 계층 기준 소득인정액 150%이하"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "광진구에 주민등록을 두고 실제 거주하는 65세 이상 또는 차상위 계층 기준 소득인정액 150%이하"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "차량이 아닌 손수레 등으로 수집하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000169",
+      "policyName": "1차진료 및 무료진료 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803542&bnefType=all&svcId=304000000169",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 15, "core": true, "excerpt": "만15세 이상 주민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 14}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000170",
+      "policyName": "방역소독 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803543&bnefType=all&svcId=304000000170",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11215", "core": true, "excerpt": "광진구 주민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11215"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000171",
+      "policyName": "암표지자 검사 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803544&bnefType=all&svcId=304000000171",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "검사를 원하는 19세 이상 성인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "검사를 원하는 19세 이상 성인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000172",
+      "policyName": "갑상선 기능 검사 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803545&bnefType=all&svcId=304000000172",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "검사를 원하는 19세 이상 성인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "검사를 원하는 19세 이상 성인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000173",
+      "policyName": "구민건강검진(유료)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803546&bnefType=all&svcId=304000000173",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 64], "core": true, "excerpt": "20 ~ 64세 광진구민 및 외국인등록을 마친 외국인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "20 ~ 64세 광진구민 및 외국인등록을 마친 외국인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000174",
+      "policyName": "구민건강검진(무료)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803548&bnefType=all&svcId=304000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 광진구민 및 외국인등록을 마친 외국인"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여수급권자(1종, 2종)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상 광진구민 및 외국인등록을 마친 외국인"},
+        {"name": "수급 자격", "excerpt": "의료급여수급권자(1종, 2종)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000176",
+      "policyName": "구강진료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803550&bnefType=all&svcId=304000000176",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "광진구 구민으로서 의료급여, 65세이상 어르신"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "광진구 구민으로서 의료급여, 65세이상 어르신"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "광진구 구민으로서 의료급여, 65세이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000177",
+      "policyName": "장애인 치과진료",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803552&bnefType=all&svcId=304000000177",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "광진구 구민으로서 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000180",
+      "policyName": "EM 발효액 무상 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803556&bnefType=all&svcId=304000000180",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11215", "core": true, "excerpt": "광진구 구민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11215"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000182",
+      "policyName": "생활공구 무료대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803887&bnefType=all&svcId=304000000182",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11215", "core": true, "excerpt": "광진구 거주하는 구민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11215"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000189",
+      "policyName": "도시제조업 작업환경개선 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803802&bnefType=all&svcId=304000000189",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "광진구에 사업장을 둔 5대 제조업체(의류봉제·기계금속·인쇄·주얼리·수제화)로 상시 근로자 수가 10인 미만인 소공인"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "광진구에 사업장을 둔 5대 제조업체(의류봉제·기계금속·인쇄·주얼리·수제화)로 상시 근로자 수가 10인 미만인 소공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000198",
+      "policyName": "기초생활(생계·의료)보장가구 이사비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809713&bnefType=all&svcId=304000000198",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장(생계·의료)수급자 중 광진구로 가구원 전체 전입가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·전입 여부·그 밖의 대상 조건", "excerpt": "국민기초생활보장(생계·의료)수급자 중 광진구로 가구원 전체 전입가구"},
+        {"name": "제외 대상", "excerpt": "시설수급자(공동생활가정,보장시설 입소자)는 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000199",
+      "policyName": "광진구 65세 이상 대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810013&bnefType=all&svcId=304000000199",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 64, "core": true, "excerpt": "주민등록상 65세 이상 광진구민"}
+      ]},
+      "unstructured": [
+        {"name": "출생 연도", "excerpt": "접종대상 : 과거 대상포진 접종 이력이 없는 65세 이상 광진구민 (2026년 기준 1961. 12. 31. 이전 출생자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000229",
+      "policyName": "폐렴구균 단백결합 백신 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116911&bnefType=all&svcId=304000000229",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "광진구민 65세 이상 기초생활수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "광진구민 65세 이상 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "광진구민 65세 이상 기초생활수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "폐렴구균 단백결합 백신 예방접종 미접종자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000232",
+      "policyName": "광진구 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130716&bnefType=all&svcId=304000000232",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "광진구 관내에 계속하여 1년 이상 주민등록상 주소지를 두고 있는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광진구 관내에 계속하여 1년 이상 주민등록상 주소지를 두고 있는 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "광진구 관내에 계속하여 1년 이상 주민등록상 주소지를 두고 있는 학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(이 중에서 성적, 가구 재산, 가구 소득, 광진구 거주기간 등을 확인하여 심의 선발함)"},
+        {"name": "재산 기준·성적 기준·그 밖의 대상 조건", "excerpt": "(이 중에서 성적, 가구 재산, 가구 소득, 광진구 거주기간 등을 확인하여 심의 선발함)"},
+        {"name": "자녀 나이", "excerpt": "초·중·고등학생 및 대학생 1인당 장학금 연 1,000~5,000천원 지원"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000236",
+      "policyName": "1인가구 인문학 강좌 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186816&bnefType=all&svcId=304000000236",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "관내 1인가구 구민 및 관내 직장인"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "관내 1인가구 구민 및 관내 직장인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "11215", "core": true, "excerpt": "관내 1인가구 구민 및 관내 직장인"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "관내 1인가구 구민 및 관내 직장인"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11215", "core": false, "excerpt": "관내 1인가구 구민 및 관내 직장인"}
+      ]},
+      "examples": [
+        {"profile": {"householdSize": 1, "sigunguCode": "11215"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 3, "employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000238",
+      "policyName": "임신부 운동교실 지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186917&bnefType=all&svcId=304000000238",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광진구민 임신부(교육시작일 기준 16주~28주)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광진구민 임신부(교육시작일 기준 16주~28주)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "광진구민 임신부(교육시작일 기준 16주~28주)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000239",
+      "policyName": "1인가구 자기돌봄 역량강화(상담)지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186918&bnefType=all&svcId=304000000239",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "서울 생활권 1인가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울 생활권 1인가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000240",
+      "policyName": "서울형 입원생활비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186920&bnefType=all&svcId=304000000240",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "[소득] 기준 중위소득 100%이하, [재산] 4억원 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험 지역가입자인 근로,소득 사업장 중 입원,입원연계 외래진료, 공단 일반건강검진 받은 이동노동자 및 방문노동자"},
+        {"name": "재산 기준", "excerpt": "기준 중위소득 100%이하, [재산] 4억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000244",
+      "policyName": "(광진구) 사회적 약자를 위한 여권민원 원스톱 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187426&bnefType=all&svcId=304000000244",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영·유아(6세이하), 어르신(75세이상), 거동불편 장애인"},
+          {"field": "age", "operator": "GTE", "value": 75, "core": true, "excerpt": "영·유아(6세이하), 어르신(75세이상), 거동불편 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영·유아(6세이하), 어르신(75세이상), 거동불편 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영·유아(6세이하), 어르신(75세이상), 거동불편 장애인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "304000000246",
+      "policyName": "(광진구) 민원취약계층 정보공개신청서 작성 구술대필 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187428&bnefType=all&svcId=304000000246",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 75, "core": true, "excerpt": "문서작성에 어려움이 있는 민원취약계층: 75세 이상 고령 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "문서작성에 어려움이 있는 민원취약계층: 75세 이상 고령 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "문서작성에 어려움이 있는 민원취약계층: 75세 이상 고령 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 75, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

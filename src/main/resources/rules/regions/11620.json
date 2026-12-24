@@ -1,0 +1,311 @@
+{
+  "area": "서울특별시 관악구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000105",
+      "policyName": "임산부 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001493&bnefType=all&svcId=320000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신 가정 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신 가정 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 임신 가정 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000107",
+      "policyName": "저소득 재가 장애인 밑반찬 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001565&bnefType=all&svcId=320000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 재가장애인 60명"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "저소득 재가장애인 60명"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 재가장애인 60명"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000110",
+      "policyName": "취약계층 인플루엔자 백신 및 접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005836&bnefType=all&svcId=320000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [13, 64], "core": true, "excerpt": "1962년 1월 1일부터 1976년 12월 31일 사이 출생한 의료급여수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "1962년 1월 1일부터 1976년 12월 31일 사이 출생한 의료급여수급자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상: 의료급여수급자가 아니거나 아동시설·정신시설에 입소하지 않은 사람, 관악구에 주민등록을 두지 않은 사람, 위 출생 기간에 해당하지 않는 사람"},
+        {"name": "출생 연도·수급 자격", "excerpt": "1962년 1월 1일부터 1976년 12월 31일 사이 출생한 의료급여수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지역범위: 관악구민만 이용 가능한 관악구 한정 서비스"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000112",
+      "policyName": "기초생활수급자 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810026&bnefType=all&svcId=320000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계·의료급여 수급자 가구당 지원"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초 생계·의료급여 수급자 가구당 지원"},
+        {"name": "제외 대상", "excerpt": "입양대상아동 및 시설수급자 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000116",
+      "policyName": "관악구 장애인가정 양육지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110214&bnefType=all&svcId=320000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000119",
+      "policyName": "관악구 국가보훈대상자 보훈수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110221&bnefType=all&svcId=320000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈예우수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "지급대상: 관악구에 거주하는 사망한 참전유공자의 배우자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "지급대상: 서울시에 1개월 이상 거주한 저소득 국가유공자 본인 및 선순위 유족(수급자, 차상위)"},
+        {"name": "거주 기간", "excerpt": "지급대상: 서울시에 1개월 이상 거주한 만 65세 이상 참전유공자(본인)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000120",
+      "policyName": "국가보훈대상자 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110222&bnefType=all&svcId=320000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "구 위문금: 국가보훈대상자(매회 3만원)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "시 위문금: 독립유공자손자녀 또는 선순위유족의 형제자매 등(시기별, 대상별 금액 상이)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000124",
+      "policyName": "관악 청년 1인 가구 안심 건강검진",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110238&bnefType=all&svcId=320000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19~39세 관악구 거주 청년 1인 가구(*주민등록등본 기준)"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "만 19~39세 관악구 거주 청년 1인 가구(*주민등록등본 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19~39세 관악구 거주 청년 1인 가구(*주민등록등본 기준)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000127",
+      "policyName": "장애인 전동보장구 보험가입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110152&bnefType=all&svcId=320000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관악구에 주민등록을 둔 전동보장구 사용 장애인 및 65세 이상 노인"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관악구에 주민등록을 둔 전동보장구 사용 장애인 및 65세 이상 노인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관악구에 주민등록을 둔 전동보장구 사용 장애인 및 65세 이상 노인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000295",
+      "policyName": "(관악구) 난임부부시술 약제비 지원 (시술 후 원외 약제비 신청)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117121&bnefType=all&svcId=320000000295",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000299",
+      "policyName": "관악구 깡충깡충 성장양육지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123426&bnefType=all&svcId=320000000299",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2세, 3세, 4세 대상영유아의 보호자 (※ 2가지 요건 충족한 자)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2세, 3세, 4세 대상영유아의 보호자 (※ 2가지 요건 충족한 자)"},
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "보호자 : 대상 영유아의 출생일을 기준으로 해당 나이가 되는 날의 6개월 전부터 신청일까지 계속하여 관악구에 주민등록을 두고 실제 거주하는 대상 영유아의 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000302",
+      "policyName": "관악구 출생축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126705&bnefType=all&svcId=320000000302",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000310",
+      "policyName": "장애인 인플루엔자 백신 및 접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166917&bnefType=all&svcId=320000000310",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [13, 64], "core": true, "excerpt": "지원대상: 관악구에 주민등록을 둔 장애정도가 심한 장애인 중 1962년 1월 1일부터 2012년 12월 31일 사이 출생자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 관악구에 주민등록을 둔 장애정도가 심한 장애인 중 1962년 1월 1일부터 2012년 12월 31일 사이 출생자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상: 장애정도가 심하지 않은 장애인, 관악구에 주민등록을 두지 않은 사람, 위 출생 기간에 해당하지 않는 사람"},
+        {"name": "장애 정도·출생 연도", "excerpt": "관악구에 주민등록을 둔 장애정도가 심한 장애인 중 1962년 1월 1일부터 2012년 12월 31일 사이 출생자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지역범위: 관악구민만 이용 가능한 관악구 한정 서비스"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000311",
+      "policyName": "국가유공자 인플루엔자 백신 및 접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166918&bnefType=all&svcId=320000000311",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [49, 64], "core": true, "excerpt": "지원대상: 관악구에 주민등록을 둔 국가유공자 본인 중 1962년 1월 1일부터 1976년 12월 31일 사이 출생자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 관악구에 주민등록을 둔 국가유공자 본인 중 1962년 1월 1일부터 1976년 12월 31일 사이 출생자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상: 국가유공자의 유족·가족, 관악구에 주민등록을 두지 않은 사람, 위 출생 기간에 해당하지 않는 사람"},
+        {"name": "출생 연도", "excerpt": "관악구에 주민등록을 둔 국가유공자 본인 중 1962년 1월 1일부터 1976년 12월 31일 사이 출생자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지역범위: 관악구민만 이용 가능한 관악구 한정 서비스"}
+      ],
+      "examples": [
+        {"profile": {"age": 50, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000314",
+      "policyName": "장애인 이동기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2181416&bnefType=all&svcId=320000000314",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관악구 거주 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "320000000315",
+      "policyName": "100세 어르신 장수축하물품 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2181916&bnefType=all&svcId=320000000315",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 99, "core": true, "excerpt": "사업대상: 관내 1년 이상 주민등록을 두고 거주하는 100세 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·거주 기간", "excerpt": "관내 1년 이상 주민등록을 두고 거주하는 100세 어르신"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지급물품: 공기청정기, 제습기, 이불세트 중 택 1"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

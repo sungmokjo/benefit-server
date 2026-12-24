@@ -1,0 +1,422 @@
+{
+  "area": "충청남도 당진시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002175",
+      "policyName": "장애인가정 임신진료비, 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002175&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인으로 시에 등록한 본인, 세대를 같이 하는 배우자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금 : 출산일을 기준, 10개월 전부터 현재까지 계속 시에 주민등록을 두고 거주하는 사람"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금 : 출산일을 기준, 10개월 전부터 현재까지 계속 시에 주민등록을 두고 거주하는 사람"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금 : 출산일을 기준, 10개월 전부터 현재까지 계속 시에 주민등록을 두고 거주하는 사람"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "임신진료비 : 임신확인일기준, 1개월 전부터 현재까지 계속 시에 주민등록을 둔 사람"},
+        {"name": "출산 여부와 시기", "excerpt": "출산지원금 : 출산일을 기준, 10개월 전부터 현재까지 계속 시에 주민등록을 두고 거주하는 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "다음 각 호의 어느 하나에 해당하는 요건을 충족해야함."}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002196",
+      "policyName": "장애인복지카드, 홈배달서비스지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002196&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "장애인 복지관련 카드 등 신규, 재교부 이용 장애인 및 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인 복지관련 카드 등 신규, 재교부 이용 장애인 및 보호자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000101",
+      "policyName": "저소득주민 월동난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000237&bnefType=all&svcId=568000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 또는 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "다른법령에 의해 동일한 지원(월동비)이 되는 자는 제외"},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법에 따른 수급자 또는 차상위계층"},
+        {"name": "거주 기간", "excerpt": "당진시에 6개월 이상 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000102",
+      "policyName": "장루요루 장애인 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000446&bnefType=all&svcId=568000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료케어제품 구입 영수증을 제출한 중위소득 120%이내인 장루요루 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료케어제품 구입 영수증을 제출한 중위소득 120%이내인 장루요루 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "의료케어제품 구입 영수증을 제출한 중위소득 120%이내인 장루요루 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000105",
+      "policyName": "중증장애아동 건강 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000721&bnefType=all&svcId=568000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만 정도가 심한 장애아동(월30,000원)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만 정도가 심한 장애아동(월30,000원)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만 정도가 심한 장애아동(월30,000원)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "18세 미만 정도가 심한 장애아동(월30,000원)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부·장애 유형·그 밖의 대상 조건", "excerpt": "18세 미만 정도가 심한 장애아동(월30,000원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 16, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000106",
+      "policyName": "신생아 출생지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000959&bnefType=all&svcId=568000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "첫째, 둘째아 : 1개월 전부터"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000107",
+      "policyName": "당진시 노인목욕비 및 이·미용지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002486&bnefType=all&svcId=568000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "당진관내 70세 이상 기초수급자, 차상위 계층 어르신"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "당진관내 70세 이상 기초수급자, 차상위 계층 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "당진관내 70세 이상 기초수급자, 차상위 계층 어르신"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000112",
+      "policyName": "장애인가정 임신 진료비 및 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003483&bnefType=all&svcId=568000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금 (첫재 100만원 이내 / 둘째 200만원이내 / 셋째 500만원이내 / 넷째 1,000만원 이내)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금 (첫재 100만원 이내 / 둘째 200만원이내 / 셋째 500만원이내 / 넷째 1,000만원 이내)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금 (첫재 100만원 이내 / 둘째 200만원이내 / 셋째 500만원이내 / 넷째 1,000만원 이내)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신진료비 (1태아 50만원,2태아 이상 60만원)"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산지원금 (첫재 100만원 이내 / 둘째 200만원이내 / 셋째 500만원이내 / 넷째 1,000만원 이내)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000113",
+      "policyName": "거동불편 어르신 성인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003804&bnefType=all&svcId=568000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "거동이 불편한 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "거동이 불편한 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000115",
+      "policyName": "중증장애인 자산형성 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003806&bnefType=all&svcId=568000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "사업 공고일 기준 현재 충남거주 만 15세 이상 ~ 만 39세 이하"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 의한 장애의 정도가 심한 장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득 100% 이하인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "「장애인복지법」에 의한 장애의 정도가 심한 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소득인정액이 기준중위소득 100% 이하인 가구"},
+        {"name": "장애 유형", "excerpt": "사업 공고일 기준 현재 충남거주 만 15세 이상 ~ 만 39세 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000121",
+      "policyName": "신혼부부 주택 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004655&bnefType=all&svcId=568000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "최근 5년 이내 혼인신고한 당진시 거주 신혼부부로서 가구원 합산 기준 중위소득 180%이하인 무주택 신혼부부"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "최근 5년 이내 혼인신고한 당진시 거주 신혼부부로서 가구원 합산 기준 중위소득 180%이하인 무주택 신혼부부"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "최근 5년 이내 혼인신고한 당진시 거주 신혼부부로서 가구원 합산 기준 중위소득 180%이하인 무주택 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "최근 5년 이내 혼인신고한 당진시 거주 신혼부부로서 가구원 합산 기준 중위소득 180%이하인 무주택 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000123",
+      "policyName": "저소득주민 대학 입학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005635&bnefType=all&svcId=568000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학 신입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "당진시에 6개월 이상 거주하는 자 중 국민기초 생활보장법에 따른 수급자 또는 차상위계층, 한부모가족지원법에 따른 한부모가족"},
+        {"name": "학교 조건", "excerpt": "대학 신입생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000124",
+      "policyName": "산모·신생아 건강관리 지원사업 본인부담금 지원(첫째아)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006402&bnefType=all&svcId=568000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"},
+        {"name": "거주 기간", "excerpt": "(산모 기준 당진시 6개월 이상 거주)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000335",
+      "policyName": "희망소리찾기 난청 어르신 보청기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117033&bnefType=all&svcId=568000000335",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "저소득 난청 어르신 (청각장애등급을 받지 못했지만 난청이 있어 청력에 이상이 있는 분)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "저소득 난청 어르신 (청각장애등급을 받지 못했지만 난청이 있어 청력에 이상이 있는 분)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 난청 어르신 (청각장애등급을 받지 못했지만 난청이 있어 청력에 이상이 있는 분)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000336",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123701&bnefType=all&svcId=568000000336",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2024년 1월 1일 이후 당진시 출생아가 있는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2024년 1월 1일 이후 당진시 출생아가 있는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2024년 1월 1일 이후 당진시 출생아가 있는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "2024년 1월 1일 이후 당진시 출생아가 있는 가정"},
+        {"name": "자녀 나이", "excerpt": "출생일 및 신청일 현재까지 당진시에 주민등록을 두고 거주하는 영아의 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000339",
+      "policyName": "나래만물상(청년생활용품 대여)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128013&bnefType=all&svcId=568000000339",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "44270", "core": true, "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44270", "core": false, "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "신청일 기준 당진시 거주 또는 학교, 직장 등의 소재지가 당진인 만 18~39세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "44270"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000340",
+      "policyName": "청년타운 나래 스터디룸 대관 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128014&bnefType=all&svcId=568000000340",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "청년(18세 이상 39세 이하)이 과반수인 모임"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "청년(18세 이상 39세 이하)이 과반수인 모임"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000343",
+      "policyName": "취 ·창업 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128230&bnefType=all&svcId=568000000343",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "당진 지역 청년(예비)창업가"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·그 밖의 대상 조건", "excerpt": "당진 지역 청년(예비)창업가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000345",
+      "policyName": "당진청년타운 창의융합형 인재육성",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128237&bnefType=all&svcId=568000000345",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "당진시 거주 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "당진시 거주 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000347",
+      "policyName": "청년월세 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128243&bnefType=all&svcId=568000000347",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 34], "core": true, "excerpt": "19~34세 이하(1989년생~2005년생) 부모님과 별도 거주 무주택 청년 (청약통장 가입 필수)"},
+        {"field": "separateHousehold", "operator": "EQ", "value": true, "core": true, "excerpt": "19~34세 이하(1989년생~2005년생) 부모님과 별도 거주 무주택 청년 (청약통장 가입 필수)"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "19~34세 이하(1989년생~2005년생) 부모님과 별도 거주 무주택 청년 (청약통장 가입 필수)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "청년가구 : 기준 중위소득 60% 이하 (1인가구 기준 154만원/월)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "19~34세 이하(1989년생~2005년생) 부모님과 별도 거주 무주택 청년 (청약통장 가입 필수)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "청년 본인가구와 부모 등을 포함하는 원가구의 소득 및 재산을 고려"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "separateHousehold": true, "homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "568000000349",
+      "policyName": "다자녀가정 종량제봉투 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167217&bnefType=all&svcId=568000000349",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "당진시에 주소를 둔 다자녀가정"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "당진시에 주소를 둔 다자녀가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

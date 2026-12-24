@@ -1,0 +1,101 @@
+{
+  "area": "부산광역시 연제구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000950",
+      "policyName": "중·고등학교 신입생 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000950&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "2026. 3. 1.현재 연제구 주민등록자로, 교복을 입는 고등학교 신입생 및 타 시,도 소재 중학교 신입생(대안교육 기관 포함)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026. 3. 1.현재 연제구 주민등록자로, 교복을 입는 고등학교 신입생 및 타 시,도 소재 중학교 신입생(대안교육 기관 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2026. 3. 1.현재 연제구 주민등록자로, 교복을 입는 고등학교 신입생 및 타 시,도 소재 중학교 신입생(대안교육 기관 포함)"},
+        {"name": "제외 대상", "excerpt": "부산시 소재 중학교 신입생은 부산광역시 교육청에서 지원함에 따라 연제구 지원 대상에서 제외"},
+        {"name": "선정 기준", "excerpt": "연제구 주민등록자, 교복을 입는 고등학교 및 타 시도 소재 중학교 신입생(대안교육기관 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "337000000119",
+      "policyName": "저소득층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003247&bnefType=all&svcId=337000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "보험료 부과금액이 최저보험료 이하인 노인, 장애인, 한부모 세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "보험료 부과금액이 최저보험료 이하인 노인, 장애인, 한부모 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "보험료 부과금액이 최저보험료 이하인 노인, 장애인, 한부모 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "보험료 부과금액이 최저보험료 이하인 노인, 장애인, 한부모 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 구민 건강보험료를 지원하여 구민의 건강증진에 기여"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "337000000121",
+      "policyName": "무주택 다자녀가구 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004215&bnefType=all&svcId=337000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 현재 연제구에 거주하는 무주택 다자녀가구로 아래기준을 모두 충족하는 가구"},
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "공고일 현재 연제구에 거주하는 무주택 다자녀가구로 아래기준을 모두 충족하는 가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 산정 기준표상 기준중위소득 180% 이하인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "공고일 현재 연제구에 거주하는 무주택 다자녀가구로 아래기준을 모두 충족하는 가구"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "19세 미만 자녀 1명 포함하여 둘 이상의 자녀를 같은 세대 내에서 양육하는 다자녀 가구"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "childCount": 2, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "337000000480",
+      "policyName": "연제구 자녀 출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114901&bnefType=all&svcId=337000000480",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모 중 1인 이상과 자녀 출생신고일 현재 연제구에 함께 주민등록 거주"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "연제구에 주민등록 되어 있는 2026.1.1. 이후 모든 출생아"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부모 중 1인 이상과 자녀 출생신고일 현재 연제구에 함께 주민등록 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "337000000483",
+      "policyName": "연제구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128719&bnefType=all&svcId=337000000483",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26470", "core": true, "excerpt": "연제구에 주민등록이 되어 있는 모든 구민(등록 외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26470"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

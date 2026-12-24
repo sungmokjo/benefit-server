@@ -1,0 +1,233 @@
+{
+  "area": "강원특별자치도 양양군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001813",
+      "policyName": "노인의 날 행사",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001813&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 65세 이상 노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001815",
+      "policyName": "무주택 국민기초생활수급자 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001815&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양양군 기초생활보장수급자 중 기존 복지주택 입주자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "양양군 기초생활보장수급자 중 기존 복지주택 입주자"},
+        {"name": "선정 기준", "excerpt": "기초주거급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000129",
+      "policyName": "임산부 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000332&bnefType=all&svcId=435000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관할 보건소 등록 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관할 보건소 등록 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관할 보건소 등록 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000130",
+      "policyName": "장애인 위치추적기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000526&bnefType=all&svcId=435000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지적·자폐성 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "지적·자폐성 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000131",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000714&bnefType=all&svcId=435000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 1년전부터 관내 주민등록 실거주 영아의 부모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 1년전부터 관내 주민등록 실거주 영아의 부모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 1년전부터 관내 주민등록 실거주 영아의 부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출산일 1년전부터 관내 주민등록 실거주 영아의 부모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000136",
+      "policyName": "고등학생 및 대학생 장학금(우등)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002134&bnefType=all&svcId=435000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51830", "core": false, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·자녀 나이", "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신입생 : 고등학교 3학년 성적이 재적학년 정원의 100분의 20 이내 또는 대학수학능력시험 3개 영역 언어, 수리, 외국어 종합등급 3등급 이내에 해당하는 학생"},
+        {"name": "성적 기준", "excerpt": "재학생 : 입학 또는 직전학년 재학중의 성적이 중고등학생은 재적학년 정원의 100분의 20 이내, 대학생의 경우 평점 평균이 B학점 이상인 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51830"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000137",
+      "policyName": "고등 및 대학생 장학금(유공 및 저소득)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002135&bnefType=all&svcId=435000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51830", "core": false, "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "원격대학(사이버대학, 방송통신대학)"},
+        {"name": "거주 기간·학교 조건·자녀 나이", "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(단, 고등학생은 학교장이 추천-개별신청 불가)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51830"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000141",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002162&bnefType=all&svcId=435000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "양양군내 기초생활수급 및 차상위 어르신"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양양군내 기초생활수급 및 차상위 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "양양군내 기초생활수급 및 차상위 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000145",
+      "policyName": "경로식당 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004032&bnefType=all&svcId=435000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "양양군내 기초생활수급 및 차상위 어르신"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양양군내 기초생활수급 및 차상위 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "양양군내 기초생활수급 및 차상위 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435000000150",
+      "policyName": "고등 및 대학생 장학금(특기 및 기타)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006162&bnefType=all&svcId=435000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51830", "core": false, "excerpt": "기본자격 : 양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·자녀 나이", "excerpt": "양양군에 주소를 두고 공고일 기준 2년 이상 실제 거주하고 있는 주민, 또는 그 주민의 자녀가 고등학교 및 대학에 진학한 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "예능, 체육, 기능에 소질과 재능이 뛰어난 학생으로 신청일 기준 1년 이내에 도 주관이상의 대회에서 입상하여 지역의 명예를 드높인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51830"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435100000001",
+      "policyName": "양양군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128605&bnefType=all&svcId=435100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51830", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51830"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "435100000004",
+      "policyName": "유축기 대여지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153323&bnefType=all&svcId=435100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "양양군 주민등록을 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "양양군 주민등록을 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "양양군 주민등록을 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

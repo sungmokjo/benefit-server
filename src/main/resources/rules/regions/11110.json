@@ -1,0 +1,495 @@
+{
+  "area": "서울특별시 종로구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000955",
+      "policyName": "종로구 둘째아 이상 출산장려 건강보험 가입 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000955&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준으로 10개월 전부터 구에 주민등록을 두고 거주하고 있는 부 또는 모와 함께 구에 주민등록을 두고 거주하고 있는 둘째아 이상의 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·자녀 순서·거주 기간", "excerpt": "신생아의 출생일 기준으로 10개월 전부터 구에 주민등록을 두고 거주하고 있는 부 또는 모와 함께 구에 주민등록을 두고 거주하고 있는 둘째아 이상의 영유아"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(부 또는 모의 구 거주기간 미충족 시 거주기간이 10개월이 지나야 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000101",
+      "policyName": "임산부 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000404&bnefType=all&svcId=300000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "종로구 거주 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "종로구 거주 임산부"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11110", "core": false, "excerpt": "엽산제/철분제 지원 : 종로구민 또는 직장소재지가 종로구인 임산부"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "종로구 거주 임산부"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "직장이 종로구 소재인 임산부 경우는 등록시 엽산,철분제 제공 가능 (임산부 검사 및 유축기 대여 불가)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000102",
+      "policyName": "저소득주민 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000509&bnefType=all&svcId=300000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료수급자가 아닌 기준중위소득 60%이하의 종로구 지역 가입자 중 아래의 요건을 충족하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구", "excerpt": "장애인복지법에 따라 등록한 장애인이 있는 세대"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "의료수급자가 아닌 기준중위소득 60%이하의 종로구 지역 가입자 중 아래의 요건을 충족하는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000103",
+      "policyName": "장애인 자립생활주택 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000850&bnefType=all&svcId=300000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "서울시 관할 장애인거주시설 이용인 중 지역자립욕구가 있는 19세 이상인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울시 관할 장애인거주시설 이용인 중 지역자립욕구가 있는 19세 이상인 자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "서울시에 거주하는 19세이상인 재가장애인(차상위계층 또는 기초생활수급자)"},
+        {"name": "장애 유형", "excerpt": "서울시에 거주하는 19세이상인 재가장애인(차상위계층 또는 기초생활수급자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000106",
+      "policyName": "지자체(취약계층) 인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004070&bnefType=all&svcId=300000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 64], "core": true, "excerpt": "만 15세~64세 종로구 주민등록등재자 중 기초생활수급자(생계급여, 의료급여,주거급여, 교육급여), 중증장애인, 국가유공자, 사회복지시설 거주자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 15세~64세 종로구 주민등록등재자 중 기초생활수급자(생계급여, 의료급여,주거급여, 교육급여), 중증장애인, 국가유공자, 사회복지시설 거주자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "위탁의료기관 인플루엔자 무료 접종 지원"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 15세~64세 종로구 주민등록등재자 중 기초생활수급자(생계급여, 의료급여,주거급여, 교육급여), 중증장애인, 국가유공자, 사회복지시설 거주자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000107",
+      "policyName": "한의약 치매 건강증진서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004182&bnefType=all&svcId=300000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세이상 인지선별검사 후 기준점에 해당하는 자로 한의약치매 건강증진사업 참여 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "60세이상 인지선별검사 후 기준점에 해당하는 자로 한의약치매 건강증진사업 참여 희망자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000108",
+      "policyName": "출산장려 건강보험 가입지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004282&bnefType=all&svcId=300000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부 또는 모와 함께 종로구에 주민등록을 두고 거주하고 있는 둘째 이상의 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산장려 건강보험료 지원"},
+        {"name": "자녀 나이", "excerpt": "부 또는 모와 함께 종로구에 주민등록을 두고 거주하고 있는 둘째 이상의 영유아"},
+        {"name": "거주 기간", "excerpt": "부 또는 모의 거주기간은 10개월 이상"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "출산장려 건강보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000109",
+      "policyName": "장수축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005127&bnefType=all&svcId=300000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 100, "core": true, "excerpt": "관내에 1년 이상 주민등록을 두고 거주하는 100세 이상 어르신(요양시설 입소자 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "관내에 1년 이상 주민등록을 두고 거주하는 100세 이상 어르신(요양시설 입소자 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000110",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005700&bnefType=all&svcId=300000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "독거가구로 기존 24시간 돌봄에 필요한 급여를 지원 받은 자 중 종합조사 기능제한(X1) 점수 470점 이상인 자(24시간 돌봄장애인)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "최중증 장애인(X1점수 300점 이상인 장애인)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "독거가구로 기존 24시간 돌봄에 필요한 급여를 지원 받은 자 중 종합조사 기능제한(X1) 점수 470점 이상인 자(24시간 돌봄장애인)"},
+        {"name": "장애 유형", "excerpt": "최중증 장애인(X1점수 300점 이상인 장애인)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000119",
+      "policyName": "국가보훈대상자 보훈예우수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809970&bnefType=all&svcId=300000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급일 현재 종로구 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000122",
+      "policyName": "국가보훈대상자 위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809973&bnefType=all&svcId=300000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급대상 : 관내 거주 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급대상 : 관내 거주 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000123",
+      "policyName": "저소득가구 명절 위문금 지원(기초주거급여,기초교육급여, 차상위 및 법정 한부모가정)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809975&bnefType=all&svcId=300000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모, 기초주거. 교육급여 수급자 및 차상위계층"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "한부모, 기초주거. 교육급여 수급자 및 차상위계층"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "한부모, 기초주거. 교육급여 수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL", "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000125",
+      "policyName": "EM발효액 무상 보급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810004&bnefType=all&svcId=300000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11110", "core": true, "excerpt": "종로구민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000128",
+      "policyName": "기초건강검진",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810015&bnefType=all&svcId=300000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "검사를 희망하는 19세 이상 성인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "검사를 희망하는 19세 이상 성인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000129",
+      "policyName": "장애인 전동 보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809998&bnefType=all&svcId=300000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층의 등록장애인 수리비용 300천원이내 지원"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "일반장애인 수리비용 100천원이내 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 및 차상위계층의 등록장애인 수리비용 300천원이내 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000135",
+      "policyName": "어린이 국가예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100509&bnefType=all&svcId=300000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 12세 이하 어린이"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 12세 이하 어린이"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000139",
+      "policyName": "종로구 산모신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100608&bnefType=all&svcId=300000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "〇 출산일 기준 10개월전부터 신청일까지 계속하여 종로구에 주민등록이 되어있는 출산가정 중"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "〇 출산일 기준 10개월전부터 신청일까지 계속하여 종로구에 주민등록이 되어있는 출산가정 중"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "〇 출산일 기준 10개월전부터 신청일까지 계속하여 종로구에 주민등록이 되어있는 출산가정 중"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 100%이하 출산가정"},
+          {"field": "age", "operator": "LTE", "value": 18, "core": false, "excerpt": "18세 이하의 미혼모산모(미혼모 시설에 입소 중인 산모는 18세를 초과하더라도 지원 가능)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "18세 이하의 미혼모산모(미혼모 시설에 입소 중인 산모는 18세를 초과하더라도 지원 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "〇 출산일 기준 10개월전부터 신청일까지 계속하여 종로구에 주민등록이 되어있는 출산가정 중"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세 이하의 미혼모산모(미혼모 시설에 입소 중인 산모는 18세를 초과하더라도 지원 가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000140",
+      "policyName": "임산부 선천성 태아 기형아 검사 및 풍진 항체검사",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100609&bnefType=all&svcId=300000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 종로구 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 종로구 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "주민등록상 종로구 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000149",
+      "policyName": "취업 상담·알선 서비스 제공(종로 일자리플러스센터 운영)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100616&bnefType=all&svcId=300000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만18세 이상 취업희망자 누구나"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "만18세 이상 취업희망자 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000151",
+      "policyName": "멘토링 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100713&bnefType=all&svcId=300000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "멘토 : 종로구 및 서울 내 대학 재학생"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "멘티 : 종로관내 청소년(14~19세)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "멘티 : 종로관내 청소년(14~19세)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11110", "core": false, "excerpt": "멘토 : 종로구 및 서울 내 대학 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "멘토 : 종로구 및 서울 내 대학 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000152",
+      "policyName": "경로당 취미교실 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100718&bnefType=all&svcId=300000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "경로당 이용 어르신 중 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "경로당 이용 어르신 중 희망자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000158",
+      "policyName": "노인 구강보건사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100804&bnefType=all&svcId=300000000158",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "종로구 관내 65세 이상"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000164",
+      "policyName": "종로구 동행일자리사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100912&bnefType=all&svcId=300000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "사업개시일 현재 만 18세 이상의 근로능력이 있는 서울시민으로서"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "실업자 또는 정기 소득이 없는 일용근로자로서 구직 등록을 한 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "실업자 또는 정기 소득이 없는 일용근로자로서 구직 등록을 한 자"},
+        {"name": "재산 기준", "excerpt": "가족 합산 재산(주택, 토지, 건축물, 자동차 등)이 4.99억원 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000166",
+      "policyName": "학대피해아동 마음건강지킴이 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100936&bnefType=all&svcId=300000000166",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동학대신고접수된 가구의 가족구성원"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "아동학대신고접수된 가구의 가족구성원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000167",
+      "policyName": "학대피해아동 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101101&bnefType=all&svcId=300000000167",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동학대사건 신고,접수된 피해아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "아동학대사건 신고,접수된 피해아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000168",
+      "policyName": "노인종합복지관 운영 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101107&bnefType=all&svcId=300000000168",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "종로구 관내 60세 이상 어르신"}
+      ]},
+      "examples": [
+        {"profile": {"age": 60}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "300000000174",
+      "policyName": "계절 취약계층 어르신 보호·강화를 위한 냉난방물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101508&bnefType=all&svcId=300000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 법정 저소득 및 기타 사각지대 저소득 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 65세 이상 법정 저소득 및 기타 사각지대 저소득 어르신"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "만 65세 이상 법정 저소득 및 기타 사각지대 저소득 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

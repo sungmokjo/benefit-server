@@ -1,0 +1,961 @@
+{
+  "area": "강원특별자치도",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000589",
+      "policyName": "중·고등학교 신입생 교복비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000589&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 중학교, 고등학교, 특수학교(중등과정)에 입학하는 신입생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 중학교, 고등학교, 특수학교(중등과정)에 입학하는 신입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "도내 중학교, 고등학교, 특수학교(중등과정)에 입학하는 신입생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001818",
+      "policyName": "100세시대 어르신일자리 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001818&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "특화형: (사회서비스형)만 65세 이상, (시장형사업단)만 60세 이상 사업특성 적합자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "특화형: (사회서비스형)만 65세 이상, (시장형사업단)만 60세 이상 사업특성 적합자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001843",
+      "policyName": "다문화가족 자녀 방문학습지 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001843&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족 자녀 중 취학 전 자녀 방문학습지"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다문화가족 자녀 중 취학 전 자녀 방문학습지"},
+        {"name": "자녀 나이·선정 기준", "excerpt": "다문화가족 자녀중 만 5세~6세"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001845",
+      "policyName": "독립유공자·유족 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001845&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 선순위 유족과 그 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "독립유공자 선순위 유족과 그 배우자"},
+        {"name": "선정 기준", "excerpt": "국가유공자 유족 및 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001990",
+      "policyName": "산모 신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001990&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"},
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"},
+        {"name": "선정 기준", "excerpt": "산모 신생아 건강관리 본인부담금 지침 참고"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002516",
+      "policyName": "여성구직활동 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002516&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [40, 59], "core": true, "excerpt": "도내 40세 이상 ~ 59세 이하, 기준중위소득 60%초과~ 150% 이하 가구 미취업 여성"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "도내 40세 이상 ~ 59세 이하, 기준중위소득 60%초과~ 150% 이하 가구 미취업 여성"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "도내 40세 이상 ~ 59세 이하, 기준중위소득 60%초과~ 150% 이하 가구 미취업 여성"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "도내 40세 이상 ~ 59세 이하, 기준중위소득 60%초과~ 150% 이하 가구 미취업 여성"},
+        {"name": "예외·선정 기준·그 밖의 대상 조건", "excerpt": "정량평가(100점) : 미취업기간(50), 도내 거주기간(50) * 동점자는 미취업기간 > 거주기간 순으로 순위 조정"}
+      ],
+      "examples": [
+        {"profile": {"age": 40, "householdSize": 1, "householdMonthlyIncome": 500000, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002695",
+      "policyName": "아동급식 지원(방학 중 중식 지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002695&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "결식우려가 있는 18세 미만의 취학(초·중·고) 아동 및 학교 밖 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "결식우려가 있는 18세 미만의 취학(초·중·고) 아동 및 학교 밖 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "결식우려가 있는 18세 미만의 취학(초·중·고) 아동 및 학교 밖 청소년"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활보장법 제2조 제2호에 따른 수급자나 한부모가족지원법 제5조에 따른 보호대상인 아동 등 저소득층에 해당되는 아동 중에서 결식우려가 있는 아동을 대상으로 급식지원을 하여야함(아동복지법시행령 제36조 제1항)"},
+        {"name": "선정 기준", "excerpt": "국민기초생활보장법 제2조 제2호에 따른 수급자나 한부모가족지원법 제5조에 따른 보호대상인 아동 등 저소득층에 해당되는 아동 중에서 결식우려가 있는 아동을 대상으로 급식지원을 하여야함(아동복지법시행령 제36조 제1항)"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000669",
+      "policyName": "도내 대학생 장학금 지원(등록금)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000907&bnefType=all&svcId=642000000669",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 고교출신 도내 대학생 재학생으로 한국장학재단 국가장학금 지급대상자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "도내 고교출신 도내 대학생 재학생으로 한국장학재단 국가장학금 지급대상자"},
+        {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "학자금 지원구간 5구간 이하 (예산에 따라 지원구간 변동 가능)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000678",
+      "policyName": "강원형 수선유지 주거급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001893&bnefType=all&svcId=642000000678",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 50%이하 차상위계층 중 고령자, 장애인, 소년·소녀가정, 다자녀 가정, 한부모가족 등"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기준 중위소득 50%이하 차상위계층 중 고령자, 장애인, 소년·소녀가정, 다자녀 가정, 한부모가족 등"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 50%이하 차상위계층 중 고령자, 장애인, 소년·소녀가정, 다자녀 가정, 한부모가족 등"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000684",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002020&bnefType=all&svcId=642000000684",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모신생아 건강관리 기본지원 대상자(기준중위소득 150%이하 출산가정)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 기본지원 대상자(기준중위소득 150%이하 출산가정)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 기본지원 대상자(기준중위소득 150%이하 출산가정)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모신생아 건강관리 기본지원 대상자(기준중위소득 150%이하 출산가정)"},
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 기본지원 대상자(기준중위소득 150%이하 출산가정)"},
+        {"name": "수급 자격", "excerpt": "생활의료주거교육급여 수급자 또는 차상위계층의 출산가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "강원도 예외지원 대상자(희귀질환중증난치질환 산모, 장애인 산모 또는 장애 신생아, 쌍생아 이상 출산 가정, 둘째아 이상 출산 가정, 새터민 산모, 결혼이민 산모, 미혼모 산모, 분만 취약지 산모)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000685",
+      "policyName": "산후 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002021&bnefType=all&svcId=642000000685",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000686",
+      "policyName": "어린이집 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002022&bnefType=all&svcId=642000000686",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "강원특별자치도에 주소를 두고 어린이집에 신규 입소한 아동으로서"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원특별자치도에 주소를 두고 어린이집에 신규 입소한 아동으로서"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "강원특별자치도에 주소를 두고 어린이집에 신규 입소한 아동으로서"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득층 아동"},
+        {"name": "장애 여부·장애인이 있는 가구", "excerpt": "장애아보육료 지원아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000688",
+      "policyName": "장애인활동지원 추가사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002024&bnefType=all&svcId=642000000688",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 대상자(만6세이상 장애인복지법상 등록장애인) 중 서비스 지원 종합조사 결과에 따라 도 자체사업으로 시간을 추가 지원함으로써 중증장애인의 자립생활보장을 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 대상자(만6세이상 장애인복지법상 등록장애인) 중 서비스 지원 종합조사 결과에 따라 도 자체사업으로 시간을 추가 지원함으로써 중증장애인의 자립생활보장을 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000691",
+      "policyName": "강원특별자치도 차상위 긴급복지지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002045&bnefType=all&svcId=642000000691",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 85, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득기준(기준중위소득 75% 이하) 초과로 긴급복지 지원사업(국고) 지원을 받지 못하는 기준중위소득 85% 이하의 위기가구"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "소득기준(기준중위소득 75% 이하) 초과로 긴급복지 지원사업(국고) 지원을 받지 못하는 기준중위소득 85% 이하의 위기가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000693",
+      "policyName": "도내 대학생 장학금 지원(주거비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002047&bnefType=all&svcId=642000000693",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 고교출신 도내 대학생 중 주소지 이외의 도내 대학 재학생(학자금 지원구간 5구간 이하)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51", "core": false, "excerpt": "<도내 고교 출신>"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "도내 고교출신 도내 대학생 중 주소지 이외의 도내 대학 재학생(학자금 지원구간 5구간 이하)"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "장학금 지급연도에 본인 또는 보호자 명의로 소속학교 소재지역에 4개월 이상 월세 계약을 체결하고 거주한 자 또는 거주 중인 자"},
+        {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "도내 고교출신 도내 대학생 중 주소지 이외의 도내 대학 재학생(학자금 지원구간 5구간 이하)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000700",
+      "policyName": "저소득 한부모가정 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003679&bnefType=all&svcId=642000000700",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "강원특별자치도에 주민등록주소를 두고있는 기준중위소득 65%이하 한부모가족"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "강원특별자치도에 주민등록주소를 두고있는 기준중위소득 65%이하 한부모가족"}
+      ]},
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000709",
+      "policyName": "다자녀가정 대학등록금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004760&bnefType=all&svcId=642000000709",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "보호자가 6개월 이상 도 관내에 주민등록을 두고 지급일까지 계속 거주하고 있는 둘째아 이상인 대학생 중 신청일 현재 24세 이하인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "보호자가 6개월 이상 도 관내에 주민등록을 두고 지급일까지 계속 거주하고 있는 둘째아 이상인 대학생 중 신청일 현재 24세 이하인 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51", "core": false, "excerpt": "보호자가 6개월 이상 도 관내에 주민등록을 두고 지급일까지 계속 거주하고 있는 둘째아 이상인 대학생 중 신청일 현재 24세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·자녀 나이", "excerpt": "보호자가 6개월 이상 도 관내에 주민등록을 두고 지급일까지 계속 거주하고 있는 둘째아 이상인 대학생 중 신청일 현재 24세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000711",
+      "policyName": "강원특별자치도 참전명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004762&bnefType=all&svcId=642000000711",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "도내 6.25 및 월남전 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "도내 6.25 및 월남전 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000712",
+      "policyName": "강원특별자치도 청년 취업준비 쿠폰 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004846&bnefType=all&svcId=642000000712",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "공고일 기준 강원특별자치도 거주, 최종학력 기준 졸업(중퇴), 만18세~45세이하 미취업 청년"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "최근 3개월 가구소득액 평균이 기준중위소득 120%초과 ~ 180%이하(만18세~34세 이하), 기준중위소득 180%이하(만35세~45세 이하)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "공고일 기준 강원특별자치도 거주, 최종학력 기준 졸업(중퇴), 만18세~45세이하 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "공고일 기준 강원특별자치도 거주, 최종학력 기준 졸업(중퇴), 만18세~45세이하 미취업 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000713",
+      "policyName": "찾아가는 산부인과 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004870&bnefType=all&svcId=642000000713",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산부인과 병, 의원이없는 분만취약지역에 대하여 산전관리를 위한 산전진찰과 부인과 질환 검사를 제공하여 임신출산에 대한 사회적 책임강화와 임산부 및 태아 건강보호"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "산부인과 병, 의원이없는 분만취약지역에 대하여 산전관리를 위한 산전진찰과 부인과 질환 검사를 제공하여 임신출산에 대한 사회적 책임강화와 임산부 및 태아 건강보호"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000715",
+      "policyName": "육아기본수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005117&bnefType=all&svcId=642000000715",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득과 관계없이 '19년 이후 출생한 모든 아동의 가정에 지급(최대 50만원)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "소득과 관계없이 '19년 이후 출생한 모든 아동의 가정에 지급(최대 50만원)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "상기 사항에 따른 보호자가 아동과 주민등록지가 동일하며, 그 아동을 실제 양육하고 있을 것"},
+        {"name": "거주 기간", "excerpt": "2019. 1. 1이후 출생아 보호자 중 도내 1년 이상 거주자"},
+        {"name": "자녀 나이", "excerpt": "지원내용 : 1인당 최대 매월 50만원 지원, 2019년생부터 12개월부터 95개월까지 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000717",
+      "policyName": "장애인 차량 하이패스 감면단말기 설치 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005256&bnefType=all&svcId=642000000717",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "통합복지카드를 소지한 강원특별자치도 거주 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "통합복지카드를 소지한 강원특별자치도 거주 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000723",
+      "policyName": "청년후게농 영농정착지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005675&bnefType=all&svcId=642000000723",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "사업년도 1월 1일 기준 만 18세이상 ~ 만 40세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "병역 : 병역필 또는 병역면제자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000724",
+      "policyName": "소상공인 경영안정자금 이차보전 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005855&bnefType=all&svcId=642000000724",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "도내 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "도소매 및 서비스업(5인 미만), 제조.건설.운수.광업(10인 미만)"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000729",
+      "policyName": "장애인 기초생활보장 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006321&bnefType=all&svcId=642000000729",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 건강검진"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "등록장애인 중 국민기초생활수급자 및 차상위 계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "등록장애인 중 국민기초생활수급자 및 차상위 계층"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인 도시락 배달서비스"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000730",
+      "policyName": "생계형 1인자영업자 사회보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006382&bnefType=all&svcId=642000000730",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "고용원이 없는 1인 자영업자(국민연금지역가입자, 기준소득월액 270만 원 미만, 연사업소득 1,000만 원 미만, 재산세 과세표준액 4억원 미만)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "고용원이 없는 1인 자영업자(국민연금지역가입자, 기준소득월액 270만 원 미만, 연사업소득 1,000만 원 미만, 재산세 과세표준액 4억원 미만)"},
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "고용원이 없는 1인 자영업자(국민연금지역가입자, 기준소득월액 270만 원 미만, 연사업소득 1,000만 원 미만, 재산세 과세표준액 4억원 미만)"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000731",
+      "policyName": "여성구직활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006396&bnefType=all&svcId=642000000731",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [40, 59], "core": true, "excerpt": "40세 이상 ~ 59세 이하, 가구소득 기준중위소득 60%초과 150% 이하인 미취업 여성"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "40세 이상 ~ 59세 이하, 가구소득 기준중위소득 60%초과 150% 이하인 미취업 여성"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "40세 이상 ~ 59세 이하, 가구소득 기준중위소득 60%초과 150% 이하인 미취업 여성"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "40세 이상 ~ 59세 이하, 가구소득 기준중위소득 60%초과 150% 이하인 미취업 여성"},
+        {"name": "그 밖의 대상 조건", "excerpt": "40세 이상 ~ 59세 이하, 가구소득 기준중위소득 60%초과 150% 이하인 미취업 여성"}
+      ],
+      "examples": [
+        {"profile": {"age": 40, "householdSize": 1, "householdMonthlyIncome": 500000, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000736",
+      "policyName": "강원특별자치도 보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809914&bnefType=all&svcId=642000000736",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "강원특별자치도 보훈명예수당 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "도에 주소를 둔 주요 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "642000000737",
+      "policyName": "도내 대학생 장학금 지원(생활비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809984&bnefType=all&svcId=642000000737",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 고교출신 도내 대학생(학자금 지원구간 3구간 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "도내 고교출신 도내 대학생(학자금 지원구간 3구간 이하)"},
+        {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "도내 고교출신 도내 대학생(학자금 지원구간 3구간 이하)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "653000000017",
+      "policyName": "강원특별자치도 다자녀 우대카드 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2154331&bnefType=all&svcId=653000000017",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원특별자치도 거주, 막내자녀가 24세 미만인 2자녀 이상 가정(임신가정 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·자녀 순서·그 밖의 대상 조건", "excerpt": "강원특별자치도 거주, 막내자녀가 24세 미만인 2자녀 이상 가정(임신가정 포함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "653000000022",
+      "policyName": "안전한 출산 인프라 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2156159&bnefType=all&svcId=653000000022",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 홍천, 철원, 화천, 양구, 인제에 거주하는 사업 등록 임산부 중 분만 병원까지 이동 시간이 장거리인 임산부"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "주민등록상 홍천, 철원, 화천, 양구, 인제에 거주하는 사업 등록 임산부 중 분만 병원까지 이동 시간이 장거리인 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "담당 산부인과 전문의가 통원 치료가 가능하다고 판단한 고위험 임산부 등"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000001",
+      "policyName": "저소득층자녀 교과서 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001620&bnefType=all&svcId=780000000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원학년: 고등학교 1~3학년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원학년: 고등학교 1~3학년"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "지원대상: 한부모가족보호대상자, 법정 차상위 대상자, 기준중위소득의 80% 이하 대상자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "지원대상: 한부모가족보호대상자, 법정 차상위 대상자, 기준중위소득의 80% 이하 대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·학교 조건·그 밖의 대상 조건", "excerpt": "지원학교: 무상교육 지원 제외 대상인 자율형 사립고"},
+        {"name": "수급 자격", "excerpt": "한부모가족보호대상자, 법정 차상위 대상자, 기준중위소득의 80% 이하 대상자"},
+        {"name": "자녀 나이", "excerpt": "지원학년: 고등학교 1~3학년"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000003",
+      "policyName": "특수교육대상자 통학비 및 숙식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001622&bnefType=all&svcId=780000000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수교육대상자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "특수교육대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "특수교육대상자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000004",
+      "policyName": "현장체험학습비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001623&bnefType=all&svcId=780000000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "강원도교육청 소속 초, 중, 고, 특수학교 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원도교육청 소속 초, 중, 고, 특수학교 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "강원도교육청 소속 초, 중, 고, 특수학교 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원도교육청 소속 초, 중, 고, 특수학교 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "초등학교 : 6(5)학년 학생당 교특지원포함 150천원 편성 권장"},
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "강원도교육청 소속 초, 중, 고, 특수학교 학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000005",
+      "policyName": "교과서 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001949&bnefType=all&svcId=780000000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "고등학교, 특수학교, 학력인정평생교육시설 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교, 특수학교, 학력인정평생교육시설 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "고등학교, 특수학교, 학력인정평생교육시설 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000006",
+      "policyName": "중·고 신입생 교복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001951&bnefType=all&svcId=780000000006",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "강원특별자치도 내 중고등학교 신입생 및 타시도 전학·편입 1학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원특별자치도 내 중고등학교 신입생 및 타시도 전학·편입 1학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "강원특별자치도 내 중고등학교 신입생 및 타시도 전학·편입 1학년"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000007",
+      "policyName": "다자녀 학생 입학준비물품 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001952&bnefType=all&svcId=780000000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "둘 이상 가정의 첫째 이후 초·중·고·특 1학년 신입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘 이상 가정의 첫째 이후 초·중·고·특 1학년 신입생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "둘 이상 가정의 첫째 이후 초·중·고·특 1학년 신입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘 이상 가정의 첫째 이후 초·중·고·특 1학년 신입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "둘 이상 가정의 첫째 이후 초·중·고·특 1학년 신입생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000008",
+      "policyName": "유·초·중·특수학교 친환경급식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001953&bnefType=all&svcId=780000000008",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "도내 유ㆍ초ㆍ중ㆍ고ㆍ특수학교 전체 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 유ㆍ초ㆍ중ㆍ고ㆍ특수학교 전체 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 유ㆍ초ㆍ중ㆍ고ㆍ특수학교 전체 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 유ㆍ초ㆍ중ㆍ고ㆍ특수학교 전체 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "유·초·중·고·특수학교 급식제공에 따른 급식비 지원"},
+        {"name": "학교 조건", "excerpt": "도내 유ㆍ초ㆍ중ㆍ고ㆍ특수학교 전체 학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000009",
+      "policyName": "초등학생 학습준비물 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002084&bnefType=all&svcId=780000000009",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원도교육청 소속 공립 초등학교 학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "강원도교육청 소속 공립 초등학교 학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000010",
+      "policyName": "저소득층자녀 학비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100926&bnefType=all&svcId=780000000010",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대상학년: 고등학교 1~3학년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대상학년: 고등학교 1~3학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "대상자격: 국민기초생활수급자, 한부모가족보호대상자, 법정 차상위 대상자, 소득인정액이 기준중위소득의 80% 이하 해당자, 학교장 추천자, 난민 인정자"},
+        {"name": "제외 대상·학교 조건", "excerpt": "대상학교: 무상교육 지원 제외 대상인 자율형 사립고 1~3학년"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대상자격: 국민기초생활수급자, 한부모가족보호대상자, 법정 차상위 대상자, 소득인정액이 기준중위소득의 80% 이하 해당자, 학교장 추천자, 난민 인정자"},
+        {"name": "자녀 나이", "excerpt": "대상학년: 고등학교 1~3학년"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000011",
+      "policyName": "특수교육대상자 치료지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100990&bnefType=all&svcId=780000000011",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·장애 여부·그 밖의 대상 조건", "excerpt": "영아 및 유, 초, 중, 고, 특수학교(전공과 포함)에 재학하고 있는 특수교육대상자 중 치료지원을 희망하여 치료지원 대상자로 선정된 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "780000000012",
+      "policyName": "특수교육대상학생 방과후학교지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100995&bnefType=all&svcId=780000000012",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "특수학교 및 일반학교 재학 중인 초, 중, 고 (전공과 포함) 특수교육대상자 중 희망자"},
+        {"name": "제외 대상", "excerpt": "(유치원은 무상교육비 지원으로 제외)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "age": 19, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00037300001",
+      "policyName": "강릉의료원 보건의료 복지 통합지원 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000012&bnefType=all&svcId=O00037300001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자(생계, 의료, 주거, 교육 급여)"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구건강보험료 본인부담금 합산액이 기준 중위소득 80% 이하"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활수급자(생계, 의료, 주거, 교육 급여)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가구건강보험료 본인부담금 합산액이 기준 중위소득 80% 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00037500009",
+      "policyName": "퇴원환자 지역사회 연계 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100943&bnefType=all&svcId=O00037500009",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "폐렴(J12~J18), 천식(J45), 만성폐쇄성폐질환(COPD-J44)을 주소로 입원치료를 받는 만 65세 이상 환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "폐렴(J12~J18), 천식(J45), 만성폐쇄성폐질환(COPD-J44)을 주소로 입원치료를 받는 만 65세 이상 환자"},
+        {"name": "나이 기준", "excerpt": "노인골절을 주소로 입원치료를 받는 환자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00037600002",
+      "policyName": "소외계층 의료서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000743&bnefType=all&svcId=O00037600002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정 지원센터에서 의뢰한 결혼이민자 및 가족, 새터민"},
+          {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정 지원센터에서 의뢰한 결혼이민자 및 가족, 새터민"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다문화가정 지원센터에서 의뢰한 결혼이민자 및 가족, 새터민"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false, "northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00037600010",
+      "policyName": "공공보건의료사업 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001779&bnefType=all&svcId=O00037600010",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험 기준중위소득 80%이하 건강보험료 본인부담금 이하"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험 기준중위소득 80%이하 건강보험료 본인부담금 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00037600013",
+      "policyName": "장애인 치과치료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001872&bnefType=all&svcId=O00037600013",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영월군 등록장애인 중"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장 수급자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 80%이하인 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장 수급자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250430005400210740",
+      "policyName": "청년농업인 영농정착 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250430005400210740",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "사업자 등록을 하고 사업체 경영, 공공기관·회사 등에 상근직원으로 채용되어 매월 보수를 받는 자 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 40세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

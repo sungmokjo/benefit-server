@@ -1,0 +1,200 @@
+{
+  "area": "부산광역시 영도구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000101",
+      "policyName": "독립유공자유가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000038&bnefType=all&svcId=328000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 유가족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 유가족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000102",
+      "policyName": "참전유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000681&bnefType=all&svcId=328000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자 중 차상위계층이하"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "참전유공자 중 차상위계층이하"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·수급 자격", "excerpt": "참전유공자 중 차상위계층이하"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000103",
+      "policyName": "영도구 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002527&bnefType=all&svcId=328000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학교 1학년 입(전)학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교 1학년 입(전)학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "고등학교 1학년 입(전)학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교 1학년 입(전)학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "고등학교 1학년 입(전)학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000104",
+      "policyName": "저소득 노인세대 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003322&bnefType=all&svcId=328000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "보건복지부장관이 정한 최저보험료 이하의 저소득 만 65세이상 노인세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "보건복지부장관이 정한 최저보험료 이하의 저소득 만 65세이상 노인세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보건복지부장관이 정한 최저보험료 이하의 저소득 만 65세이상 노인세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000105",
+      "policyName": "출산지원금 및 출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806353&bnefType=all&svcId=328000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영도구 관내 출생아 (부 또는 모 및 출생아 출생 신고 시 영도구 주민등록 된 자)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영도구 관내 출생아 (부 또는 모 및 출생아 출생 신고 시 영도구 주민등록 된 자)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영도구 관내 출생아 (부 또는 모 및 출생아 출생 신고 시 영도구 주민등록 된 자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "영도구 관내 출생아 (부 또는 모 및 출생아 출생 신고 시 영도구 주민등록 된 자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000108",
+      "policyName": "영도 청년 자격증 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100604&bnefType=all&svcId=328000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "19~39세 미취업 청년(신청일 기준)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "19~39세 미취업 청년(신청일 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "2026. 1. 1.부터 실시한 어학시험 ․ 국가기술자격증 시험 응시자"},
+        {"name": "제외 대상", "excerpt": "동일년도 영도구 청소년 자격증 응시료 지원을 받지 않은 자, 유사 지원 사업에서 지원을 받지 않은 자"},
+        {"name": "거주 기간", "excerpt": "영도구에 1년 이상 주민등록을 둔 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000110",
+      "policyName": "영도구 초등학교 입학지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120704&bnefType=all&svcId=328000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "O 기준일 현재 영도구에 주민등록이 되어 있는 학생으로 , 다음의 학교에 입학하는 초등학교 1학년 학생들에게 입학지원금을 지원합니다."}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이", "excerpt": "O 기준일 현재 영도구에 주민등록이 되어 있는 학생으로 , 다음의 학교에 입학하는 초등학교 1학년 학생들에게 입학지원금을 지원합니다."},
+        {"name": "그 밖의 대상 조건", "excerpt": "초등학교에 준하는 법 제2호,제4호 및 제5호의 특수학교 및 각종학교"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000114",
+      "policyName": "영도구 청소년 자격증 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2122002&bnefType=all&svcId=328000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세 ~ 18세 청소년 (2017년생 ~ 2008년생)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 ~ 18세 청소년 (2017년생 ~ 2008년생)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "9세 ~ 18세 청소년 (2017년생 ~ 2008년생)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "2026년 1월 1일부터 실시한 어학·자격증 등 시험 응시자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 영도구에 1년 이상 주민등록을 둔 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "328000000116",
+      "policyName": "영도구↔베트남 대학생 친선교류 및 연수 참가 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2122101&bnefType=all&svcId=328000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "한국해양대 및 고신대 재학생 또는 영도구 관내 거주 대학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "26200", "core": false, "excerpt": "한국해양대 및 고신대 재학생 또는 영도구 관내 거주 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "1순위 : 한국해양대/고신대 재학 중인 영도구 거주 학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "모집인원보다 지원인원이 많을 시, 순위에 따라 선정"},
+        {"name": "학교 조건", "excerpt": "한국해양대 및 고신대 재학생 또는 영도구 관내 거주 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "26200"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250114005400210237",
+      "policyName": "영도구 대학생 행정체험 연수사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250114005400210237",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

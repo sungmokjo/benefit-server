@@ -1,0 +1,447 @@
+{
+  "area": "경상남도 진주시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000401",
+      "policyName": "차상위계층 쓰레기봉투 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000401&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "차상위계층"},
+        {"name": "그 밖의 대상 조건", "excerpt": "월 4매(10L)/1인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001963",
+      "policyName": "산모신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001963&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득150%이하 출산가정 및 예외지원가정진주시에 출생신고를 한 가정 중 신생아의 출생일을 기준으로 3개월(90일)이상 시에 주민등록을 두고 거주하고 있는 부 또는 모"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득150%이하 출산가정 및 예외지원가정진주시에 출생신고를 한 가정 중 신생아의 출생일을 기준으로 3개월(90일)이상 시에 주민등록을 두고 거주하고 있는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득150%이하 출산가정 및 예외지원가정진주시에 출생신고를 한 가정 중 신생아의 출생일을 기준으로 3개월(90일)이상 시에 주민등록을 두고 거주하고 있는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득150%이하 출산가정 및 예외지원가정진주시에 출생신고를 한 가정 중 신생아의 출생일을 기준으로 3개월(90일)이상 시에 주민등록을 두고 거주하고 있는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "기준중위소득150%이하 출산가정 및 예외지원가정진주시에 출생신고를 한 가정 중 신생아의 출생일을 기준으로 3개월(90일)이상 시에 주민등록을 두고 거주하고 있는 부 또는 모"},
+        {"name": "선정 기준", "excerpt": "건강보험료 기준중위소득 150%이하, 예외지원가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000105",
+      "policyName": "난임부부 격려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001183&bnefType=all&svcId=531000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진주시에 주민등록을 두고 난임시술 후(진주시 본인부담금 전액 지원사업 시술비 대상자) 비임신인 부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진주시에 주민등록을 두고 난임시술 후(진주시 본인부담금 전액 지원사업 시술비 대상자) 비임신인 부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "진주시에 주민등록을 두고 난임시술 후(진주시 본인부담금 전액 지원사업 시술비 대상자) 비임신인 부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000108",
+      "policyName": "국가유공자 및 유족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001186&bnefType=all&svcId=531000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 및 유족"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000114",
+      "policyName": "장애인 운전면허 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003604&bnefType=all&svcId=531000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "운전면허 취득 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "운전면허 취득 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000116",
+      "policyName": "한국장학재단 대학생 학자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003906&bnefType=all&svcId=531000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "일반상환 학자금대출을 받은 재학 또는 휴학 중인 대학(원)생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48170", "core": false, "excerpt": "학자금 대출이자 지원 공고일 현재 본인이 진주시에 주민등록이 되어 있는 경우나 부모(부모가 없는 경우 직계존속)가 공고일 기준으로 1년 이상 진주시에 주민등록이 되어 있으면서 한국장학재단의 취업후상환 학자금대출, 일반상환 학자금대출을 받은 재학 또는 휴학 중인 대학(원)생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "학자금 대출이자 지원 공고일 현재 본인이 진주시에 주민등록이 되어 있는 경우나 부모(부모가 없는 경우 직계존속)가 공고일 기준으로 1년 이상 진주시에 주민등록이 되어 있으면서 한국장학재단의 취업후상환 학자금대출, 일반상환 학자금대출을 받은 재학 또는 휴학 중인 대학(원)생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "48170"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000120",
+      "policyName": "신혼부부 주택 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005288&bnefType=all&svcId=531000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사업 공고일 현재 부부 모두 진주시 동일 주소 등재"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "부부 및 세대원 모두 무주택자이면서 기준 중위소득 180% 이하(건강보험료 본인부담금에 의한 소득 판정) *부부 합산"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "부부 및 세대원 모두 무주택자이면서 기준 중위소득 180% 이하(건강보험료 본인부담금에 의한 소득 판정) *부부 합산"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일로부터 7년 이내"},
+        {"name": "예외·거주 기간·그 밖의 대상 조건", "excerpt": "부부 및 세대원 모두 무주택자이면서 기준 중위소득 180% 이하(건강보험료 본인부담금에 의한 소득 판정) *부부 합산"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부 및 세대원 모두 무주택자이면서 기준 중위소득 180% 이하(건강보험료 본인부담금에 의한 소득 판정) *부부 합산"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "homeless": true, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000121",
+      "policyName": "노인 건강진단 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005395&bnefType=all&svcId=531000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 의료급여수급권자 중 희망자(전년도 대상자 제한 가능)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 의료급여수급권자 중 희망자(전년도 대상자 제한 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "65세 이상 의료급여수급권자 중 희망자(전년도 대상자 제한 가능)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000123",
+      "policyName": "홀로사는 어르신 공동생활가정 주.부식비 등 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005668&bnefType=all&svcId=531000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상의 홀로 사는 어르신 중 공동생활가정에서 함께 생활하기를 희망하거나 공동생활이 필요하다고 인정되는 어르신을 대상으로 합니다."},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "65세 이상의 홀로 사는 어르신 중 공동생활가정에서 함께 생활하기를 희망하거나 공동생활이 필요하다고 인정되는 어르신을 대상으로 합니다."}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상의 홀로 사는 어르신 중 공동생활가정에서 함께 생활하기를 희망하거나 공동생활이 필요하다고 인정되는 어르신을 대상으로 합니다. 부양의무자가 없거나 부양의무자가 있으나 실질적인 도움을 받지 못하는 등 혼자 생활하는 데 어려움이 있는 어르신이 공동생활가정에서 다른 어르신들과 함께"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000125",
+      "policyName": "장애인 자립 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006015&bnefType=all&svcId=531000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원, 장애인도우미지원사업 서비스 이용자 중 서비스 추가 제공이 필요한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원, 장애인도우미지원사업 서비스 이용자 중 서비스 추가 제공이 필요한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000126",
+      "policyName": "(경상남도 진주시) 난임부부 시술비 본인부담금 전액 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006053&bnefType=all&svcId=531000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청대상 : 정부 난임 시술비 지원 대상자 중 부부 모두 진주시에 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청대상 : 정부 난임 시술비 지원 대상자 중 부부 모두 진주시에 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "정부 난임 시술비 지원 대상자 중 부부 모두 진주시에 주민등록을 둔 난임부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(지원대상자가 통지서 발급 이후 부부 중 1명이라도 타 지역으로 전출한 경우 사업비를 지원하지 않음)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000127",
+      "policyName": "(경상남도 진주시)산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006262&bnefType=all&svcId=531000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준 중위소득150%이하 및 예외지원 출산가정으로 진주시에 ｢산모·신생아 건강관리 지원사업｣ 신청한 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준 중위소득150%이하 및 예외지원 출산가정으로 진주시에 ｢산모·신생아 건강관리 지원사업｣ 신청한 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준 중위소득150%이하 및 예외지원 출산가정으로 진주시에 ｢산모·신생아 건강관리 지원사업｣ 신청한 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "기준 중위소득150%이하 및 예외지원 출산가정으로 진주시에 ｢산모·신생아 건강관리 지원사업｣ 신청한 출산가정"},
+        {"name": "자녀 나이", "excerpt": "【신생아의 출생일을 기준으로 3개월(90일) 이상 진주시에 주민등록을 두고 거주하고 있는 부 또는 모】"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득150%이하 및 예외지원 출산가정으로 진주시에 ｢산모·신생아 건강관리 지원사업｣ 신청한 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000129",
+      "policyName": "(경상남도 진주시)신혼부부 건강검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100810&bnefType=all&svcId=531000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진주시에 주민등록을 둔 신혼부부(여성,남성)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "진주시에 주민등록을 둔 신혼부부(여성,남성)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000132",
+      "policyName": "(경상남도 진주시) 난임부부 약제비(시술비) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105404&bnefType=all&svcId=531000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진주시에 주민등록을 둔 난임부부 중 여성"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진주시에 주민등록을 둔 난임부부 중 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "진주시에 주민등록을 둔 난임부부 중 여성"},
+        {"name": "그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 경우에 한함."}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000133",
+      "policyName": "(경상남도 진주시)난임부부 한의치료 확대 지원사업 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106301&bnefType=all&svcId=531000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(경상남도 진주시) 난임부부 한의치료 지원사업 신청"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(경상남도 진주시) 난임부부 한의치료 지원사업 신청"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "(경상남도 진주시) 난임부부 한의치료 지원사업 신청"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(「다자간 본인확인」 입력 란에 배우자(남편)의 기본정보를 입력해주세요- 배우자 동의 알림 문자 수신됨)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "진주시에 주민등록을 두고 난임검사상 기질적 이상소견이 없는 난임부부(지원대상가 많을 경우 기준중위소득이 낮은 순이 우선)"},
+        {"name": "선정 순위", "excerpt": "다만, 추적관찰기간은 직접 치료기간이 아니므로 집중치료가 끝난 후, 추적관찰 기간 동안에 대상자 필요시 난임시술비 지원가능"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000134",
+      "policyName": "(경상남도 진주시)난임부부 진단비 온라인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106401&bnefType=all&svcId=531000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진주시에 주민등록 둔 여성(배우자 경남 내)이고 혼인신고 1년이 지난 부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "진주시에 주민등록 둔 여성(배우자 경남 내)이고 혼인신고 1년이 지난 부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "진주시에 주민등록 둔 여성(배우자 경남 내)이고 혼인신고 1년이 지난 부부"},
+        {"name": "제외 대상", "excerpt": "1년 이내에 임신 기록이 있을 시 난임 진단비 지원 대상 제외"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "531000000647",
+      "policyName": "진주시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128750&bnefType=all&svcId=531000000647",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48170", "core": true, "excerpt": "진주시에 주민등록을 둔 모든 시민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48170"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251124005400211935",
+      "policyName": "진주시 4차 산업혁명 스마트교육",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251124005400211936",
+      "policyName": "진주시 채용예정자과정",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "진주시 거주하는 항공부품 제조분야 생산직 취업을 희망하는 18 ~ 39세 청년구직자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "진주시 거주하는 항공부품 제조분야 생산직 취업을 희망하는 18 ~ 39세 청년구직자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251127005400211944",
+      "policyName": "진주시 청년 면접정장 대여사업",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "진주시에 주소를 둔 18 ~ 39세 청년 구직자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "대학원 면접, 모의 면접, 각종 교육 등 근로 후 임금을 받는 사항이 아닌 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251218005400212024",
+      "policyName": "진주시 청년온라인플랫폼 운영",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251218005400212031",
+      "policyName": "진주시 중앙시장 청년몰 청년상인 모집",
+      "version": 1,
+      "sourceUrl": "https://www.jinju.go.kr/00130/02730/05586.web?amode=view¬_ancmt_mgt_no=58220&cpage=1&sstring=%EC%B2%AD%EB%85%84%EB%AA%B0&stype=title",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "청년몰 입점 후 관련 법령, 지침, 청년몰 자치규약 및 중앙시장상인회 자치규약 준수, 공고 시 기재사항 등 의무사항 이행 필수"},
+        {"name": "제외 대상", "excerpt": "신청 제한 대상 ◦ 금융기관 등으로부터 채무불이행자로 규제 된 자 ◦ 국세 또는 지방세를 체납중인 자 ◦ 정부지원 사업에 참여제한으로 제재 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251219005400212033",
+      "policyName": "진주시 청년 자격증 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "신청일 기준 미취업자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "응시원서 접수 상태인 경우 신청 불가, 반드시 응시 후 신청 필요"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260424005400212874",
+      "policyName": "진주시 사회초년생 운전면허 취득비용 지원사업",
+      "version": 1,
+      "sourceUrl": "https://young.jinju.go.kr/young/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [17, 19], "core": true, "excerpt": "연령: 만 18세 ~ 19세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "취득기준 : 2026. 1. 1.이후 자동차 운전면허(1·2종 보통) 신규 취득자"},
+        {"name": "출생 연도", "excerpt": "18세 ~ 19세 (2007년생 ~ 2008년생)"},
+        {"name": "거주 기간", "excerpt": "2025.12.31.(이전)부터 지급일까지 계속 진주시에 주민등록을 둔 자"},
+        {"name": "제외 대상", "excerpt": "제외기준 - 2025. 11. 13. 이전 운전면허 취득자(소급 지원 불가) - 거짓이나 그 밖의 부정한 방법으로 신청하는 경우 - 신청서류 미비(서류 보완요청 기한 내 미제출 등), 판독 불가 등 - 국가기관·타 지자체·공공기관 등 유사사업 지원 이력이 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

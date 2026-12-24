@@ -1,0 +1,457 @@
+{
+  "area": "경상북도 김천시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002314",
+      "policyName": "저소득주민 자립지원금 융자",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002314&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "김천시에 거주기간이 1년 이상인 기초생활보장수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "김천시에 거주기간이 1년 이상인 기초생활보장수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 생계급여.의료급여 수급자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "부곡2주공 202동 : 2,000천원4. LH매입임대주택 입주보증금 ❍ 융자한도 : 세대당 4,000천원 이내 ❍ 융자대상 : 생계급여 또는 의료급여 수급자 중 LH(한국토지주택공사)"},
+        {"name": "제외 대상", "excerpt": "원룸, 아파트 전세주택입주보증금은 지원 불가"},
+        {"name": "선정 기준", "excerpt": "1. 생활안정자금 ❍ 융자한도 : 12,000천원 이내 ❍ 융자대상 : 자립의욕이 강한 생계급여 또는 의료급여 수급자 중 • 소규모 사업자금을 위한 자금 • 천재지변"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002315",
+      "policyName": "임산부 태아기형아 검사 쿠폰 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002315&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "김천시보건소에 등록된 임신10주 이상 ~ 임신 20주이내 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "김천시보건소에 등록된 임신10주 이상 ~ 임신 20주이내 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "김천시보건소에 등록된 임신10주 이상 ~ 임신 20주이내 임신부"},
+        {"name": "선정 기준", "excerpt": "김천시보건소에 등록된 임신20주이내 임신부쿠폰지원 : 1차임신10주~14주, 2차 15주~20주"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002316",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002316&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록이 되어있고 실제 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록이 되어있고 실제 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록이 되어있고 실제 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록이 되어있고 실제 거주하는 가정"},
+        {"name": "선정 기준", "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록을 두고 실제 거주하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000102",
+      "policyName": "독거노인 전기안전 점검",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000569&bnefType=all&svcId=506000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "기초생활수급자, 차상위 계층의 독거노인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자, 차상위 계층의 독거노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초생활수급자, 차상위 계층의 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000109",
+      "policyName": "독거노인 기초생활용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002203&bnefType=all&svcId=506000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "사업목적 : 저소득 독거노인에게 기초생활용품을 지원(설, 추석명절 총 2회)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000111",
+      "policyName": "셋째이상 출산가정 보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002205&bnefType=all&svcId=506000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·자녀 순서", "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000112",
+      "policyName": "임산부태아 기형아 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002206&bnefType=all&svcId=506000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "김천시 보건소에 등록된 임신 10주 이상 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "김천시 보건소에 등록된 임신 10주 이상 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "김천시 보건소에 등록된 임신 10주 이상 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000115",
+      "policyName": "출생아 가정용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002210&bnefType=all&svcId=506000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000118",
+      "policyName": "저소득층 무료 의치보철 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003215&bnefType=all&svcId=506000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "만65세 이상 국민기초생활수급자 및 차상위 본인부담경감대상자, 심한장애인 1~3급(나이 제한 없음)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000121",
+      "policyName": "지역아동센터 돌봄 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004368&bnefType=all&svcId=506000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "지역아동센터 이용 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지역아동센터 이용 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "지역아동센터 이용 아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 가정의 아동들이 건강하게 자랄 수 있도록 지역아동센터에 급식 지원 등을 통해 결식예방 및 영양개선"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000122",
+      "policyName": "노인 활동보조기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004496&bnefType=all&svcId=506000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 거동불편한 어르신으로 실버카가 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상 거동불편한 어르신으로 실버카가 필요한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000123",
+      "policyName": "신혼부부 및 임산부 건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005004&bnefType=all&svcId=506000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "신혼부부·결혼예정자는 첫 자녀 출산 전, 임신부는 임신 12주 이내 신청"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "신혼부부·결혼예정자는 첫 자녀 출산 전, 임신부는 임신 12주 이내 신청"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "신혼부부·결혼예정자는 첫 자녀 출산 전, 임신부는 임신 12주 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000129",
+      "policyName": "산모 아기 돌봄 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006016&bnefType=all&svcId=506000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "서비스 신청일부터 종료일까지 김천시에 주민등록 주소를 두고 있는 산모 및 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서비스 신청일부터 종료일까지 김천시에 주민등록 주소를 두고 있는 산모 및 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서비스 신청일부터 종료일까지 김천시에 주민등록 주소를 두고 있는 산모 및 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "서비스 신청일부터 종료일까지 김천시에 주민등록 주소를 두고 있는 산모 및 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000130",
+      "policyName": "중·고등학교 신입생 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006194&bnefType=all&svcId=506000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대한민국에 소재하고 관할 교육지원청에서 중·고등학교 과정으로 정식 인가를 받고 교복을 착용하는 학교에 재학중이며"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대한민국에 소재하고 관할 교육지원청에서 중·고등학교 과정으로 정식 인가를 받고 교복을 착용하는 학교에 재학중이며"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "대한민국에 소재하고 관할 교육지원청에서 중·고등학교 과정으로 정식 인가를 받고 교복을 착용하는 학교에 재학중이며"},
+        {"name": "제외 대상", "excerpt": "2026년 12월 이후 전학생은 회계 연도 폐쇄 이후이므로 신청 불가"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000133",
+      "policyName": "임신지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806442&bnefType=all&svcId=506000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 3개월 이상 김천시에 거주하고 있는 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 3개월 이상 김천시에 거주하고 있는 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 기준 3개월 이상 김천시에 거주하고 있는 임신부"},
+        {"name": "제외 대상", "excerpt": "분만 전까지 신청가능, 이미 출산한 임산부는 지원에서 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "외국인 임신부는 김천시에 외국인 등록을 두고 거주한 임신부로 배우자가 대한민국 국적"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000138",
+      "policyName": "김천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128617&bnefType=all&svcId=506000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47150", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47150"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000139",
+      "policyName": "김천시 난임부부 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2143216&bnefType=all&svcId=506000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경북 거주요건 미충족자로서 김천시에 주민등록 주소를 두고 있는 난임여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경북 거주요건 미충족자로서 김천시에 주민등록 주소를 두고 있는 난임여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "경북 거주요건 미충족자로서 김천시에 주민등록 주소를 두고 있는 난임여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000141",
+      "policyName": "김천시 난자 냉동 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2144617&bnefType=all&svcId=506000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "시술일 기준 6개월 이상 김천시에 주민등록 주소를 두고 있는 여성으로 난소기능검사(AMH) 수치가 1.5ng/mL 이하인 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 180% 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "시술일 기준 6개월 이상 김천시에 주민등록 주소를 두고 있는 여성으로 난소기능검사(AMH) 수치가 1.5ng/mL 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000142",
+      "policyName": "김천시 난임부부 시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2144620&bnefType=all&svcId=506000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경북 거주요건 미충족자로서 김천시에 주소를 두고 있는 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경북 거주요건 미충족자로서 김천시에 주소를 두고 있는 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "경북 거주요건 미충족자로서 김천시에 주소를 두고 있는 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "506000000143",
+      "policyName": "김천시 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2156133&bnefType=all&svcId=506000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아래의 조건을 충족한 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아래의 조건을 충족한 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아래의 조건을 충족한 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "(전국)공공산후조리원 이용자 제외"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "아래의 조건을 충족한 출산가정"},
+        {"name": "자녀 나이·거주 기간", "excerpt": "신생아의 출생일 기준 부 또는 모가 6개월 전부터 주민등록을 하고 거주하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214541",
+      "policyName": "중소기업 청년근로자 3·6·9 미래희망 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gc.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "관내 중소기업 근무 중인 19~45세 이하 청년"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47150", "core": false, "excerpt": "(목적) 중소기업의 구인난 극복을 위해 근로자 장기근속 유도 및 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 중소기업 근무 중인 19~45세 이하 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED", "sigunguCode": "47150"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214542",
+      "policyName": "청년 창업공간 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gc.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "19~45세 이하 김천시 거주(예정) 청년"},
+        {"name": "취업 상태", "excerpt": "ㅇ (목적) 창업 희망 청년들에게 창업 공간 비용 일부를 지원하여 안정적인 일자리 제공과 우수 청년 유입 환경 조성"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214544",
+      "policyName": "청년근로자 내일더하기 사업",
+      "version": 1,
+      "sourceUrl": "https://www.gc.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "관내 중소기업에 근무중인 19세 이상 45세 이하 청년"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47150", "core": false, "excerpt": "(목적) 중소기업 취업 기피 및 잦은 이직으로 중소기업 생산성 저하 억제"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 중소기업에 근무중인 19세 이상 45세 이하 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED", "sigunguCode": "47150"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "area": "전남광주통합특별시 서구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000029",
+      "policyName": "희망아이출생 산모산후관리비지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000029&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(저소득층) 수급자,차상위계층,한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "(저소득층) 수급자,차상위계층,한부모가족"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(일반가정) 셋째아 이상 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "(저소득층) 수급자,차상위계층,한부모가족"},
+        {"name": "수급 자격", "excerpt": "(저소득층) 수급자,차상위계층,한부모가족"},
+        {"name": "자녀 순서", "excerpt": "(일반가정) 셋째아 이상 출산가정"},
+        {"name": "출산 여부와 시기·선정 기준", "excerpt": "출산일 기준 1년 전 주민등록상 서구 거주 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000776",
+      "policyName": "장애인가정 출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000776&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아(임신기간 4개월 이상 유‧사산아 포함) 출생일 기준으로 지원 받을 장애인(산모나 배우자)이 1년 전부터 계속하여 서구 관내에 주민등록을 두고 거주하는 사람(신생아 등의 부가 혼인 외일 경우 대상 제외)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아(임신기간 4개월 이상 유‧사산아 포함) 출생일 기준으로 지원 받을 장애인(산모나 배우자)이 1년 전부터 계속하여 서구 관내에 주민등록을 두고 거주하는 사람(신생아 등의 부가 혼인 외일 경우 대상 제외)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아(임신기간 4개월 이상 유‧사산아 포함) 출생일 기준으로 지원 받을 장애인(산모나 배우자)이 1년 전부터 계속하여 서구 관내에 주민등록을 두고 거주하는 사람(신생아 등의 부가 혼인 외일 경우 대상 제외)"}
+        ]},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신생아(임신기간 4개월 이상 유‧사산아 포함) 출생일 기준으로 지원 받을 장애인(산모나 배우자)이 1년 전부터 계속하여 서구 관내에 주민등록을 두고 거주하는 사람(신생아 등의 부가 혼인 외일 경우 대상 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·제외 대상·그 밖의 대상 조건", "excerpt": "신생아(임신기간 4개월 이상 유‧사산아 포함) 출생일 기준으로 지원 받을 장애인(산모나 배우자)이 1년 전부터 계속하여 서구 관내에 주민등록을 두고 거주하는 사람(신생아 등의 부가 혼인 외일 경우 대상 제외)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000101",
+      "policyName": "셋째아이상 출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000295&bnefType=all&svcId=360000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "셋째아 이상을 출산해야 하고, 부 또는 모가 서구에 거주해야 합니다."}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "셋째아 이상을 출산해야 하고, 부 또는 모가 서구에 거주해야 합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000103",
+      "policyName": "장애인가정출산 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001566&bnefType=all&svcId=360000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 등의 출생일을 기준으로 지원받을 장애인이 1년 전부터 계속하여 서구 관내에 주민등록 두고 거주하여야 함"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "장애인등록을 한 산모나 배우자로 구성되었거나, 부부 모두 장애인인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인등록을 한 산모나 배우자로 구성되었거나, 부부 모두 장애인인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "장애인등록을 한 산모나 배우자로 구성되었거나, 부부 모두 장애인인 가정"},
+        {"name": "거주 기간·출산 여부와 시기", "excerpt": "신생아 등의 출생일을 기준으로 지원받을 장애인이 1년 전부터 계속하여 서구 관내에 주민등록 두고 거주하여야 함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000109",
+      "policyName": "의료취약계층 구강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004065&bnefType=all&svcId=360000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만65세 미만 저소득층(기초생활수급권자 및 차상위계층) 장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 미만 저소득층(기초생활수급권자 및 차상위계층) 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만65세 미만 저소득층(기초생활수급권자 및 차상위계층) 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만65세 미만 저소득층(기초생활수급권자 및 차상위계층) 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000111",
+      "policyName": "발달장애인 재가방문서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004145&bnefType=all&svcId=360000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "서구관내 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "서구관내 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000116",
+      "policyName": "임신·출산용품지원(모아모아행복보따리)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006252&bnefType=all&svcId=360000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 16주 이상 출산 전 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 16주 이상 출산 전 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "임신 16주 이상 출산 전 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000252",
+      "policyName": "천원사업 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173629&bnefType=all&svcId=360000000252",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원을 이용하는 중증장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원을 이용하는 중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000258",
+      "policyName": "소상공인 특례보증 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2174316&bnefType=all&svcId=360000000258",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "전남광주통합특별시 서구에 사업장을 등록한 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "전남광주통합특별시 서구에 사업장을 등록한 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "360000000259",
+      "policyName": "소상공인 카드수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2174025&bnefType=all&svcId=360000000259",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "2025년 연매출액 2억원이하(부가세포함) 관내 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "2025년 연매출액 2억원이하(부가세포함) 관내 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261023005400214361",
+      "policyName": "청년 주거급여 분리 지급",
+      "version": 1,
+      "sourceUrl": "https://youth.jeonnam-gwangju.go.kr/www/22?mapngColumn=policy_id&policyId=1269&policyTy=reside&policySubTy=reside_ct&place=sub&pageIndex=1&svc=&siteId=www&searchYear=2026&order=insertDesc&pageUnit2=12&url=%2Fwww%2Fdream%2FpolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 29], "core": true, "excerpt": "만 19세 ~ 29세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 29세"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 29세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261026005400214429",
+      "policyName": "청년자율공간 확충",
+      "version": 1,
+      "sourceUrl": "https://youth.jeonnam-gwangju.go.kr/www",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

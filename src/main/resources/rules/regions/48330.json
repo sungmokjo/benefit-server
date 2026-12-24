@@ -1,0 +1,422 @@
+{
+  "area": "경상남도 양산시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000238",
+      "policyName": "행려자 귀향여비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000238&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "노숙인 등 : 다음의 어느 하나에 해당하는 사람 중 18세 이상인 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상당한 기간 동안 주거로서의 적절성이 현저히 낮은 곳에서 생활하는 사람"},
+        {"name": "선정 기준", "excerpt": "부산, 울산 : 5,000원 - 부산, 울산 외 : 10,000원 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000239",
+      "policyName": "장애인보조기기 수리비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000239&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "휠체어, 전동휠체어, 전동스쿠터 보유 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "휠체어, 전동휠체어, 전동스쿠터 보유 장애인"},
+        {"name": "선정 기준", "excerpt": "등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000240",
+      "policyName": "재가중증장애수당지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000240&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "연금대상자중, 만18세 이상의 재가 기초생활수급자(생계 또는 의료) 중 1~2급 및 3급 지적, 자폐성 중복장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "연금대상자중, 만18세 이상의 재가 기초생활수급자(생계 또는 의료) 중 1~2급 및 3급 지적, 자폐성 중복장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "연금대상자중, 만18세 이상의 재가 기초생활수급자(생계 또는 의료) 중 1~2급 및 3급 지적, 자폐성 중복장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·제외 대상·그 밖의 대상 조건", "excerpt": "연금대상자중, 만18세 이상의 재가 기초생활수급자(생계 또는 의료) 중 1~2급 및 3급 지적, 자폐성 중복장애인"},
+        {"name": "선정 기준", "excerpt": "재가 기초생활수급자(생계 또는 의료) 중 1,2급 및 지적, 자폐성장애 3급 중복장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001797",
+      "policyName": "태아 기형아 검사(쿼드) 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001797&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 둔 임신 14주~18주 이내 보건소 등록 임신부(3,000여명)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 둔 임신 14주~18주 이내 보건소 등록 임신부(3,000여명)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 주민등록을 둔 임신 14주~18주 이내 보건소 등록 임신부(3,000여명)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000103",
+      "policyName": "기초생활보장수급자 명절위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001139&bnefType=all&svcId=538000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자(기초생계·의료급여 수급 가구)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자(기초생계·의료급여 수급 가구)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000108",
+      "policyName": "태아 기형아검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001157&bnefType=all&svcId=538000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 임신 14주~18주 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주 임신 14주~18주 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 거주 임신 14주~18주 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000110",
+      "policyName": "장애인 보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001159&bnefType=all&svcId=538000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "휠체어, 전동스쿠터 보유 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "휠체어, 전동스쿠터 보유 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000112",
+      "policyName": "저소득 한부모가족 자녀 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003229&bnefType=all&svcId=538000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 63, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건", "excerpt": "기준중위소득63% 이하 한부모가족의 초6·중2·고2 재학 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT", "age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000113",
+      "policyName": "산모·신생아 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003230&bnefType=all&svcId=538000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "양산시에 주민등록을 둔 전 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "양산시에 주민등록을 둔 전 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "양산시에 주민등록을 둔 전 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "양산시에 주민등록을 둔 전 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000114",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003255&bnefType=all&svcId=538000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 또는 장애인도우미 지원 이용자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 또는 장애인도우미 지원 이용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000118",
+      "policyName": "임산부 엽산제 및 철분제 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004640&bnefType=all&svcId=538000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 임산부 등록을 한 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주 임산부 등록을 한 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 거주 임산부 등록을 한 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000119",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005052&bnefType=all&svcId=538000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000123",
+      "policyName": "산후 산모영양제 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006286&bnefType=all&svcId=538000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 임산부 등록을 한 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주 임산부 등록을 한 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 거주 임산부 등록을 한 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000124",
+      "policyName": "저소득 주민 생활안정지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006523&bnefType=all&svcId=538000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자(생계,의료급여) 및 저소득 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초수급자(생계,의료급여) 및 저소득 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초수급자(생계,의료급여) 및 저소득 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000651",
+      "policyName": "양산 청년 희망 하이패스 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128320&bnefType=all&svcId=538000000651",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "고립.은둔 청년(19세~39세)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고립.은둔 청년(19세~39세)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000652",
+      "policyName": "양산시 청년 면접정장 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128322&bnefType=all&svcId=538000000652",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "양산시에 주소를 둔 만 고등학교 졸업예정자~39세 이하 취업면접예정자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "양산시에 주소를 둔 만 고등학교 졸업예정자~39세 이하 취업면접예정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000655",
+      "policyName": "양산시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128747&bnefType=all&svcId=538000000655",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48330", "core": true, "excerpt": "양산시에 주민등록을 둔 시민 모두(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48330"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000656",
+      "policyName": "(경상남도 양산시보건소)난임부부 난임시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168936&bnefType=all&svcId=538000000656",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "양산시에 주민등록을 둔 난임부부 중 여성"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "양산시에 주민등록을 둔 난임부부 중 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "양산시에 주민등록을 둔 난임부부 중 여성"},
+        {"name": "그 밖의 대상 조건", "excerpt": "닌임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 경우에 한함"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "538000000659",
+      "policyName": "(경상남도 양산시 웅상보건소)난임부부 난임시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2178516&bnefType=all&svcId=538000000659",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "양산시 동부 지역(4개동 : 덕계동, 평산동, 소주동, 서창동)에 주민등록을 둔 난임부부 중 여성"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "양산시 동부 지역(4개동 : 덕계동, 평산동, 소주동, 서창동)에 주민등록을 둔 난임부부 중 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "양산시 동부 지역(4개동 : 덕계동, 평산동, 소주동, 서창동)에 주민등록을 둔 난임부부 중 여성"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251121005400211916",
+      "policyName": "양산시 출산축하용품 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.yangsan.go.kr/welfare/contents.do?mid=0101020300",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생신고 한 출생아 1명당 양산사랑상품권 10만 포인트 지급 (24개월 내 사용)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사 용 처: 양산사랑상품권 가맹점 중 출산·육아용품 가맹점 200여 개소"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사 용 처: 양산사랑상품권 가맹점 중 출산·육아용품 가맹점 200여 개소"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·제외 대상·그 밖의 대상 조건", "excerpt": "안내문 참조"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251121005400211917",
+      "policyName": "양산시 출산가정 산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.yangsan.go.kr/health/contents.do?mid=0301010000",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 이전부터 출생일까지 6개월 이상 양산시에 주민등록이 되어 있고, 출생일로부터 신청일 현재까지 양산시에 주민등록을 두고 자녀와 실제 거주하고 있는 부 또는 모에게 출생아 수 무관 1회당 산후조리비용 50만원 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 이전부터 출생일까지 6개월 이상 양산시에 주민등록이 되어 있고, 출생일로부터 신청일 현재까지 양산시에 주민등록을 두고 자녀와 실제 거주하고 있는 부 또는 모에게 출생아 수 무관 1회당 산후조리비용 50만원 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 이전부터 출생일까지 6개월 이상 양산시에 주민등록이 되어 있고, 출생일로부터 신청일 현재까지 양산시에 주민등록을 두고 자녀와 실제 거주하고 있는 부 또는 모에게 출생아 수 무관 1회당 산후조리비용 50만원 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·제외 대상·그 밖의 대상 조건", "excerpt": "참고사이트 참조"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251121005400211925",
+      "policyName": "양산시 청년 면접정장 지원사업 「청년날개 FIT」",
+      "version": 1,
+      "sourceUrl": "https://www.yangsan.go.kr/suit/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "홈페이지 참조"},
+        {"name": "취업 상태", "excerpt": "양산시 미취업 청년 면접 정장 무료 대여 (1인 5회, 3박 4일)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

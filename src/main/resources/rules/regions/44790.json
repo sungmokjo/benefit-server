@@ -1,0 +1,456 @@
+{
+  "area": "충청남도 청양군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000254",
+      "policyName": "산모신생아 건강관리 서비스 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000254&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "청양군에 주민등록을 둔 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청양군에 주민등록을 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "청양군에 주민등록을 둔 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소득기준 없음"},
+        {"name": "선정 기준", "excerpt": "청양군 내 주소를 두고 거주하는 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000559",
+      "policyName": "청양군노인장기요양보험 본인일부부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000559&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 90, "core": true, "excerpt": "만90세이상 중 청양군에 30년이상 거주하면서 관내 장기요양기관을 이용하는 자로"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "2017년 12월 31일까지 신청자에 한함."},
+        {"name": "거주 기간", "excerpt": "만90세이상 중 청양군에 30년이상 거주하면서 관내 장기요양기관을 이용하는 자로"},
+        {"name": "선정 기준", "excerpt": "만90세이상 중 청양군 거주 30년이상인 자로 2017년 12월31일까지 신청자"}
+      ],
+      "examples": [
+        {"profile": {"age": 90}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001830",
+      "policyName": "참전유공자 명예수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001830&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세 이상의 참전유공자로서 지급일 현재 주민등록상 청양군에 주소를 둔 자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "60세 이상의 참전유공자로서 지급일 현재 주민등록상 청양군에 주소를 둔 자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "60세 이상의 참전유공자로서 지급일 현재 주민등록상 청양군에 주소를 둔 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000102",
+      "policyName": "출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000320&bnefType=all&svcId=459000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 32주~출산 후 한달 청양군 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 32주~출산 후 한달 청양군 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "임신 32주~출산 후 한달 청양군 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000103",
+      "policyName": "다문화가족 자녀 학습비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000352&bnefType=all&svcId=459000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족 자녀 중 5세 ~ 초6학년 아동"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가족 자녀 중 5세 ~ 초6학년 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "다문화가족 자녀 중 5세 ~ 초6학년 아동"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000106",
+      "policyName": "관외 대학생 생활안정지원비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001013&bnefType=all&svcId=459000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "➀ 타지역 대학 재학"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "➀ 타지역 대학 재학"},
+        {"name": "그 밖의 대상 조건", "excerpt": "➂ 2019년 이후 청양군내 고등학교 졸업"},
+        {"name": "거주 기간", "excerpt": "➁ 현재 1년 이상 청양군 거주"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000107",
+      "policyName": "셋째이후 영유아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002344&bnefType=all&svcId=459000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모와 자녀가 청양군에 거주하고, 0~5세 셋째이후 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부 또는 모와 자녀가 청양군에 거주하고, 0~5세 셋째이후 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000112",
+      "policyName": "노인 목욕비 및 이·미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002369&bnefType=all&svcId=459000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "청양군에 주민등록주소를 두고 거주하는 70세이상 노인 및 65세이상 기초생계급여수급자"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "청양군에 주민등록주소를 두고 거주하는 70세이상 노인 및 65세이상 기초생계급여수급자"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "청양군에 주민등록주소를 두고 거주하는 70세이상 노인 및 65세이상 기초생계급여수급자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "청양군에 주민등록주소를 두고 거주하는 70세이상 노인 및 65세이상 기초생계급여수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000114",
+      "policyName": "치매 조기검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002371&bnefType=all&svcId=459000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "주민등록 상 청양군 주소를 둔 60세 이상 지역주민"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 120% 이하인 자(국비지원)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기준중위소득 120% 초과인 자(군비지원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000116",
+      "policyName": "복지사각지대해소 지원금 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002373&bnefType=all&svcId=459000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득기준: 기준중위소득 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "질병, 실직, 재해 등으로 생활의 어려움을 겪고 있는 복지사각지대 저소득층"},
+        {"name": "재산 기준", "excerpt": "일반재산: 농어촌재산기준 이하(130,000천원)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득기준: 기준중위소득 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000120",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002401&bnefType=all&svcId=459000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 관내에 1년 이상 주민등록을 두고 거주하고 있는 신생아의 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 관내에 1년 이상 주민등록을 두고 거주하고 있는 신생아의 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 관내에 1년 이상 주민등록을 두고 거주하고 있는 신생아의 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일을 기준으로 관내에 1년 이상 주민등록을 두고 거주하고 있는 신생아의 부 또는 모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "출생일 기준 1년 미만이더라도 이후 1년 이상 거주 시 지원)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000122",
+      "policyName": "참전명예수당 등 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003165&bnefType=all&svcId=459000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "청양군에 주소를 둔 순국선열.애국지사.전몰군경.순직군경.전상군경.공상군경.무공수훈자.특수임무유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "청양군에 주소를 둔 순국선열.애국지사.전몰군경.순직군경.전상군경.공상군경.무공수훈자.특수임무유공자 및 유족"},
+        {"name": "그 밖의 대상 조건", "excerpt": "청양군에 주소를 둔 사망한 참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000123",
+      "policyName": "결혼이민자 모국방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003179&bnefType=all&svcId=459000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자 중 입국 후 3년 이상 된 가정"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "(동 사업 기 수혜자 무조건 지원 대상 제외 원칙)"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000124",
+      "policyName": "산모·신생아 건강관리사 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003195&bnefType=all&svcId=459000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모∙신생아 건강관리 서비스를 이용한 모든 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모∙신생아 건강관리 서비스를 이용한 모든 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모∙신생아 건강관리 서비스를 이용한 모든 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000130",
+      "policyName": "다문화가족 국제특송료(EMS) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003899&bnefType=all&svcId=459000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000131",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003990&bnefType=all&svcId=459000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아와 함께 관내 주소를 두고 거주하는 셋째아 이상 출산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아와 함께 관내 주소를 두고 거주하는 셋째아 이상 출산부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아와 함께 관내 주소를 두고 거주하는 셋째아 이상 출산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "신생아와 함께 관내 주소를 두고 거주하는 셋째아 이상 출산부"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000134",
+      "policyName": "여성결혼이민자 자격증 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004757&bnefType=all&svcId=459000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성 결혼이민자 중 요리, 정보화, 운전면허 등 취창업과 연계되는 자격증 취득한 자"},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "여성 결혼이민자 중 요리, 정보화, 운전면허 등 취창업과 연계되는 자격증 취득한 자"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "여성 결혼이민자 중 요리, 정보화, 운전면허 등 취창업과 연계되는 자격증 취득한 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000140",
+      "policyName": "셋째이후 어린이집 차량운행비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005566&bnefType=all&svcId=459000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모와 자녀가 청양군에 거주하고, 어린이집을 이용 하는 셋째 이후 0~5세 영·유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부 또는 모와 자녀가 청양군에 거주하고, 어린이집을 이용 하는 셋째 이후 0~5세 영·유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000145",
+      "policyName": "산후 건강관리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006586&bnefType=all&svcId=459000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일 기준으로 1년 전부터 신청일 현재까지 계속하여 군에 주민등록을 두고 실제 거주하는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일 기준으로 1년 전부터 신청일 현재까지 계속하여 군에 주민등록을 두고 실제 거주하는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "신생아의 출생일 기준으로 1년 전부터 신청일 현재까지 계속하여 군에 주민등록을 두고 실제 거주하는 산모"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "신청일 기준 군에 출생신고를 하여 주민등록을 두고 출생 후 12개월이 지나지 않은 신생아의 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000148",
+      "policyName": "독감 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809734&bnefType=all&svcId=459000000148",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 64], "core": true, "excerpt": "15세~64세 주소지상 청양군민"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "과거 인플루엔자 백신 접종 후 이상반응 발생한 경우 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "접종일 기준 주소지상 청양군민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000159",
+      "policyName": "전입대학생 기숙사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128442&bnefType=all&svcId=459000000159",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "전입대학생이며 6월30일(1학기) 또는 12월 31일(2학기) 기준 관내 주민등록을 둔 재학·휴학한 대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "전입대학생이며 6월30일(1학기) 또는 12월 31일(2학기) 기준 관내 주민등록을 둔 재학·휴학한 대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·그 밖의 대상 조건", "excerpt": "전입대학생이며 6월30일(1학기) 또는 12월 31일(2학기) 기준 관내 주민등록을 둔 재학·휴학한 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "459000000162",
+      "policyName": "청양군민 안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128816&bnefType=all&svcId=459000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44790", "core": true, "excerpt": "지역 주민 모두(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44790"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00113100001",
+      "policyName": "방과후아카데미 돌봄",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001669&bnefType=all&svcId=O00113100001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "초등학교 4~6학년, 중학교 1~3학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초등학교 4~6학년, 중학교 1~3학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "초등학교 4~6학년, 중학교 1~3학년"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00113100002",
+      "policyName": "위기청소년 상담",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001693&bnefType=all&svcId=O00113100002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "만 9세 이상 만 24세 이하 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 9세 이상 만 24세 이하 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "만 9세 이상 만 24세 이하 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

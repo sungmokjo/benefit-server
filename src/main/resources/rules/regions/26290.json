@@ -1,0 +1,135 @@
+{
+  "area": "부산광역시 남구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000101",
+      "policyName": "참전유공자명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000035&bnefType=all&svcId=331000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자(국민기초생활수급자)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "참전유공자(국민기초생활수급자)"},
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자(국민기초생활수급자)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000104",
+      "policyName": "노인 성인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001721&bnefType=all&svcId=331000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "남구 거주 만65세 이상「국민기초생활 보장법」에 따른 수급자 및 차상위 계층,「의료급여법」에 따른 수급자 중"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "남구 거주 만65세 이상「국민기초생활 보장법」에 따른 수급자 및 차상위 계층,「의료급여법」에 따른 수급자 중"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "남구 거주 만65세 이상「국민기초생활 보장법」에 따른 수급자 및 차상위 계층,「의료급여법」에 따른 수급자 중"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "「노인장기요양보험법 」제15조 제2항에 따른 장기요양 인정 수급자로 판정을 받지 못한 등급 외의 자(국민건강보험공단에서 정한 등급 외 A, B 판정을 받은 자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000109",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005039&bnefType=all&svcId=331000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남구 모든 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "남구 모든 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "남구 모든 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "남구 모든 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000115",
+      "policyName": "저소득 한부모가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810212&bnefType=all&svcId=331000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 65% 이하인 저소득 한부모가족 및 조손가족"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기준 중위소득 65% 이하인 저소득 한부모가족 및 조손가족"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "기준 중위소득 65% 이하인 저소득 한부모가족 및 조손가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기준 중위소득 65% 이하인 저소득 청소년 한부모가족(24세이하 모 또는 부)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000123",
+      "policyName": "보훈명예수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113721&bnefType=all&svcId=331000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "지원대상 : 남구 거주하는 국가보훈대상자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "순국선열 및 애국지사 또는 선순위유족"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대상범위 : 부산광역시 남구 국가보훈대상자 등 예우 및 지원에 관한 조례 제7조"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "331000000127",
+      "policyName": "부산광역시 남구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128734&bnefType=all&svcId=331000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26290", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26290"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250313005400210610",
+      "policyName": "청년 우대 반값 중개수수료 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000125006020000",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 29], "core": true, "excerpt": "만 18세 ~ 29세"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "대 상 자 : 부산 남구에 거주하거나 거주하려는 18~29세 1인 청년 가구"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "26290", "core": false, "excerpt": "대 상 자 : 부산 남구에 거주하거나 거주하려는 18~29세 1인 청년 가구"}
+      ]},
+      "unstructured": [
+        {"name": "주택 조건", "excerpt": "지정된 중개업소에서 전‧월세 보증금 1억원 이하 임대차 계약시 중개수수료 50% 감면"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "sigunguCode": "26290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

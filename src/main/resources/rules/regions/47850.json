@@ -1,0 +1,220 @@
+{
+  "area": "경상북도 칠곡군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000105",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001921&bnefType=all&svcId=522000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 및 보건지소 등록 임부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 및 보건지소 등록 임부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 및 보건지소 등록 임부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000106",
+      "policyName": "장애인 활동보조서비스(경상북도 추가지원)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001922&bnefType=all&svcId=522000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 6세이상 만 65세 미만의 장애인복지법 상 등록 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 6세이상 만 65세 미만의 장애인복지법 상 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "활동지원 수급 여부", "excerpt": "장애인활동지원 서비스(국비)만으로 일상생활이 어려운 장애인에게 도비 추가지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000107",
+      "policyName": "저소득층자녀 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001923&bnefType=all&svcId=522000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·학교 조건·성적 기준·그 밖의 대상 조건", "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000109",
+      "policyName": "칠곡주민 장애인 보철 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002106&bnefType=all&svcId=522000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "칠곡군 장애인(장애인보철)"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상: 보철(의치 제외)"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활 수급자(의료생계급여자)(장애인보철)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "만 65세 이상: 보철(의치 제외)"},
+        {"name": "수급 자격", "excerpt": "기초생활 수급자(의료생계급여자)(장애인보철)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000124",
+      "policyName": "출산 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006393&bnefType=all&svcId=522000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·자녀 나이·거주 기간", "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "출산/육아용품 무료대여실 운영: 관내 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000127",
+      "policyName": "칠곡주민 모바일 헬스케어",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006691&bnefType=all&svcId=522000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "관내 만 19세 이상 성인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "건강위험요인(혈압, 공복혈당, 허리둘레, 중성지방, HDL 콜레스테롤) 보유자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000131",
+      "policyName": "칠곡군 중·고등학교 신입생 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109102&bnefType=all&svcId=522000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000295",
+      "policyName": "칠곡군 다자녀 가구 인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2185720&bnefType=all&svcId=522000000295",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "접종일 현재 칠곡군에 주민등록을 둔 2자녀 이상 가구 중 아래 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18세 이하의 자녀(2008년 1월 1일생 ~ 2011. 12월 31일생)"},
+        {"name": "자녀 나이", "excerpt": "가. 부모(단, 막내 자녀가 18세 이하인 경우로 한정한다)"},
+        {"name": "제외 대상", "excerpt": "주소지가 칠곡군이 아니면 접종 대상에서 제외됩니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "522000000296",
+      "policyName": "칠곡군 가족 백일해 예방접종 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187316&bnefType=all&svcId=522000000296",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "해당 기간에 접종하지 않은 분만 60일 이내 산모 및 법적 배우자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 27주 이상 36주 이하 임신부 및 법적 배우자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 27주 이상 36주 이하 임신부 및 법적 배우자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "배우자 및 양가 부모의 경우, 10년 이내 백일해 예방접종 이력이 있을 시, 지원 대상에서 제외됩니다."},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "해당 임신부 또는 산모가 칠곡군에 주민등록을 두지 않은 경우, 배우자 및 양가 부모가 칠곡군에 주민등록을 두더라도 지원 대상에 해당하지 않습니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214112",
+      "policyName": "청년 이사비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://gbyfarmer.kr/pages/sub.htm?nav_code=yfa1607766750",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214114",
+      "policyName": "칠곡군 군복무 청년 단체 상해보험 가입비",
+      "version": 1,
+      "sourceUrl": "https://www.welfarehello.com/community/hometownNews/%EA%B5%AD%EB%B0%A9%EC%9D%98-%EC%9D%98%EB%AC%B4%EB%A5%BC-%EB%8B%A4%ED%95%98%EB%8A%94-%EC%B2%AD%EB%85%84%EB%93%A4%EC%9D%84-%EC%9C%84%ED%95%9C-%EC%B9%A0%EA%B3%A1%EA%B5%B0-%EA%B5%B0-%EB%B3%B5%EB%AC%B4-%EC%B2%AD%EB%85%84-%EC%83%81%ED%95%B4%EB%B3%B4%ED%97%98-%EC%A7%80%EC%9B%90--adfba56a-a9d3-4b4b-9fa2-226ec7947254",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "특화 분야", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "area": "전북특별자치도 진안군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000101",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000180&bnefType=all&svcId=473000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용한 관내 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용한 관내 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 서비스 이용한 관내 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000106",
+      "policyName": "진안사랑장학재단 장학금(관외)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002328&bnefType=all&svcId=473000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 성적우수자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 성적우수자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·성적 기준·그 밖의 대상 조건", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 성적우수자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000114",
+      "policyName": "보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002572&bnefType=all&svcId=473000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "국가보훈대상자 또는 사망시 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "순국선열, 애국지사, 참전유공자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국가보훈대상자 또는 사망시 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000115",
+      "policyName": "공공보건의료기관 진료비수수료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002592&bnefType=all&svcId=473000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000117",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002612&bnefType=all&svcId=473000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000118",
+      "policyName": "자살예방 심리치유 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002613&bnefType=all&svcId=473000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "자살고위험군(자살시도자) 중 당해년도 기준 중위소득 140%이내의 자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "(1순위) 정신건강복지센터 등록된 자살시도자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "자살고위험군(자살시도자) 중 당해년도 기준 중위소득 140%이내의 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000123",
+      "policyName": "수몰민 자녀 장학지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004449&bnefType=all&svcId=473000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "보호자가 1991년 11월16일 이전 수몰민으로 현재까지 진안군내에 주소가 되어있으며, 계속거주"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자가 1991년 11월16일 이전 수몰민으로 현재까지 진안군내에 주소가 되어있으며, 계속거주"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "고등학생 : 80만원 x 2회/상,하반기"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "보호자가 1991년 11월16일 이전 수몰민으로 현재까지 진안군내에 주소가 되어있으며, 계속거주"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000124",
+      "policyName": "진안사랑장학재단 장학금(복지)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004547&bnefType=all&svcId=473000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 학생 및 진안군 출신 복지장학생들에게 장학금 지급"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 자녀 중 기초수급, 차상위계층, 한부모가정, 장애인자녀 등 읍면장의 확인을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 자녀 중 기초수급, 차상위계층, 한부모가정, 장애인자녀 등 읍면장의 확인을 받은 자"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 자녀 중 기초수급, 차상위계층, 한부모가정, 장애인자녀 등 읍면장의 확인을 받은 자"},
+        {"name": "학교 조건", "excerpt": "관내 학생 및 진안군 출신 복지장학생들에게 장학금 지급"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000126",
+      "policyName": "진안군 대학생 생활안정비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005066&bnefType=all&svcId=473000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 중고등학교를 졸업하고 진안군에 공고일기준 1년 이상 계속하여 주민등록이 되어있는 대학교 재학중인 자로 c학점 이상인 자(단, 공고일기준 2년이상 계속하여 주민등록이 되어있는 대학교 재학중인 자)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·성적 기준·그 밖의 대상 조건", "excerpt": "관내 중고등학교를 졸업하고 진안군에 공고일기준 1년 이상 계속하여 주민등록이 되어있는 대학교 재학중인 자로 c학점 이상인 자(단, 공고일기준 2년이상 계속하여 주민등록이 되어있는 대학교 재학중인 자)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000128",
+      "policyName": "산모·신생아 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005466&bnefType=all&svcId=473000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 모든 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 모든 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 모든 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000131",
+      "policyName": "치매조기 검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005913&bnefType=all&svcId=473000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "치매안심센터에 등록되어 조기검진서비스 받은 관내 60세 이상의 지역주민으로 중위소득 120% 초과자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "치매안심센터에 등록되어 조기검진서비스 받은 관내 60세 이상의 지역주민으로 중위소득 120% 초과자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "치매안심센터에 등록되어 조기검진서비스 받은 관내 60세 이상의 지역주민으로 중위소득 120% 초과자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000132",
+      "policyName": "임신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005964&bnefType=all&svcId=473000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내에 주민등록을 둔 임신 20주 이상 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내에 주민등록을 둔 임신 20주 이상 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내에 주민등록을 둔 임신 20주 이상 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000133",
+      "policyName": "진안사랑장학재단 장학금(특기)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006371&bnefType=all&svcId=473000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 특기장학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 특기장학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 특기장학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000135",
+      "policyName": "진안사랑장학재단 장학금(특별)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006678&bnefType=all&svcId=473000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 고등학생 자녀 중 성적우수자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 고등학생 자녀 중 성적우수자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·성적 기준·그 밖의 대상 조건", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 고등학생 자녀 중 성적우수자"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473000000372",
+      "policyName": "출산부 산후조리 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110801&bnefType=all&svcId=473000000372",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"},
+        {"name": "전입 여부·혼인 기간·그 밖의 대상 조건", "excerpt": "(1년 미만 주민등록을 두고 있는 대상자는 전입 1년 경과 후 신청 가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473100000001",
+      "policyName": "진안사랑장학재단 장학금(관내)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117105&bnefType=all&svcId=473100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 관내 중고등학교를 졸업한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 관내 중고등학교를 졸업한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "52720", "core": false, "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 관내 중고등학교를 졸업한 자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "진안군에 주민등록을 두고있는 부모 또는 그 대학생 자녀 중 관내 중고등학교를 졸업한 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "52720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "473100000005",
+      "policyName": "진안군 군민안전보험/상해보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128807&bnefType=all&svcId=473100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52720", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52720"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214619",
+      "policyName": "진안청년 참여지원(청년참여 포인트제도)",
+      "version": 1,
+      "sourceUrl": "https://www.jinan.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "진안군(의회) 소속 공무원, 별도 수당·대가를 받고 참여하는 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214621",
+      "policyName": "진안군 청년쉐어하우스 월랑 입주 지원",
+      "version": 1,
+      "sourceUrl": "https://www.jinan.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "1인가구 무주택자로 진안군에서 직장 또는 활동 중이거나 예정인 자(입주 시 주소 이전 필수)"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "1인가구 무주택자로 진안군에서 직장 또는 활동 중이거나 예정인 자(입주 시 주소 이전 필수)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "52720", "core": false, "excerpt": "1인가구 무주택자로 진안군에서 직장 또는 활동 중이거나 예정인 자(입주 시 주소 이전 필수)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "1인가구 무주택자로 진안군에서 직장 또는 활동 중이거나 예정인 자(입주 시 주소 이전 필수)"},
+        {"name": "제외 대상", "excerpt": "공무원(공무직 포함), 공공기관 근무자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "서면심사(연령·거주계획·소득) 및 면접을 거쳐 입주자 선정, 결과 개별 통보"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "homeless": true, "sigunguCode": "52720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

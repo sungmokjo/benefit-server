@@ -1,0 +1,534 @@
+{
+  "area": "경상남도 거제시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000101",
+      "policyName": "거제시 장애인가정 출산비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000005&bnefType=all&svcId=537000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000103",
+      "policyName": "장애인 정보소식지 보급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000027&bnefType=all&svcId=537000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득(기초수급 ,차상위) 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "저소득(기초수급 ,차상위) 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득(기초수급 ,차상위) 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000104",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000839&bnefType=all&svcId=537000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 출생아가 거제시에 출생등록 되어 있고"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 출생아가 거제시에 출생등록 되어 있고"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 출생아가 거제시에 출생등록 되어 있고"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "(2026. 1. 1. 이후 출산 가정)"},
+        {"name": "자녀 나이", "excerpt": "출생아 출생일 기준으로 6개월이 이전부터 신청일 현재까지 계속하여 거제시에 주민등록을 두고 있는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000106",
+      "policyName": "저소득 틈새 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001128&bnefType=all&svcId=537000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 75, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 75%이하 (1인/1,923천원)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "통합사례관리 대상자(장기적으로 사례관리를 통하여 사례관리사에게 관리를 받고 있는 대상자)"},
+        {"name": "재산 기준", "excerpt": "금융재산 : 8,564만원 이하(1인가구 기준)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000110",
+      "policyName": "신혼부부·미혼모부 주택전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001132&bnefType=all&svcId=537000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 180% 이하 무주택 신혼부부, 미혼모부 세대"},
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 180% 이하 무주택 신혼부부, 미혼모부 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기준중위소득 180% 이하 무주택 신혼부부, 미혼모부 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "기준중위소득 180% 이하 무주택 신혼부부, 미혼모부 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000111",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001133&bnefType=all&svcId=537000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "거제시 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000112",
+      "policyName": "장애인 보장구 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001134&bnefType=all&svcId=537000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거제시 거주 등록 장애인 중 보장구를 사용하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "거제시 거주 등록 장애인 중 보장구를 사용하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000114",
+      "policyName": "아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001152&bnefType=all&svcId=537000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "육아휴직한 남성근로자중 다음 요건 모두 충족하는 자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "육아휴직한 남성근로자중 다음 요건 모두 충족하는 자"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "육아휴직 대상 자녀 연령이 만8세이하 또는 초등학교 2학년 이하이고, 대상 자녀가 신청일 기준 시에 주민등록을 두고 있는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "육아휴직 대상 자녀 연령이 만8세이하 또는 초등학교 2학년 이하이고, 대상 자녀가 신청일 기준 시에 주민등록을 두고 있는 경우"},
+        {"name": "그 밖의 대상 조건", "excerpt": "고용보험법 제70조에 따른 육아휴직 급여 지급 요건을 충족"},
+        {"name": "거주 기간", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 시에 주민등록을 두고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000119",
+      "policyName": "[사회복지]장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003957&bnefType=all&svcId=537000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 사업 및 장애인도우미지원 대상자(독거 및 준독거에 한함) 중 3개월 이상 서비스 시간을 모두 소진하고도 서비스 시간이 부족한 자에게 바우처 제공"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 사업 및 장애인도우미지원 대상자(독거 및 준독거에 한함) 중 3개월 이상 서비스 시간을 모두 소진하고도 서비스 시간이 부족한 자에게 바우처 제공"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000121",
+      "policyName": "저소득 한부모가족 자녀 재학자녀 간식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004374&bnefType=all&svcId=537000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "거제시 관내 한부모 및 조손가족(기준 중위소득 65% 이하) 초·중·고 재학자녀(일정연령 해당 시 재학자녀로 간주)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "거제시 관내 한부모 및 조손가족(기준 중위소득 65% 이하) 초·중·고 재학자녀(일정연령 해당 시 재학자녀로 간주)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "거제시 관내 한부모 및 조손가족(기준 중위소득 65% 이하) 초·중·고 재학자녀(일정연령 해당 시 재학자녀로 간주)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "거제시 관내 한부모 및 조손가족(기준 중위소득 65% 이하) 초·중·고 재학자녀(일정연령 해당 시 재학자녀로 간주)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000125",
+      "policyName": "거제시 우수학생 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005340&bnefType=all&svcId=537000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "고등학교 우수 장학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교 우수 장학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48310", "core": false, "excerpt": "고등학교 우수 장학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이", "excerpt": "고등학교 우수 장학생"},
+        {"name": "제외 대상", "excerpt": "졸업예정자 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "학교장 추천 필요"},
+        {"name": "성적 기준", "excerpt": "시 관내 고등학교에 재학 중인 학생으로서 직전학년 생활기록부 성적 상위 100분의 30 이내인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "48310"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000126",
+      "policyName": "태아 기형아검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005821&bnefType=all&svcId=537000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "거제시 보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "거제시 보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "거제시 보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000127",
+      "policyName": "임산부 영양제(철분제 외 2종) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006026&bnefType=all&svcId=537000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "거제시 관내 등록 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "거제시 관내 등록 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "거제시 관내 등록 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000128",
+      "policyName": "전입대학생 기숙사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006222&bnefType=all&svcId=537000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "타 시·군·구에서 거제대학교 기숙사로 전입한지 3개월 이상인 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·그 밖의 대상 조건", "excerpt": "타 시·군·구에서 거제대학교 기숙사로 전입한지 3개월 이상인 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000129",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006437&bnefType=all&svcId=537000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모·신생아 건강관리 서비스 바우처 대상자 전체"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모·신생아 건강관리 서비스 바우처 대상자 전체"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모·신생아 건강관리 서비스 바우처 대상자 전체"},
+        {"name": "제외 대상", "excerpt": "경상남도 산모신생아 건강관리 본인부담금 지원과 중복 불가"},
+        {"name": "거주 기간", "excerpt": "부 또는 모가 분만일 기준으로 1년 전부터 신청일까지 계속하여 거제시민이어야 함"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000138",
+      "policyName": "보육교직원 여름휴가비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804495&bnefType=all&svcId=537000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "7월 10일 현재 근무하고 있는 보육교직원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "7월 10일 현재 근무하고 있는 보육교직원"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000147",
+      "policyName": "여성장애인종합지원사업 운영 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806101&bnefType=all&svcId=537000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "거제시 등록 여성장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거제시 등록 여성장애인"}
+      ]},
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000192",
+      "policyName": "임신부 교통비 등 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806028&bnefType=all&svcId=537000000192",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 관내 주민등록을 둔 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 관내 주민등록을 둔 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "신청일 기준 관내 주민등록을 둔 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000200",
+      "policyName": "광역·기초정신건강복지센터 등 종사자 복지수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806037&bnefType=all&svcId=537000000200",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "거제시정신건강복지센터에 근무하는 종사자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "거제시정신건강복지센터에 근무하는 종사자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000201",
+      "policyName": "독립유공자 및 유족 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806154&bnefType=all&svcId=537000000201",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "거제시 거주 독립유공자 유족 및 배우자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "거제시 거주 독립유공자 유족 및 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000208",
+      "policyName": "어린이집 생애최초 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806162&bnefType=all&svcId=537000000208",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2022년 1월 1일 이후 어린이집에 생애최초 입학하고 입학(입소)일로부터 신청일까지 거제시에 주민등록상 주소를 둔 영유아(아동 1인 최초 1회 지급)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2022년 1월 1일 이후 어린이집에 생애최초 입학하고 입학(입소)일로부터 신청일까지 거제시에 주민등록상 주소를 둔 영유아(아동 1인 최초 1회 지급)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000210",
+      "policyName": "어린이집 이용 아동 급간식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806168&bnefType=all&svcId=537000000210",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "매월 10일 기준으로 거제시 어린이집에 현재 재원중인 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "매월 10일 기준으로 거제시 어린이집에 현재 재원중인 아동"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48", "core": true, "excerpt": "지원대상 : 매월 10일 기준으로 거제시 어린이집에 현재 재원중인 아동"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "48310", "core": false, "excerpt": "지원대상 : 매월 10일 기준으로 거제시 어린이집에 현재 재원중인 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "매월 10일 기준으로 거제시 어린이집에 현재 재원중인 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18, "sigunguCode": "48310"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000212",
+      "policyName": "거제시 아동.청소년 부모빚 대물림 방지 법률지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806186&bnefType=all&svcId=537000000212",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "거제시 주민등록을 둔 24세 이하 아동.청소년으로서 상속채무로 인하여 법률지원이 필요한 사람"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "거제시 주민등록을 둔 24세 이하 아동.청소년으로서 상속채무로 인하여 법률지원이 필요한 사람"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "거제시 주민등록을 둔 24세 이하 아동.청소년으로서 상속채무로 인하여 법률지원이 필요한 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "법률무료상담/ 법률사무 비용 지원(1인/500천원 이내)"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000000216",
+      "policyName": "환경개선부담금 감면 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806059&bnefType=all&svcId=537000000216",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」제2조제1호에 따른 수급권자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "아래에 해당하는 사람이 보철용 생업활동용으로 사용하기 위하여 등록한 자동차 1대는 개선부담금을 감면할 수 있다."},
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」제2조제1호에 따른 수급권자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000001437",
+      "policyName": "시민정보화교육",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114301&bnefType=all&svcId=537000001437",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48310", "core": true, "excerpt": "거제시민누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48310"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000001438",
+      "policyName": "저소득 한부모가족 난방연료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114233&bnefType=all&svcId=537000001438",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 65%이하 한부모가족 세대"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기준 중위소득 65%이하 한부모가족 세대"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "중복지급제외: 기초생활수급자(생계, 의료, 주거, 교육 중 1), 에너지바우처, 등유바우처, 연탄쿠폰, 긴급복지 연료비 등 에너지 관련 사업 수급권자, 한부모가족복지시설 입소자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000001443",
+      "policyName": "거제시 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119004&bnefType=all&svcId=537000001443",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아와 함께 거제시에 주민등록을 두고 신청일 기준 3개월이상 실제 거주하는 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "거제시에 출생등록 또는 신규등록이 된 1세 영유아를 둔 보호자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "다음 두 조건을 모두 충족하는 보호자"},
+        {"name": "거주 기간", "excerpt": "영유아와 함께 거제시에 주민등록을 두고 신청일 기준 3개월이상 실제 거주하는 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "537000001450",
+      "policyName": "거제시 중장년 재취업 자격증 응시료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173643&bnefType=all&svcId=537000001450",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [40, 64], "core": true, "excerpt": "주민등록상 거제시 거주 40~64세 이하 중장년층(1962~86년생)"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "주민등록상 거제시 거주 40~64세 이하 중장년층(1962~86년생)"}
+      ],
+      "examples": [
+        {"profile": {"age": 40}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

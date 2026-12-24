@@ -1,0 +1,546 @@
+{
+  "area": "서울특별시 성동구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002157",
+      "policyName": "저소득 한부모가족 지원(명절격려금, 학습참고서비)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002157&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득 65%이하인 가족으로서 만18세 미만(취학 시 만22세 미만)의 자녀를 양육하는 가구"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모가족 (모자가족, 부자가족, 조손가족, 청소년한부모가족)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "저소득 한부모가족 (모자가족, 부자가족, 조손가족, 청소년한부모가족)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "첫째자녀의 연령이 18세를 초과(미취학의 경우)하더라도 첫째자녀를 제외한 나머지 가족구성원은 보장 가능"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002159",
+      "policyName": "저소득주민 명절 위문 (기초수급자)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002159&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지원대상 국민기초수급자 (생계·의료급여 수급자)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "지원대상 국민기초수급자 (생계·의료급여 수급자)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자 중 생계,의료급여 수급 가구 (중위소득 40% 이하)"},
+        {"name": "선정 기준", "excerpt": "기초생활수급자 중 생계,의료급여 수급 가구 (중위소득 40% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002160",
+      "policyName": "출생축하금지원사업(셋째아 이상)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002160&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"},
+        {"name": "선정 기준", "excerpt": "1. 서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 신청2. 영아의 출생일로부터 1년 6개월 이내에 신청3. 신청한 다음 달 10일에 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002161",
+      "policyName": "현역병 문화체육활동지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002161&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150%이하 가구 현역병"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기준중위소득 150%이하 가구 현역병"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000104",
+      "policyName": "어린이 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001560&bnefType=all&svcId=303000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성동구 12세 이하 어린이(2013.1.1.이후 출생자)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "성동구 12세 이하 어린이(2013.1.1.이후 출생자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000105",
+      "policyName": "100세 어르신 장수축하금(품) 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001561&bnefType=all&svcId=303000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "관내 1년 이상 주민등록을 두고 거주하는 100세 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "관내 1년 이상 주민등록을 두고 거주하는 100세 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000106",
+      "policyName": "저소득 주민 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001562&bnefType=all&svcId=303000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "저소득 차상위계층으로 2025년 건강보험료 기준 22,340원(장기요양보험 포함) 이하인 노인 또는 장애인 세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "저소득 차상위계층으로 2025년 건강보험료 기준 22,340원(장기요양보험 포함) 이하인 노인 또는 장애인 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 차상위계층으로 2025년 건강보험료 기준 22,340원(장기요양보험 포함) 이하인 노인 또는 장애인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000107",
+      "policyName": "저소득장애인 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003529&bnefType=all&svcId=303000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "차상위 장애인, 장애인 일자리 참여자 등"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "차상위 장애인, 장애인 일자리 참여자 등"},
+        {"name": "그 밖의 대상 조건", "excerpt": "차상위 장애인, 장애인 일자리 참여자 등"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000108",
+      "policyName": "저소득 중증 재가장애인 밑반찬 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003984&bnefType=all&svcId=303000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거동이 곤란한 저소득 중증 재가장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "거동이 곤란한 저소득 중증 재가장애인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "거동이 곤란한 저소득 중증 재가장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000109",
+      "policyName": "장애인 활동지원(추가1)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004436&bnefType=all&svcId=303000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국고보조대상자 중 X1점수 300점 이상 와상 또는 사지마비 독거/비독거 장애인, 독거 발달장애인 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국고보조대상자 중 X1점수 300점 이상 와상 또는 사지마비 독거/비독거 장애인, 독거 발달장애인 등"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000110",
+      "policyName": "저소득 한부모가족 명절격려금 및 학습참고서비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004775&bnefType=all&svcId=303000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "학습참고서비: 중위소득 65%이하 저소득 한부모가구 초·중·고등학생 자녀"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "학습참고서비: 중위소득 65%이하 저소득 한부모가구 초·중·고등학생 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "학습참고서비: 중위소득 65%이하 저소득 한부모가구 초·중·고등학생 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000111",
+      "policyName": "출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005413&bnefType=all&svcId=303000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000112",
+      "policyName": "저소득주민 명절 위문금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005569&bnefType=all&svcId=303000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초수급자(생계급여 · 의료급여)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초수급자(생계급여 · 의료급여)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000114",
+      "policyName": "산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101901&bnefType=all&svcId=303000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준, 부 또는 모가 성동구에 주민등록을 두고 실제 거주하고 있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준, 부 또는 모가 성동구에 주민등록을 두고 실제 거주하고 있는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준, 부 또는 모가 성동구에 주민등록을 두고 실제 거주하고 있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "신생아 출생일 기준 60일 이내 신청가능"},
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준, 부 또는 모가 성동구에 주민등록을 두고 실제 거주하고 있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000309",
+      "policyName": "저소득 주민 월동대책비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114401&bnefType=all&svcId=303000000309",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초수급자 생계,의료/저소득 보훈대상자(보훈청 추천대상)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초수급자 생계,의료/저소득 보훈대상자(보훈청 추천대상)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초수급자 생계,의료/저소득 보훈대상자(보훈청 추천대상)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000311",
+      "policyName": "(성동구) 난임부부 시술비 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118901&bnefType=all&svcId=303000000311",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원 대상자 중 시술기관에서 시술과 직접적 관련 있는 원외약처방을 받은 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원 대상자 중 시술기관에서 시술과 직접적 관련 있는 원외약처방을 받은 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원 대상자 중 시술기관에서 시술과 직접적 관련 있는 원외약처방을 받은 경우"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000314",
+      "policyName": "65세 이상 대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123405&bnefType=all&svcId=303000000314",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "성동구에 주민등록을 두고 거주하는 65세 이상 어르신 중 과거 대상포진 미접종자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "성동구에 주민등록을 두고 거주하는 65세 이상 어르신 중 과거 대상포진 미접종자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000315",
+      "policyName": "성동구 구민생활안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128725&bnefType=all&svcId=303000000315",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11200", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11200"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000325",
+      "policyName": "청년 행정체험단 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161817&bnefType=all&svcId=303000000325",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 29], "core": true, "excerpt": "모집공고일 기준 성동구에 주민등록된 19~29세 청년"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000327",
+      "policyName": "장난감세상",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161819&bnefType=all&svcId=303000000327",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 자녀를 둔 서울시민"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영유아 자녀를 둔 서울시민"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000328",
+      "policyName": "성동구 국가보훈대상자 보훈예우수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2162527&bnefType=all&svcId=303000000328",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "성동구 거주 국가보훈대상자(국가유공자 본인 또는 선순위유족)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈예우수당"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000331",
+      "policyName": "성동구 국가보훈대상자 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2162621&bnefType=all&svcId=303000000331",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급기준일 현재 성동구에 주민등록을 두고 거주하는 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급기준일 현재 성동구에 주민등록을 두고 거주하는 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000333",
+      "policyName": "성동구 장애인 스마트IoT 배회감지기 보급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165016&bnefType=all&svcId=303000000333",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성동구 거주 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "성동구 거주 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000336",
+      "policyName": "어르신 국가예방접종 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164741&bnefType=all&svcId=303000000336",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"},
+          {"field": "age", "operator": "LTE", "value": 14, "core": true, "excerpt": "65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "어르신 폐렴구균 예방접종 지원사업"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "65세이상 연령에서 폐렴구균 예방접종을 맞지 않은 어르신에게 1회 폐렴구균(다당질백신) 지원"},
+        {"name": "임신·출산 여부", "excerpt": "인플루엔자 예방접종지원사업(어린이, 임신부, 어르신)"},
+        {"name": "자녀 나이", "excerpt": "대 상 자: 65세 이상 어르신, 임신부, 14세 이하 어린이 가을-겨울 1회 접종지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000338",
+      "policyName": "주민들의 세금 고민을 해결해주기 위한 무료 세무상담 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166316&bnefType=all&svcId=303000000338",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "서울시민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "26440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000339",
+      "policyName": "장애인 이동보조기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166416&bnefType=all&svcId=303000000339",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000344",
+      "policyName": "성동구 통합돌봄 낙상방지 홈케어 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167319&bnefType=all&svcId=303000000344",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "낙상우려 위험요인으로 주거환경 개선이 필요한 65세이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자, 차상위계층 등 취약계층 어르신"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의료·요양·돌봄 등 복합적인 지원이 필요한 통합돌봄 대상으로 선정된 어르신 및 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000346",
+      "policyName": "저소득 한부모가족 유급 자녀돌봄휴가비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168316&bnefType=all&svcId=303000000346",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만 자녀를 양육하는 기준 중위소득 65%이하 한부모가족 근로자 중 무급 자녀돌봄휴가 사용자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 미만 자녀를 양육하는 기준 중위소득 65%이하 한부모가족 근로자 중 무급 자녀돌봄휴가 사용자"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "18세 미만 자녀를 양육하는 기준 중위소득 65%이하 한부모가족 근로자 중 무급 자녀돌봄휴가 사용자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "18세 미만 자녀를 양육하는 기준 중위소득 65%이하 한부모가족 근로자 중 무급 자녀돌봄휴가 사용자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세 미만 자녀를 양육하는 기준 중위소득 65%이하 한부모가족 근로자 중 무급 자녀돌봄휴가 사용자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000347",
+      "policyName": "임신부 및 배우자 백일해 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169423&bnefType=all&svcId=303000000347",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "성동구에 주민등록을 두고 거주하는 임신 27~36주 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "성동구에 주민등록을 두고 거주하는 임신 27~36주 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "성동구에 주민등록을 두고 거주하는 임신 27~36주 임신부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "성동구에 주민등록을 두고 거주하는 임신부의 배우자(※배우자의 경우 타구민도 접종 가능)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "303000000348",
+      "policyName": "6.25 참전유공자 위문금 지급(호국보훈의 달)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173119&bnefType=all&svcId=303000000348",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기념일 현재 성동구에 주민등록을 두고 거주하는 6.25참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "기념일 현재 성동구에 주민등록을 두고 거주하는 6.25참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

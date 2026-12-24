@@ -1,0 +1,600 @@
+{
+  "area": "충청북도 제천시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000105",
+      "policyName": "제천시 진폐재해자 목욕권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003297&bnefType=all&svcId=440000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "제천시에 주소를 둔 65세 이상 진폐재해자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "제천시에 주소를 둔 65세 이상 진폐재해자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000106",
+      "policyName": "임산부 및 영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003426&bnefType=all&svcId=440000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 유산균 (정장제)지원 : 제천시에 거주하는 만5개월 ~ 만12개월 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "예비엄마 엽산제 지원 : 제천시에 주민등록을 둔 예비신부나 임신을 준비하는 기혼여성(임신을 준비하는 출생순위와 관계없이 지원)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 철분제 및 엽산제 지원 : 제천시에 주민등록되어 있는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·혼인 기간·그 밖의 대상 조건", "excerpt": "예비엄마 엽산제 지원 : 제천시에 주민등록을 둔 예비신부나 임신을 준비하는 기혼여성(임신을 준비하는 출생순위와 관계없이 지원)"},
+        {"name": "자녀 나이", "excerpt": "영유아 유산균 (정장제)지원 : 제천시에 거주하는 만5개월 ~ 만12개월 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000108",
+      "policyName": "여성장애인 가사도우미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003428&bnefType=all&svcId=440000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "등록 여성장애인 중 임신, 출산, 산후조리, 자녀양육, 가사활동, 간병서비스 등이 필요한 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록 여성장애인 중 임신, 출산, 산후조리, 자녀양육, 가사활동, 간병서비스 등이 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "등록 여성장애인 중 임신, 출산, 산후조리, 자녀양육, 가사활동, 간병서비스 등이 필요한 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000109",
+      "policyName": "장애인활동지원 추가지원(중증장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003429&bnefType=all&svcId=440000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "중증장애인 활동지원"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "(공통) 장애인활동지원 서비스지원 종합 조사 기능제한영역 점수 성인 320점, 아동 250점 이상"},
+        {"name": "수급 자격·장애 유형", "excerpt": "기초수급자(생계, 의료) 중 독거 또는 와상 장애인 : 월 80시간 지원"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "차상위(중위소득 50%) 또는 희귀난치성 질환자 : 월 25시간 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000110",
+      "policyName": "저소득 한부모가족 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003430&bnefType=all&svcId=440000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "지역가입자 월별 보험료액의 하한액 미만 관내 한부모 세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "제천시에 거주하는 국민건강보험 지역가입자로서 월별 보험료액의 하한액 미만 한부모 세대의 건강보험료 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지역가입자 월별 보험료액의 하한액 미만 관내 한부모 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000111",
+      "policyName": "저소득 노인 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003457&bnefType=all&svcId=440000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 노인으로 구성된 세대(이하 “노인세대”라 한다)로 세대주가 건강보험료 부과기준일 현재 제천시에 주소를 두고 거주하는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만65세 이상 노인으로 구성된 세대(이하 “노인세대”라 한다)로 세대주가 건강보험료 부과기준일 현재 제천시에 주소를 두고 거주하는 사람"},
+        {"name": "세대주 여부·그 밖의 대상 조건", "excerpt": "만65세 이상 노인으로 구성된 세대(이하 “노인세대”라 한다)로 세대주가 건강보험료 부과기준일 현재 제천시에 주소를 두고 거주하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000112",
+      "policyName": "65세이상 노인약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003458&bnefType=all&svcId=440000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "제천시에 주소를 둔 만 65세 이상 주민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000116",
+      "policyName": "북한이탈주민 의료서비스 및 자격증 취득 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003787&bnefType=all&svcId=440000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "북한이탈주민"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000117",
+      "policyName": "다자녀가구 등록금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003788&bnefType=all&svcId=440000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "보호자와 지원대상자가 제천시에 3년 이상 주민등록을 두고 거주하는 둘 이상의 자녀를 양육하는 다자녀 가정의 자녀로 대학교 재학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "보호자와 지원대상자가 제천시에 3년 이상 주민등록을 두고 거주하는 둘 이상의 자녀를 양육하는 다자녀 가정의 자녀로 대학교 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·다자녀 기준·거주 기간·그 밖의 대상 조건", "excerpt": "보호자와 지원대상자가 제천시에 3년 이상 주민등록을 두고 거주하는 둘 이상의 자녀를 양육하는 다자녀 가정의 자녀로 대학교 재학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000119",
+      "policyName": "청소년 자립 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003813&bnefType=all&svcId=440000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000120",
+      "policyName": "장수 수당 및 축하물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003814&bnefType=all&svcId=440000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 94, "core": true, "excerpt": "장수수당 : 1년이상 제천시에 주민등록을 두고 있는 1931년 12월 31일 이전 출생자"}
+      ]},
+      "unstructured": [
+        {"name": "출생 연도·거주 기간·그 밖의 대상 조건", "excerpt": "장수수당 : 1년이상 제천시에 주민등록을 두고 있는 1931년 12월 31일 이전 출생자"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000122",
+      "policyName": "입양장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003848&bnefType=all&svcId=440000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만 아동 입양 가정"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "국내입양에 관한 특별법에 따라 보호대상아동을 국내에 입양한 가정으로, 입양신고일 기준으로 1년 이전부터 계속하여 제천시에 주민등록을 두고 실제 거주하고 있는 입양아동의 부 또는 모"},
+        {"name": "자녀 나이", "excerpt": "만 18세 미만 아동 입양 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000126",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004289&bnefType=all&svcId=440000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 거동이 불편하여 경로식당을 이용하지 못하는 노인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 거동이 불편하여 경로식당을 이용하지 못하는 노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세 이상 저소득이며 거동이 불편하여 경로식당을 이용하지 못하는 노인에게 무료로 식사(도시락) 제공"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000127",
+      "policyName": "장기요양기관 재가서비스급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005185&bnefType=all&svcId=440000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000129",
+      "policyName": "중증장애인 활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005592&bnefType=all&svcId=440000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "(공통) 장애인활동지원 1~14구간 결정 대상자 또는 이에 준하는 서비스(국비지원 월 90시간 이상) 이상자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "(우선순위)"},
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "(공통) 장애인활동지원 1~14구간 결정 대상자 또는 이에 준하는 서비스(국비지원 월 90시간 이상) 이상자"},
+        {"name": "장애 정도", "excerpt": "1순위 장애인연금 수급자 또는 중복장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000130",
+      "policyName": "국가보훈 대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005596&bnefType=all&svcId=440000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "제천시 독립유공자 지원 조례, 제천시 국가보훈대상자 예우 및 지원에 관한 조례, 제천시 참전유공자 지원 등 조례 로 규정한 국가보훈대상자 명예수당 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "제천시 독립유공자 지원 조례, 제천시 국가보훈대상자 예우 및 지원에 관한 조례, 제천시 참전유공자 지원 등 조례 로 규정한 국가보훈대상자 명예수당 지급"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000141",
+      "policyName": "제천시 청년 주택자금 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105908&bnefType=all&svcId=440000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "제천시 청년(19세~45세) 중 주택 구입자금 및 전세보증금 대출받은 자 중 세부요건 모두 충족하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "제천시 청년(19세~45세) 중 주택 구입자금 및 전세보증금 대출받은 자 중 세부요건 모두 충족하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000143",
+      "policyName": "한방 난임 치료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106007&bnefType=all&svcId=440000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원신청일 기준 혼인 부부 상태(사실혼 포함)로서 부부 모두가 제천시 주민등록 거주자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성: 지난 1년 이상 정상적인 부부생활에도 불구하고 임신이 되지 않는 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 3항목 모두 해당되는 경우 제외"},
+        {"name": "임신·출산 여부", "excerpt": "여성: 지난 1년 이상 정상적인 부부생활에도 불구하고 임신이 되지 않는 여성"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "한약이나 침, 뜸에 대하여 알러지 반응, 심리적 거부감이 없고 주1회 이상 내원 가능자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000145",
+      "policyName": "고혈압 당뇨 합병증 예방 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106013&bnefType=all&svcId=440000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 20, "core": true, "excerpt": "고혈압, 당뇨병, 고지혈증약을 1년 이상 복용중인 20세 이상 제천시민"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "질병 위험도를 고려하여 선착순 선정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "고혈압, 당뇨병, 고지혈증약을 1년 이상 복용중인 20세 이상 제천시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000150",
+      "policyName": "아기와 함께하는 책사랑 운동",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110144&bnefType=all&svcId=440000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아,영유아 양육자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영유아,영유아 양육자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000189",
+      "policyName": "제천시 난임부부 시술비 확대 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116204&bnefType=all&svcId=440000000189",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000192",
+      "policyName": "제천시 난임부부 약제비지원(시술 후 원외 약제비 신청)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118805&bnefType=all&svcId=440000000192",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000195",
+      "policyName": "2026학년도 대학생 전입지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128441&bnefType=all&svcId=440000000195",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "제천시 이외의 지역에서 1년 이상 주민등록을 둔 관내 대학생 중 2025년 5월 말 이전에 제천시로 전입신고하고, 1년 이상 주민등록을 유지하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "제천시 이외의 지역에서 1년 이상 주민등록을 둔 관내 대학생 중 2025년 5월 말 이전에 제천시로 전입신고하고, 1년 이상 주민등록을 유지하고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000196",
+      "policyName": "제천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128758&bnefType=all&svcId=440000000196",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "43150", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "43150"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000199",
+      "policyName": "국가보훈대상자 수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142331&bnefType=all&svcId=440000000199",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "\"제천시 국가보훈대상자 예우 및 지원에 관한 조례\"에 따른 예우 및 지원대상자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "\"제천시 독립유공자 지원 조례\"에 따른 지원대상자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "\"제천시 국가보훈대상자 예우 및 지원에 관한 조례\"에 따른 예우 및 지원대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000200",
+      "policyName": "생후 36개월 이하의 자녀를 양육하는 가정 상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142332&bnefType=all&svcId=440000000200",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록상 제천시에 주소를 둔 생후 36개월이하의 자녀를 양육하는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "주민등록상 제천시에 주소를 둔 생후 36개월이하의 자녀를 양육하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "440000000201",
+      "policyName": "한부모가족 및 조손가족 상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142334&bnefType=all&svcId=440000000201",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "주민등록상 제천시에 주소를 둔 한부모 가족 및 조손 가족"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "주민등록상 제천시에 주소를 둔 한부모 가족 및 조손 가족"}
+        ]}
+      ]},
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "LIKELY"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00034600003",
+      "policyName": "상수도요금 감면(생계급여, 의료급여수급자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001797&bnefType=all&svcId=O00034600003",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00034600004",
+      "policyName": "다자녀 가구 수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102401&bnefType=all&svcId=O00034600004",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·다자녀 기준", "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210485",
+      "policyName": "제천시 청년센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210485",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제천시에 거주하거나 생활 근거지가 있는 19세 이상 45세 이하 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210494",
+      "policyName": "결혼비용 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210494",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "도내 거주하는 가구(부부)합산 기준중위소득 180%이하"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "19세~39세 청년 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "19세~39세 청년 신혼부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "도내 거주하는 가구(부부)합산 기준중위소득 180%이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210502",
+      "policyName": "지역정착 청년 근로자 인센티브 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210502",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "연령: 만 18세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "(지원대상) 채용일전 제천시에 주민등록 되어 있는 만 18세이상~만45세이하 청년근로자가 관내 소재 기업에 정규직으로 채용(전환)되어 1년 이상 근속 유지 시"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "채용일전 제천시에 주민등록 되어 있는 만 18세이상~만45세이하 청년근로자가 관내 소재 기업에 정규직으로 채용(전환)되어 1년 이상 근속 유지 시"},
+        {"name": "취업 상태", "excerpt": "(지원대상) 채용일전 제천시에 주민등록 되어 있는 만 18세이상~만45세이하 청년근로자가 관내 소재 기업에 정규직으로 채용(전환)되어 1년 이상 근속 유지 시"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210509",
+      "policyName": "대학생 해외배낭연수",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210509",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "제천시 관내 대학교 재학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "43150", "core": false, "excerpt": "제천시 관내 대학교 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "제천시 관내 대학교 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "43150"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "area": "경기도 안산시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000572",
+      "policyName": "영유아양육비지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000572&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·다자녀 기준", "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"},
+        {"name": "선정 기준", "excerpt": "1. 지원대상 - 부 또는 모와 함께 관내에 주민등록을 두고 거주하고 있는 다자녀 가정의 5세 이하인 둘째 이상 자녀 2. 지원내용 : 아동 1인당 월 30,000원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000779",
+      "policyName": "발달장애인 실종예방 안전단말기 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000779&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "안산시 거주 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "안산시 거주 발달장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "맞벌이, 학교생활 등 가구원의 사회생활로 보호자 부재시간이 많은 발달장애인"},
+        {"name": "선정 기준", "excerpt": "지원우선순위① 실종 유경험 발달장애인② 맞벌이, 학교생활 등 가구원의 사회생활로 보호자 부재시간이 많은 발달장애인③ 재학 중인 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002684",
+      "policyName": "노인 목욕 및 이미용 바우처 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002684&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"},
+        {"name": "전입 여부", "excerpt": "만 65세 이상 국민기초생활수급자이명 , 전입, 최초대상자는 다음분기부터 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소급하여 지급할 수 없음."},
+        {"name": "선정 기준", "excerpt": "만 65세 이상 국민기초생활수급자이명 , 전입, 최초대상자는 다음분기부터 지원 - 소급하여 지급할 수 없음."}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002686",
+      "policyName": "신혼부부 전세자금대출 이자지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002686&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "<공고일 기준 혼인기간 5년이내의 무주택 및 중위소득 180%이하의 신혼부부>- 대상자격 : 공고일 기준 부부 모두 안산시에 주민등록을 두고 거주하는 가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 180%이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "<공고일 기준 혼인기간 5년이내의 무주택 및 중위소득 180%이하의 신혼부부>- 대상자격 : 공고일 기준 부부 모두 안산시에 주민등록을 두고 거주하는 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전용면적 및 보증금 : 임대차계약서 내용으로 확인"},
+        {"name": "선정 순위", "excerpt": "신청시 배점항목 총점이 높은 순으로 결정(안산시 연속거주, 자녀수, 신청인의 연령 우선 순위)"},
+        {"name": "재산 기준", "excerpt": "전세전환가액 산식 : 보증금 + (월임대료×75) = 4억원 이하"},
+        {"name": "선정 기준", "excerpt": "공고일 기준 혼인기간 5년이내의 무주택 및 기준중위소득 180%이하의 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000104",
+      "policyName": "다자녀 학자금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000665&bnefType=all&svcId=393000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "안산시에 부 또는 모와 함께 계속 5년 이상 거주한 다자녀 가정의 넷째아 이상 고등학생 및 다섯째아 이상 대학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "안산시에 부 또는 모와 함께 계속 5년 이상 거주한 다자녀 가정의 넷째아 이상 고등학생 및 다섯째아 이상 대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·다자녀 기준·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "안산시에 부 또는 모와 함께 계속 5년 이상 거주한 다자녀 가정의 넷째아 이상 고등학생 및 다섯째아 이상 대학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000108",
+      "policyName": "노인 목욕 및 이·미용 바우처 사업 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001262&bnefType=all&svcId=393000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 65세 이상 국민기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000110",
+      "policyName": "안산시 보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001264&bnefType=all&svcId=393000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "「국가기보훈기본법」 및 국가보훈관계 법령에서 정하고 있는 국가보훈대상자 및 수권유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(순국선열, 애국지사, 전몰군경, 순직군경, 공상군경, 무공수훈자, 보국수훈자, 6.25참전 재일학도의용군인, 참전유공자, 4.19혁명사망자, 4.19혁명부상자, 4.19혁명공로자, 순직공무원, 공상공무원, 국가사회발전 특별공로순직자, 국가사회발전 특별공로상이자, 국가사회발전"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000111",
+      "policyName": "신혼부부 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001437&bnefType=all&svcId=393000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공고일 기준, 부부 모두 안산시에 주민등록을 두고 거주하고 있는 혼인기간 5년이내 무주택 신혼부부"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 기준, 부부 모두 안산시에 주민등록을 두고 거주하고 있는 혼인기간 5년이내 무주택 신혼부부"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 180% 이하 (24년 2인 기준 662만원)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 기준, 부부 모두 안산시에 주민등록을 두고 거주하고 있는 혼인기간 5년이내 무주택 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "homeless": true, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000112",
+      "policyName": "장수수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001438&bnefType=all&svcId=393000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 85, "core": true, "excerpt": "관내 1년 이상 거주 중인 85세 이상 노인(단, 기초연금 수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "장수수당 : 85세 이상 노인에게 월 30,000원 지급"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장수수당 : 85세 이상 노인에게 월 30,000원 지급"},
+        {"name": "거주 기간·제외 대상", "excerpt": "관내 1년 이상 거주 중인 85세 이상 노인(단, 기초연금 수급자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000119",
+      "policyName": "장애인 이동기기 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003256&bnefType=all&svcId=393000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인, 노인장기요양보험법에 따른 노인"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "등록장애인, 노인장기요양보험법에 따른 노인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "등록장애인, 노인장기요양보험법에 따른 노인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000136",
+      "policyName": "장애인가정 출산 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005637&bnefType=all&svcId=393000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인 또는 국가유공자 중 상이등급 1급∼7급에 해당하는 경우"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인 또는 국가유공자 중 상이등급 1급∼7급에 해당하는 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "등록장애인 또는 국가유공자 중 상이등급 1급∼7급에 해당하는 경우"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000138",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005933&bnefType=all&svcId=393000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 기능제한점수 360점(인정점수400점) 이상인 독거·취약가구로 호흡기 착용 또는 수면시 타인의 도움이 필요한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "장애인활동지원 기능제한점수 360점(인정점수400점) 이상인 독거·취약가구로 호흡기 착용 또는 수면시 타인의 도움이 필요한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000140",
+      "policyName": "출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006332&bnefType=all&svcId=393000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생축하금"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생축하금"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생축하금"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출생축하금"},
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 지원대상자의 출생일 또는 입양일 현재 연속하여 6개월 이상 안산시에 주민등록이 되어있고, 지원대상자를 안산시에 출생신고할 것. 만약 6개월을 충족하지 못한다면, 출생일 또는 입양일 이후 연속하여 6개월 이상 안산시에 주민등록이 되어있을 것_출생일로부터 1년 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000149",
+      "policyName": "안산시 다자녀 행복플러스카드",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102102&bnefType=all&svcId=393000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "(주민등록세대 기준)부 또는 모와, 18세 이하 자녀 1명을 포함한 2명 이상의 자녀가 안산시에 주민등록을 두고 있고, 주민등록표상 세대를 같이 하는 가정의 부, 모, 18세 이하 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(주민등록세대 기준)부 또는 모와, 18세 이하 자녀 1명을 포함한 2명 이상의 자녀가 안산시에 주민등록을 두고 있고, 주민등록표상 세대를 같이 하는 가정의 부, 모, 18세 이하 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "(주민등록세대 기준)부 또는 모와, 18세 이하 자녀 1명을 포함한 2명 이상의 자녀가 안산시에 주민등록을 두고 있고, 주민등록표상 세대를 같이 하는 가정의 부, 모, 18세 이하 자녀"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000150",
+      "policyName": "안산시 임산부 행복플러스카드",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102103&bnefType=all&svcId=393000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "393000000269",
+      "policyName": "안산시 청년부동산 중개보수 및 이사비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128511&bnefType=all&svcId=393000000269",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "청년 나이 기준 19세~39세 이어야 함"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구당 기준 중위소득 150% 이하"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청자 청년 본인 무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "기준일 기준, 안산시로 전입 및 안산시 내에서 이사 후 전입신고 완료한 청년가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "area": "강원특별자치도 고성군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001788",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001788&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"},
+        {"name": "선정 기준", "excerpt": "O 첫째아 : 매월 10만원 12개월(일시금 20만원) O 둘쨰아 : 매월 10만원 24개월(일시금 50만원) O 셋쨰아 : 매월 10만원 36개월(일시금 100만원)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "434000000104",
+      "policyName": "다문화가족 모국방문 지원 및 다문화가족자녀 언어발달지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002191&bnefType=all&svcId=434000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족 모국방문지원 : 결혼이민자 3명"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다문화가족자녀 언어발달 지원사업 : 언어능력 향상이 필요한 영유아~초등저학년 자녀 6명"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "434000000106",
+      "policyName": "저소득층 노인 안질환 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003481&bnefType=all&svcId=434000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 저소득층 65세 이상 백내장 또는 녹내장 질환자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 130, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "해당년도 기준중위소득 130%이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 저소득층 65세 이상 백내장 또는 녹내장 질환자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 저소득층 65세 이상 백내장 또는 녹내장 질환자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "434000000108",
+      "policyName": "보훈대상자 가구 위문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004678&bnefType=all&svcId=434000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "보훈대상자 가구"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 가구", "excerpt": "보훈대상자 가구"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "434100000004",
+      "policyName": "고성군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128451&bnefType=all&svcId=434100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51820", "core": true, "excerpt": "고성군에 주민등록을 두고있는 군민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51820"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260423005400212870",
+      "policyName": "2026년 고성군 미취업 청년 자격증 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.gwgs.go.kr/prog/saeolGosi/GOSI/kor/sub04_030401/list.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "응시일부터 신청일까지 미취업 상태인 자(고용보험 미가입 및 사업자미등록)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(응시상태) 2026. 1. 1.이후 시행된 자격증 시험 실응시자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 고성군에 연속하여 1년 이상 거주(주민등록) 중인 자"},
+        {"name": "제외 대상", "excerpt": "(중복수혜) 타 기관(정부, 지자체, 학교 등)에서 ‘동일한’ 시험으로 응시료 지원을 이미 받은 경우 - (유사 사업) 자격증 취득을 조건으로 수당을 받는 등 본 사업과 유사한 지원을 이미 완료받은 청년 - (기타) 사업 취지에 부합하지 않다고 판단되는 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

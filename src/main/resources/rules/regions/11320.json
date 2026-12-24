@@ -1,0 +1,347 @@
+{
+  "area": "서울특별시 도봉구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001775",
+      "policyName": "산모·신생아 건강관리 지원 확대(본인부담금 지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001775&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "관내 출산가정"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "본인부담금 신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002181",
+      "policyName": "무의탁.독거노인 요구르트 배달 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002181&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 65세 이상 독거 어르신 중 기초생활수급자"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "관내 65세 이상 독거 어르신 중 기초생활수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 65세 이상 독거 어르신 중 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "관내 65세 이상 독거 어르신 중 기초생활수급자"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "만 65세 이상 무의탁 독거노인 중 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002202",
+      "policyName": "서울특별시 도봉구 장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002202&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 현재, 장애인복지법 제32조에 의거 등록 장애인(출생일 기준 6개월 전 도봉구 주민등록 및 거주자)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·그 밖의 대상 조건", "excerpt": "장애인복지법 제2조에 따른 장애정도가 심한 장애인"},
+        {"name": "출산 여부와 시기·선정 기준", "excerpt": "신생아의 모가 대상자인 경우: 장애인복지법 제2조에 따른 등록장애인신생아의 부가 대상자인 경우: 장애인복지법 제2조에 따른 장애의 정도가 심한 장애인 및 출생일기준 6개월 전 도봉구에 주민등록을 두고 거주하고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002302",
+      "policyName": "저소득층 건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002302&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "저소득주민 중 국민건강보험공단 도봉구 지역가입자로, 보험료 부과금액(국민건강보험료 및 노인장기요양보험료를 합한 금액)이 지역가입자의 월별 보험료 하한액 이하인 만65세 이상 노인 세대"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득주민 중 국민건강보험공단 도봉구 지역가입자로, 보험료 부과금액(국민건강보험료 및 노인장기요양보험료를 합한 금액)이 지역가입자의 월별 보험료 하한액 이하인 만65세 이상 노인 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득주민 중 국민건강보험공단 도봉구 지역가입자로, 보험료 부과금액(국민건강보험료 및 노인장기요양보험료를 합한 금액)이 지역가입자의 월별 보험료 하한액 이하인 만65세 이상 노인 세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000124",
+      "policyName": "여성과 어린이 건강증진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000400&bnefType=all&svcId=309000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 및 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 및 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 및 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 임산부 및 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000125",
+      "policyName": "저소득층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000501&bnefType=all&svcId=309000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국민건강보험료 부과금액이 최저보험료 (2026년 기준 22,800원) 이하인 만65세 이상 어르신 세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민건강보험료 부과금액이 최저보험료 (2026년 기준 22,800원) 이하인 만65세 이상 어르신 세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험료 부과금액이 최저보험료 (2026년 기준 22,800원) 이하인 만65세 이상 어르신 세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000126",
+      "policyName": "한부모가정 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000538&bnefType=all&svcId=309000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "법정 한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모가족 대상으로 명절(설, 추석)에 가구당 현금 3만원 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000128",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000909&bnefType=all&svcId=309000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인중 장애인활동지원 등급을 받은 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인중 장애인활동지원 등급을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000130",
+      "policyName": "무의탁·독거노인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002449&bnefType=all&svcId=309000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 기초생활수급자, 독거어르신"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "만65세 이상 기초생활수급자, 차상위"},
+        {"name": "나이 기준", "excerpt": "만65세 이상 기초생활수급자, 독거어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000131",
+      "policyName": "장애인 무료 구강진료",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002450&bnefType=all&svcId=309000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "도봉구 관내 장애인(장애인카드 소지자)"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000132",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002528&bnefType=all&svcId=309000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산한 여성장애인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산한 여성장애인"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산한 여성장애인"}
+        ]},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산한 여성장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산한 여성장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "배우자가 출산한 장애의 정도가 심한 남성장애인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000134",
+      "policyName": "장애인 보장구 수리센터 운영 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002530&bnefType=all&svcId=309000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "도봉구에 주소지를 둔 등록장애인 중 수동휠체어, 전동휠체어, 의료용 스쿠터 등 보장구 사용자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "도봉구에 주소지를 둔 등록장애인 중 수동휠체어, 전동휠체어, 의료용 스쿠터 등 보장구 사용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000135",
+      "policyName": "저소득주민 명절 위문품비 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002531&bnefType=all&svcId=309000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여수급자 가구, 기초의료급여수급자 가구 (※시설 수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생계급여수급자 가구, 기초의료급여수급자 가구 (※시설 수급자 제외)"},
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "기초생계급여수급자 가구, 기초의료급여수급자 가구 (※시설 수급자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000137",
+      "policyName": "지역인재육성을 위한 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004019&bnefType=all&svcId=309000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건", "excerpt": "고등학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 우수학생 및 경제적 이유로 교육을 받기 곤란한 학생들 또는 관내 거주 주민 중 지역사회의 발전에 기여한 사람의 자녀의 학습 장려를 위한 장학금 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000138",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004363&bnefType=all&svcId=309000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000139",
+      "policyName": "초등학생 척추측만증 및 거북목 검진지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004823&bnefType=all&svcId=309000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 초등학교 5학년 대상(희망학교)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "관내 초등학교 5학년 대상(희망학교)"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11320", "core": false, "excerpt": "관내 초등학교 5학년 대상(희망학교)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 초등학교 5학년 대상(희망학교)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "11320"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000140",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005193&bnefType=all&svcId=309000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "순직공무원, 순직군경유족, 전상군경, 무공수훈자, 참전유공자, 애국지사"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "순직공무원, 순직군경유족, 전상군경, 무공수훈자, 참전유공자, 애국지사"},
+        {"name": "그 밖의 대상 조건", "excerpt": "순직공무원, 순직군경유족, 전상군경, 무공수훈자, 참전유공자, 애국지사, 전몰군경유족, 공상군경, 고엽제후유의증, 보국수훈자, 순국선열, 6ㆍ18자유상이자,재해사망군경유족, 4ㆍ19혁명상이자, 공상공무원, 4ㆍ19혁명공로자, 재해부상군경, 지원공상공무원, 5ㆍ18부상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "309000000282",
+      "policyName": "출생축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116618&bnefType=all&svcId=309000000282",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026년 1월 1일 이후 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2026년 1월 1일 이후 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026년 1월 1일 이후 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "2026년 1월 1일 이후 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

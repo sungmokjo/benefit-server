@@ -1,0 +1,272 @@
+{
+  "area": "강원특별자치도 춘천시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000232",
+      "policyName": "강원대법학전문 대학원생 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001978&bnefType=all&svcId=418000000232",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "강원대법학전문대학원생(지역고교출신)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "강원대법학전문대학원생(지역고교출신)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000233",
+      "policyName": "발달재활서비스 지원(시자체)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001979&bnefType=all&svcId=418000000233",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"},
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 유형·그 밖의 대상 조건", "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국비사업 소득기준(중위소득 180%) 초과자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000240",
+      "policyName": "춘천형 위기가구 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004432&bnefType=all&svcId=418000000240",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "춘천시 관내(주민등록)거주지로 기준 중위소득120%이하, 재산1억5,200만원 이하, 금융800만원 이하 가구"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "춘천시 관내(주민등록)거주지로 기준 중위소득120%이하, 재산1억5,200만원 이하, 금융800만원 이하 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000241",
+      "policyName": "국가보훈대상자 보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004680&bnefType=all&svcId=418000000241",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "다음에 해당하는 춘천시에 주소를 둔 만65세이상 국가보훈대상자에게 월 15만원을 지급"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "다음에 해당하는 춘천시에 주소를 둔 만65세이상 국가보훈대상자에게 월 15만원을 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "법 제4조제1항제4호의 전상군경, 같은 항 제6호의 공상군경 및 제9호의 6ㆍ25참전 재일학도의용군인"},
+        {"name": "보훈 대상 종류", "excerpt": "「독립유공자예우에 관한 법률」 제4조제2호의 애국지사"},
+        {"name": "사망한 사람이 대상", "excerpt": "제1호 및 제3호의 어느 하나에 해당하는 사람이 사망한 경우 그 유족 중 선순위자 1명"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000242",
+      "policyName": "노인 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004843&bnefType=all&svcId=418000000242",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "만 60세 이상 저소득층 노인(기초생활수급자,차상위자)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 60세 이상 저소득층 노인(기초생활수급자,차상위자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000243",
+      "policyName": "산후 건강관리 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005585&bnefType=all&svcId=418000000243",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아기 출생신고 후 신청"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아기 출생신고 후 신청"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아기 출생신고 후 신청"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·거주 기간", "excerpt": "신청일 기준 도내 6개월 계속 거주 임산부"},
+        {"name": "출산 여부와 시기", "excerpt": "아기 출생신고 후 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000244",
+      "policyName": "저소득 노인가구 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005842&bnefType=all&svcId=418000000244",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국민건강보험법에 따른 춘천시 지역가입자 중 월별 보험료 부과금액이 동 시행령 제32조제2호나목에 따른 보건복지부 장관 고시 하한액 미만 만 65세이상 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민건강보험료 가입세대 중 생활이 어려운 저소득 노인가구를 대상으로 건강보험료와 노인장기요양보험료를 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험법에 따른 춘천시 지역가입자 중 월별 보험료 부과금액이 동 시행령 제32조제2호나목에 따른 보건복지부 장관 고시 하한액 미만 만 65세이상 노인가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000246",
+      "policyName": "지역화폐(춘천사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006100&bnefType=all&svcId=418000000246",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만14세 이상 개인(대리 구매 불가)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "만14세 이상 개인(대리 구매 불가)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000251",
+      "policyName": "학교 밖 청소년 꿈드림 수당(자기개발 지원)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006660&bnefType=all&svcId=418000000251",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"},
+        {"name": "자녀 나이", "excerpt": "강원특별자치도 1년이상 계속 거주 춘천시 9세~19세 미만 학교 밖 청소년에 월 50,000원(분기별 최대 150,000원) 모바일춘천사랑상품권 충전 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418000000255",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104598&bnefType=all&svcId=418000000255",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아는 춘천시에 출생신고 및 주민등록이 되어있을 것"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부부 중 한명은 반드시 대한민국 국적(주민등록)이어야 할 것 (외국인 산모는 외국인 등록자일 것)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418100000001",
+      "policyName": "춘천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128456&bnefType=all&svcId=418100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51110", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51110"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418100000003",
+      "policyName": "한방난임 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153325&bnefType=all&svcId=418100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "418100000005",
+      "policyName": "임산부 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153720&bnefType=all&svcId=418100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 춘천거주 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 춘천거주 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "주민등록상 춘천거주 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250502005400210768",
+      "policyName": "외국인유학생 시민화 사업",
+      "version": 1,
+      "sourceUrl": "https://www.chuncheon.go.kr/cityhall/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "외국인 대학생(유학생)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "외국인 대학생(유학생)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

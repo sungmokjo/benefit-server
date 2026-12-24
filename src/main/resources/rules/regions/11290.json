@@ -1,0 +1,815 @@
+{
+  "area": "서울특별시 성북구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001284",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001284&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "성북구 3개월 이상 거주 아래 각호의 국가유공자 또는 선순위유족 1인"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "성북구 3개월 이상 거주 아래 각호의 국가유공자 또는 선순위유족 1인"},
+        {"name": "선정 기준", "excerpt": "서울특별시 성북구 국가보훈대상자 예우 및 지원에 관한 조례제3조(지원대상) 이 조례에 따른 지원대상은 서울특별시 성북구(이하 “성북구”라 한다)에 주소 또는 사무소를 두고 다음 각 호의 어느 하나에 해당하는 국가보훈대상자 또는 보훈단체(이하 “단체”라 한다)로 한다. 1."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002332",
+      "policyName": "성북구 아동·청소년동행카드 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002332&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "성북구에 주민등록이 되어 있는 당해 연도에 13세가 되는 청소년 또는 중학교 1학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성북구에 주민등록이 되어 있는 당해 연도에 13세가 되는 청소년 또는 중학교 1학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "성북구에 주민등록이 되어 있는 당해 연도에 13세가 되는 청소년 또는 중학교 1학년"},
+        {"name": "선정 기준", "excerpt": "성북구 주민등록이 되어 있는 당해 연도에 13세가 되는 청소년 또는 중학교 1학년생"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000102",
+      "policyName": "미혼 한부모 자녀 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000639&bnefType=all&svcId=307000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 5세이하의 자녀를 둔 미혼한부모 및 그자녀"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "관내 5세이하의 자녀를 둔 미혼한부모 및 그자녀"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 5세이하의 자녀를 둔 미혼한부모 및 그자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 5세이하의 자녀를 둔 미혼한부모 및 그자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "maritalStatus": "SINGLE", "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000104",
+      "policyName": "학생 결핵 이동검진서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001464&bnefType=all&svcId=307000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "중학교2, 3학년 및 고등학교 2학년 학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000105",
+      "policyName": "아동청소년 동행카드 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001577&bnefType=all&svcId=307000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "성북구에 주민등록이 되어 있는 13세 아동 청소년 또는 중학교 1학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "성북구에 주민등록이 되어 있는 13세 아동 청소년 또는 중학교 1학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "성북구에 주민등록이 되어 있는 13세 아동 청소년 또는 중학교 1학년"},
+        {"name": "그 밖의 대상 조건", "excerpt": "2026년 기준 2013년생"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000108",
+      "policyName": "저소득 장애인 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001580&bnefType=all&svcId=307000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성북구 거주 저소득 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "성북구 거주 저소득 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000109",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003321&bnefType=all&svcId=307000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아를 출산한 가정의 부 또는 모가 심한장애를 가진 등록장애인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아를 출산한 가정의 부 또는 모가 심한장애를 가진 등록장애인"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아를 출산한 가정의 부 또는 모가 심한장애를 가진 등록장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아를 출산한 가정의 부 또는 모가 심한장애를 가진 등록장애인"},
+        {"name": "거주 기간", "excerpt": "신생아의 출생일 기준으로 1년 이상 계속하여 성북구에 주민등록을 두고 실제 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000110",
+      "policyName": "저소득구민 명절 위문금 지급 (차상위 아동·청소년 가구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004359&bnefType=all&svcId=307000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "동주민센터 추천을 받은 차상위 아동·청소년 250가구"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동주민센터 추천을 받은 차상위 아동·청소년 250가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "동주민센터 추천을 받은 차상위 아동·청소년 250가구"},
+        {"name": "자녀 나이", "excerpt": "초·중·고 자녀 학용품비 가구당 100,000원 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000112",
+      "policyName": "장애인환자 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004952&bnefType=all&svcId=307000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성북구 보건소에서 처방을 받은 장애인 환자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "성북구 보건소에서 처방을 받은 장애인 환자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000114",
+      "policyName": "보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005491&bnefType=all&svcId=307000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 본인 또는 선순위유족 1인"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "명절위문금 : 성북구 3개월이상 거주 국가유공자 중 성북구 보훈예우수당 받지 않은 자 지원(설, 추석 2만원)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000115",
+      "policyName": "취약계층 인플루엔자 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005704&bnefType=all&svcId=307000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 국가유공자(국가예방접종 사업 대상자 제외, 기초생활수급자의 경우 만 50세 이상)"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 국가유공자(국가예방접종 사업 대상자 제외, 기초생활수급자의 경우 만 50세 이상)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 국가유공자(국가예방접종 사업 대상자 제외, 기초생활수급자의 경우 만 50세 이상)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 국가유공자(국가예방접종 사업 대상자 제외, 기초생활수급자의 경우 만 50세 이상)"},
+        {"name": "장애 정도·수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 국가유공자(국가예방접종 사업 대상자 제외, 기초생활수급자의 경우 만 50세 이상)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000117",
+      "policyName": "저소득구민 명절 위문금 지급 (기초 생계·의료급여 수급자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806363&bnefType=all&svcId=307000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계·의료급여 수급자 가구(시설수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "기초 생계·의료급여 수급자 가구(시설수급자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000120",
+      "policyName": "마을변호사 상담",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=807691&bnefType=all&svcId=307000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": true, "excerpt": "성북구 거주자 누구나 신청 가능"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11290"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000130",
+      "policyName": "장위석관 보건지소 만성질환관리사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810312&bnefType=all&svcId=307000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 20, "core": true, "excerpt": "O성북구 구민 20세이상 신청가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "O성북구 구민 20세이상 신청가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000139",
+      "policyName": "성북구 어르신 건강주치의 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810332&bnefType=all&svcId=307000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "성북구에 주소지를 둔 65세 이상 건강 취약계층 어르신(고혈압, 당뇨 등 만성질환이 있는 어르신) 중"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "성북구보건소 건강주치의 사업과 협력하고 있는 의료기관 이용자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000155",
+      "policyName": "성북여성교실",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810362&bnefType=all&svcId=307000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "성북구 거주 18세 이상 여성"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "성북구 거주 18세 이상 여성"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "gender": "FEMALE"}, "expected": "LIKELY"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000160",
+      "policyName": "성북건강관리센터 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810616&bnefType=all&svcId=307000000160",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 69], "core": true, "excerpt": "만 20~69세 서울시민(서울시 소재 직장인, 자영업자, 대학(원)생 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 20~69세 서울시민(서울시 소재 직장인, 자영업자, 대학(원)생 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000163",
+      "policyName": "청년 행정체험단",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810624&bnefType=all&svcId=307000000163",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 29], "core": true, "excerpt": "일반선발 : 성북구에 주민등록 등재된 19세~29세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "우선선발 : 성북구에 주민등록 등재된 19세 ~ 29세 청년 중 한부모,차상위,장애인 등"},
+        {"name": "제외 대상", "excerpt": "성북구 청년 행정체험단(舊대학생 아르바이트 ) 아르바이트 직전 3회기 중 단 1회라도 참여한 자 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "일반선발 : 성북구에 주민등록 등재된 19세~29세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000167",
+      "policyName": "도전숙 입주자 모집",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=811002&bnefType=all&svcId=307000000167",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": true, "excerpt": "성북구 거주자 누구나 신청 가능"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "1인창조기업 사회적 기업을 위한 공공임대주택 도전숙 모집"}
+      ],
+      "examples": [
+        {"profile": {"sigunguCode": "11290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000175",
+      "policyName": "[성북구]난임부부 약제비 지원(난임시술 이후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114201&bnefType=all&svcId=307000000175",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(성북구민만 가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(성북구민만 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(성북구민만 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000178",
+      "policyName": "시각장애인 안마서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114204&bnefType=all&svcId=307000000178",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 140% 이하"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "근골격계·신경계·순환계 질환이 있는 만 60세 이상 인자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지체 및 뇌병변 등록 장애인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 예우에 관한 법률에 따라 상이등급 판정을 받은 자 중 근골격계·신경계·순환계 질환이 있는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가유공자 예우에 관한 법률에 따라 상이등급 판정을 받은 자 중 근골격계·신경계·순환계 질환이 있는 자"},
+        {"name": "장애 유형", "excerpt": "지체 및 뇌병변 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000180",
+      "policyName": "장애인 보조기기 렌탈서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114205&bnefType=all&svcId=307000000180",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "24세 이하 장애 아동·청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "24세 이하 장애 아동·청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "24세 이하 장애 아동·청소년"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인(지체 및 뇌병변) 당사자 및 가구의 소득수준과 무관하게 신청 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000181",
+      "policyName": "성인장애인 맞춤운동서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114206&bnefType=all&svcId=307000000181",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "소득 및 연령 : 기준 중위소득 140% 이하 가구의 19세 이상"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득 및 연령 : 기준 중위소득 140% 이하 가구의 19세 이상"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "자격기준 : 지체, 시각, 청각, 언어, 지적, 뇌병변, 자폐성, 안면, 정신장애인 (내부 기능 장애는 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "지체, 시각, 청각, 언어, 지적, 뇌병변, 자폐성, 안면, 정신장애인 (내부 기능 장애는 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000187",
+      "policyName": "성북구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128740&bnefType=all&svcId=307000000187",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11290"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000189",
+      "policyName": "디지털저장매체 파기신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149419&bnefType=all&svcId=307000000189",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": true, "excerpt": "구내 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11290"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000194",
+      "policyName": "성북구 평생학습센터 수강료 감면(수급권자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169673&bnefType=all&svcId=307000000194",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 의한 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 의한 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000195",
+      "policyName": "성북구 평생학습센터 수강료 감면(한부모가족)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169674&bnefType=all&svcId=307000000195",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 의한 지원대상자"}
+      ]},
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "LIKELY"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000197",
+      "policyName": "성북구 평생학습센터 수강료 감면(장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169676&bnefType=all&svcId=307000000197",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」 제2조의 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000198",
+      "policyName": "성북구 평생학습센터 수강료 감면(다둥이 행복카드 소지자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169677&bnefType=all&svcId=307000000198",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다둥이 행복카드 소지자"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다둥이 행복카드 소지자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000200",
+      "policyName": "성북구 평생학습센터 수강료 감면(경로우대자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169679&bnefType=all&svcId=307000000200",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "「노인복지법」에 의한 경로우대자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "「노인복지법」에 의한 경로우대자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000203",
+      "policyName": "성북구 자치회관 수강료 감면(수급자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169683&bnefType=all&svcId=307000000203",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 수급자 중 성북구 주민"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 따른 수급자 중 성북구 주민"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000204",
+      "policyName": "성북구 자치회관 수강료 감면(한부모가족)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169685&bnefType=all&svcId=307000000204",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 의한 보호대상자 중 성북구 주민"}
+      ]},
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "LIKELY"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000205",
+      "policyName": "성북구 자치회관 수강료 감면(장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169686&bnefType=all&svcId=307000000205",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」제2조의 장애인 중 성북구 주민"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000207",
+      "policyName": "성북구 자치회관 수강료 감면(다둥이 행복카드 소지자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170123&bnefType=all&svcId=307000000207",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다둥이 행복카드 소지자 중 성북구 주민"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다둥이 행복카드 소지자 중 성북구 주민"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000208",
+      "policyName": "성북구 자치회관 수강료 감면(65세 이상의 고령자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170124&bnefType=all&svcId=307000000208",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상의 고령자 중 성북구 주민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000209",
+      "policyName": "성북구 청소년미래지원센터 수강료 감면(수급자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170125&bnefType=all&svcId=307000000209",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 의한 수급권자 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": false, "excerpt": "「국민기초생활 보장법」에 의한 수급권자 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "「국민기초생활 보장법」에 의한 수급권자 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "sigunguCode": "11290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000210",
+      "policyName": "성북구 청소년미래지원센터 수강료 감면(한부모가족)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170129&bnefType=all&svcId=307000000210",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 의한 지원대상자 중 성북구 주민 또는 성북구 소재 교육시설에 재학 중인 학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": false, "excerpt": "「한부모가족지원법」에 의한 지원대상자 중 성북구 주민 또는 성북구 소재 교육시설에 재학 중인 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "「한부모가족지원법」에 의한 지원대상자 중 성북구 주민 또는 성북구 소재 교육시설에 재학 중인 학생"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "sigunguCode": "11290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000212",
+      "policyName": "성북구 청소년미래지원센터 수강료 감면(장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170131&bnefType=all&svcId=307000000212",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」 제2조의 장애인 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11290", "core": false, "excerpt": "「장애인복지법」 제2조의 장애인 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "「장애인복지법」 제2조의 장애인 중 성북구 주민 또는 성북구 소재 교육시설에 재학중인 학생"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "sigunguCode": "11290"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000213",
+      "policyName": "성북구 청소년미래지원센터 수강료 감면(다둥이 행복카드 소지자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170132&bnefType=all&svcId=307000000213",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "성북구에 주소를 둔 다둥이 행복카드 소지자"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "성북구에 주소를 둔 다둥이 행복카드 소지자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000214",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(수급권자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170135&bnefType=all&svcId=307000000214",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 수급권자(직계가족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "「국민기초생활 보장법」에 따른 수급권자(직계가족 포함)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000215",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(한부모가족)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170136&bnefType=all&svcId=307000000215",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 따른 지원대상자로 선정된 모ㆍ부자 가정"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「한부모가족지원법」에 따른 지원대상자로 선정된 모ㆍ부자 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000216",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170138&bnefType=all&svcId=307000000216",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따라 등록된 장애인(직계가족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「장애인복지법」에 따라 등록된 장애인(직계가족 포함)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000217",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(국가유공자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170139&bnefType=all&svcId=307000000217",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」에 따라 등록된 국가유공자(직계가족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」에 따라 등록된 국가유공자(직계가족 포함)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000218",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(경로우대자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170140&bnefType=all&svcId=307000000218",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "「노인복지법」에 따른 경로우대자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "「노인복지법」에 따른 경로우대자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "307000000219",
+      "policyName": "성북구 육아종합센터 이용료 및 사용료 감면(다둥이 행복카드 소지자)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170141&bnefType=all&svcId=307000000219",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다둥이 행복카드 소지자"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다둥이 행복카드 소지자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20240418005400200013",
+      "policyName": "미취업 청년 어학 및 자격증 응시료 지원(성북구)",
+      "version": 1,
+      "sourceUrl": "https://www.sb.go.kr/yeyak/contents.do?key=6602",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "취업청년, 타지자체 청년"},
+        {"name": "취업 상태", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}
