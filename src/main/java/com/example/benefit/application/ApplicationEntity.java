@@ -17,7 +17,7 @@ import java.time.OffsetDateTime;
 
 /**
  * 신청 이력 엔티티 (MY-01). 테이블 {@code applications}.
- * {@code policyName}은 정책 도메인에서 파생되는 값이라 저장하지 않는다(응답 시 null).
+ * {@code policyName}은 정책 도메인에서 파생되는 값이라 저장하지 않는다(응답할 때 정책에서 읽는다).
  */
 @Entity
 @Table(name = "applications")

@@ -4,7 +4,9 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +15,7 @@ import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -128,7 +131,80 @@ class BenefitScreensTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error.code").value("POLICY_NOT_FOUND"));
         mockMvc.perform(post("/api/v1/me/applications").with(member(MEMBER))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"policyId\": " + policyId + "}"))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.policyName").value("청년 월세"));
+        mockMvc.perform(get("/api/v1/me/applications").with(member(MEMBER)))
+                .andExpect(jsonPath("$.data[0].policyName").value("청년 월세"));
+    }
+
+    @Test
+    void 신청_이력의_정책_이름은_상태를_바꿔도_나오고_정책이_없어지면_비운다() throws Exception {
+        long policyId = policy("청년 월세", null);
+        mockMvc.perform(post("/api/v1/me/applications").with(member(MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"policyId\": " + policyId + "}"));
+        long applicationId = jdbcClient.sql("SELECT id FROM applications WHERE member_id = ?").params(MEMBER)
+                .query(Long.class).single();
+
+        mockMvc.perform(patch("/api/v1/me/applications/{id}", applicationId).with(member(MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"APPLIED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policyName").value("청년 월세"));
+
+        jdbcClient.sql("UPDATE applications SET policy_id = 99999999 WHERE id = ?").params(applicationId).update();
+        mockMvc.perform(get("/api/v1/me/applications").with(member(MEMBER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].policyId").value(99999999))
+                .andExpect(jsonPath("$.data[0].policyName").doesNotExist());
+    }
+
+    @Test
+    void 대시보드는_관심_정책과_아직_준비하지_않은_서류를_센다() throws Exception {
+        long first = policy("청년 월세", null);
+        long second = policy("청년 수당", null);
+        for (long policyId : new long[] {first, second}) {
+            mockMvc.perform(put("/api/v1/me/favorites/{id}", policyId).with(member(MEMBER))).andExpect(status().is2xxSuccessful());
+        }
+        when(memberPolicyListReader.favoritePolicyIds(MEMBER)).thenReturn(List.of(first, second));
+        long shared = document(first, "시험 서류 1", null, false);
+        document(second, "시험 서류 1", shared, false);
+        long single = document(first, "시험 서류 2", null, false);
+        document(first, "시험 서류 3", null, true);
+
+        dashboardCounts(2, 2);
+        check(first, single);
+        dashboardCounts(2, 1);
+        // 두 정책에 필요한 서류는 두 곳 모두 준비해야 빠진다
+        check(first, shared);
+        dashboardCounts(2, 1);
+        check(second, shared);
+        dashboardCounts(2, 0);
+    }
+
+    private void dashboardCounts(int favorites, int documents) throws Exception {
+        mockMvc.perform(get("/api/v1/me/dashboard").with(member(MEMBER)))
+                .andExpect(jsonPath("$.data.favoriteCount").value(favorites))
+                .andExpect(jsonPath("$.data.documentTodoCount").value(documents));
+    }
+
+    /** @param documentId 이미 넣은 서류를 다른 정책에도 쓸 때. 새 서류면 null */
+    private long document(long policyId, String name, Long documentId, boolean govCheck) {
+        if (documentId == null) {
+            jdbcClient.sql("INSERT INTO document_masters (id, name, health_related) SELECT COALESCE(MAX(id), 0) + 1, ?, FALSE FROM document_masters")
+                    .params(name).update();
+            documentId = jdbcClient.sql("SELECT id FROM document_masters WHERE name = ?").params(name).query(Long.class).single();
+        }
+        jdbcClient.sql("""
+                        INSERT INTO policy_documents (policy_id, document_id, requirement, gov_check, source_text, sort_order)
+                        VALUES (:policy, :document, 'REQUIRED', :govCheck, '제출 서류', 1)
+                        """)
+                .param("policy", policyId).param("document", documentId).param("govCheck", govCheck).update();
+        return documentId;
+    }
+
+    private void check(long policyId, long documentId) throws Exception {
+        mockMvc.perform(put("/api/v1/me/policies/{p}/documents/{d}", policyId, documentId).with(member(MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"checked\": true}"))
+                .andExpect(status().is2xxSuccessful());
     }
 
     private long policy(String name, LocalDateTime applyEnd) {

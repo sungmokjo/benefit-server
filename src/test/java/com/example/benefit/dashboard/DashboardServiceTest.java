@@ -58,7 +58,7 @@ class DashboardServiceTest {
         // 선정 + 미선정 + 지급 완료 = 완료 3건.
         assertThat(applications.done()).isEqualTo(3);
 
-        // 미구현 도메인은 0으로 둔다.
+        // 판정·관심 정책·서류가 없으면 0이다.
         assertThat(dashboard.matchedBenefitCount()).isZero();
         assertThat(dashboard.favoriteCount()).isZero();
         assertThat(dashboard.documentTodoCount()).isZero();
