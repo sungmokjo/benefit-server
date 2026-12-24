@@ -1,0 +1,885 @@
+{
+  "area": "경기도 용인시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001423",
+      "policyName": "보훈대상자 등 지원(보훈명예수당)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001423&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "용인시 국가보훈대상자 예우 및 지원에 관한 조례 제3조(예우 및 지원대상)에 해당하는 자로 신청일 현재 용인시에 주소를 둔 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "용인시 국가보훈대상자 예우 및 지원에 관한 조례 제3조(예우 및 지원대상)에 해당하는 자로 신청일 현재 용인시에 주소를 둔 자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001492",
+      "policyName": "장애인등급심사경비 시 추가지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001492&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "진단비 : 생계급여, 의료급여 수급자로서 신규 장애등록하거나 재판정 시기가 도래한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "진단비 : 생계급여, 의료급여 수급자로서 신규 장애등록하거나 재판정 시기가 도래한 장애인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의무재판정, 서비스재판정, 직권재판정 모두 해당(장애등급의 조정신청, 이의신청의 경우 검사비 지원불가)"},
+        {"name": "제외 대상", "excerpt": "재판정은 의무재판정만 해당(장애등급의 조정신청, 이의신청의 경우 진단비 지원불가)"},
+        {"name": "선정 기준", "excerpt": "기초생활수급자, 차상위"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001493",
+      "policyName": "용인청년 희망옷장(면접정장 무료대여) 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001493&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "용인시 거주 청년 구직자(18세~39세 이하)"},
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "용인시 거주 청년 구직자(18세~39세 이하)"}
+      ]},
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "age": 25}, "expected": "LIKELY"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001494",
+      "policyName": "출산지원금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001494&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모에게 출생순위에 따라 출산지원금을 차등 지원합니다.부 또는 모가 출생일을 기준으로 180일 이상 용인시에 계속 거주 및 출생아와 주민등록상 동일세대이어야 하며,출생일로부터 1년 이내에 신청해야 합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모에게 출생순위에 따라 출산지원금을 차등 지원합니다.부 또는 모가 출생일을 기준으로 180일 이상 용인시에 계속 거주 및 출생아와 주민등록상 동일세대이어야 하며,출생일로부터 1년 이내에 신청해야 합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모에게 출생순위에 따라 출산지원금을 차등 지원합니다.부 또는 모가 출생일을 기준으로 180일 이상 용인시에 계속 거주 및 출생아와 주민등록상 동일세대이어야 하며,출생일로부터 1년 이내에 신청해야 합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "용인시에 주민등록을 두고 자녀를 출생신고한 부 또는 모에게 출생순위에 따라 출산지원금을 차등 지원합니다.부 또는 모가 출생일을 기준으로 180일 이상 용인시에 계속 거주 및 출생아와 주민등록상 동일세대이어야 하며,출생일로부터 1년 이내에 신청해야 합니다."},
+        {"name": "자녀 나이·선정 기준", "excerpt": "용인시에 주민등록을 두고 자녀를 출생(입양)신고한 부 또는 모(180일 이상 계속 거주 및 출생아와 주민등록상 동일세대)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001807",
+      "policyName": "신혼부부 전세자금 대출 이자 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001807&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신혼부부 : 혼인신고일 기준 7년 이내 (2026년 신청 시, 2019.1.1.~2025.12.31.)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구 소득이 기준중위소득 180% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "신혼부부 : 혼인신고일 기준 7년 이내 (2026년 신청 시, 2019.1.1.~2025.12.31.)"},
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "전용면적 85㎡이하이고 전세보증금 5억원이하"},
+        {"name": "선정 기준", "excerpt": "소득기준 - 기준중위소득 180% 이하주택기준 - 전용면적 85㎡ 이하 및 전세보증금 5억원 이하 주택"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000628",
+      "policyName": "취약계층 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000002&bnefType=all&svcId=405000000628",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집을 이용하고 있는 장애아 및 법정저소득층 영유아"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "어린이집을 이용하고 있는 장애아 및 법정저소득층 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "어린이집을 이용하고 있는 장애아 및 법정저소득층 영유아"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "어린이집을 이용하고 있는 장애아 및 법정저소득층 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000629",
+      "policyName": "한부모가족 복지시설 퇴소자 자립지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000077&bnefType=all&svcId=405000000629",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족복지시설 퇴소자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "출산지원형에 1년 이상 또는 양육지원형(모성의집)에 1년 6개월 이상 거주 후 퇴소하여 관내거주 예정인 세대로서"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "한부모가족복지시설 퇴소자"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000631",
+      "policyName": "신혼부부 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001611&bnefType=all&svcId=405000000631",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 무주택 신혼부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주하는 무주택 신혼부부"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 180%이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "관내 거주하는 무주택 신혼부부"},
+        {"name": "재산 기준", "excerpt": "85㎡ 이하이고 전세보증금 5억원 이하"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신혼기준 : 전년도 말 기준 7년이내 혼인신고"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000632",
+      "policyName": "장학재단 장학금(무지개)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001612&bnefType=all&svcId=405000000632",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 다문화 가정의 학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 다문화 가정의 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 다문화 가정의 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 다문화 가정의 학생"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000634",
+      "policyName": "장애인 이동기기 보장구 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001614&bnefType=all&svcId=405000000634",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "용인시 거주 관내 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000635",
+      "policyName": "장애인 주택개조 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001615&bnefType=all&svcId=405000000635",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "전년도 도시근로자 가구당 월평균 소득액 이하"},
+        {"name": "제외 대상", "excerpt": "유사 주택개조 지원을 받고 3년이 경과하지 아니한 자는 지원제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전년도 도시근로자 가구당 월평균 소득액 이하"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000636",
+      "policyName": "저소득 한부모가족 월동난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001616&bnefType=all&svcId=405000000636",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원법에 의한 저소득 한부모가족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "한부모가족지원법에 의한 저소득 한부모가족"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "한부모가족지원법에 의한 저소득 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000641",
+      "policyName": "장학재단 장학금(곰두리)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003836&bnefType=all&svcId=405000000641",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 장애인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 장애인 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 장애인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 장애인 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 여부·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 장애인 학생"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000644",
+      "policyName": "장학재단 장학금(자립)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003972&bnefType=all&svcId=405000000644",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 한국장학재단 학자금 지원구간 4구간 이내인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 한국장학재단 학자금 지원구간 4구간 이내인 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 한국장학재단 학자금 지원구간 4구간 이내인 학생"},
+        {"name": "학자금 지원구간", "field": "kosafBracket", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 한국장학재단 학자금 지원구간 4구간 이내인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000645",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004059&bnefType=all&svcId=405000000645",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000647",
+      "policyName": "장학재단 장학금(기능)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004312&bnefType=all&svcId=405000000647",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 각종 대회 수상 실적이 있는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 각종 대회 수상 실적이 있는 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 각종 대회 수상 실적이 있는 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000649",
+      "policyName": "용인시 청소년 월경통 한방진료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004786&bnefType=all&svcId=405000000649",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "용인특례시 13~18세 여성청소년(생년월일 기준: 2007. 1. 1.~2013. 12. 31.)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "용인특례시 13~18세 여성청소년(생년월일 기준: 2007. 1. 1.~2013. 12. 31.)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "14세 미만의 경우 인증서 발급이 어려우므로 방문신청만 가능"},
+        {"name": "선정 순위", "excerpt": "1순위: 장애인 및 의료수급가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "용인특례시 13~18세 여성청소년(생년월일 기준: 2007. 1. 1.~2013. 12. 31.)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "2순위: 건강보험료 소득판정기준 중위소득 120%이하 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000651",
+      "policyName": "장학재단 장학금(우수)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005523&bnefType=all&svcId=405000000651",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학교 성적이 3.5/4.5 이상인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학교 성적이 3.5/4.5 이상인 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학교 성적이 3.5/4.5 이상인 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·성적 기준·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학교 성적이 3.5/4.5 이상인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000652",
+      "policyName": "장학재단 장학금(주거)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005656&bnefType=all&svcId=405000000652",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학생 연합기숙사에 입사중인 한국장학재단 소득분위 8구간 이내 인 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학생 연합기숙사에 입사중인 한국장학재단 소득분위 8구간 이내 인 학생"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 대학생 연합기숙사에 입사중인 한국장학재단 소득분위 8구간 이내 인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000654",
+      "policyName": "신규 정착 북한이탈주민 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005863&bnefType=all&svcId=405000000654",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "용인시 신규 정착 북한이탈주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "용인시 신규 정착 북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000655",
+      "policyName": "용인시 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005864&bnefType=all&svcId=405000000655",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000656",
+      "policyName": "장학재단 장학금(보훈)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005870&bnefType=all&svcId=405000000656",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 동립유공자 후손 학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 동립유공자 후손 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 동립유공자 후손 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 동립유공자 후손 학생"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000658",
+      "policyName": "장학재단 장학금(효행)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006077&bnefType=all&svcId=405000000658",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 효행 사유가 있는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 효행 사유가 있는 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 효행 사유가 있는 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000659",
+      "policyName": "장학재단 장학금(철쭉)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006138&bnefType=all&svcId=405000000659",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 당해년도 수능성적 최우수자로 선발되어 성적평점 A를 유지하고 있는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 당해년도 수능성적 최우수자로 선발되어 성적평점 A를 유지하고 있는 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·성적 기준·그 밖의 대상 조건", "excerpt": "공고일 현재 용인시에 2년이상 계속해서 주민등록을 두고있는 시민, 그 직계비속 중 당해년도 수능성적 최우수자로 선발되어 성적평점 A를 유지하고 있는 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000661",
+      "policyName": "용인시 청년 학자금대출 신용회복 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006501&bnefType=all&svcId=405000000661",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "용인시 1년 이상 거주한 청년(18~39세) 중 학자금대출을 받아 신용도판단정보에 등록되있거나 1년이상 채무액의"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·사업 요건·그 밖의 대상 조건", "excerpt": "용인시 1년 이상 거주한 청년(18~39세) 중 학자금대출을 받아 신용도판단정보에 등록되있거나 1년이상 채무액의"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000669",
+      "policyName": "유축기 대여 서비스(수지구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108501&bnefType=all&svcId=405000000669",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000670",
+      "policyName": "유축기 대여 서비스(기흥구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108702&bnefType=all&svcId=405000000670",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록 주소지가 기흥구인 산모로 출산 후 한 달 이내"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록 주소지가 기흥구인 산모로 출산 후 한 달 이내"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "주민등록 주소지가 기흥구인 산모로 출산 후 한 달 이내"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000671",
+      "policyName": "유축기 대여 서비스(처인구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108801&bnefType=all&svcId=405000000671",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 등록이 되어 있으며, 출산 후 1달 이내인 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 등록이 되어 있으며, 출산 후 1달 이내인 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 임산부 등록이 되어 있으며, 출산 후 1달 이내인 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000672",
+      "policyName": "용인시 장애인가정 출산지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110202&bnefType=all&svcId=405000000672",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모"},
+        {"name": "자녀 나이·제외 대상·그 밖의 대상 조건", "excerpt": "(신생아 1인당 심한 장애를 가진 부 또는 모 100만원, 심하지 않은 장애를 가진 부 또는 모 70만원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000675",
+      "policyName": "용인시 난임부부 시술비 추가 지원(처인구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113206&bnefType=all&svcId=405000000675",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원대상 : 용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원대상 : 용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000679",
+      "policyName": "용인시 난임부부 시술비 추가 지원 (기흥구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2115808&bnefType=all&svcId=405000000679",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원대상 : 용인시에서 정부형 또는 경기형 난임시술 지원결정을 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원대상 : 용인시에서 정부형 또는 경기형 난임시술 지원결정을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "용인시에서 정부형 또는 경기형 난임시술 지원결정을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000680",
+      "policyName": "용인시 난임부부 시술비 추가 지원(수지구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116209&bnefType=all&svcId=405000000680",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원대상 : 용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원대상 : 용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "용인시에서 정부 또는 경기형 난임시술 지원결정을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000685",
+      "policyName": "용인시 난임부부 시술비 약제비 지원(처인구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2121109&bnefType=all&svcId=405000000685",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금액 잔액이 남은 자(주소지 처인구만 해당)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금액 잔액이 남은 자(주소지 처인구만 해당)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금액 잔액이 남은 자(주소지 처인구만 해당)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000686",
+      "policyName": "용인시 난임부부 시술비 약제비 지원(수지구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2121208&bnefType=all&svcId=405000000686",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000687",
+      "policyName": "용인시 난임부부 시술비 약제비 지원 (기흥구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2121305&bnefType=all&svcId=405000000687",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(주소지 기흥구만 해당)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(주소지 기흥구만 해당)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(주소지 기흥구만 해당)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000689",
+      "policyName": "용인시 임신지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126401&bnefType=all&svcId=405000000689",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 20주 이후 부터 출산 전까지의 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 20주 이후 부터 출산 전까지의 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "임신 20주 이후 부터 출산 전까지의 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(외국인 임산부의 경우, 신청일 기준 용인시에 체류지(거소지)를 두고, 대한민국 국적인 배우자가 있어야 함)"},
+        {"name": "거주 기간", "excerpt": "용인시에 주민등록을 두고 계속 거주하는 20주 이상 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "405000000690",
+      "policyName": "용인특례시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128707&bnefType=all&svcId=405000000690",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41460"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212141",
+      "policyName": "청년 희망옷장",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/youthApply/applyList",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212142",
+      "policyName": "AI 활용 취업역량강화 지원",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/youthApply/applyList",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": true, "excerpt": "(대상) 18~39세 용인시 거주자 또는 관내 대학 재(휴학)중인 구직자 300명"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(대상) 18~39세 용인시 거주자 또는 관내 대학 재(휴학)중인 구직자 300명"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "(대상) 18~39세 용인시 거주자 또는 관내 대학 재(휴학)중인 구직자 300명"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18~39세 용인시 거주자 또는 관내 대학 재(휴학)중인 구직자 300명"},
+        {"name": "학교 조건", "excerpt": "(대상) 18~39세 용인시 거주자 또는 관내 대학 재(휴학)중인 구직자 300명"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212144",
+      "policyName": "청년희망케어 프로젝트 추진",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/program/all/list",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212146",
+      "policyName": "청년창업 공감 원스톱 서비스 안내",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/contents/YI-010-01-04",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "ㅇ (주요내용) 청년 창업 지원 사업을 한 페이지에 4개 분야로 구현하여 안내"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212147",
+      "policyName": "용인청년 부동산 중개 보수 감면 사업",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/youthPolicy/view?bizId=A2026021000000000000055001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18~34세 청년임차인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212148",
+      "policyName": "핏테크(FITECH)FIT+TECH 프로젝트 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/web/main/program/all/list",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "(대상) 용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "용인시 거주 또는 소재학교, 사업장 소속 18~39세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212151",
+      "policyName": "용인청년포털 청년e랑 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.yongin.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41460", "core": false, "excerpt": "(대상) 18~39세 용인시 거주자 및 및 활동 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "18~39세 용인시 거주자 및 및 활동 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41460"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212152",
+      "policyName": "청년정책과 SNS(유튜브, 카카오톡, 인스타그램, 페이스북) 채널 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youtube.com/channel/UC781gWkSBcWdOlKO5Sie6jQ",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

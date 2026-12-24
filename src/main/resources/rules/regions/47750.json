@@ -1,0 +1,212 @@
+{
+  "area": "경상북도 청송군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000605",
+      "policyName": "다문화가족 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000605&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "청송관내 거주 다문화가족"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000114",
+      "policyName": "임신진단비 및 기형아검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002105&bnefType=all&svcId=516000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000117",
+      "policyName": "보훈관련 수당 및 위로금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002158&bnefType=all&svcId=516000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "청송군에 주민등록이 되어 있으며 신청서를 제출한 국가유공자, 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "청송군에 주민등록이 되어 있으며 신청서를 제출한 국가유공자, 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000118",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002159&bnefType=all&svcId=516000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000119",
+      "policyName": "출산육아용품대여방 이용서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003312&bnefType=all&svcId=516000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주 임산부 및 영유아(36개월이하)로 회원 등록자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주 임산부 및 영유아(36개월이하)로 회원 등록자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 임산부 및 영유아(36개월이하)로 회원 등록자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 거주 임산부 및 영유아(36개월이하)로 회원 등록자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000122",
+      "policyName": "임산부·영유아 건강지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003729&bnefType=all&svcId=516000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부등록자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부등록자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임산부등록자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000140",
+      "policyName": "임신 및 출산 축하선물(행복맘꾸러미)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006397&bnefType=all&svcId=516000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "행복맘꾸러미(출산축하선물) : 보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "행복맘꾸러미(출산축하선물) : 보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "행복맘꾸러미(출산축하선물) : 보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신축하선물 : 임산부등록자"},
+        {"name": "자녀 나이·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "행복맘꾸러미(출산축하선물) : 보호자가 자녀출생일부터 계속해서 군에 주민등록을 두고 거주하고 있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "516000000144",
+      "policyName": "산모·신생아건강관리사지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006615&bnefType=all&svcId=516000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정(150%초과 가정은 예외지원)"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정(150%초과 가정은 예외지원)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정(150%초과 가정은 예외지원)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정(150%초과 가정은 예외지원)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정(150%초과 가정은 예외지원)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260325005400212266",
+      "policyName": "2026년도 청년 신혼부부 월세지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260325005400212266",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 39세"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "청년 신혼부부가 기납부한 월세에 대해 연소득(부부합산) 구간별 차등하여 최대 월 30만원(2년)을 지원하는 방식으로 해당 보조사업자(청송군)가 신청인 본인 계좌로 반기별(6개월분) 이체"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260325005400212269",
+      "policyName": "2026년 전세보증금반환보증 보증료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.cs.go.kr/news/00002679/00006203.web?amode=view¬_ancmt_mgt_no=28408&cpage=1&sstring=%EC%A0%84%EC%84%B8%EB%B3%B4%EC%A6%9D&stype=title&upunit=10",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "만 19세 ~ 39세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214083",
+      "policyName": "청송 공공임대주택 청년빌리지 건립사업",
+      "version": 1,
+      "sourceUrl": "https://www.kukinews.com/article/view/kuk202602130188",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "청송군 관내 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

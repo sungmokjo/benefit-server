@@ -1,0 +1,326 @@
+{
+  "area": "경상남도 함안군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000209",
+      "policyName": "결식우려노인 식사배달사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000209&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "가정형편이 어렵거나 부득이한 사정으로 식사를 거를 우려가 있는 저소득 노인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "가정형편이 어렵거나 부득이한 사정으로 식사를 거를 우려가 있는 저소득 노인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가정형편이 어렵거나 부득이한 사정으로 식사를 거를 우려가 있는 저소득 노인"},
+        {"name": "선정 기준", "excerpt": "기초생활수급자 등 저소득층"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000102",
+      "policyName": "저소득 노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000612&bnefType=all&svcId=540000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "결식우려가 있는 저소득(기초수급, 차상위계층 등) 독거노인 세대"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "결식우려가 있는 저소득(기초수급, 차상위계층 등) 독거노인 세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "결식우려가 있는 저소득(기초수급, 차상위계층 등) 독거노인 세대"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "결식우려가 있는 저소득(기초수급, 차상위계층 등) 독거노인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000103",
+      "policyName": "모유수유 유축기 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000625&bnefType=all&svcId=540000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000104",
+      "policyName": "예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000807&bnefType=all&svcId=540000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이 국가예방접종 지원사업: 만 12세 이하 아동(2012. 1. 1. 이후 출생자)"},
+          {"field": "age", "operator": "LTE", "value": 26, "core": true, "excerpt": "12~17세 여성 청소년(2007. 1. 1. ~ 2013. 12. 31. 출생자)"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "어르신 폐렴구균 예방접종사업: 65세 이상 어르신(1960. 12. 31. 이전 출생자)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "어린이 국가예방접종 지원사업: 만 12세 이하 아동(2012. 1. 1. 이후 출생자)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "B형간염 주산기 감염 예방사업: 만 12세 이하 아동(2012. 1. 1. 이후 출생자)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "18~26세 저소득층 여성(1998. 1. 1. ~ 2006. 12. 31. 출생자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000105",
+      "policyName": "중·고등학생 자립 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000932&bnefType=all&svcId=540000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "경제적인 이유로 학업을 계속하기가 곤란하다고 인정되는 초ㆍ중ㆍ고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경제적인 이유로 학업을 계속하기가 곤란하다고 인정되는 초ㆍ중ㆍ고등학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "경제적인 이유로 학업을 계속하기가 곤란하다고 인정되는 초ㆍ중ㆍ고등학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "위 선발기준에 해당하는 자로서 경제 수준이 어려운 자 순으로 예산의 범위 내 선발. 단, 의료보험 납부액이 같을 경우 성적 우수자 순(전년도 의료보험 납부액 합계)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "경제적인 이유로 학업을 계속하기가 곤란하다고 인정되는 초ㆍ중ㆍ고등학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000106",
+      "policyName": "난임부부 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001078&bnefType=all&svcId=540000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주민등록을 둔 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000109",
+      "policyName": "산모·신생아 건강관리 사업 본인 부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002010&bnefType=all&svcId=540000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000113",
+      "policyName": "장애인 의치보철 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002035&bnefType=all&svcId=540000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "함안군에 거주 중인 중증장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "함안군에 거주 중인 중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000115",
+      "policyName": "출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002037&bnefType=all&svcId=540000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000116",
+      "policyName": "학교밖청소년 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003288&bnefType=all&svcId=540000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 부 또는 모와 청소년이 함안군에 주소를 둔 고졸 검정고시 합격생 중 함안군 청소년지원센터장의 추천을 받은 자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "신청일 현재 부 또는 모와 청소년이 함안군에 주소를 둔 고졸 검정고시 합격생 중 함안군 청소년지원센터장의 추천을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "신청일 현재 부 또는 모와 청소년이 함안군에 주소를 둔 고졸 검정고시 합격생 중 함안군 청소년지원센터장의 추천을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000121",
+      "policyName": "장애인 휠체어 등 보조기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005024&bnefType=all&svcId=540000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전동휠체어, 스쿠터, 수동휠체어 최종 구입일로부터 1년을 경과하여 사용 중인 관내 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "전동휠체어, 스쿠터, 수동휠체어 최종 구입일로부터 1년을 경과하여 사용 중인 관내 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000124",
+      "policyName": "어르신건강장려금(검진) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005542&bnefType=all&svcId=540000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 의료급여수급권자 또는 차상위계층 중 희망자"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 의료급여수급권자 또는 차상위계층 중 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만65세 이상 의료급여수급권자 또는 차상위계층 중 희망자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "어르신건강장려금(검진)사업"},
+        {"name": "거주 기간·가구 구성·가족의 나이", "excerpt": "주민등록 95세 이상 중 함안군 내 동일주소지 등록된 1년 이상 실제거주 2대 이상 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000125",
+      "policyName": "태아 기형아검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005562&bnefType=all&svcId=540000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000127",
+      "policyName": "장수수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005665&bnefType=all&svcId=540000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 85, "core": true, "excerpt": "2015년 1월 31일 현재 「함안군 장수수당 지급 조례」에 따라 수당을 받고 있는 만 85세이상 장수노인 중「기초연금법」 제3조에 따른 기초연금 수급을 받지 않는 자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "2015년 1월 31일 현재 「함안군 장수수당 지급 조례」에 따라 수당을 받고 있는 만 85세이상 장수노인 중「기초연금법」 제3조에 따른 기초연금 수급을 받지 않는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "540000000129",
+      "policyName": "중·고·대학생 특지 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005697&bnefType=all&svcId=540000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 중, 고등학교에 재학중인 학생으로 신청일 현재 한 부모 이상과 학생이 함안군에 주소를 둔자로 출연자 뜻에 따라 선발"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 중, 고등학교에 재학중인 학생으로 신청일 현재 한 부모 이상과 학생이 함안군에 주소를 둔자로 출연자 뜻에 따라 선발"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 중, 고등학교에 재학중인 학생으로 신청일 현재 한 부모 이상과 학생이 함안군에 주소를 둔자로 출연자 뜻에 따라 선발"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 중, 고등학교에 재학중인 학생으로 신청일 현재 한 부모 이상과 학생이 함안군에 주소를 둔자로 출연자 뜻에 따라 선발"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "관내 중, 고등학교에 재학중인 학생으로 신청일 현재 한 부모 이상과 학생이 함안군에 주소를 둔자로 출연자 뜻에 따라 선발"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251106005400211809",
+      "policyName": "함안정착 청년통장",
+      "version": 1,
+      "sourceUrl": "https://www.haman.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "함안군 관내 소재기업에서 정규직(표준근로계약서로 근로계약체결)으로 신규(전환)채용된 자"},
+        {"name": "전입 여부", "excerpt": "공고일 이후 주민등록상 함안군으로 전입한자(※사업기간동안 주소 유지)"},
+        {"name": "사업 요건·취업 상태", "excerpt": "기업: 군 소재 상시 근로자 5인 이상 중소기업으로 전입청년을 정규직으로 신규(전환)채용한 기업"},
+        {"name": "제외 대상", "excerpt": "사업주(기업 대표, 법인인 경우 대표이사)의 배우자, 직계비속, 형제·자매 - 정규직 또는 비정규직으로 근무했던 기업에서 이직 후 동일기업에 정규직으로 재취업하려는 자 - 정부, 타 지자체 등 유사한 사업에 참여중인 자 - 보건복지부의 자산형성지원사업(희망키움통장 I․II"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

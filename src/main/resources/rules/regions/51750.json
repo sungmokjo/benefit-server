@@ -1,0 +1,341 @@
+{
+  "area": "강원특별자치도 영월군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001483",
+      "policyName": "결혼비용 정착 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001483&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "초혼 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "초혼 신혼부부"},
+        {"name": "거주 기간·선정 기준", "excerpt": "초혼인 만 50세이하 미혼남녀가 결혼하여 둘 중 한 명 이상이 혼인신고 6개월 전부터 군에 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001636",
+      "policyName": "어린이집 누리과정특별활동비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001636&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "누리과정(3-5세)재원 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "어린이집 지급"},
+        {"name": "그 밖의 대상 조건", "excerpt": "누리과정(3-5세)재원 아동"},
+        {"name": "선정 기준", "excerpt": "어린이이집 누리과정 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001984",
+      "policyName": "사립유치원 누리과정 아동 특별활동비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001984&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "사립유치원 재원 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사립유치원 재원 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "사립유치원 재원 아동"},
+        {"name": "선정 기준", "excerpt": "사립유치원 입학 및 재원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000195",
+      "policyName": "임신 및 출산 축하기념품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000333&bnefType=all&svcId=427000000195",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 축하 기념품: 관내 주민등록을 둔 임신 20주 이후 임산부"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 축하 꾸러미: 영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람(다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신 축하 기념품: 관내 주민등록을 둔 임신 20주 이후 임산부"},
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "출산 축하 꾸러미: 영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람(다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000197",
+      "policyName": "다자녀가정 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000527&bnefType=all&svcId=427000000197",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가정(두자녀이상)의 대학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다자녀가정(두자녀이상)의 대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·학교 조건·자녀 나이", "excerpt": "다자녀가정(두자녀이상)의 대학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "출생순위에 관계없이 첫째부터 모두 신청 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000207",
+      "policyName": "출산·입양장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002082&bnefType=all&svcId=427000000207",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급"},
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000208",
+      "policyName": "누리과정 아동 특별활동비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002083&bnefType=all&svcId=427000000208",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "누리과정아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "어린이집/사립유치원 누리과정(3~5세)아동 특별활동비 지원(월 8만원)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "누리과정아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000209",
+      "policyName": "지역화폐(영월군)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002084&bnefType=all&svcId=427000000209",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51750", "core": true, "excerpt": "관내 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51750"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000218",
+      "policyName": "기미아 보호 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002165&bnefType=all&svcId=427000000218",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보호자와 이탈한 0세~18세의 아동 2명 / 1회성으로 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자와 이탈한 0세~18세의 아동 2명 / 1회성으로 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "보호자와 이탈한 0세~18세의 아동 2명 / 1회성으로 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000219",
+      "policyName": "풍진검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002630&bnefType=all&svcId=427000000219",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 둔 가임기 여성 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 둔 가임기 여성 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주민등록을 둔 가임기 여성 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000229",
+      "policyName": "저소득 재가노인 급식",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003823&bnefType=all&svcId=427000000229",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "결식 우려가 있는 노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "결식 우려가 있는 노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "결식 우려가 있는 노인", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000230",
+      "policyName": "여성농업인 농작업 편이장비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004073&bnefType=all&svcId=427000000230",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 여성농업인('22.12.31.이전 농업경영체 등록 必)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주 여성농업인('22.12.31.이전 농업경영체 등록 必)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000239",
+      "policyName": "소상공인 경영환경 개선지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005435&bnefType=all&svcId=427000000239",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "소상공인(중소기업기본법에 따른 소기업중 100대 생활업종 중 접갤밀접업종)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "소상공인(중소기업기본법에 따른 소기업중 100대 생활업종 중 접갤밀접업종)"},
+        {"name": "선정 순위", "excerpt": "우선순위자 : 관내 거주기간, 사업영위기간 등"},
+        {"name": "거주 기간", "excerpt": "최근 1년이상 영월군 주민등록되어있고, 해당사업 1년이상 계속 영위하였으며, 향후 3년이상 해당 업종 운영예정인 사업자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000242",
+      "policyName": "산후(산모·신생아)건강관리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005815&bnefType=all&svcId=427000000242",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급"},
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000250",
+      "policyName": "저소득 주민 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006254&bnefType=all&svcId=427000000250",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "건강보험료 부과금액이 \"최저보험료 이하\"인 65세 이상 노인세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료 부과금액이 \"최저보험료 이하\"인 65세 이상 노인세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 부과금액이 \"최저보험료 이하\"인 65세 이상 노인세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427000000269",
+      "policyName": "출산 육아용품 대여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104514&bnefType=all&svcId=427000000269",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주하는 7세 이하 미취학 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 거주하는 7세 이하 미취학 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "427100000007",
+      "policyName": "유축기 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153418&bnefType=all&svcId=427100000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 보건소 등록임산부 대상 유축기 대여(3개월 대여)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 보건소 등록임산부 대상 유축기 대여(3개월 대여)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 보건소 등록임산부 대상 유축기 대여(3개월 대여)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214129",
+      "policyName": "2026년 청년 주거비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.yw.go.kr/www/selectBbsNttView.do?key=273&bbsNo=17&nttNo=150477&searchCtgry=&searchCnd=all&searchKrwd=&pageIndex=1&integrDeptCode=&pageUnit=10",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 46], "core": true, "excerpt": "연령: 만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "예외·재산 기준·세대주 여부·출생 연도·그 밖의 대상 조건", "excerpt": "영월군에 주민등록을 두고 있는 실거주자로서 보증금 5천만원 이하 및 월세 70만원 이하 월세 임대차계약을 하고 거주하는 무주택 청년* 세대주(신청일 기준) * 18세 이상 45세 이하(1980. 1. 8. ~ 2008. 1. 8. 출생인 자)"},
+        {"name": "제외 대상", "excerpt": "주택소유자(부모 또는 배우자 명의의 주택 거주자) * 분양권 또는 입주권을 소유한 자가 지원금을 받은 사실이 확인될 경우 환수 - 가족관계등록부에 등재된 신청인 부모의 주택 임차(배우자의 부모 포함)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 47}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

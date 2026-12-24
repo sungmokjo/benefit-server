@@ -1,0 +1,82 @@
+{
+  "area": "강원특별자치도 정선군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "429000000758",
+      "policyName": "출산용품 상품권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003346&bnefType=all&svcId=429000000758",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 정선군에 주민등록을 둔 가정의 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 정선군에 주민등록을 둔 가정의 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 정선군에 주민등록을 둔 가정의 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 정선군에 주민등록을 둔 가정의 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "429000000765",
+      "policyName": "정선군 출생아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006392&bnefType=all&svcId=429000000765",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "정선군 출생 첫째, 둘째아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정선군 출생 첫째, 둘째아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "정선군 출생 첫째, 둘째아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "정선군 출생 첫째, 둘째아"},
+        {"name": "전입 여부", "excerpt": "전입세대 셋째아 이상"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "429100000003",
+      "policyName": "정선군민 안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128607&bnefType=all&svcId=429100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51770", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51770"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "429100000004",
+      "policyName": "예비부모 건강검진",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153336&bnefType=all&svcId=429100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "정선군에 거주하는 결혼예정인 예비부부, 출산을 준비하는 부모"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "정선군에 거주하는 결혼예정인 예비부부, 출산을 준비하는 부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "정선군에 거주하는 결혼예정인 예비부부, 출산을 준비하는 부모"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    }
+  ]
+}

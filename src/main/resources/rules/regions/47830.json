@@ -1,0 +1,230 @@
+{
+  "area": "경상북도 고령군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000103",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001313&bnefType=all&svcId=520000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "고령군에 주소를 둔 국가유공자 또는 유족 중 65세이상인 자"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "고령군에 주소를 둔 국가유공자 또는 유족 중 65세이상인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가유공자등 예우 및 지원에 관한 법률 제4조 제1항 제1호 ~ 제18호에 해당하는 국가유공자 또는 유족(순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경, 무공수훈자, 보국수훈자, 6.25참전재일학도의용군인, 참전유공자, 4.19혁명사망자, 4.19혁명부상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000104",
+      "policyName": "소년·소녀가정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001314&bnefType=all&svcId=520000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000106",
+      "policyName": "참전유공자 미망인 복지수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001323&bnefType=all&svcId=520000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "참전유공자(6·25전쟁 및 월남전 참전유공자)의 미망인 중 고령군에 주소를 둔 65세 이상 인 자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자(6·25전쟁 및 월남전 참전유공자)의 미망인 중 고령군에 주소를 둔 65세 이상 인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000109",
+      "policyName": "저소득 주민자녀 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003172&bnefType=all&svcId=520000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "생계, 주거, 의료, 교육급여 수급자 및 기타 저소득층의 자녀로서 학업성적이 우수한 고등학교 및 대학교 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생계, 주거, 의료, 교육급여 수급자 및 기타 저소득층의 자녀로서 학업성적이 우수한 고등학교 및 대학교 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건·자녀 나이·성적 기준·그 밖의 대상 조건", "excerpt": "생계, 주거, 의료, 교육급여 수급자 및 기타 저소득층의 자녀로서 학업성적이 우수한 고등학교 및 대학교 학생"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "생계, 주거, 의료, 교육급여 수급자 및 기타 저소득층의 자녀로서 학업성적이 우수한 고등학교 및 대학교 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000110",
+      "policyName": "출산장려지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003540&bnefType=all&svcId=520000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000112",
+      "policyName": "임산부·영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004543&bnefType=all&svcId=520000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 등록 임산부 및 등록 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000118",
+      "policyName": "다문화가족 모국방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006300&bnefType=all&svcId=520000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "고령군 관내에 주민등록을 두고 거주하는 다문화가족"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "고령군에 주소를 두고 4년 이상 거주한 가정"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "부부, 자녀가 동반하여 함께 출국 가능한 가정(별도 출국 불가)"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000120",
+      "policyName": "지역화폐(고령사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006417&bnefType=all&svcId=520000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "카드, 제로페이의 경우 만 14세 이상 가능"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "지류의 경우 미성년자 구입 불가능"},
+        {"name": "그 밖의 대상 조건", "excerpt": "카드, 제로페이의 경우 만 14세 이상 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000306",
+      "policyName": "고령군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128469&bnefType=all&svcId=520000000306",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47830", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47830"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000307",
+      "policyName": "다자녀가정 양육장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135516&bnefType=all&svcId=520000000307",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "520000000308",
+      "policyName": "다자녀가정 대학교 학자금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2137516&bnefType=all&svcId=520000000308",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47830", "core": false, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·거주 기간", "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중, 신청일 기준 부모가 2년 전부터 고령군에 연속하여 주소를 둔 경우"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(첫째, 둘째 자녀도 해당)"},
+        {"name": "자녀 나이·학교 조건", "excerpt": "34세 이하의 자녀로 국내대학에 재학 중인 자"},
+        {"name": "제외 대상", "excerpt": "졸업 후 동급 대학에 재진학하는 경우와, 대학원생은 제외"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3, "sigunguCode": "47830"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2, "sigunguCode": "47830", "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214093",
+      "policyName": "청년일자리 공공인턴사업",
+      "version": 1,
+      "sourceUrl": "https://www.goryeong.go.kr/kor/index.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "19세 이상 34세 이하의 근로능력이 있으며 일자리를 희망하는 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "19세 이상 34세 이하의 근로능력이 있으며 일자리를 희망하는 미취업 청년"},
+        {"name": "학력·재학 상태", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

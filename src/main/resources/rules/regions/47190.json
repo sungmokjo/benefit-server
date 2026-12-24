@@ -1,0 +1,722 @@
+{
+  "area": "경상북도 구미시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000532",
+      "policyName": "임신부 기형아 검사 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000532&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구미시에 주민등록을 둔 임신 10~20주 임신부구미보건소 : 46,994천원선산보건소 : 13,500천원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구미시에 주민등록을 둔 임신 10~20주 임신부구미보건소 : 46,994천원선산보건소 : 13,500천원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "구미시에 주민등록을 둔 임신 10~20주 임신부구미보건소 : 46,994천원선산보건소 : 13,500천원"},
+        {"name": "선정 기준", "excerpt": "구미시에 주민등록을 둔 10-20주 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000533",
+      "policyName": "저소득층상수도요금지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000533&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계(의료)급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생계(의료)급여 수급자"},
+        {"name": "선정 기준", "excerpt": "기초생계(의료)수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002125",
+      "policyName": "YMCA장애어린이 수영교실 운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002125&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "구미시 거주 장애아동"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "구미시 거주 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·선정 기준·그 밖의 대상 조건", "excerpt": "장애어린이집, 특수학교 재학생 등"},
+        {"name": "장애 여부", "excerpt": "구미시 거주 장애아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002146",
+      "policyName": "장애인 휠체어 등 수리지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002146&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "구미시 등록장애인(지체,호흡기,심장,뇌병변) 중 기초수급자 및 차상위계층, 일반장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "field": "recognizedIncome", "excerpt": "구미시 등록장애인(지체,호흡기,심장,뇌병변) 중 기초수급자 및 차상위계층, 일반장애인"},
+        {"name": "선정 기준", "excerpt": "국민건강보험공단 또는 구미시 의료급여기금으로 지원받은 휠체어를 사용하는 구미시 거주 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002150",
+      "policyName": "참전유공자 명예수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002150&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자- 6.25 전쟁에 참전하고 전역된 군인"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자- 6.25 전쟁에 참전하고 전역된 군인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "병역법 또는 군인사법에 의한 현역복무 중 1964년 7월 18일부터 1973년 3월 23일 사이에 월남전쟁에 참전하고 전역된 군인- 6.25전쟁에 참전 또는 월남전쟁에 참전한 사실이 있다고 국방부장관이 인정한 자"},
+        {"name": "선정 기준", "excerpt": "보훈청에 등록된 참전유공자(6.25참전, 월남전참전)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000666",
+      "policyName": "기형아 검사 쿠폰 발급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000009&bnefType=all&svcId=508000000666",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소를 둔 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000669",
+      "policyName": "풍진검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000808&bnefType=all&svcId=508000000669",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 가임기 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 가임기 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소를 둔 가임기 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000671",
+      "policyName": "한부모가족 건강검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002096&bnefType=all&svcId=508000000671",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 65%이하인 한부모 및 조손가족의 세대주"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "중위소득 65%이하인 한부모 및 조손가족의 세대주"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "중위소득 65%이하인 한부모 및 조손가족의 세대주"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "세대주 여부·그 밖의 대상 조건", "excerpt": "중위소득 65%이하인 한부모 및 조손가족의 세대주"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000673",
+      "policyName": "북한이탈주민 초기 정착 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003599&bnefType=all&svcId=508000000673",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "하나원 퇴소 후 구미시 신규 배정 북한이탈주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "하나원 퇴소 후 구미시 신규 배정 북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000674",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003948&bnefType=all&svcId=508000000674",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일부터 지원일까지 자녀와 함께 구미시에 주민등록을 두고 실제 거주하는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일부터 지원일까지 자녀와 함께 구미시에 주민등록을 두고 실제 거주하는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일부터 지원일까지 자녀와 함께 구미시에 주민등록을 두고 실제 거주하는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일부터 지원일까지 자녀와 함께 구미시에 주민등록을 두고 실제 거주하는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000677",
+      "policyName": "산모·신생아건강관리지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004962&bnefType=all&svcId=508000000677",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임신 16주 이후 발생한 유산, 사산의 경우"},
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "관내 주민등록(주민등록을 한 재외국민 포함) 또는 외국인 등록을 둔 출산 가정*을 지원합니다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000681",
+      "policyName": "저소득층 기초생활보장 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006468&bnefType=all&svcId=508000000681",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계(의료)수급자 자녀 중 중고등학교 신입생"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·수급 자격·그 밖의 대상 조건", "excerpt": "기초생계(의료)수급자 중 상수도 요금을 납부하는 자(장기입원 등에 따른 주거급여 제외자 및 시설수급자, 읍면 간이상수도 사용자 제외)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000685",
+      "policyName": "노인교실(노인대학)운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810116&bnefType=all&svcId=508000000685",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 65세이상 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000688",
+      "policyName": "저소득 중증장애인 월동난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114332&bnefType=all&svcId=508000000688",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법에」 의한 수급자(생계,의료) 중「장애인연금법」에 따른 중증 장애인 재가 가구"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「국민기초생활보장법에」 의한 수급자(생계,의료) 중「장애인연금법」에 따른 중증 장애인 재가 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형", "excerpt": "「국민기초생활보장법에」 의한 수급자(생계,의료) 중「장애인연금법」에 따른 중증 장애인 재가 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000690",
+      "policyName": "구미시 근로취약계층 유급병가 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116721&bnefType=all&svcId=508000000690",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "신청인과 가구 소득의 합계가 2025년 기준 중위소득 100% 이하이면서 재산 합계가 2억 3천만원 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험 지역가입자인 근로소득자 및 자영업자(입원 등 발생 전 3개월 간 근로소득 24일 이상 또는 개인사업 45일 이상 유지)"},
+        {"name": "거주 기간", "excerpt": "입원 등 발생 1개월 전부터 심사완료일까지 주민등록상 구미시 거주자"},
+        {"name": "재산 기준", "excerpt": "신청인과 가구 소득의 합계가 2025년 기준 중위소득 100% 이하이면서 재산 합계가 2억 3천만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000691",
+      "policyName": "북한이탈주민 자격증 취득 수강료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116731&bnefType=all&svcId=508000000691",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 구미시에 주소를 두고 있는 북한이탈주민 가정"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "신청일 기준 구미시에 주소를 두고 있는 북한이탈주민 가정"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000694",
+      "policyName": "구미시 난임극복 마음건강 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127102&bnefType=all&svcId=508000000694",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "25.1월 이후 관내 ‘난임부부 시술비 지원사업’지원 결정통지서를 발급받은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "25.1월 이후 관내 ‘난임부부 시술비 지원사업’지원 결정통지서를 발급받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "25.1월 이후 관내 ‘난임부부 시술비 지원사업’지원 결정통지서를 발급받은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000695",
+      "policyName": "생애초기 건강관리 서비스(구미시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127201&bnefType=all&svcId=508000000695",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 또는 만2세미만 영유아가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 또는 만2세미만 영유아가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 또는 만2세미만 영유아가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 임산부 또는 만2세미만 영유아가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000696",
+      "policyName": "구미시 아토피피부염 환아 보습제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128103&bnefType=all&svcId=508000000696",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 18세이하 아토피피부염(L20) 환아 중"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세이하 아토피피부염(L20) 환아 중"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만 18세이하 아토피피부염(L20) 환아 중"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "1ㆍ2종 의료수급권자, 기준중위소득 100% 이하 가구, 세자녀 이상 가구, 다문화 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000698",
+      "policyName": "구미시 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129216&bnefType=all&svcId=508000000698",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 출산하여 구미시 관내 출생신고를 하고"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 출산하여 구미시 관내 출생신고를 하고"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025. 1. 1. 이후 출산하여 구미시 관내 출생신고를 하고"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "2025. 1. 1. 이후 출산하여 구미시 관내 출생신고를 하고"},
+        {"name": "거주 기간", "excerpt": "신생아 출생일 기준 6개월 이전부터 신청일 현재까지 구미시에 주민등록을 둔 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(6개월 이상 미거주 시 6개월 지난 시점부터 신청 가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000701",
+      "policyName": "임산부 교실 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135216&bnefType=all&svcId=508000000701",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구미시 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구미시 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "구미시 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "508000000705",
+      "policyName": "구미시 청년근로자 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2137716&bnefType=all&svcId=508000000705",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [30, 45], "core": true, "excerpt": "구미시 거주하는 30~45세(부부 모두 45세 이하만 가능)"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 혼인신고를 한자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "혼인신고자가 신처일 전 6개월 간 48일 이상 근로 또는 90일 이상 개인사업을 유지한 자"},
+        {"name": "혼인 기간", "excerpt": "2025. 1. 1. 이후 혼인신고를 한자"},
+        {"name": "거주 기간", "excerpt": "혼인신고자 중 1명 이상이 신청일 6개월 전부터 지급시까지 계속하여 주민등록상 구미시 거주자"}
+      ],
+      "examples": [
+        {"profile": {"age": 30, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250829005400211535",
+      "policyName": "중소기업 정규직 프로젝트(구미시)",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250829005400211535",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "연령: 만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사업내용 : 중소기업이 19~39세 미취업 청년을 인턴 채용 후 정규직 전환시 중소기업과 청년근로자에게 지원금 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "중소기업 및 19~39세 미취업 청년"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "연령: 만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250901005400211565",
+      "policyName": "청년근로자 지역정착 행복원룸사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250901005400211565",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원대상 : (청년근로자) 19~39세 연소득 5,000만원 이하 무주택자인 청년근로자 100명"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250903005400211593",
+      "policyName": "청년부부 주거환경 개선사업",
+      "version": 1,
+      "sourceUrl": "https://www.gepa.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "경상북도 신청지역 내 중소 및 중견 기업에 주 30시간 이상 근무하고, 3개월이상 (동일 사업장에서) 재직하고 있는 자"},
+        {"name": "제외 대상", "excerpt": "소비 및 향락업 종사자 - 중소기업 범위에 해당되지 않는 기업 - 3개월 미만 계절적 일시적 인력수요 사업체 등 - 사랑채움사업 기참여자 또는 중앙부터, 타 지자체 유사사업(자산형성 지원)에 참여 중이거나 참여했던 자 - 경상북도 청년복지사업(행복카드"},
+        {"name": "취업 상태", "excerpt": "경상북도 신청지역 내 중소 및 중견 기업에 주 30시간 이상 근무하고, 3개월이상 (동일 사업장에서) 재직하고 있는 자 ※ 기업당 3명 이내 선발"},
+        {"name": "특화 분야·혼인 상태", "excerpt": "만 19세 ~ 39세"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214553",
+      "policyName": "구미 취업준비 프리패스 (미취업자취업지원)",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "만19~39세 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214554",
+      "policyName": "청년예술창업 특구조성",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "예술분야 예비 창업자 19 ~ 39세 청년(개인 or 팀)"},
+        {"name": "취업 상태", "excerpt": "ㅇ (대상) 예술분야 예비 창업자 19 ~ 39세 청년(개인 or 팀)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214555",
+      "policyName": "청년일자리 근속장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214556",
+      "policyName": "구미청년 지역정착 인턴십 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 대학생, 지역에 주소를 둔 미취업 청년"},
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "관내 대학생, 지역에 주소를 둔 미취업 청년"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "47190", "core": true, "excerpt": "(대상) 관내 대학생, 지역에 주소를 둔 미취업 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(대상) 관내 대학생, 지역에 주소를 둔 미취업 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "47190", "core": false, "excerpt": "(대상) 관내 대학생, 지역에 주소를 둔 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "관내 대학생, 지역에 주소를 둔 미취업 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED", "sigunguCode": "47190"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214561",
+      "policyName": "구미형 청년월세 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "separateHousehold", "operator": "EQ", "value": true, "core": true, "excerpt": "부모와 별도 거주중인 19~39세 무주택 미혼 청년"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "부모와 별도 거주중인 19~39세 무주택 미혼 청년"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "부모와 별도 거주중인 19~39세 무주택 미혼 청년"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "separateHousehold": true, "homeless": true, "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214562",
+      "policyName": "청년 전·월세 대출 이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "separateHousehold", "operator": "EQ", "value": true, "core": true, "excerpt": "부모님과 별도 거주중인 무주택 미혼 청년 세대주이면서 6개월 이상 이자를 상환한 자"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "부모님과 별도 거주중인 무주택 미혼 청년 세대주이면서 6개월 이상 이자를 상환한 자"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "부모님과 별도 거주중인 무주택 미혼 청년 세대주이면서 6개월 이상 이자를 상환한 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·세대주 여부·그 밖의 대상 조건", "excerpt": "부모님과 별도 거주중인 무주택 미혼 청년 세대주이면서 6개월 이상 이자를 상환한 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "separateHousehold": true, "homeless": true, "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214563",
+      "policyName": "청년근로자 지역정착 행복원룸사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "청년 취업자 및 관내 공실 원룸 소유주"},
+        {"name": "취업 상태", "excerpt": "ㅇ (대상) 청년 취업자 및 관내 공실 원룸 소유주"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214564",
+      "policyName": "관외 대학교 통학생 교통비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "구미시 거주하며 관외 대학교로 통학하는 청년(19~39세) 대학(원)생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "구미시 거주하며 관외 대학교로 통학하는 청년(19~39세) 대학(원)생"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214565",
+      "policyName": "구미시 청년근로자 결혼장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [30, 45], "core": true, "excerpt": "만 30세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 30세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 30}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214566",
+      "policyName": "미혼남녀커플매칭프로젝트",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 39], "core": true, "excerpt": "만 20세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "관내 주소 또는 직장을 둔 20~39세 미혼남녀"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "47190", "core": true, "excerpt": "(대상) 관내 주소 또는 직장을 둔 20~39세 미혼남녀"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "(대상) 관내 주소 또는 직장을 둔 20~39세 미혼남녀"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "47190", "core": false, "excerpt": "(대상) 관내 주소 또는 직장을 둔 20~39세 미혼남녀"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 주소 또는 직장을 둔 20~39세 미혼남녀"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "SINGLE", "sigunguCode": "47190"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214567",
+      "policyName": "구미시 청년의 날 행사",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214569",
+      "policyName": "구미영 에너지 (청년활동지원) 사업",
+      "version": 1,
+      "sourceUrl": "https://www.gumi.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "연령: 만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "구미시 거주 청년(19~39세) 동아리 또는 단체"},
+        {"name": "단체 요건", "excerpt": "(대상) 구미시 거주 청년(19~39세) 동아리 또는 단체"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "area": "부산광역시 사하구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000924",
+      "policyName": "보훈단체원 위문업무 추진",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000924&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 등 보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000121",
+      "policyName": "자격증 등 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001742&bnefType=all&svcId=334000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "사하구 주민등록 만18세~39세 청년 중 미취업자이면서 사업자 등록 사실 여부가 없는 자(예산소진시 사업 조기종료)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사하구 주민등록 만18세~39세 청년 중 미취업자이면서 사업자 등록 사실 여부가 없는 자(예산소진시 사업 조기종료)"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "사하구 주민등록 만18세~39세 청년 중 미취업자이면서 사업자 등록 사실 여부가 없는 자(예산소진시 사업 조기종료)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000123",
+      "policyName": "장애인가정 출산 및 양육 지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001764&bnefType=all&svcId=334000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금 : 신생아의 부가 등록장애인인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금 : 신생아의 부가 등록장애인인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금 : 신생아의 부가 등록장애인인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "출산지원금 : 신생아의 부가 등록장애인인 가정"},
+        {"name": "자녀 나이", "excerpt": "양육지원금 : 36개월 이하의 영아를 둔 가정 중 신생아의 부 또는 모의 장애정도가 심한 장애인가정"},
+        {"name": "거주 기간", "excerpt": "지원대상(사하구 1년 이상 거주중)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000124",
+      "policyName": "독립유공자 수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003705&bnefType=all&svcId=334000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000125",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004500&bnefType=all&svcId=334000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026.1.1. 이후 자녀 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2026.1.1. 이후 자녀 출산 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026.1.1. 이후 자녀 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "2026.1.1. 이후 자녀 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000128",
+      "policyName": "2026년 고등학교 입학생 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006576&bnefType=all&svcId=334000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기준일 26.3.1.에 사하구에 주민등록 또는 외국인등록이 되어있는 교복을 입는 고등학교 입학생(대안교육기관 포함)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준일 26.3.1.에 사하구에 주민등록 또는 외국인등록이 되어있는 교복을 입는 고등학교 입학생(대안교육기관 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "기준일 26.3.1.에 사하구에 주민등록 또는 외국인등록이 되어있는 교복을 입는 고등학교 입학생(대안교육기관 포함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "334000000301",
+      "policyName": "사하구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128737&bnefType=all&svcId=334000000301",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26380", "core": true, "excerpt": "사하구에 주민등록이 되어 있는 모든 구민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26380"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214627",
+      "policyName": "사하청년공간 청신호",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/startup/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214628",
+      "policyName": "청년성장프로젝트(청년카페)",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/startup/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "만 15세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "26380", "core": false, "excerpt": "대상: 15~39세 부산 지역 내 거주·활동하는 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "15~39세 부산 지역 내 거주·활동하는 미취업 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "26380"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214630",
+      "policyName": "사하일자리지원센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "관내 구인 ․ 구직자"}
+      ]},
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214636",
+      "policyName": "사하구 청년기업 지원 - 청년기업 인증제",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "자격요건: 사하구에 소재 중소기업* 중 19세 이상 39세 이하의 청년이 대표로서 1년 이상 경영한 기업 *「중소기업기본법」 제2조제1항제1호에 따른 기업"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214639",
+      "policyName": "청년 취업 아카데미",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18~39세 사하구 거주‧활동 청년 80명 ▸ 클래스별 10명"},
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214641",
+      "policyName": "청년 메이커 아카데미",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/startup/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18~39세 사하구 거주‧활동 청년 80명 ▸ 클래스별 8명"},
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214645",
+      "policyName": "청년 AI 아카데미",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/startup/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18~39세 사하구 거주‧활동 청년 80명 ▸ 클래스별 10명"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261030005400214650",
+      "policyName": "사하청년 온라인 플랫폼 <사하청년 1839 운영>",
+      "version": 1,
+      "sourceUrl": "https://www.saha.go.kr/startup/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

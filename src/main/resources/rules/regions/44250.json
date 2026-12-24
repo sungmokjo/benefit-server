@@ -1,0 +1,376 @@
+{
+  "area": "충청남도 계룡시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002378",
+      "policyName": "다자녀 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002378&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀 가정의 둘째 이상 자녀"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다자녀 가정의 둘째 이상 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "다자녀 가정의 둘째 이상 자녀"},
+        {"name": "자녀 나이", "excerpt": "다자녀 가정의 둘째 이상 자녀- 입학일 기준 관내 주소를 둔 초중고등학교 입학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "입학일 기준 관내 주소를 둔 초중고등학교 입학생"},
+        {"name": "제외 대상·선정 기준", "excerpt": "입학일 기준, 입학축하금 지급 시 까지 우리 시에 주민등록을 둔 자 대상자 접수 후 지급일 이전 관외 전출자는 지급 제외"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002379",
+      "policyName": "어르신 목욕비 및 이미용 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002379&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "관내 주민등록을 두고 기초연금을 받는 80세 이상 노인-입소시설 장기요양기관 입소 시 제외-기존 2017년 협의 이후 2023년 명절(설,추석) 추가 지급에 대해 2023년 변경 신설협의 완료"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 기초연금을 받는 80세 이상 노인-입소시설 장기요양기관 입소 시 제외-기존 2017년 협의 이후 2023년 명절(설,추석) 추가 지급에 대해 2023년 변경 신설협의 완료"},
+        {"name": "기초연금 수급 여부·선정 기준", "field": "recognizedIncome", "excerpt": "노인 목욕비 및 이·미용비의 지원대상자(이하 “지원대상자”라 한다)는 지급기준일 현재「기초연금법」에 따른 기초연금 수령자 중 계룡시(이하 “시”라 한다)에 주민등록을 두고 거주하는 80세 이상 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 80}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000102",
+      "policyName": "노인 목욕비 및 이·미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000294&bnefType=all&svcId=558000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "관내 주소 등록 만80세이상 기초연금수급자"}
+      ]},
+      "unstructured": [
+        {"name": "기초연금 수급 여부", "field": "recognizedIncome", "excerpt": "관내 주소 등록 만80세이상 기초연금수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 80}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000104",
+      "policyName": "약국약제비 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000583&bnefType=all&svcId=558000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "계룡시 거주자(주민등록법상)로서 만 65세 이상인자, 장애인증서 소지자, 국민기초생활보장수급자, 국가유공자 및 유족 등"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "계룡시 거주자(주민등록법상)로서 만 65세 이상인자, 장애인증서 소지자, 국민기초생활보장수급자, 국가유공자 및 유족 등"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "계룡시 거주자(주민등록법상)로서 만 65세 이상인자, 장애인증서 소지자, 국민기초생활보장수급자, 국가유공자 및 유족 등"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "계룡시 거주자(주민등록법상)로서 만 65세 이상인자, 장애인증서 소지자, 국민기초생활보장수급자, 국가유공자 및 유족 등"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "계룡시 거주자(주민등록법상)로서 만 65세 이상인자, 장애인증서 소지자, 국민기초생활보장수급자, 국가유공자 및 유족 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000105",
+      "policyName": "저소득 주민 국민건강·장기요양 보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001092&bnefType=all&svcId=558000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "만60세이상 저소득 노인, 등록장애인, 저소득 한부모 가족"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "만60세이상 저소득 노인, 등록장애인, 저소득 한부모 가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "만60세이상 저소득 노인, 등록장애인, 저소득 한부모 가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만60세이상 저소득 노인, 등록장애인, 저소득 한부모 가족"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000109",
+      "policyName": "장수수당 및 장수축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004550&bnefType=all&svcId=558000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "장수수당 : 1935년12월 31일생까지로 2025년 현재 계룡시에 주민등록상 주소지를 두고 있으며 만80세가 넘는 시민에게 지급"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "[이후 신규 진입자 및 전입 전출자에 대하여 미지급]"}
+      ],
+      "examples": [
+        {"profile": {"age": 80}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000112",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005021&bnefType=all&svcId=558000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산장려금"},
+        {"name": "예외", "excerpt": "출산장려금 신청일까지 6개월 이상 계속하여 계룡시(이하\"시라 한다)에 주민등록을 두고 거주하고 있는 신생아의 부 또는 모로 한다. 다만"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신생아 출생 신고일까지 전입하여, 출산장려금 신청일까지 6개월 이상 계속하여 계룡시(이하\"시라 한다)에 주민등록을 두고 거주하고 있는 신생아의 부 또는 모로 한다. 다만, 전출지에서 출산장려금을 이미 지원받은 경우는 지원 대상에서 제외하며 외국에서 출생한 신생아의 경우 시에 주민등록이"},
+        {"name": "자녀 나이", "excerpt": "출산장려금 신청일까지 6개월 이상 계속하여 계룡시(이하\"시라 한다)에 주민등록을 두고 거주하고 있는 신생아의 부 또는 모로 한다."},
+        {"name": "전입 여부·거주 기간", "excerpt": "신생아 출생 신고일까지 전입하여, 출산장려금 신청일까지 6개월 이상 계속하여 계룡시(이하\"시라 한다)에 주민등록을 두고 거주하고 있는 신생아의 부 또는 모로 한다."},
+        {"name": "제외 대상", "excerpt": "전출지에서 출산장려금을 이미 지원받은 경우는 지원 대상에서 제외하며 외국에서 출생한 신생아의 경우 시에 주민등록이 되어 있으면 거주요건은 충족된 것으로 본다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000114",
+      "policyName": "지역사랑상품권(계룡사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006418&bnefType=all&svcId=558000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만19세 이상자"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000116",
+      "policyName": "저소득 주민 생활 안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006462&bnefType=all&svcId=558000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자, 차상위계층, 한부모"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000119",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100015&bnefType=all&svcId=558000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 운전면허증 자진반납자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "70세 이상 운전면허증 자진반납자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000302",
+      "policyName": "청년 면접용 정장 대여비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127902&bnefType=all&svcId=558000000302",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "18세~39세 계룡시 거주 청년 구직자 중 취업 면접이 확정된 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(신청일 현재 미취업 상태인 자 또는 주 근무시간 30시간 미만인 근로자 또는 기간의 정함이 있는 근로계약을 체결후 근무 중인 자)"},
+        {"name": "취업 상태", "excerpt": "18세~39세 계룡시 거주 청년 구직자 중 취업 면접이 확정된 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000303",
+      "policyName": "계룡시 제4기 청년정책네트워크 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127903&bnefType=all&svcId=558000000303",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "계룡시에서 거주, 근무, 활동하는 18세~39세 청년"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44250", "core": false, "excerpt": "계룡시에서 거주, 근무, 활동하는 18세~39세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "계룡시에서 거주, 근무, 활동하는 18세~39세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "44250"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000304",
+      "policyName": "계룡시 대학생 행정인턴",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128402&bnefType=all&svcId=558000000304",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "계룡시이고, 국내외 소재 전문대 이상의 대학교에 재학 중인 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44250", "core": false, "excerpt": "신청자격 : 공고일 전일 기준 본인 또는 부(모)의 주민등록 상 주소가"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "계룡시이고, 국내외 소재 전문대 이상의 대학교에 재학 중인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청자격 : 공고일 전일 기준 본인 또는 부(모)의 주민등록 상 주소가"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "44250"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000306",
+      "policyName": "계룡시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128812&bnefType=all&svcId=558000000306",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44250", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44250"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000308",
+      "policyName": "계룡시 미혼남녀 결혼지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191420&bnefType=all&svcId=558000000308",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일 기준 18세 이상 49세 이하인 부부 모두가 혼인신고일로부터 1년 이내에 시에 주민등록을 두고 1차 지원은 부부 모두 계속하여 6개월 동안"},
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "혼인신고일 기준 18세 이상 49세 이하인 부부 모두가 혼인신고일로부터 1년 이내에 시에 주민등록을 두고 1차 지원은 부부 모두 계속하여 6개월 동안"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "혼인신고일 기준 18세 이상 49세 이하인 부부 모두가 혼인신고일로부터 1년 이내에 시에 주민등록을 두고 1차 지원은 부부 모두 계속하여 6개월 동안, 2차 지원은 부부 모두 계속하여 3년 동안 시에 주민등록을 유지하는 경우"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000309",
+      "policyName": "계룡시 다자녀가정 입학지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191421&bnefType=all&svcId=558000000309",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000311",
+      "policyName": "학습나래(평생학습이용권) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191523&bnefType=all&svcId=558000000311",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "19세 이상 계룡시민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "558000000312",
+      "policyName": "청소년 상담 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191524&bnefType=all&svcId=558000000312",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00030900001",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001975&bnefType=all&svcId=O00030900001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·다자녀 기준", "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false, "householdSize": 1, "recognizedIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00031100001",
+      "policyName": "하수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001977&bnefType=all&svcId=O00031100001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "area": "경상남도 사천시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000214",
+      "policyName": "저소득층 노인 대상포진 예방접종",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000214&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "55세 이상의 기초생활수급자, 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000109",
+      "policyName": "아토피·천식 예방관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000890&bnefType=all&svcId=534000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급권자"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": false, "excerpt": "다문화가정 또는 장애아가정"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "다문화가정 또는 장애아가정"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료비 지원대상: 건강보험 가입자 중 기준 중위소득 120% 이하 가정(최근 3개월 평균)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "셋째자녀 이상 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"},
+        {"name": "그 밖의 대상 조건", "excerpt": "환아 부모 각각 건강보험 가입자로 등재된 경우 합산하여 보험료 산정(맞벌이는 각각 100% 합산)"},
+        {"name": "수급 자격", "excerpt": "의료급여 수급권자"},
+        {"name": "장애 여부", "excerpt": "다문화가정 또는 장애아가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 18, "multicultural": false, "disability": false, "householdMonthlyIncome": 90000000, "childCount": 2}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000112",
+      "policyName": "저소득 한부모가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000893&bnefType=all&svcId=534000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득한부모가정 보장된 한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득한부모가정 보장된 한부모가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득한부모가정 보장된 한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000120",
+      "policyName": "독립유공자 유족 수당 및 보상금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004327&bnefType=all&svcId=534000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "사천시 관내 주소를 둔 독립유공자 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "사천시 관내 주소를 둔 독립유공자 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000121",
+      "policyName": "기초생활보장수급자 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004999&bnefType=all&svcId=534000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지급대상 : 기초생활보장수급자(생계, 의료급여 대상자) 중 중·고·대학교 재학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "일반장학생 : 중학생, 고등학생, 대학생 중 성적 해당자"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "일반장학생 : 중학생, 고등학생, 대학생 중 성적 해당자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "일반장학생 : 중학생, 고등학생, 대학생 중 성적 해당자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·학교 조건", "excerpt": "지급대상 : 기초생활보장수급자(생계, 의료급여 대상자) 중 중·고·대학교 재학생"},
+        {"name": "자녀 나이·성적 기준", "excerpt": "일반장학생 : 중학생, 고등학생, 대학생 중 성적 해당자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "특별장학생 : 중·고등학생 중 소년소녀가장, 학교 내외의 학업 및 실기대회 입상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000122",
+      "policyName": "(경상남도 사천시)산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006049&bnefType=all&svcId=534000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"},
+        {"name": "거주 기간", "excerpt": "(사천시)출산일 기준 6개월 전부터 계속하여 사천시에 주민등록(또는 외국인등록)을 둔 산모 (출산일 기준 6개월 미만 거주 시 6개월 이상 충족 시 지원)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000123",
+      "policyName": "셋째아 이상 출생아 복지보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006441&bnefType=all&svcId=534000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·자녀 순서·그 밖의 대상 조건", "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000124",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006564&bnefType=all&svcId=534000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000131",
+      "policyName": "임신축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104329&bnefType=all&svcId=534000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소지를 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000132",
+      "policyName": "출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104330&bnefType=all&svcId=534000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "당해연도 관내 출생신고한 모든 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000133",
+      "policyName": "사천시 초·중·고등학교 입학 축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109915&bnefType=all&svcId=534000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상: 입학일(전학일) 기준 사천시에 주민등록(외국인등록)을 두고 초·중·고등학교에 최초 입학하는 학생 및 1학년 전입생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상: 입학일(전학일) 기준 사천시에 주민등록(외국인등록)을 두고 초·중·고등학교에 최초 입학하는 학생 및 1학년 전입생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "입학일(전학일) 기준 사천시에 주민등록(외국인등록)을 두고 초·중·고등학교에 최초 입학하는 학생 및 1학년 전입생"},
+        {"name": "제외 대상", "excerpt": "제외대상: 교육지원청 \"다자녀 학생 입학준비물품 구입비 지원\" 사업 및 주민돌봄과 \"저소득층 신입생 입학준비금 지원\" 사업 대상자 제외"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000134",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109920&bnefType=all&svcId=534000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000136",
+      "policyName": "미혼한부모가족 자활 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110004&bnefType=all&svcId=534000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼한부모가족 생활보조비 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "미혼한부모가족 생활보조비 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "미혼모 산전산후 요양비 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "출산예정일 4주전, 산후 6개월의 미혼모, 사산한 경우의 미혼모(도내거주 6개월 확인)"},
+        {"name": "제외 대상", "excerpt": "사산한 경우는 임신 4개월 이상의 경우에 태아가 사망한 경우(낙태 제외)로 미혼모의 요양 등 조치가 필요한 대상"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의료비, 출산용품 구입, 산후조리 비용 등 분만 전과 출산 후의 필요한 조치와 보호에 따른 비용"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 미만(만 18세가 되는 생일이 도래하는 달의 전 달까지) 자녀를 둔 기준 중위소득 63% 이하 미혼한부모 가족"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL", "gender": "FEMALE", "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000139",
+      "policyName": "결혼축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110136&bnefType=all&svcId=534000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "19세~49세까지의 부부(2023.1.1.이후 혼인신고자)"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "19세~49세까지의 부부(2023.1.1.이후 혼인신고자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(*단, 6개월 미만 시 6개월 경과 후 신청)"},
+        {"name": "거주 기간", "excerpt": "혼인당사자 2명 모두 최근 6개월이상 사천시에 주민등록을 두고 실제 거주하는 자"},
+        {"name": "혼인 기간", "excerpt": "19세~49세까지의 부부(2023.1.1.이후 혼인신고자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000199",
+      "policyName": "(경상남도 사천시) 난임부부 난임진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113710&bnefType=all&svcId=534000000199",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000202",
+      "policyName": "(경상남도 사천시)전세보증금 반환보증 보증료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116716&bnefType=all&svcId=534000000202",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "534000000204",
+      "policyName": "사천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128612&bnefType=all&svcId=534000000204",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48240", "core": true, "excerpt": "사천시에 주소를 두고 있는 모든 시민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48240"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00062500001",
+      "policyName": "사천시인재육성장학생 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000393&bnefType=all&svcId=O00062500001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사천시에 주소를 둔 관내 중고등학교 학생 및 한국폴리텍대학 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사천시에 주소를 둔 관내 중고등학교 학생 및 한국폴리텍대학 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "사천시에 주소를 둔 관내 중고등학교 학생 및 한국폴리텍대학 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "48240", "core": false, "excerpt": "보호자가 사천시에 주소를 둔 관내고등학교 출신 관외대학교 입학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건", "excerpt": "사천시에 주소를 둔 관내 중고등학교 학생 및 한국폴리텍대학 학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보호자가 사천시에 주소를 둔 관내고등학교 출신 관외대학교 입학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "48240"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250122005400210345",
+      "policyName": "사천시 청년면접수당 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.sacheon.go.kr/news/00009/00014.web?gcode=2017&idx=2087235&amode=view&cpage=1&stype=title&sstring=%EB%A9%B4%EC%A0%91",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "워크넷, 사천시 일자리센터, 지역 신문 등 공개적인 채용공고(상용직)를 통한 '25.1.1. 이후 취업 면접 응시자"},
+        {"name": "제외 대상", "excerpt": "신청인 요건 제외대상 - 고용노동부 국민취업지원제도, 경남 청년구직 활동수당 지원사업 등 면접수당지원과 유사 사업에 신청일 현재 참여 중인 자 ○ 사업장 요건 제외대상 - 직계 존비속 또는 배우자 등 가족이 대표자인 사업장 등에 지원하는 경우"},
+        {"name": "취업 상태", "excerpt": "고용노동부 국민취업지원제도, 경남 청년구직 활동수당 지원사업 등 면접수당지원과 유사 사업에 신청일 현재 참여 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

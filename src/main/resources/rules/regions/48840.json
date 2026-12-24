@@ -1,0 +1,288 @@
+{
+  "area": "경상남도 남해군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001262",
+      "policyName": "결혼이민자 국적취득 보상금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001262&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자 중 국적취득 후 주민등록자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "결혼이민자 중 국적취득 후 주민등록자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000101",
+      "policyName": "국가유공자 보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000841&bnefType=all&svcId=543000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주민등록 되어있는 국가유공자(참전유공자 및 보훈대상자)"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000102",
+      "policyName": "둘째아 이상 영유아 양육수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000842&bnefType=all&svcId=543000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부모가 둘째아 이상 신생아 출생일을 기준으로 3개월 이전부터 계속 군에 주민등록을 두고 거주하는 경우 혹은 전입신고 일자를 기준으로 3개월 이전부터 다른 시군구에 주민등록을 두고 있다가 군 관내에 정착하기 위하여"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·자녀 순서·출산 여부와 시기·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "부모가 둘째아 이상 신생아 출생일을 기준으로 3개월 이전부터 계속 군에 주민등록을 두고 거주하는 경우 혹은 전입신고 일자를 기준으로 3개월 이전부터 다른 시군구에 주민등록을 두고 있다가 군 관내에 정착하기 위하여 군에 전입신고를 하고 3개월 이상 거주하는 경우로 둘째아 이상을 포함하여"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000103",
+      "policyName": "전입 대학생 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000860&bnefType=all&svcId=543000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "전입 대학생 지원 : 군에 전입신고를 하고 3개월 이상 경과한 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·그 밖의 대상 조건", "excerpt": "전입 대학생 지원 : 군에 전입신고를 하고 3개월 이상 경과한 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000105",
+      "policyName": "여성결혼이민자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000917&bnefType=all&svcId=543000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자격 및 국적취득을 한 관내 여성결혼이민자"},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "자격 및 국적취득을 한 관내 여성결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "자격 및 국적취득을 한 관내 여성결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000107",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000919&bnefType=all&svcId=543000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "거동이 불편하여 식사를 준비할 수 없고 경로식당 이용이 어려운 저소득 고령의 어르신으로 유사서비스 미수혜자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "거동이 불편하여 식사를 준비할 수 없고 경로식당 이용이 어려운 저소득 고령의 어르신으로 유사서비스 미수혜자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "거동이 불편하여 식사를 준비할 수 없고 경로식당 이용이 어려운 저소득 고령의 어르신으로 유사서비스 미수혜자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000112",
+      "policyName": "청년 및 신혼부부 주거자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003585&bnefType=all&svcId=543000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "청년 : 남해군에 주민등록을 두고 있는 19세 이상 ~ 49세 청년"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신혼부부 : 부부 모두 남해군에 주소를 두고 있는 혼인신고일 기준 5년 이내의 신혼부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·거주 기간·그 밖의 대상 조건", "excerpt": "신혼부부 : 부부 모두 남해군에 주소를 두고 있는 혼인신고일 기준 5년 이내의 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000115",
+      "policyName": "장애인 보장구 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003702&bnefType=all&svcId=543000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "남해군 관내에 주민등록을 두고 실제 거주하고 있는 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000118",
+      "policyName": "치매 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004250&bnefType=all&svcId=543000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "만 60세 이상, 기본 중위소득 120%를 초과하여 국비지원에 해당되지 않는 자(만 60세미만 중 협약병원에서 진단검사 또는 감별검사가 필요한 경우 검사비지원 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "만 60세 이상, 기본 중위소득 120%를 초과하여 국비지원에 해당되지 않는 자(만 60세미만 중 협약병원에서 진단검사 또는 감별검사가 필요한 경우 검사비지원 가능)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 60세 이상, 기본 중위소득 120%를 초과하여 국비지원에 해당되지 않는 자(만 60세미만 중 협약병원에서 진단검사 또는 감별검사가 필요한 경우 검사비지원 가능)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000119",
+      "policyName": "노인건강진단 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004643&bnefType=all&svcId=543000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 65세 이상 의료급여 수급권자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000122",
+      "policyName": "정신질환자 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005463&bnefType=all&svcId=543000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000123",
+      "policyName": "(남해군)산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006021&bnefType=all&svcId=543000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000131",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107801&bnefType=all&svcId=543000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금 지급"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 지급"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 지급"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산장려금 지급"},
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "부모가 주민등록요건을 충족하지 못하고 자녀를 출산한 경우에는 부모의 전입신고일자부터 3개월이 경과한 다음 달 부터 지원한다."},
+        {"name": "자녀 나이·거주 기간", "excerpt": "부모가 모두 자녀의 출생일(입양신고일을 포함) 기준으로 3개월 이전부터 계속해 남해군에 주민등록을 두고 있는 사람."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000220",
+      "policyName": "홀로사는 노인 공동거주시설 난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114319&bnefType=all&svcId=543000000220",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상의 독거노인, 노인가장세대 등 취약한 노인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상의 독거노인, 노인가장세대 등 취약한 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "543000000222",
+      "policyName": "남해군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128461&bnefType=all&svcId=543000000222",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48840", "core": true, "excerpt": "남해군에 주민등록을 둔 모든 군민(외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48840"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251203005400211948",
+      "policyName": "남해군 청년주택 임차보증금 이자지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.namhae.go.kr/modules/saeol/gosi.do?amode=_view¬_ancmt_mgt_no=34017&cpage=1&siteGubun=socialm&pageCd=SM010110000&stype=title&sstring=%EC%B2%AD%EB%85%84",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

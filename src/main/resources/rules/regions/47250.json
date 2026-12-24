@@ -1,0 +1,460 @@
+{
+  "area": "경상북도 상주시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002359",
+      "policyName": "한부모가족 중고교 입학자녀 교복비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002359&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"}
+        ]},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 65%이하 한부모 세대"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"},
+        {"name": "선정 기준", "excerpt": "한부모, 조손, 청소년 한부모가족 중 기준중위소득 65%이하 세대"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000102",
+      "policyName": "다문화가정 상담·취업보조 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000090&bnefType=all&svcId=511000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민여성 및 중도입국여성 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상주시가족센터 이용자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000103",
+      "policyName": "다문화가정 학습지도 및 학생상담활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000144&bnefType=all&svcId=511000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족 자녀 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상주시 가족센터 이용자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000110",
+      "policyName": "치매 치료관리비 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000981&bnefType=all&svcId=511000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "치매치료제 성분이 포함된 약을 처방받은 치매환자로 기준 중위소득 140% 이하인 경우"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "치매치료제 성분이 포함된 약을 처방받은 치매환자로 기준 중위소득 140% 이하인 경우"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000112",
+      "policyName": "출산축하박스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001352&bnefType=all&svcId=511000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "상주시에 주민등록을 둔 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000113",
+      "policyName": "한부모가족 중·고교 입학자녀 교복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001353&bnefType=all&svcId=511000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 63, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득 한부모 및 조손가족(기준중위소득 63%이하 세대)의 관내 중·고등학교 입학 자녀"},
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 및 조손가족(기준중위소득 63%이하 세대)의 관내 중·고등학교 입학 자녀"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "저소득 한부모 및 조손가족(기준중위소득 63%이하 세대)의 관내 중·고등학교 입학 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 한부모 및 조손가족(기준중위소득 63%이하 세대)의 관내 중·고등학교 입학 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000116",
+      "policyName": "난임 시술 관련 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001365&bnefType=all&svcId=511000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000119",
+      "policyName": "출산육아지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001368&bnefType=all&svcId=511000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000121",
+      "policyName": "임산부 산전·산후관리 의료비 지원 계획",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003196&bnefType=all&svcId=511000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000122",
+      "policyName": "출생아 건강보험금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003213&bnefType=all&svcId=511000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000131",
+      "policyName": "취·창업 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004573&bnefType=all&svcId=511000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "상주시건강가정다문화가족지원센터 이용자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상주시건강가정다문화가족지원센터 이용자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000132",
+      "policyName": "지역화폐(상주화폐)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005261&bnefType=all&svcId=511000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "상주화폐 사용자(카드형 : 만14세 이상)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상주화폐 사용자(카드형 : 만14세 이상)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000137",
+      "policyName": "상주장학회 공공기숙사 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005386&bnefType=all&svcId=511000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "상주시 관내 고등학교를 졸업하고 보호자 또는 본인이 상주시에 주민등록이 되어있는 대구경북권 및 서울권 대학교 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시 관내 고등학교를 졸업하고 보호자 또는 본인이 상주시에 주민등록이 되어있는 대구경북권 및 서울권 대학교 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47250", "core": false, "excerpt": "상주시 관내 고등학교를 졸업하고 보호자 또는 본인이 상주시에 주민등록이 되어있는 대구경북권 및 서울권 대학교 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "상주시 관내 고등학교를 졸업하고 보호자 또는 본인이 상주시에 주민등록이 되어있는 대구경북권 및 서울권 대학교 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "47250"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000144",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006411&bnefType=all&svcId=511000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 상주시에 주소를 둔 「국가유공자 등 예우 및 지원에 관한 법률」 제4조1항제1호부터 제18호까지의 규정에 따라 등록된 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈대상: 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경, 무공수훈자, 보국수훈자, 6·25참전 재일학도의용군인, 참전유공자, 419혁명사망자, 419혁명부상자, 419혁명공로자, 순직공무원, 공상공무원, 국가사회발전 특별공로순직자, 국가사회발전 특별공로상이자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000152",
+      "policyName": "대상포진 무료 예방접종",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104621&bnefType=all&svcId=511000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "상주시 65세이상 시민 중 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000155",
+      "policyName": "공공일자리 제공(공공근로서비스, 지역공동체일자리)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109301&bnefType=all&svcId=511000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "공고일 현재 상주시에 거주하는 만18세 이상 근로능력자(외국인 등록번호를 소지한 자 포함)로서 가구소득이 기준중위소득 60%이하이면서 재산이 4억원 미만인 가구의 구성원 ."},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "공고일 현재 상주시에 거주하는 만18세 이상 근로능력자(외국인 등록번호를 소지한 자 포함)로서 가구소득이 기준중위소득 60%이하이면서 재산이 4억원 미만인 가구의 구성원 ."}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "다른 직접일자리사업(중앙정부 및 자치단체 모두)과 참여일이 겹칠 경우 중복참여 불가능"},
+        {"name": "그 밖의 대상 조건", "excerpt": "단, 참여자격을 충족한 모집 인원이 부족할 경우 신청자 중 재산기준이 부합(4억원 미만)하고 기준중위소득 65% 초과～70% 이하에 해당되는 자는 별도 감점 없이 선발 가능"},
+        {"name": "예외·재산 기준", "excerpt": "공고일 현재 상주시에 거주하는 만18세 이상 근로능력자(외국인 등록번호를 소지한 자 포함)로서 가구소득이 기준중위소득 60%이하이면서 재산이 4억원 미만인 가구의 구성원 . 단, 사업개시일 현재 만 34세 이하인 청년 미취업자는 소득 및 재산과 무관하게 참여 가능"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "공고일 현재 상주시에 거주하는 만18세 이상 근로능력자(외국인 등록번호를 소지한 자 포함)로서 가구소득이 기준중위소득 60%이하이면서 재산이 4억원 미만인 가구의 구성원 ."}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "511000000156",
+      "policyName": "상주시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128619&bnefType=all&svcId=511000000156",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47250", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47250"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261027005400214453",
+      "policyName": "청년 구직자 자격증 취득 지원",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261027005400214455",
+      "policyName": "청년 주거 임차비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/youthpolicy/view.tc?pageSeq=0&mn=&pageIndex=1&policyNo=107&selPolicyNo1=95&selPolicyNo2=96&schKeyword=",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "ㅇ (대상)지역 정착 창업사업 참여 청년(19세 이상 45세 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214503",
+      "policyName": "결혼장려금",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "혼인신고일로부터 1년이 경과하지 않은 만19세~만49세 신혼부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 1년이 경과하지 않은 만19세~만49세 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일로부터 1년이 경과하지 않은 만19세~만49세 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214504",
+      "policyName": "청년 커뮤니티 활성화 지원",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "단체 요건", "excerpt": "(대상)상주시 청년 5인 이상으로 구성된 동아리(19세 이상 45세 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214505",
+      "policyName": "청년 실험실 프로젝트 지원",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214506",
+      "policyName": "청년센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214507",
+      "policyName": "경북 청년주도 연합체 지원",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "단체 요건", "excerpt": "(대상)경북 청년 5인 이상 단체"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214508",
+      "policyName": "청년정책위원회 및 협의체 운영",
+      "version": 1,
+      "sourceUrl": "https://www.sangju.go.kr/opencenter/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

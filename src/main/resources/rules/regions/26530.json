@@ -1,0 +1,159 @@
+{
+  "area": "부산광역시 사상구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000101",
+      "policyName": "저소득 노인세대 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000160&bnefType=all&svcId=339000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상의 노인 중 기초생활수급 혜택을 받지 못하는 저소득 세대"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "만65세 이상의 노인 중 기초생활수급 혜택을 받지 못하는 저소득 세대"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만65세 이상의 노인 중 기초생활수급 혜택을 받지 못하는 저소득 세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000102",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001636&bnefType=all&svcId=339000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기", "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000103",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004497&bnefType=all&svcId=339000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000104",
+      "policyName": "학교밖청소년 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005684&bnefType=all&svcId=339000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000244",
+      "policyName": "청년면접컨설팅 「면접 A to Z」 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128532&bnefType=all&svcId=339000000244",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사상구 거주 또는 활동하는 취업준비생"},
+          {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "19~39세"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "26530", "core": false, "excerpt": "사상구 거주 또는 활동하는 취업준비생"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "사상구 거주 또는 활동하는 취업준비생"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "sigunguCode": "26530"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "339000000245",
+      "policyName": "부산광역시 사상구 구민안전보험 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128783&bnefType=all&svcId=339000000245",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26530", "core": true, "excerpt": "사상구에 주민등록을 둔 모든 구민(등록 외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26530"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00081000001",
+      "policyName": "부산사상구장학회 장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001912&bnefType=all&svcId=O00081000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "사상구 주민의 자녀인 중고등학생 대상으로 학업, 소득·재산기준에 따라 선발하여 장학금 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250114005400210243",
+      "policyName": "사상구 청년자격증 등 응시료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250114005400210243",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사상구 주민등록 거주 19세~39세 이하 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

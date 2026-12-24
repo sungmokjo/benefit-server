@@ -1,0 +1,385 @@
+{
+  "area": "경기도 고양시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001417",
+      "policyName": "저소득층 청각장애인 재활지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001417&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "경기도에서 청각장애인 인공달팽이관 수술비 지원대상자로 선정되어 수술비 지원을 받은 후 재활지료가 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "경기도에서 청각장애인 인공달팽이관 수술비 지원대상자로 선정되어 수술비 지원을 받은 후 재활지료가 필요한 자"},
+        {"name": "선정 기준", "excerpt": "경기도에서 청각장애인 인공달팽이관 수술비 지원대상자로 선정되어 수술비 지원을 받은 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "경기도에서 청각장애인 인공달팽이관 수술비 지원대상자로 선정되어 수술비 지원을 받은 후 재활지료가 필요한 자", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001418",
+      "policyName": "6월 호국보훈의 달 위문금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001418&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "고양시 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "6월 호국보훈의 달을 맞이하여 고양시 국가보훈대상자에게 위문금을 지급하는 사업입니다."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002356",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002356&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
+        {"name": "자녀 나이·거주 기간", "excerpt": "신생아 출생일을 기준으로 부모가 모두 고양시에 주민등록을 두고, 부 또는 모가 1년 이상 고양시에 계속 거주한 장애인가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "<지원대상>"},
+        {"name": "선정 기준", "excerpt": "지원금액 : 장애인가정 출생 신생아 수 * 1회*1,000,000원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002522",
+      "policyName": "출산지원금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002522&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
+        {"name": "자녀 나이", "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록이 되어있는 부 또는 모가 같은 세대에 출생아를 출생등록 한 경우 2-2. 신청기한 : 2-1의 경우 해당 자녀의 출생신고일로부터 1년 이내"},
+        {"name": "그 밖의 대상 조건", "excerpt": "고양시 거주중인 출생아 2-1. 출생신고일을 기준으로 1년 이전부터 고양시에 주민등록이 되어있는 부 또는 모가 같은 세대에 출생아를 출생등록 한 경우 2-2. 신청기한 : 2-1의 경우 해당 자녀의 출생신고일로부터 1년 이내 (기한 경과하여 신청 시 지원 불가) 3-1. 출생아의"},
+        {"name": "제외 대상", "excerpt": "2-1의 경우 해당 자녀의 출생신고일로부터 1년 이내 (기한 경과하여 신청 시 지원 불가)"},
+        {"name": "선정 기준", "excerpt": "1. 출생신고일을 기준으로 1년 이전부터 고양시에 주민등록이 되어있는 부 또는 모가 같은 세대에 출생아를 출생등록한 신청자 2. 출생아의 출생신고일 현재 시에 거주한 기간이 1년 미만인 경우에는 출생신고일 이전부터 시에 1년 이상 주민등록을 두고 계속하여 거주한 신청자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002526",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002526&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "만 65세 이상 국가보훈대상자(단, 참전유공자는 나이제한 없음)"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "만 65세 이상 국가보훈대상자(단, 참전유공자는 나이제한 없음)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고양시 국가보훈 대상자 등의 예우 및 지원에 관한 조례에 따른 국가보훈대상자"},
+        {"name": "제외 대상", "excerpt": "만 65세 이상 국가보훈대상자(단, 참전유공자는 나이제한 없음)"},
+        {"name": "선정 기준", "excerpt": "신청일 당시 고양시 거주 만 65세이상 고양시 국가보훈 대상자 등의 예우 및 지원에 관한 조례에 따른 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000101",
+      "policyName": "장애인 택시 이용요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000021&bnefType=all&svcId=394000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "고양시에 주민등록한 정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "고양시에 주민등록한 정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000102",
+      "policyName": "장애인 이동용 보장구 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000243&bnefType=all&svcId=394000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "수리신청서 제출 당시 고양시 거주 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "수리신청서 제출 당시 고양시 거주 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000106",
+      "policyName": "장애인 활동지원급여(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000486&bnefType=all&svcId=394000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원서비스 이용대상자 중 국고 및 도자체지원으로 서비스 시간이 부족한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "장애인활동지원서비스 이용대상자 중 국고 및 도자체지원으로 서비스 시간이 부족한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000108",
+      "policyName": "다-이음 케어",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001098&bnefType=all&svcId=394000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 취약계층( 독거노인)"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "65세 이상 취약계층( 독거노인)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세 이상 취약계층( 독거노인)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000111",
+      "policyName": "고양시 장수축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002058&bnefType=all&svcId=394000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "고양시에 1년 이상 거주한 100세를 맞이하는 시민"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "고양시에 1년 이상 거주한 100세를 맞이하는 시민"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000113",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002085&bnefType=all&svcId=394000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000114",
+      "policyName": "장애인 자립생활 정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002086&bnefType=all&svcId=394000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 장애인 거주시설 퇴소자 또는 자립생활 체험홈을 수료한 장애인중 지역사회로의 정착과 자립을 희망하는 자 (2026년 6명)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 장애인 거주시설 퇴소자 또는 자립생활 체험홈을 수료한 장애인중 지역사회로의 정착과 자립을 희망하는 자 (2026년 6명)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000117",
+      "policyName": "고양 안심 스마트 밴드 보급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002089&bnefType=all&svcId=394000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "실종위험이 있는 고양시 거주 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "실종위험이 있는 고양시 거주 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000125",
+      "policyName": "저소득 미혼 한부모 냉난방비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004864&bnefType=all&svcId=394000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "저소득 미혼 한부모 가구 : 기준 중위소득 65% 이하"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 미혼 한부모 가구 : 기준 중위소득 65% 이하"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득 미혼 한부모 가구 : 기준 중위소득 65% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 미혼 한부모 가구 : 기준 중위소득 65% 이하"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "SINGLE", "householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000127",
+      "policyName": "임신중 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004965&bnefType=all&svcId=394000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 주소지를 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000129",
+      "policyName": "출산·양육 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005718&bnefType=all&svcId=394000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산지원금 지원"},
+        {"name": "거주 기간", "excerpt": "출생신고일 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주 중인 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "394000000138",
+      "policyName": "고양시 출산가구 전월세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107904&bnefType=all&svcId=394000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구소득이 「국민기초생활 보장법」제2조제11호에 따른 기준 중위소득의 150% 이하인 경우(건강보험료 본인부담금 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "「국민기초생활 보장법」제7조에 따른 생계·의료·주거급여 수급자"},
+        {"name": "출산 여부와 시기", "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청인 본인, 배우자 및 자녀 모두 주택을 소유하지 않은 경우"},
+        {"name": "거주 기간", "excerpt": "자녀 출생(입양)신고일 당시부터 신청일 현재까지 고양시에 주민등록을 두고 계속 거주 중인 경우"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00004100001",
+      "policyName": "하수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002110&bnefType=all&svcId=O00004100001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활 수급자"},
+        {"name": "자녀 나이", "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "multicultural": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00004100002",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002170&bnefType=all&svcId=O00004100002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활 수급자"},
+        {"name": "자녀 나이", "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "multicultural": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

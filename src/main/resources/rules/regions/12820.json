@@ -1,0 +1,231 @@
+{
+  "area": "전남광주통합특별시 함평군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000429",
+      "policyName": "호국보훈수당 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000429&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급일 기준 함평군에 주민등록을 두고 거주하고 있는 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "｢함평군 참전유공자 지원에 관한 조례｣에 따라 함평군 참전명예수당을 지급받는 사람은 제외"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000103",
+      "policyName": "노인세대 건강보험료 및 장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000141&bnefType=all&svcId=496000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "함평군 관내 거주하는 노인세대 중 '국민건강보험법'에 따라 산정부과된 보험료가 보건복지부가 정한 최저보험료 이하인 세대"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "함평군 관내 거주하는 노인세대 중 '국민건강보험법'에 따라 산정부과된 보험료가 보건복지부가 정한 최저보험료 이하인 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민건강보험법'에 따라 산정부과된 보험료가 보건복지부가 정한 최저보험료 이하인 세대에게 건강보험료 및 장기요양보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000108",
+      "policyName": "인재양성 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000788&bnefType=all&svcId=496000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "<지역인재 분야 대학생>"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12820", "core": false, "excerpt": "대상자 부모중 1인또는 실질적인 보호자는 학생이 지원받고자 하는 분야의 필수거주간으로 부터 선발 공고일 현재까지 주민등록상 군에 주소를 두고 계속 거주하여야 함"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "<지역인재 분야 대학생>"},
+        {"name": "그 밖의 대상 조건", "excerpt": "문화․예술․체육․과학․농업분야에 소질과 재능이 뛰어난 사람 중 직전년도 도 단위 이상 공식대회에서 입상한 경력이 있는 자"},
+        {"name": "거주 기간", "excerpt": "주민등록상 군에 주소를 두고 군내 고등학교 졸업일을 기준으로 7년이상 군에 계속하여 거주하여야 함"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "중위소득 100%이하인 가구(학자금지원구간 5구간이하)"},
+        {"name": "성적 기준", "excerpt": "<성적우수 분야 대학생>"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12820"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000109",
+      "policyName": "소상공인 카드수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000944&bnefType=all&svcId=496000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "함평군 소상공인"}
+      ]},
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "LIKELY"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000112",
+      "policyName": "정관 및 난관 복원 수술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003055&bnefType=all&svcId=496000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000114",
+      "policyName": "지역사회서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003062&bnefType=all&svcId=496000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "전남형 영유아 발달지원서비스"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "기준 중위소득 160%이하 아동, 노인, 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000116",
+      "policyName": "신생아 양육지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003755&bnefType=all&svcId=496000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000119",
+      "policyName": "산모·신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004419&bnefType=all&svcId=496000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000123",
+      "policyName": "저소득계층 자녀지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005509&bnefType=all&svcId=496000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"},
+        {"name": "학교 조건", "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"},
+        {"name": "자녀 나이", "excerpt": "초등학생 10만원, 중학생 15만원, 고등학생 20만원"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "496000000540",
+      "policyName": "함평군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128779&bnefType=all&svcId=496000000540",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12820", "core": true, "excerpt": "함평군에 주민등록이 되어 있는 군민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12820"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260430005400212964",
+      "policyName": "함평군 청년부부 결혼축하금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://blog.naver.com/hpcounty/224187917962",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 48세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일 기준 남녀 모두 만 49세 이하인 부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·나이 기준·그 밖의 대상 조건", "excerpt": "혼인신고일 기준 남녀 모두 만 49세 이하인 부부"},
+        {"name": "거주 기간", "excerpt": "혼인신고일부터 신청일까지 부부 모두 계속해서 도내 6개월 이상 주소를 두고 거주"},
+        {"name": "제외 대상", "excerpt": "부부 중 누구라도 과거 결혼축하금을 수령한 경우(생애 1회 지급) - 부부 모두 외국인인 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261023005400214325",
+      "policyName": "함평군 청년센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.hampyeong.go.kr/youth",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

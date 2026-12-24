@@ -1,0 +1,323 @@
+{
+  "area": "경기도 구리시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002138",
+      "policyName": "공공근로사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002138&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상 근로 능력이 있는 구리시민으로서"},
+          {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상 근로 능력이 있는 구리시민으로서"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구소득이 기준중위소득 70% 이하이면서 세대기준 재산이 4억원 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "재산, 소득 등 선발기준 점수표에 따라 상위 점수 순서에 의거 참여자 선발"},
+        {"name": "재산 기준", "excerpt": "가구소득이 기준중위소득 70% 이하이면서 세대기준 재산이 4억원 이하인 자"},
+        {"name": "나이 기준", "excerpt": "우선선발대상 : 취업취약계층 및 청년층-저소득층(기준 중위소득 60%)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상 근로능력이 있는 구리시민으로서 가구소득이 기준 중위소득 70% 이하이면서 세대기준 재산이4억원 이하인 자"},
+        {"name": "선정 기준", "excerpt": "０. 참여자격 : 사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상 근로능력이 있는 구리시민으로서 가구소득이 기준 중위소득 70% 이하이면서 세대기준 재산이4억원 이하인 자１. 우선선발대상 : 취업취약계층 및 청년층-저소득층(기준 중위소득 60%)"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000103",
+      "policyName": "장애인가정 출산지원장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000336&bnefType=all&svcId=398000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 등록 장애인인 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 등록 장애인인 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 등록 장애인인 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구·출산 여부와 시기", "excerpt": "부 또는 모가 등록 장애인인 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000105",
+      "policyName": "장수노인 생일축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000834&bnefType=all&svcId=398000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [87, 88], "core": true, "excerpt": "구리시 관내 1년이상 거주 만88세 어르신 대상"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "구리시 관내 1년이상 거주 만88세 어르신 대상"}
+      ],
+      "examples": [
+        {"profile": {"age": 87}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000106",
+      "policyName": "다자녀가구 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000895&bnefType=all&svcId=398000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가구"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "다자녀가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000107",
+      "policyName": "정신질환자 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001014&bnefType=all&svcId=398000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "구리시에 주소가 있는 정신분열병(조현병), 분열성정동장애, 양극성정동장애, 반복성 우울증, 알코올중독증 등으로 구리시정신건강복지센터에 등록된 정신질환자 중 수급권자, 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "구리시에 주소가 있는 정신분열병(조현병), 분열성정동장애, 양극성정동장애, 반복성 우울증, 알코올중독증 등으로 구리시정신건강복지센터에 등록된 정신질환자 중 수급권자, 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000110",
+      "policyName": "성인 발달장애인 교육 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001903&bnefType=all&svcId=398000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "구리시 거주 18세 이상 발달장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "구리시 거주 18세 이상 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "구리시 거주 18세 이상 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000111",
+      "policyName": "산모·신생아 건강관리 지원(자체사업)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001904&bnefType=all&svcId=398000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기준중위소득 150%초과 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 기준중위소득 150%초과 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 기준중위소득 150%초과 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 기준중위소득 150%초과 출산가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 기준중위소득 150%초과 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000112",
+      "policyName": "신생아 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001905&bnefType=all&svcId=398000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 현재 부 또는 모가 구리시에 주민등록이 되어 있는 자 (신생아의 출생신고 구리시)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 현재 부 또는 모가 구리시에 주민등록이 되어 있는 자 (신생아의 출생신고 구리시)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 현재 부 또는 모가 구리시에 주민등록이 되어 있는 자 (신생아의 출생신고 구리시)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 현재 부 또는 모가 구리시에 주민등록이 되어 있는 자 (신생아의 출생신고 구리시)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000114",
+      "policyName": "장애인 이동기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001907&bnefType=all&svcId=398000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000116",
+      "policyName": "차상위계층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003145&bnefType=all&svcId=398000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위자활대상자, 차상위장애인, 차상위계층, 한부모가정"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "차상위자활대상자, 차상위장애인, 차상위계층, 한부모가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "차상위자활대상자, 차상위장애인, 차상위계층, 한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000117",
+      "policyName": "저소득 장애인 주거환경 개선 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003404&bnefType=all&svcId=398000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 75, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 중위소득 75% 이하 저소득 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "건강보험료 중위소득 75% 이하 저소득 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 중위소득 75% 이하 저소득 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000118",
+      "policyName": "노인 목욕비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004047&bnefType=all&svcId=398000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "구리시 거주 만65세 이상 기초생계"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "구리시 거주 만65세 이상 기초생계"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "구리시 거주 만65세 이상 기초생계"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000120",
+      "policyName": "국가유공자 지원(보훈 수당 등)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005494&bnefType=all&svcId=398000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "구리시 거주 국가유공자 또는 유족"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000293",
+      "policyName": "2026학년도 구리시 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113819&bnefType=all&svcId=398000000293",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "◎ 「2026년 입학일 기준(26.3.3.) 구리시에 주민등록이 되어 있는」 2026년 초·중·고 1학년 과정 입학생 또는 1학년 과정 전학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "◎ 「2026년 입학일 기준(26.3.3.) 구리시에 주민등록이 되어 있는」 2026년 초·중·고 1학년 과정 입학생 또는 1학년 과정 전학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "◎ 「2026년 입학일 기준(26.3.3.) 구리시에 주민등록이 되어 있는」 2026년 초·중·고 1학년 과정 입학생 또는 1학년 과정 전학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000297",
+      "policyName": "구리시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128484&bnefType=all&svcId=398000000297",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41310", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41310"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000298",
+      "policyName": "구리시 난임부부 시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2133316&bnefType=all&svcId=398000000298",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(주소지 구리시만 해당)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(주소지 구리시만 해당)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(주소지 구리시만 해당)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(※ 난임시술이 중단되어 경기도 난임시술 중단 의료비 지원금(최대 50만원)이 남아있는 경우도 신청 가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "398000000301",
+      "policyName": "구리시 임산부 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2177916&bnefType=all&svcId=398000000301",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 구리시에 6개월 이상 주민등록을 두고 있는 임산부[임신 3개월(12주)~ 출산 후 6개월 이내]"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 구리시에 6개월 이상 주민등록을 두고 있는 임산부[임신 3개월(12주)~ 출산 후 6개월 이내]"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간", "excerpt": "신청일 기준 구리시에 6개월 이상 주민등록을 두고 있는 임산부[임신 3개월(12주)~ 출산 후 6개월 이내]"},
+        {"name": "제외 대상", "excerpt": "2026. 5. 1. 이전 출산자는 지원 대상자에서 제외"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

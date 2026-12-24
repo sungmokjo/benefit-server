@@ -1,0 +1,554 @@
+{
+  "area": "경기도 평택시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001307",
+      "policyName": "장애인통합복지카드(A형) 발급수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001307&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "통합복지카드 A형 발급신청한 관내 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "통합복지카드 A형 발급신청한 관내 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001622",
+      "policyName": "평택청년면접정장무료대여서비스",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001622&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41220", "core": false, "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "관내 직업계고 졸업예정자 또는 평택시 거주 청년구직자(18세 ~ 39세)"},
+        {"name": "선정 기준", "excerpt": "평택시 거주 만19세~39세 청년구직자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING", "sigunguCode": "41220"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001623",
+      "policyName": "평택시 다자녀가정 양육지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001623&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋째아 이상 자녀 중 36개월 이하 아동을 양육하는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "셋째아 이상 자녀 중 36개월 이하 아동을 양육하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000106",
+      "policyName": "청년 면접정장 무료대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000252&bnefType=all&svcId=391000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "평택시 거주 18~39세 청년구직자"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "평택시 거주 18~39세 청년구직자"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000108",
+      "policyName": "참전유공자수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000816&bnefType=all&svcId=391000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "6·25 및 월남참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "6·25 및 월남참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000110",
+      "policyName": "중증장애인 활동보조 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001306&bnefType=all&svcId=391000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "O 장애인활동지원 국지원 대상자 중 일정 요건을 갖춘 자[중증장애인(구 장애 1~3급) 중 종합조사(X1) 330점 이상 최소 10시간 ~ 최대 60시간]"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "O 장애인활동지원 국지원 대상자 중 일정 요건을 갖춘 자[중증장애인(구 장애 1~3급) 중 종합조사(X1) 330점 이상 최소 10시간 ~ 최대 60시간]"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000116",
+      "policyName": "장애아동 입양 양육보조금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001434&bnefType=all&svcId=391000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "「국내입양에 관한 특별법」상 장애아동을 국내 입양한 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "「국내입양에 관한 특별법」상 장애아동을 국내 입양한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000117",
+      "policyName": "출산축하지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001443&bnefType=all&svcId=391000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출산(입양)일 기준 1년 전부터 신청일 현재까지 부모 중 1명이 평택시에 주민등록을 두어야 함 / 출생(입양)일 기준 6개월 이내 신청"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출산(입양)일 기준 1년 전부터 신청일 현재까지 부모 중 1명이 평택시에 주민등록을 두어야 함 / 출생(입양)일 기준 6개월 이내 신청"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출산(입양)일 기준 1년 전부터 신청일 현재까지 부모 중 1명이 평택시에 주민등록을 두어야 함 / 출생(입양)일 기준 6개월 이내 신청"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "자녀순위: 가족관계등록부 등재 기준(사망한 손위 형제자매 포함)"},
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출산(입양)일 기준 1년 전부터 신청일 현재까지 부모 중 1명이 평택시에 주민등록을 두어야 함 / 출생(입양)일 기준 6개월 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000118",
+      "policyName": "치매 조기 검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001444&bnefType=all&svcId=391000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41220", "core": true, "excerpt": "지역주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41220"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000119",
+      "policyName": "결식아동 휴일급식 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001592&bnefType=all&svcId=391000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "평택시 관내 만18세 미만의 취학 및 미취학 아동 중 결식우려가 있는 다음의 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "평택시 관내 만18세 미만의 취학 및 미취학 아동 중 결식우려가 있는 다음의 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "평택시 관내 만18세 미만의 취학 및 미취학 아동 중 결식우려가 있는 다음의 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보호자의 사망, 가출, 만성질환 등의 사유로 양육능력이 미약한 가구의 아동"},
+        {"name": "수급 자격", "excerpt": "'국민기초생활보장법' 제2조제2호에 따른 수급자, 차상위 계층 아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위 소득 52% 이하 가정의 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000120",
+      "policyName": "산모신생아 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001593&bnefType=all&svcId=391000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 건강관리 : 신생아 청결·위생관리(목욕, 배꼽관리, 기저귀교체, 용품소독), 수유 및 예방접종 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "국가 기본지원(전환형) : 산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150% 이하"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "국가 기본지원(전환형) : 산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150% 이하"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "국가 기본지원(전환형) : 산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150% 이하"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국가 기본지원(전환형) : 산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150% 이하"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000130",
+      "policyName": "장애인 보조기기 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003975&bnefType=all&svcId=391000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계 또는 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "생계 또는 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000132",
+      "policyName": "국가보훈대상자 참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004319&bnefType=all&svcId=391000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "경기도에 주민등록을 둔 6·25 및 월남참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "경기도에 주민등록을 둔 6·25 및 월남참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000133",
+      "policyName": "노인 성인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004371&bnefType=all&svcId=391000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 기초생활수급자 및 차상위계층 중 장기요양등급 외 판정자 또는 거동불편자(의사진단서 및 소견서 징구)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 기초생활수급자 및 차상위계층 중 장기요양등급 외 판정자 또는 거동불편자(의사진단서 및 소견서 징구)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세 이상 기초생활수급자 및 차상위계층 중 장기요양등급 외 판정자 또는 거동불편자(의사진단서 및 소견서 징구)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000135",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004788&bnefType=all&svcId=391000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 국비 지원 수급자 중 일정 자격 조건(1인,취약가구,학교,직장생활 등)을 갖춘 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "장애인활동지원 국비 지원 수급자 중 일정 자격 조건(1인,취약가구,학교,직장생활 등)을 갖춘 대상자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000140",
+      "policyName": "국가보훈대상자 생활보조수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005586&bnefType=all&svcId=391000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위계층(기준중위소득50%)이하 국가유공자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "차상위계층(기준중위소득50%)이하 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "차상위계층(기준중위소득50%)이하 국가유공자"},
+        {"name": "수급 자격", "excerpt": "차상위계층(기준중위소득50%)이하 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000147",
+      "policyName": "국가보훈대상자 명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006362&bnefType=all&svcId=391000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경, 무공수훈자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경, 무공수훈자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경, 무공수훈자, 보국수훈자, 6·25참전 재일학도의용군인, 참전유공자, 4.19혁명사망자, 4.19혁명부상자, 4.19혁명공로자, 순직공무원, 공상공무원, 국가사회발전 특별공로순직자, 국가사회발전 특별공로상이자, 국가사회발전"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000149",
+      "policyName": "다자녀가정 양육지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006695&bnefType=all&svcId=391000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋째아 이상 자녀를 둔 가정에 36개월 이하의 자녀가 있는 가정(신청일 기준 부 또는 모 한명이상과 함께 평택시 주민등록이 된 가정)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "셋째아 이상 자녀를 둔 가정에 36개월 이하의 자녀가 있는 가정(신청일 기준 부 또는 모 한명이상과 함께 평택시 주민등록이 된 가정)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000152",
+      "policyName": "청년 전월세보증금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809821&bnefType=all&svcId=391000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "공고일 기준 19세 ~ 39세이하 청년 세대주"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득재산조사 결과 가구당 기준중위소득 180% 이하"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "세대원 전원 무주택자, 가구당 일반재산 총액 22,158만원 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공고일 기준 주택기준 충족"},
+        {"name": "재산 기준", "excerpt": "전세: 임차보증금 3억 원 이하, 전용면적 85㎡이하인 평택시 소재의 주택 또는 주거용 오피스텔"},
+        {"name": "세대주 여부", "excerpt": "공고일 기준 19세 ~ 39세이하 청년 세대주"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000548",
+      "policyName": "평택시 생활민원 SOS 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152816&bnefType=all&svcId=391000000548",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"},
+          {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초수급자, 80세이상 노인가구, 장애인(중증), 차상위계층, 70세이상 독거노인가구, 조손가족, 한부모가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "age": 40, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000549",
+      "policyName": "평택시 난임부부 약제비 지원(송탄보건소)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152920&bnefType=all&svcId=391000000549",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000550",
+      "policyName": "평택시 난임부부 약제비 지원(평택보건소)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163231&bnefType=all&svcId=391000000550",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "391000000554",
+      "policyName": "국가보훈대상자 명절위로금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187718&bnefType=all&svcId=391000000554",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 순직공무원, 공상군경"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 순직공무원, 공상군경, 공상공무원, 무공수훈자, 보국수훈자, 6·25참전 재일학도의용군인, 참전유공자, 4.19혁명사망자, 4.19혁명부상자, 4.19혁명공로자, 특별공로순직자, 특별공로상이자, 특별공로자 등 국가유공자 본인 또는"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212157",
+      "policyName": "2026 청년예술 지원사업(평택시)",
+      "version": 1,
+      "sourceUrl": "https://www.pccf.or.kr/page.do?PAGE=sub03_03",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "평택시에 연고를 가진 19세~39세 이하의 청년예술인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260325005400212281",
+      "policyName": "2026 평택시 청년지원센터 청년쉼표 운영",
+      "version": 1,
+      "sourceUrl": "https://www.pyeongtaek.go.kr/ptyc/main.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260326005400212286",
+      "policyName": "2026년 평택시 청년 면접정장 무료대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://apply.jobaba.net",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "평택시 거주 18세~39세 이하 청년구직자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "18세는 관내 직업계고 졸업 예정자만 해당"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260326005400212288",
+      "policyName": "2026년 평택시 청년 전월세 중개보수료 감면사업",
+      "version": 1,
+      "sourceUrl": "https://www.pyeongtaek.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41220", "core": false, "excerpt": "평택시 거주 또는 전입 예정인 19~39세 이하 청년 1인 가구에 전월세 임차계약 시 중개보수료 20% 감면 및 부동산 계약 관련 정보 제공"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "환산보증금 1억원 이상 제한"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41220"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260326005400212289",
+      "policyName": "2026년 평택시 청년창업지원센터 운영",
+      "version": 1,
+      "sourceUrl": "https://pipabiz.or.kr/web/contents/business1-6.do",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "창업 공간 무상임대,초창기 기업지원금,맞춤형 창업프로그램 제공 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260326005400212292",
+      "policyName": "2026년 평택시 청년창업자 금융지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.pyeongtaek.go.kr/pyeongtaek/saeol/gosi/view.do?notAncmtMgtNo=115172&mid=0401020100",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "연령: 만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·그 밖의 대상 조건", "excerpt": "예비 청년창업자 및 창업 7년 이하 청년 사업자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260326005400212293",
+      "policyName": "2026년 평택시 청년창업 금융지원사업 이차보전 지원",
+      "version": 1,
+      "sourceUrl": "https://www.pyeongtaek.go.kr/pyeongtaek/saeol/gosi/view.do?notAncmtMgtNo=115172&mid=0401020100",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·사업 요건", "excerpt": "경기신용보증재단을 통해 특례보증을 지원 받은 관내 청년창업자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

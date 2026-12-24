@@ -1,0 +1,652 @@
+{
+  "area": "충청남도 보령시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001619",
+      "policyName": "보령시 다자녀가정, 임신부 바우처카드 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001619&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(다자녀가정) 둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(다자녀가정) 둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(다자녀가정) 둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·임신·출산 여부·그 밖의 대상 조건", "excerpt": "(다자녀가정) 둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정"},
+        {"name": "선정 기준", "excerpt": "(다자녀가정) 둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정부 또는 모 한명이상 보령시에 주소를 두고 있어야 하며, 보령시에 주소를 둔 만18세 이하 자녀 1명당 연10만원, 가구당 연10만원 지원(임신부)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001642",
+      "policyName": "미취업장애인 건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001642&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세이상 기준중위소득 120%이하 미취업장애인"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 18세이상 기준중위소득 120%이하 미취업장애인"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "만 18세이상 기준중위소득 120%이하 미취업장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 18세이상 기준중위소득 120%이하 미취업장애인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "employmentStatus": "SEEKING", "disability": true}, "expected": "LIKELY"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001655",
+      "policyName": "저소득층 국민건강보험료 및 장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001655&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "노인세대 : 세대원 모두가 만65세 이상인 세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "장애인세대 : 장애인복지법에 따른 등록장애인이 1명 이상인 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "한부모가족 : 한부모가족지원법에 따른 한부모가족 지원을 받고있는 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구", "excerpt": "장애인세대 : 장애인복지법에 따른 등록장애인이 1명 이상인 세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보령시에 주소를 둔 국민건강보험공단 지역가입자로 국민건강보험료 및 장기요양보험료 월 부과금액이 국민건강보험법에 따라 보건복지부장관이 고시한 최저 보험료 이하인 다음에 해당하는 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "보령시에 주소를 둔 국민건강보험공단 지역가입자로 국민건강보험료 및 장기요양보험료 월 부과금액이 국민건강보험법에 따라 보건복지부장관이 고시한 최저 보험료 이하인 다음에 해당하는 세대"},
+        {"name": "선정 기준", "excerpt": "월 부과금액이 국민건강보험법에 따라 보건복지부장관이 고시한 최저 보험료 이하인 세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001669",
+      "policyName": "청소년 수련활동 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001669&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "청소년 일반"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "청소년 일반"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "청소년 일반"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "공모사업"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001793",
+      "policyName": "참전유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001793&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "연령제한없이 참전유공자 중 신청일 현재 보령시에 주소를 둔 사람"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·제외 대상·그 밖의 대상 조건", "excerpt": "연령제한없이 참전유공자 중 신청일 현재 보령시에 주소를 둔 사람"},
+        {"name": "선정 기준", "excerpt": "보령시 거주자로 국가보훈부에 등록된 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001998",
+      "policyName": "결혼이민자 방문 한국어 교육",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001998&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 입국 초기 결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주하는 입국 초기 결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002020",
+      "policyName": "가임기 여성 및 엽산제 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002020&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보령시에 주소를 둔 임신을 준비하는 가임기 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보령시에 주소를 둔 임신을 준비하는 가임기 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보령시에 주소를 둔 임신을 준비하는 가임기 여성"},
+        {"name": "선정 기준", "excerpt": "주민등록 상 보령시에 주소를 둔 가임기 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000103",
+      "policyName": "태아 기형아 및 초음파 검진비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000194&bnefType=all&svcId=451000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000104",
+      "policyName": "모유수유 유축기 수유컵 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000370&bnefType=all&svcId=451000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000106",
+      "policyName": "생일축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000705&bnefType=all&svcId=451000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000120",
+      "policyName": "북한이탈주민 정착 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002538&bnefType=all&svcId=451000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 북한이탈주민 중 긴급구호지원·김치나눔(40여명), 긴급지원(위기상황에 놓인자 5명)"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "관내 북한이탈주민 중 긴급구호지원·김치나눔(40여명), 긴급지원(위기상황에 놓인자 5명), 취업지원(남한취업이어려운자 5명), 멘토링지원(하나원 퇴소 직후 관내 신규 전입자 1명), 예방접종지원(면역력 낮은 만성질환자 및 노인 20명)"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000121",
+      "policyName": "임신 전 산전검사 및 물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002539&bnefType=all&svcId=451000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 49], "core": true, "excerpt": "관내에 주민등록(법인주소지)을 두고 실제 거주하고 있는 20~49세 남녀 중 검사 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내에 주민등록(법인주소지)을 두고 실제 거주하고 있는 20~49세 남녀 중 검사 희망자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000129",
+      "policyName": "임산부 출산용품 및 안전벨트 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002568&bnefType=all&svcId=451000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000131",
+      "policyName": "인플루엔자 예방접종 지원(무료)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003036&bnefType=all&svcId=451000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44180", "core": true, "excerpt": "보령시에 주소를 둔 전 시민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44180"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000133",
+      "policyName": "아토피 천식 예방관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003807&bnefType=all&svcId=451000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보습제 지원: 관내에 주민등록(법인주소지)을 두고 실제 거주하고 있는 만 12세 이하 아토피 환아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "보습제 지원: 관내에 주민등록(법인주소지)을 두고 실제 거주하고 있는 만 12세 이하 아토피 환아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000134",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003896&bnefType=all&svcId=451000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자를 제외한 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "참전유공자를 제외한 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000136",
+      "policyName": "참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003898&bnefType=all&svcId=451000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000137",
+      "policyName": "산후조리 비용 본인부담금 지원(기준중위소득 150%이하)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003928&bnefType=all&svcId=451000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 전부터 도내에 주소를 둔 출산부부* 중 산후조리 도우미 서비스(산모신생아 건강관리 지원 사업) 이용 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 전부터 도내에 주소를 둔 출산부부* 중 산후조리 도우미 서비스(산모신생아 건강관리 지원 사업) 이용 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준으로 6개월 전부터 도내에 주소를 둔 출산부부* 중 산후조리 도우미 서비스(산모신생아 건강관리 지원 사업) 이용 가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신생아 출생일 기준으로 6개월 전부터 도내에 주소를 둔 출산부부* 중 산후조리 도우미 서비스(산모신생아 건강관리 지원 사업) 이용 가정", "note": "정책 이름에 기준 중위소득 150% 이하라고 적혀 있어 소득 기준을 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000138",
+      "policyName": "근로자 이주정착지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003929&bnefType=all&svcId=451000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "근로자 이주정착 지원금"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "「산업집적활성화 및 공장설립에 관한 법률」에 의거 보령시 관내에 공장 등록 등을 완료하고 정상 가동 중인 기업의 근로자(보령시 관내에 주민등록을 이전한 지 2년 이내)에게 지원"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000140",
+      "policyName": "지역사랑상품권(보령사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004470&bnefType=all&svcId=451000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만19세 이상 성년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만19세 이상 성년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000141",
+      "policyName": "청년창업 육성사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004551&bnefType=all&svcId=451000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "보령시에서 창업을 희망하는 만 18세 이상 45세 이하 청년"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "보령시에서 창업을 희망하는 만 18세 이상 45세 이하 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000142",
+      "policyName": "출산양육지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004660&bnefType=all&svcId=451000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 자녀와 보호자가 함께 보령시에 주소를 두고 실제 거주하고 있는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "신청일 현재 자녀와 보호자가 함께 보령시에 주소를 두고 실제 거주하고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000143",
+      "policyName": "다자녀가정·임신부 바우처카드 발급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004758&bnefType=all&svcId=451000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·자녀 순서", "excerpt": "다자녀가정"},
+        {"name": "출산 여부와 시기·자녀 나이·임신·출산 여부·그 밖의 대상 조건", "excerpt": "둘째 이상 자녀를 출산 또는 입양하여 양육하는 가정 중 막내가 만 18세 이하인 가정(부 또는 모 한명 이상 보령시에 주소를 두고 있어야 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000144",
+      "policyName": "아주자동차대학생 반값등록금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005019&bnefType=all&svcId=451000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "아주자동차대학(원)생 반값등록금 지원"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44180", "core": false, "excerpt": "아주자동차대학(원)생 반값등록금 지원"}
+      ]},
+      "unstructured": [
+        {"name": "성적 기준·그 밖의 대상 조건", "excerpt": "대학교: 관내 고등학교를 졸업하고 관내 대학 재학생으로 학(총)장이 추천하는 자(이 경우, 성적기준을 적용하지 않을 수 있음)"},
+        {"name": "학교 조건", "excerpt": "아주자동차대학(원)생 반값등록금 지원"},
+        {"name": "거주 기간", "excerpt": "대학원: 관내 학교 졸업자 또는 보령시에 2년이상 계속해서"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "44180"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000148",
+      "policyName": "청년근로자 연봉 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006005&bnefType=all&svcId=451000000148",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "내국인 근로자 - 만 18세~45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "청년근로자 연봉지원"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신규전입 근로자는 전입 1년 이내에 약정을 체결하여야 하며, 약정 당시 세대원 수가 1~2명:20만원, 3~4명:30만원, 5명이상: 40만원 한도"},
+        {"name": "학교 조건", "excerpt": "시에 5년 이상 주소를 두고 학교 졸업 후 관내 기업에 최초 취업한 근로자는 30만원 한도"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000149",
+      "policyName": "산모·신생아 건강관리 지원(확대)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006404&bnefType=all&svcId=451000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150% 초과 금액에 해당하는 출산가구"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150% 초과 금액에 해당하는 출산가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150% 초과 금액에 해당하는 출산가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150% 초과 금액에 해당하는 출산가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150% 초과 금액에 해당하는 출산가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000151",
+      "policyName": "수급자 상수도 사용료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100724&bnefType=all&svcId=451000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여 · 의료급여 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여 · 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000153",
+      "policyName": "국가유공자 상수도 사용료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101105&bnefType=all&svcId=451000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」 제4조제1항제1호부터 제7호까지 및 제10호에 해당하는 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」 제4조제1항제1호부터 제7호까지 및 제10호에 해당하는 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000237",
+      "policyName": "청년주택자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120010&bnefType=all&svcId=451000000237",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "자격요건: 신청일 현재 19세 이상~45세 이하인 청년으로 다음 요건을 모두 충족하는 자"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 주택에 주택구입자금 또는 전·월세보증금 대출 후 보령시 소재 주택에 1개월 이내 전입 예정인 무주택 세대주"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구소득인정액이 기준중위소득 180% 이하인 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44180", "core": false, "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 주택에 주택구입자금 또는 전·월세보증금 대출 후 보령시 소재 주택에 1개월 이내 전입 예정인 무주택 세대주"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·재산 기준·세대주 여부·그 밖의 대상 조건", "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 주택에 주택구입자금 또는 전·월세보증금 대출 후 보령시 소재 주택에 1개월 이내 전입 예정인 무주택 세대주"},
+        {"name": "제외 대상", "excerpt": "직계 존·비속 가족의 주택 임대는 제외"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "recognizedIncome": 500000, "sigunguCode": "44180"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000242",
+      "policyName": "무주택청년 공공임대주택 보증금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170423&bnefType=all&svcId=451000000242",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "신청일 현재 19세 이상 45세 이하인 청년으로 다음 요건을 모두 충족하는 자"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 공공임대주택에 전·월세보증금 대출 후 1개월 이내 전입 예정인 무주택 세대주"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구소득인정액이 기준중위소득 180%이하인 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44180", "core": false, "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 공공임대주택에 전·월세보증금 대출 후 1개월 이내 전입 예정인 무주택 세대주"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "직계 존·비속 가족의 주택 임대는 제외"},
+        {"name": "전입 여부·재산 기준·세대주 여부·그 밖의 대상 조건", "excerpt": "보령시에 주민등록을 두고 있거나, 보령시 소재 공공임대주택에 전·월세보증금 대출 후 1개월 이내 전입 예정인 무주택 세대주"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "recognizedIncome": 500000, "sigunguCode": "44180"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000244",
+      "policyName": "형편이 어려운 청년 취업생활비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170424&bnefType=all&svcId=451000000244",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "지원대상: 미취업 청년으로 아래 요건을 모두 만족하는 자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18~34세: 가구소득인정액 기준중위소득 120%~150% 이하"},
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "18~34세: 가구소득인정액 기준중위소득 120%~150% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "지원제외대상에 해당되지 않는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 미취·창업자(고용보험 미가입자, 사업자 미등록자)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득기준"},
+        {"name": "거주 기간", "excerpt": "3개월 이상 보령시에 거주 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "householdSize": 1, "recognizedIncome": 500000, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000246",
+      "policyName": "고등학교 신입생 교복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170520&bnefType=all&svcId=451000000246",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 고등학교 신입생 : 1,700여명"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 고등학교 신입생 : 1,700여명"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "관내 고등학교 신입생 : 1,700여명"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44180", "core": false, "excerpt": "관내 고등학교 신입생 : 1,700여명"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 고등학교 신입생 : 1,700여명"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "44180"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000248",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170726&bnefType=all&svcId=451000000248",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "보령시에 주민등록을 두고 있으며 정상상태의 운전면허를 자진 반납한 만 70세 이상의 고령운전자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보령시에 주민등록을 두고 있으며 정상상태의 운전면허를 자진 반납한 만 70세 이상의 고령운전자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "451000000249",
+      "policyName": "임산부 및 배우자 등 백일해 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2171018&bnefType=all&svcId=451000000249",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "맞벌이, 한부모, 다자녀 출산가정의 (외)조부모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보령시에 주민등록 주소를 둔 임산부 및 배우자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보령시에 주민등록 주소를 둔 임산부 및 배우자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보령시에 주민등록 주소를 둔 임산부 및 배우자"},
+        {"name": "자녀 순서·출산 여부와 시기", "excerpt": "맞벌이, 한부모, 다자녀 출산가정의 (외)조부모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

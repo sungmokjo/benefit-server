@@ -1,0 +1,273 @@
+{
+  "area": "서울특별시 금천구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000767",
+      "policyName": "한부모가족 명절 격려금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000767&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족 지원법에 의거 한부모가족으로 책정된 가구"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "소득인정액이 기준 중위소득의 65% 이하(생계 및 의료급여 수급자 제외)"},
+        {"name": "선정 기준", "excerpt": "기준 중위소득65% 이하생계 및 의료급여 수급자 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "householdType": "SINGLE_PARENT"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000101",
+      "policyName": "장애인활동지원 구비추가(발달·정신장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000537&bnefType=all&svcId=317000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "발달장애인 및 정신장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "발달장애인 및 정신장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000106",
+      "policyName": "금천구 출생축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001790&bnefType=all&svcId=317000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이상 출산한 다자녀 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서", "excerpt": "셋째아 이상 출산한 다자녀 가정"},
+        {"name": "거주 기간", "excerpt": "관내 1년 이상 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000108",
+      "policyName": "금천구 독립유공자 유족 위문품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001792&bnefType=all&svcId=317000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "서울남부보훈지청에 등록된 독립유공자 또는 그 유족 중 금천구 거주자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "서울남부보훈지청에 등록된 독립유공자 또는 그 유족 중 금천구 거주자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000109",
+      "policyName": "장수어르신 장수축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001793&bnefType=all&svcId=317000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [94, 95], "core": true, "excerpt": "금천구에 1년 이상 연속하여 주민등록을 두고 거주하고 있는 95세 및 100세 어르신"},
+          {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "금천구에 1년 이상 연속하여 주민등록을 두고 거주하고 있는 95세 및 100세 어르신"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "금천구에 1년 이상 연속하여 주민등록을 두고 거주하고 있는 95세 및 100세 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 94}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000110",
+      "policyName": "저소득 한부모가족 명절격려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001794&bnefType=all&svcId=317000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여 수급자를 제외한 소득인정액 기준중위소득 65%이하 한부모가정"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "생계급여, 의료급여 수급자를 제외한 소득인정액 기준중위소득 65%이하 한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "생계급여, 의료급여 수급자를 제외한 소득인정액 기준중위소득 65%이하 한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000112",
+      "policyName": "금천구 보훈대상자 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004223&bnefType=all&svcId=317000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "서울남부보훈지청에 등록된 국가유공자 또는 그 유족 중 금천구 거주자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울남부보훈지청에 등록된 국가유공자 또는 그 유족 중 금천구 거주자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000115",
+      "policyName": "금천구 보훈대상자 보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005369&bnefType=all&svcId=317000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "서울시 보훈수당(참전명예수당, 생활보조수당, 독립유공생활지원수당, 서울시보훈예우수당) 대상자인 국가유공자 또는"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울시 보훈수당(참전명예수당, 생활보조수당, 독립유공생활지원수당, 서울시보훈예우수당) 대상자인 국가유공자 또는"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000116",
+      "policyName": "장애인활동지원 구비추가(최중증독거장애인)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005372&bnefType=all&svcId=317000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "X1점수 360점 이상(인정점수 400점 이상)인 최중증 독거장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "X1점수 360점 이상(인정점수 400점 이상)인 최중증 독거장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "X1점수 360점 이상(인정점수 400점 이상)인 최중증 독거장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000367",
+      "policyName": "금천구 금천아이성장지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2132516&bnefType=all&svcId=317000000367",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2~4세 대상 영유아의 보호자(2가지 요건 동시 충족자)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2~4세 대상 영유아의 보호자(2가지 요건 동시 충족자)"},
+        {"name": "거주 기간", "excerpt": "신청일 기준으로 6개월 전부터 계속하여 구에 주민등록 두고 실제 거주하는 대상 영유아의 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000368",
+      "policyName": "금천구 전세피해 지원사업(소송수행경비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2140020&bnefType=all&svcId=317000000368",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 무주택자인 금천구에 거주하는「전세사기피해자법」에 따른 전세사기피해자등 및 HUG 전세피해확인서 발급자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부동산 경‧공매, 보증금지급명령, 보증금반환청구소송, 손해배상청구소송 등의 수행에 따른 경비(송달료, 인지대 등) 발생"},
+        {"name": "재산 기준", "excerpt": "보증금 회수를 위한 법적 절차 이행 시 경비가 필요한 자"},
+        {"name": "제외 대상", "excerpt": "변호사 선임, 형사소송 수행에 따른 비용은 제외"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000369",
+      "policyName": "금천구 전세피해 지원사업(주거안정비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2140021&bnefType=all&svcId=317000000369",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상: 무주택자인 금천구에 거주하는「전세사기피해자법」에 따른 전세사기피해자등 및 HUG 전세피해확인서 발급자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부동산 경‧공매, 보증금지급명령, 보증금반환청구소송, 손해배상청구소송 등의 수행에 따른 경비(송달료, 인지대 등) 발생"},
+        {"name": "재산 기준", "excerpt": "보증금 회수를 위한 법적 절차 이행 시 경비가 필요한 자"},
+        {"name": "제외 대상", "excerpt": "변호사 선임, 형사소송 수행에 따른 비용은 제외"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "317000000370",
+      "policyName": "아토피피부염 환아 보습제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2175916&bnefType=all&svcId=317000000370",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기초생활수급자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기준중위소득 100% 이하 해당가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"},
+        {"name": "수급 자격", "excerpt": "‑ 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 18, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00084700001",
+      "policyName": "금천미래장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000123&bnefType=all&svcId=O00084700001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "아래 선발 분야에 해당하는 학생 중 장학생선발심의회를 통해 대상선정"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아래 선발 분야에 해당하는 학생 중 장학생선발심의회를 통해 대상선정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "아래 선발 분야에 해당하는 학생 중 장학생선발심의회를 통해 대상선정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "금천구 1년이상 거주, 관내 학교 재학, 학교장(동장) 추천자 등"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "다문화(초중) : 부 또는 모가 외국인이거나 귀화 등으로 한국 국적을 취득한 다문화 저소득 가족 자녀"},
+        {"name": "성적 기준", "excerpt": "성적우수(중3) : 직전학기 내신 백분위 성적 상위 5% 이내인 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

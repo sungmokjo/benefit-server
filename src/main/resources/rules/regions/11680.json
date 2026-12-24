@@ -1,0 +1,363 @@
+{
+  "area": "서울특별시 강남구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002496",
+      "policyName": "보훈위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002496&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "서울특별시 강남구 국가보훈대상자 예우 및 지원에 관한 조례 제3조(적용대상)에 해당하는 사람으로서 지급기준일 현재 강남구에 주민등록을 하고, 거주하고 있는 사람으로 예산의 범위에서 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서울특별시 강남구 국가보훈대상자 예우 및 지원에 관한 조례 제3조(적용대상)에 해당하는 사람으로서 지급기준일 현재 강남구에 주민등록을 하고, 거주하고 있는 사람으로 예산의 범위에서 지급"},
+        {"name": "선정 기준", "excerpt": "강남구에 주소를 두고 있는 국가보훈대상자(국가유공자증 소지자)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002497",
+      "policyName": "산후건강관리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002497&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업(산후도우미 지원) 서비스 이용자 중 지원기준(거주기준)을 모두 만족하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업(산후도우미 지원) 서비스 이용자 중 지원기준(거주기준)을 모두 만족하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "출생 자녀도 강남구에 출생 등록한 자(*신생아는 지원대상자와 주민등록상 동일 세대원이어야 함)"},
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 지원사업(산후도우미 지원) 서비스 이용자 중 지원기준(거주기준)을 모두 만족하는 가정"},
+        {"name": "거주 기간", "excerpt": "1) 출산일 기준 1년 전부터 부 또는 모가 주민등록상 강남구에 주소지를 두고 계속 거주한 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000102",
+      "policyName": "장애인 무료식당 운영 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000431&bnefType=all&svcId=322000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000103",
+      "policyName": "지역화폐(강남사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000591&bnefType=all&svcId=322000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 구입 충전 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 구입 충전 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000106",
+      "policyName": "독거어르신 ICT 돌봄서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001447&bnefType=all&svcId=322000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "강남구 거주 만65세 이상 취약계층 독거어르신가구"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "강남구 거주 만65세 이상 취약계층 독거어르신가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "강남구 거주 만65세 이상 취약계층 독거어르신가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "강남구 거주 만65세 이상 취약계층 독거어르신가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000107",
+      "policyName": "강남구 산후건강관리비용 지원사업(본인부담금 환급)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001448&bnefType=all&svcId=322000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생자녀도 강남구에 출생등록한 출산가정(이 경우 신생아는 지원대상자와 주민등록상 동일 세대원이어야함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생자녀도 강남구에 출생등록한 출산가정(이 경우 신생아는 지원대상자와 주민등록상 동일 세대원이어야함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생자녀도 강남구에 출생등록한 출산가정(이 경우 신생아는 지원대상자와 주민등록상 동일 세대원이어야함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출생자녀도 강남구에 출생등록한 출산가정(이 경우 신생아는 지원대상자와 주민등록상 동일 세대원이어야함)"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 1년 전부터 부 또는 모가 주민등록상 강남구에 신청일까지 계속 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000108",
+      "policyName": "남성 난임 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001751&bnefType=all&svcId=322000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 강남구 거주 난임부부 중 정액검사상 이상소견이 있는 남성"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 강남구 거주 난임부부 중 정액검사상 이상소견이 있는 남성"}
+        ]},
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "주민등록상 강남구 거주 난임부부 중 정액검사상 이상소견이 있는 남성"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "주민등록상 강남구 거주 난임부부 중 정액검사상 이상소견이 있는 남성"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "gender": "MALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000109",
+      "policyName": "출산양육지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003224&bnefType=all&svcId=322000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아동의 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생아동의 보호자"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "보호자의 강남구 거주기간 : 1년 이상( 1년 미만의 경우 1년 경과 후 지급)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000112",
+      "policyName": "구강보건서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004378&bnefType=all&svcId=322000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·임신·출산 여부·그 밖의 대상 조건", "excerpt": "0~18세(영유아,청소년), 만65세이상, 임산부, 장애인, 관내지역주민 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE", "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000114",
+      "policyName": "국가유공자 등 보훈대상자 예우 및 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004822&bnefType=all&svcId=322000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "강남구 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000115",
+      "policyName": "저소득 노인가구 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004825&bnefType=all&svcId=322000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국민건강보험법에 따른 보험료 부과금액이 보건복지부장관이 고시한 지역가입자의 월별 보험료액의 하한액(2026년 기준 22,809원) 이하인 65세 이상 강남구 거주 노인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험법에 따른 보험료 부과금액이 보건복지부장관이 고시한 지역가입자의 월별 보험료액의 하한액(2026년 기준 22,809원) 이하인 65세 이상 강남구 거주 노인 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000116",
+      "policyName": "아동양육시설 입소아동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005213&bnefType=all&svcId=322000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "아동양육시설 입소아동(0세 ~ 18세) 전체"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동양육시설 입소아동(0세 ~ 18세) 전체"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "아동양육시설 입소아동(0세 ~ 18세) 전체"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000118",
+      "policyName": "강남구 저소득주민 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005237&bnefType=all&svcId=322000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자 및 차상위계층 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활보장수급자 및 차상위계층 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000119",
+      "policyName": "장애인 보장구 휠체어 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005238&bnefType=all&svcId=322000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "강남구 거주 등록 장애인 중 휠체어 이용자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "강남구 거주 등록 장애인 중 휠체어 이용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000120",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005801&bnefType=all&svcId=322000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산한 등록 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산한 등록 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산한 등록 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "출산한 등록 장애인가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "강남구에 거주한 기간이 1년 미만인 사람의 경우 계속하여 거주한 기간이 1년이 지나면 지원대상이 됨"},
+        {"name": "거주 기간", "excerpt": "출산일 기준 1년 전부터 계속하여 신청일 현재까지 계속하여 강남구에 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000123",
+      "policyName": "서울특별시 강남구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128746&bnefType=all&svcId=322000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11680", "core": true, "excerpt": "강남구에 주민등록을 두고 있는 모든 주민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11680"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000124",
+      "policyName": "강남구 영유아 발달 정밀검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153337&bnefType=all&svcId=322000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해연도 영유아건강검진 대상자 중 영유아 검진결과 발달평가(K-DST)에서 ‘심화평가 권고’로 평가된 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "당해연도 영유아건강검진 대상자 중 영유아 검진결과 발달평가(K-DST)에서 ‘심화평가 권고’로 평가된 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000125",
+      "policyName": "아빠 육아휴직장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163816&bnefType=all&svcId=322000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "신청일 기준 1년 이상 계속하여 강남구에 주민등록이 되어있는 남성 육아휴직자(대상 자녀는 강남구에 주민등록이 된 경우)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "동일한 육아휴직기간으로 고용노동부 6+6 부모육아휴직제 지원 대상자 제외(특례기간 종료 후 지원 가능)"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 1년 이상 계속하여 강남구에 주민등록이 되어있는 남성 육아휴직자(대상 자녀는 강남구에 주민등록이 된 경우)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "322000000127",
+      "policyName": "유축기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186919&bnefType=all&svcId=322000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록상 주소지가 강남구(산모기준)인 출산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 주소지가 강남구(산모기준)인 출산부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 주소지가 강남구(산모기준)인 출산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "주민등록상 주소지가 강남구(산모기준)인 출산부"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

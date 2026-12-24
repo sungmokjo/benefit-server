@@ -1,0 +1,243 @@
+{
+  "area": "전남광주통합특별시 장성군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000201",
+      "policyName": "교육급여 수급자 수학여행경비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000201&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "교육급여 수급자 초,중,고생 중 수학여행 참가자"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "교육급여 수급자 초,중,고생 중 수학여행 참가자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교육급여 수급자 초,중,고생 중 수학여행 참가자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "교육급여 수급자 초,중,고생 중 수학여행 참가자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000205",
+      "policyName": "노인맞춤돌봄서비스대상자 안부살피기 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000205&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인맞춤돌봄서비스 대상자 가정방문 시 음료 제공 및 안부확인 등 병행"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상 노인맞춤돌봄서비스 대상자 가정방문 시 음료 제공 및 안부확인 등 병행"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활수급자, 차상위계층, 기초연금 수급대상자 등의 노인맞춤돌봄서비스 대상자"},
+        {"name": "선정 기준", "excerpt": "국민기초생활수급자, 차상위계층, 기초연금 수급대상자 등의 노인맞춤돌봄서비스 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000107",
+      "policyName": "아이돌봄서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003074&bnefType=all&svcId=498000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록상 주소를 두고 시간제 아이돌봄서비스를 이용하는 3개월이상 ~ 12세 이하 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 주민등록상 주소를 두고 시간제 아이돌봄서비스를 이용하는 3개월이상 ~ 12세 이하 아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원금액 (시간당 본인부담금의 중위소득 75%~250% 차등지원)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000108",
+      "policyName": "노인맞춤돌봄서비스 대상자 안부살피기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003075&bnefType=all&svcId=498000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자(만 65세 이상 기초수급자, 차상위계층 또는 기초연금수급자로 유사중복사업 (장기요양급여 등) 자격에 해당되지 않은 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·기초연금 수급 여부·제외 대상·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자(만 65세 이상 기초수급자, 차상위계층 또는 기초연금수급자로 유사중복사업 (장기요양급여 등) 자격에 해당되지 않은 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 20}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000109",
+      "policyName": "국가유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003076&bnefType=all&svcId=498000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈명예수당 지원대상"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "전몰군경 및 순직군경의 유족"},
+        {"name": "그 밖의 대상 조건", "excerpt": "참전명예수당 : 6.25전쟁 및 월남전 참전한 유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000110",
+      "policyName": "장성군 신생아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003077&bnefType=all&svcId=498000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 관내 주민등록을 두고 거주하는 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 관내 주민등록을 두고 거주하는 출산 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 관내 주민등록을 두고 거주하는 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출생일 기준 관내 주민등록을 두고 거주하는 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000122",
+      "policyName": "노인 보청기 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005302&bnefType=all&svcId=498000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 장성군민으로 청력이 50데시벨 이상"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "취약계층(기초수급자, 차상위계층)우선순위 선정"},
+        {"name": "제외 대상", "excerpt": "청력장애등급 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 장성군민으로 청력이 50데시벨 이상"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000123",
+      "policyName": "다문화가족지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005303&bnefType=all&svcId=498000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자 국적취득비용 수수료 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신 청 인 : 도내 결혼이민자 중 국적취득 본인 또는 배우자"},
+        {"name": "거주 기간", "excerpt": "결혼이민자의 배우자가 도내에서 6개월 이전부터 도내에 주소를 계속두면서 2016.6.1.이후 국적을 취득한 결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000124",
+      "policyName": "어르신 효도권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005448&bnefType=all&svcId=498000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세이상 노인(시설입소자 및 장기입원자 등 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급기준일 현재 장성군에 주민등록을 두거나 영주의 체류자격을 취득하여 거주하는 자"},
+        {"name": "제외 대상", "excerpt": "만65세이상 노인(시설입소자 및 장기입원자 등 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000126",
+      "policyName": "지역화폐(장성사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005652&bnefType=all&svcId=498000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만19세 이상이면 누구든지 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만19세 이상이면 누구든지 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000129",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006485&bnefType=all&svcId=498000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000472",
+      "policyName": "청년 전세보증금반환보증 보증료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114521&bnefType=all&svcId=498000000472",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청일 기준 보증 효력이 유효한 전세보증금반환보증(HUG, HF, SGI)에 가입한 임차보증금 3억원 이하, 연소득 ➊(청년) 5천만원, ➋(청년 외) 6천만원, ➌(신혼부부) 7.5천만원 이하 무주택 임차인"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "498000000474",
+      "policyName": "장성군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128776&bnefType=all&svcId=498000000474",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12840", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12840"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

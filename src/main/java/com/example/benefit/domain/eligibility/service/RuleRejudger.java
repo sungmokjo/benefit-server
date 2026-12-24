@@ -1,12 +1,15 @@
 package com.example.benefit.domain.eligibility.service;
 
+import com.example.benefit.domain.eligibility.entity.EligibilityRule;
+import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
-import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +28,7 @@ class RuleRejudger {
     static final String RULES_UPDATED = "RULES_UPDATED";
 
     private final MemberPolicyJudge judge;
+    private final EligibilityRuleRepository ruleRepository;
     private final PolicyMatchRepository matchRepository;
     private final PolicyRepository policyRepository;
     private final Clock clock;
@@ -35,20 +39,25 @@ class RuleRejudger {
         rejudge(policyIds);
     }
 
+    /** 정책 묶음마다 모든 회원을 판정한다: 정책과 규칙을 한 번만 읽고, 도는 동안 바뀐 회원 정보도 묶음마다 다시 읽는다. */
     void rejudge(Set<Long> policyIds) {
-        List<Policy> policies = policyRepository.findByIdIn(policyIds);
         List<Long> memberIds = matchRepository.findMemberIds();
         LocalDateTime now = LocalDateTime.now(clock);
-        int failed = 0;
-        for (Long memberId : memberIds) {
-            try {
-                MemberContext context = judge.context(memberId);
-                policies.forEach(policy -> judge.judgeAndRefresh(context, policy, now, RULES_UPDATED));
-            } catch (RuntimeException e) {
-                failed++;
-                log.warn("Re-judging member {} after a rule change skipped", memberId, e);
+        Set<Long> failed = new HashSet<>();
+        for (List<Long> chunk : RuleSyncService.chunks(policyIds)) {
+            List<Policy> policies = policyRepository.findByIdIn(chunk);
+            Map<Long, List<EligibilityRule>> rules = ruleRepository.findApproved(chunk);
+            for (Long memberId : memberIds) {
+                try {
+                    judge.refresh(judge.context(memberId), policies, rules, now, RULES_UPDATED);
+                } catch (RuntimeException e) {
+                    if (failed.add(memberId)) {
+                        log.warn("Re-judging member {} after a rule change skipped", memberId, e);
+                    }
+                }
             }
         }
-        log.info("Re-judged {} policies for {} members after a rule change ({} skipped)", policies.size(), memberIds.size(), failed);
+        log.info("Re-judged {} policies for {} members after a rule change ({} skipped)", policyIds.size(), memberIds.size(),
+                failed.size());
     }
 }

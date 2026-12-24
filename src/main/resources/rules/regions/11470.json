@@ -1,0 +1,509 @@
+{
+  "area": "서울특별시 양천구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000724",
+      "policyName": "보훈가족지원(보훈대상자 위문)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000724&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "양천구 거주 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "국가보훈부 통보 국가유공자 명단"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000725",
+      "policyName": "장애인활동지원 구비추가",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000725&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "최중증 독거장애인, 저소득 발달장애인, 성년 발달장애인, 독거 발달장애인, 중증장애아동"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "최중증 독거장애인, 저소득 발달장애인, 성년 발달장애인, 독거 발달장애인, 중증장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "최중증 독거장애인, 저소득 발달장애인, 성년 발달장애인, 독거 발달장애인, 중증장애아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "최중증 독거장애인, 저소득 발달장애인, 성년 발달장애인, 독거 발달장애인, 중증장애아동"},
+        {"name": "수급 자격", "excerpt": "저소득 발달장애인 : 기초생활수급자 및 차상위계층 발달장애인"},
+        {"name": "선정 기준", "excerpt": "최중증 독거장애인 : X1점수 300점 이상 와상 또는 사지마비 시비추가 지원자- 저소득 발달장애인 : 기초생활수급자 및 차상위계층 발달장애인- 성년 발달장애인 : X1점수 200점 이상 성년 발달장애인- 독거 발달장애인 : 주민등록상 독거 발달장애인- 중증장애아동 : X1점수"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000726",
+      "policyName": "저소득층 아동학습지 무료지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000726&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이", "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득층 대상 가정의 아동(초등학교 1~6학년)"},
+        {"name": "선정 기준", "excerpt": "법정 저소득층 대상 가정의 아동(초등학교 1~6학년)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002506",
+      "policyName": "저소득층 가정지원 사업(한부모가족 명절위문금)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002506&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 저소득한부모가족(기초생계·의료급여 수급자 제외)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 기준 65%이하(청소년한부모 중위소득 기준 72%이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "관내 저소득한부모가족(기초생계·의료급여 수급자 제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내 저소득한부모가족(기초생계·의료급여 수급자 제외)"},
+        {"name": "선정 기준", "excerpt": "중위소득 기준 65%이하(청소년한부모 중위소득 기준 72%이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000104",
+      "policyName": "장애인 활동지원(추가1)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001725&bnefType=all&svcId=314000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "X1(기능제한)점수 300점 이상 와상·사지마비 성인(만19세 이상) 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 여부·장애 유형·제외 대상·그 밖의 대상 조건", "excerpt": "X1(기능제한)점수 300점 이상 와상·사지마비 성인(만19세 이상) 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000105",
+      "policyName": "장애인 활동지원(추가2)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001726&bnefType=all&svcId=314000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "X1(기능제한)점수 300점 이상 와상·사지마비인 서울시 추가지원사업 이용 독거장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "X1(기능제한)점수 280점 이상 아동(만6세이상~만19세미만) 등록장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "기초생활수급자·차상위계층 지적·자폐성장애인"},
+        {"name": "장애 유형·장애 여부·제외 대상·그 밖의 대상 조건", "excerpt": "X1(기능제한)점수 300점 이상 와상·사지마비인 서울시 추가지원사업 이용 독거장애인"},
+        {"name": "자녀 나이", "excerpt": "X1(기능제한)점수 280점 이상 아동(만6세이상~만19세미만) 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000107",
+      "policyName": "양천구 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001744&bnefType=all&svcId=314000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "공통자격 : 공고일 기준 1년 이상 양천구에 거주한 초·중·고·대학생으로 장학금별 자격조건을 충족하는 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공통자격 : 공고일 기준 1년 이상 양천구에 거주한 초·중·고·대학생으로 장학금별 자격조건을 충족하는 자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공통자격 : 공고일 기준 1년 이상 양천구에 거주한 초·중·고·대학생으로 장학금별 자격조건을 충족하는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공통자격 : 공고일 기준 1년 이상 양천구에 거주한 초·중·고·대학생으로 장학금별 자격조건을 충족하는 자"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "일반장학생(고·대학생) : 소득인정액이 기준중위소득 100%이내(대학생 한국장학재단 학자금 지원구간 5구간 이내)"},
+        {"name": "성적 기준", "excerpt": "성적우수장학생(고등학생) : 절대평가 과목의 80% 이상에서 A등급 취득, 상대평가 과목의 평균 1.42등급 이내 취득(고교학점제 기준)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000109",
+      "policyName": "아토피.천식 취약계층 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001746&bnefType=all&svcId=314000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 15, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국가기초생활보장수급자, 의료급여수급자, 다문화가정, 셋째 자녀 이상 가정의 자녀, 장애인, 한부모가정 및 등록신청월 기준 최근 6개월간 기준중위소득 100%이하 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 거주하는 15세 이하 취약계층 아토피, 천식환자 중 아래에 해당하는 경우"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 15}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 25, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000110",
+      "policyName": "호국보훈의 달 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001747&bnefType=all&svcId=314000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "5월말 기준 양천구 거주 보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "5월말 기준 양천구 거주 보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000111",
+      "policyName": "양천구 장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001749&bnefType=all&svcId=314000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산 장애인가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000112",
+      "policyName": "저소득층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001750&bnefType=all&svcId=314000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "매월 보험료 부과금액이 보건복지부가 고시한 최저보험료 이하인 독거노인 및 노부부세대"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "매월 보험료 부과금액이 보건복지부가 고시한 최저보험료 이하인 독거노인 및 노부부세대의 건강보험료 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "매월 보험료 부과금액이 보건복지부가 고시한 최저보험료 이하인 독거노인 및 노부부세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000113",
+      "policyName": "저소득 중증장애인가구 유료방송 이용요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002657&bnefType=all&svcId=314000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 중증장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "보장시설 거주자 제외"},
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "저소득 중증장애인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000115",
+      "policyName": "양천구 보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004183&bnefType=all&svcId=314000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)"},
+        {"name": "보훈 대상 종류", "excerpt": "본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민주유공자, 보훈보상대상자, 4·19혁명유공자, 순직공무원, 공상공무원, 특별공로순직자, 특별공로상이자, 특별공로자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000116",
+      "policyName": "저소득 한부모가정 명절위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004754&bnefType=all&svcId=314000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000118",
+      "policyName": "저소득 1인가구 안부확인을 위한 건강음료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004977&bnefType=all&svcId=314000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "저소득 1인가구로서 안부확인이 필요한 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 1인가구로서 안부확인이 필요한 대상자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 1인가구로서 안부확인이 필요한 대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000121",
+      "policyName": "저소득구민 명절 위문금품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006107&bnefType=all&svcId=314000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계·의료급여 수급자 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초 생계·의료급여 수급자 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "차상위계층(자활, 의료, 장애) 및 서울형기초생활 보장가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000254",
+      "policyName": "양천구 청년 국가자격시험 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160062&bnefType=all&svcId=314000000254",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "양천구 거주 19~39세 미취업 청년(의무복무 제대군인 복무기간에 따라 최대 3년까지 연령 상한 연장)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "양천구 거주 19~39세 미취업 청년(의무복무 제대군인 복무기간에 따라 최대 3년까지 연령 상한 연장)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "양천구 거주 19~39세 미취업 청년(의무복무 제대군인 복무기간에 따라 최대 3년까지 연령 상한 연장)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000255",
+      "policyName": "저소득주민 무료중개서비스 대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161216&bnefType=all&svcId=314000000255",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000257",
+      "policyName": "양천구 보훈대상자 명절위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163817&bnefType=all&svcId=314000000257",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급일 기준(설,추석 명절) 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급일 기준(설,추석 명절) 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)"},
+        {"name": "보훈 대상 종류", "excerpt": "본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민주유공자, 보훈보상대상자, 4·19혁명유공자, 순직공무원, 공상공무원, 특별공로순직자, 특별공로상이자, 특별공로자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000258",
+      "policyName": "취약계층 세탁서비스 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163818&bnefType=all&svcId=314000000258",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 또는 차상위계층 약 800가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자 또는 차상위계층 약 800가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기타 동주민센터에서 추천한 자"},
+        {"name": "나이 기준", "excerpt": "65세이상 독거 어르신, 부부노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000260",
+      "policyName": "취약계층 대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161848&bnefType=all&svcId=314000000260",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000270",
+      "policyName": "양천형 긴급복지 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164916&bnefType=all&svcId=314000000270",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 120% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준", "excerpt": "재산기준"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소득기준"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000271",
+      "policyName": "양천 반올림 밑반찬 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164739&bnefType=all&svcId=314000000271",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "? 지원대상: 사회적 고립가구 중 결식우려 1인가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "? 지원대상: 사회적 고립가구 중 결식우려 1인가구"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "(기초생활수급자·차상위계층 또는 중위소득100% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000272",
+      "policyName": "양천형 밤샘 긴급돌봄 어린이집 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165716&bnefType=all&svcId=314000000272",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "양천구 거주 12개월 ~ 6세 미만 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "양천구 거주 12개월 ~ 6세 미만 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000273",
+      "policyName": "양천구 미숙아 RSV 예방접종비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164747&bnefType=all&svcId=314000000273",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 6개월 이상 서울특별시 양천구에 주민등록을 두고 거주하는 사람(부모 중 1명 이상)의 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "314000000275",
+      "policyName": "전기자전거 보조금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167122&bnefType=all&svcId=314000000275",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "일반대상(80명): 2년 이상 연속 거주한 양천구민으로 만18세 이상인 자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "특별대상(20명): 일반대상 중 틈새계층 및 이동약자 7개 분야 (국민기초생활수급자, 차상위계층, 국가유공자, 북한이탈주민, 장애인, 한부모가족, 다자녀가구)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "특별대상(20명): 일반대상 중 틈새계층 및 이동약자 7개 분야 (국민기초생활수급자, 차상위계층, 국가유공자, 북한이탈주민, 장애인, 한부모가족, 다자녀가구)"},
+        {"name": "거주 기간", "excerpt": "일반대상(80명): 2년 이상 연속 거주한 양천구민으로 만18세 이상인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

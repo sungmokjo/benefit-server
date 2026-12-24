@@ -1,0 +1,430 @@
+{
+  "area": "인천광역시 옹진군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000957",
+      "policyName": "2025년 어린이집 교재비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000957&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도서지역(자도) 거주 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "도서지역(자도) 거주 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000959",
+      "policyName": "어린이집 부모부담보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000959&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "민간어린이집 부모부담보육료 납무 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "민간어린이집 부모부담보육료 납무 대상자"},
+        {"name": "선정 기준", "excerpt": "민간어린이집 부모부담보육료 납부 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001454",
+      "policyName": "대상포진 예방접종사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001454&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 50, "core": true, "excerpt": "50세이상 옹진군 주민"}
+      ]},
+      "unstructured": [
+        {"name": "본인 부담금", "excerpt": "저소득층(기초생활수급자, 차상위계층) -> 무료"},
+        {"name": "본인 부담금", "excerpt": "저소득층 외 -> 20,000원"},
+        {"name": "선정 기준", "excerpt": "시비보조사업 우선대상(65세 이상 / 기초생활수급자, 차상위계층)"}
+      ],
+      "examples": [
+        {"profile": {"age": 50}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001475",
+      "policyName": "재가노인 지원운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001475&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법상 수급자 또는 차상위노인 중 장기간 입원을 요하여 간병인을 필요로 하는 자"},
+          {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "옹진군 관내 1년 이상 거주하면서 80세 이상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "저소득 독거노인 간병비 지원"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법상 수급자 또는 차상위노인 중 장기간 입원을 요하여 간병인을 필요로 하는 자"},
+        {"name": "제외 대상", "excerpt": "2022년도부터 신규신청 불가"},
+        {"name": "거주 기간·가족의 나이", "excerpt": "옹진군 관내 1년 이상 거주하면서 80세 이상자"},
+        {"name": "가구 구성", "excerpt": "관내거주자 중 3대가 3년이상 함께 거주하면서 생활하는 자"},
+        {"name": "선정 기준", "excerpt": "간병비: 국민기초생활보장법에 의한 수급자 및 부양의무자가없는독거노인장수노인활동비(폐지사업)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000103",
+      "policyName": "옹진군인재육성재단 지역핵심인재 장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000331&bnefType=all&svcId=358000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(신청자) 공고일 기준으로 옹진군 소재 초․중․고 통합 3년 이상 재학한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(단, 학교 미설치지역(북도면, 소연평도, 소청도, 덕적면 자도, 자월면의 경우 친권자 또는 보호자가 학생의 재학기간 동안 옹진군에 거주한 자)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28720", "core": false, "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "(신청자) 공고일 기준으로 옹진군 소재 초․중․고 통합 3년 이상 재학한 자"},
+        {"name": "거주 기간", "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기타 특별한 사유로 이사회의 추천을 받은 자"},
+        {"name": "자녀 나이", "excerpt": "(단, 학교 미설치지역(북도면, 소연평도, 소청도, 덕적면 자도, 자월면의 경우 친권자 또는 보호자가 학생의 재학기간 동안 옹진군에 거주한 자)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "28720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000104",
+      "policyName": "실버보행기 지원운영 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000597&bnefType=all&svcId=358000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "거동이 불편한 저소득 노인으로 1년 이상 실제로 거주한 노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·거주 기간·그 밖의 대상 조건", "excerpt": "거동이 불편한 저소득 노인으로 1년 이상 실제로 거주한 노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "거동이 불편한 저소득 노인으로 1년 이상 실제로 거주한 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000106",
+      "policyName": "저소득층 특별 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002956&bnefType=all&svcId=358000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000107",
+      "policyName": "저소득 취약계층 의치보철임플란트 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002957&bnefType=all&svcId=358000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 40, "core": true, "excerpt": "관내 40세이상 의료급여수급자 및 차상위본인부담경감대상자로 의치보철 필요자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 40세이상 의료급여수급자 및 차상위본인부담경감대상자로 의치보철 필요자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 40세이상 의료급여수급자 및 차상위본인부담경감대상자로 의치보철 필요자"},
+        {"name": "거주 기간", "excerpt": "1년 이상 주민등록상 주소를 두고 실제로 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000109",
+      "policyName": "출생장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002959&bnefType=all&svcId=358000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 및 입양일을 기준으로 보호자 중 1명이 1년 이상 관내에 거주하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일 및 입양일을 기준으로 보호자 중 1명이 1년 이상 관내에 거주하고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000113",
+      "policyName": "귀농인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002983&bnefType=all&svcId=358000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [20, 65], "core": true, "excerpt": "도시지역에서 농업전업으로 옹진군 전입하고 농업경영체에 등록된 세대주(만20세 이상 65세 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·세대주 여부·그 밖의 대상 조건", "excerpt": "도시지역에서 농업전업으로 옹진군 전입하고 농업경영체에 등록된 세대주(만20세 이상 65세 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000115",
+      "policyName": "덕적면 주민장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002985&bnefType=all&svcId=358000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "덕적면에 주민등록이 되어 있는 주민 또는 주민의 자녀로서 고등학교, 국내 대학교(전문대 포함)에 재학 중인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "덕적면에 주민등록이 되어 있는 주민 또는 주민의 자녀로서 고등학교, 국내 대학교(전문대 포함)에 재학 중인 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28720", "core": false, "excerpt": "덕적면에 주민등록이 되어 있는 주민 또는 주민의 자녀로서 고등학교, 국내 대학교(전문대 포함)에 재학 중인 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "덕적면에 주민등록이 되어 있는 주민 또는 주민의 자녀로서 고등학교, 국내 대학교(전문대 포함)에 재학 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "28720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000118",
+      "policyName": "옹진군인재육성재단 인재장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004942&bnefType=all&svcId=358000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(신청자) 공고일 기준으로 옹진군 소재 초․중․고 통합 3년 이상 재학한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28720", "core": false, "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "성적 기준·자녀 나이·그 밖의 대상 조건", "excerpt": "신입생 : 대학수학능력시험 성적(국어, 수학, 영어, 한국사, 탐구 영역 중 1과목)이 5등급 이내인 자 또는 직전학기 고등학교 내신등급 평균이 5등급 이내인 자"},
+        {"name": "거주 기간", "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"},
+        {"name": "학교 조건", "excerpt": "(신청자) 공고일 기준으로 옹진군 소재 초․중․고 통합 3년 이상 재학한 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "28720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000120",
+      "policyName": "옹진군인재육성재단 복지 장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005785&bnefType=all&svcId=358000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 의한 국민기초생활수급자, 차상위계층, 장애인복지법상 장애의 정도가 심한 장애인(중증장애인)에 해당하는 세대의 자녀나 본인으로서"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활보장법에 의한 국민기초생활수급자, 차상위계층, 장애인복지법상 장애의 정도가 심한 장애인(중증장애인)에 해당하는 세대의 자녀나 본인으로서"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28720", "core": false, "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "성적 기준·그 밖의 대상 조건", "excerpt": "신입생 : 대학수학능력시험 성적(국어, 수학, 영어, 한국사, 탐구 영역 중 1과목) 7등급 이내인 자 또는 직전학기 고등학교 내신등급 평균이 7등급 이내인 자"},
+        {"name": "수급 자격·장애 정도", "excerpt": "국민기초생활보장법에 의한 국민기초생활수급자, 차상위계층, 장애인복지법상 장애의 정도가 심한 장애인(중증장애인)에 해당하는 세대의 자녀나 본인으로서"},
+        {"name": "거주 기간", "excerpt": "(신청자 또는 친권자) 선발 공고일 기준으로 현재 옹진군에 주민등록을 두고 5년 이상 연속적으로 실거주 하고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "sigunguCode": "28720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000125",
+      "policyName": "중소기업 및 소상공인 특례보증 대상 이차보전",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809022&bnefType=all&svcId=358000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "옹진군 관내 특례보증 대출을 받은 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "옹진군 관내 특례보증 대출을 받은 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000134",
+      "policyName": "노인 보청기 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110122&bnefType=all&svcId=358000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "65세 이상 기초생활수급자"},
+        {"name": "기초연금 수급 여부", "excerpt": "65세 이상 기초연금 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "단, 옹진군 거주 1년이상"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000135",
+      "policyName": "노인 백내장 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110124&bnefType=all&svcId=358000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "65세 이상 기초생활수급자"},
+        {"name": "기초연금 수급 여부", "excerpt": "65세 이상 기초연금수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "단, 1년 이내 안질환 수술 및 시술 후 의료비 청구해야함."}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000138",
+      "policyName": "난임부부 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114520&bnefType=all&svcId=358000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 신청자로 정부지원금 잔액 범위내 난임시술과 직접적 관련이 있는 처방약을 받은 경우 약제비 신청 가능"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 신청자로 정부지원금 잔액 범위내 난임시술과 직접적 관련이 있는 처방약을 받은 경우 약제비 신청 가능"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "난임부부 시술비 지원사업 신청자로 정부지원금 잔액 범위내 난임시술과 직접적 관련이 있는 처방약을 받은 경우 약제비 신청 가능"},
+        {"name": "그 밖의 대상 조건", "excerpt": "비급여 약제는 주성분이 프로게스테론으로 황체결함, 호르몬이상 및 면역학적 요인 보조해주는 용도로 검색 또는 확인된 약제만 가능"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000142",
+      "policyName": "인천광역시 옹진군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128794&bnefType=all&svcId=358000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "28720", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "28720"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000143",
+      "policyName": "산모신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2143617&bnefType=all&svcId=358000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리서비스를 받은 관내 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리서비스를 받은 관내 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리서비스를 받은 관내 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000147",
+      "policyName": "보훈예우수당 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150332&bnefType=all&svcId=358000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자로서 지급기준일 현재 군에 주민등록을 둔 만 65세 이상 대상자 및 유가족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈예우수당 지급(월 160,000원~170,000원)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "358000000149",
+      "policyName": "참전유공자 명예수당 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150334&bnefType=all&svcId=358000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상의 참전유공자이며 지급기준일 현재 옹진군에 주소를 둔 사람"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "만 65세 이상의 참전유공자이며 지급기준일 현재 옹진군에 주소를 둔 사람"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "만 65세 이상의 참전유공자이며 지급기준일 현재 옹진군에 주소를 둔 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "참전유공자 명예수당 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213155",
+      "policyName": "(옹진군) 인천시 청년월세 지원사업",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=267",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "◎ 소득 : (청년독립가구) 기준 중위소득 60%이하 (원가구) 기준 중위소득 100% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "복지로(www.bokjiro.go.kr) > 복지서비스 > 모의계산 > 청년월"},
+        {"name": "전입 여부", "excerpt": "◎ 주택 : 전입신고 필수"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "◎ 소득 : (청년독립가구) 기준 중위소득 60%이하 (원가구) 기준 중위소득 100% 이하"},
+        {"name": "재산 기준", "excerpt": "◎ 재산 : (청년독립가구) 재산 122백만원 이하 (원가구) 재산 470백만원 이하"},
+        {"name": "제외 대상", "excerpt": "부모와 함께 거주(원가구와 세대분리하지 않은 자)하는 경우 ○ 주택 소유자(분양권, 입주권 포함) ○ 직계존속, 형제, 자매 등 2촌이내 주택을 임차한 경우(배우자의 2촌 이내 혈족 포함) ○ 공공주택특별법에 따른 공공임대주택 거주자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

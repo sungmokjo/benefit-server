@@ -1,0 +1,387 @@
+{
+  "area": "전남광주통합특별시 화순군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002372",
+      "policyName": "기초생활지원(차상위계층지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002372&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 차상위계층으로서 「장애인복지법」에 따라 등록된 장애인 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 따른 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애인이 있는 가구", "excerpt": "「국민기초생활 보장법」에 따른 차상위계층으로서 「장애인복지법」에 따라 등록된 장애인 세대"},
+        {"name": "제외 대상", "excerpt": "국민기초생활보장법에 따른 생계·의료급여 수급자는 제외한다"},
+        {"name": "선정 기준", "excerpt": "제2조(지원대상 선정) ① 화순군수는 매월 말일 기준으로 다음 각 호의 어느 하나에 해당하는 세대를 대상자로 선정할 수 있다. <개정 2014.2.13., 2016.7.18.> 1."}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002373",
+      "policyName": "난임부부지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002373&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임진단비 : 부부 모두 화순군에 거주하는 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임진단비 : 부부 모두 화순군에 거주하는 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "난임진단비 : 부부 모두 화순군에 거주하는 난임부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "난임시술비 : 부부 모두 화순군에 거주하는 난임부부로 건강보험적용(정부지원) 횟수 초과자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002375",
+      "policyName": "장애인 이미용 서비스 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002375&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거동이 불편한 중증장애인(1-2급)1차 : 읍면 추천2차 : 시설 거주 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "거동이 불편한 중증장애인(1-2급)1차 : 읍면 추천2차 : 시설 거주 장애인"},
+        {"name": "장애 유형·선정 기준", "excerpt": "재가 중증장애인1차 : 읍면 추천2차 : 시설 거주 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000105",
+      "policyName": "임산부 및 영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002738&bnefType=all&svcId=490000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보건소 등록 임산부 및 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 등록 임산부 및 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 등록 임산부 및 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부 및 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000113",
+      "policyName": "신생아 건강관리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002746&bnefType=all&svcId=490000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000117",
+      "policyName": "둘째아 이상 출산여성 산후 보약 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003434&bnefType=all&svcId=490000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·자녀 순서·그 밖의 대상 조건", "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000118",
+      "policyName": "모유수유를 위한 유축기 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003778&bnefType=all&svcId=490000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "화순군보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "화순군보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "화순군보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000119",
+      "policyName": "저소득 한부모가족 추가 생활지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004166&bnefType=all&svcId=490000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만(취학 시 만 22세 미만, 취학 중 병역의무를 이행하는 경우 만 22세까지 지원) 자녀를 양육 중인 기준 중위소득 65% 미만 한부모가정"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "18세 미만(취학 시 만 22세 미만, 취학 중 병역의무를 이행하는 경우 만 22세까지 지원) 자녀를 양육 중인 기준 중위소득 65% 미만 한부모가정"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "18세 미만(취학 시 만 22세 미만, 취학 중 병역의무를 이행하는 경우 만 22세까지 지원) 자녀를 양육 중인 기준 중위소득 65% 미만 한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세 미만(취학 시 만 22세 미만, 취학 중 병역의무를 이행하는 경우 만 22세까지 지원) 자녀를 양육 중인 기준 중위소득 65% 미만 한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000123",
+      "policyName": "차상위계층 기초생활지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005299&bnefType=all&svcId=490000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 차상위계층으로서 「장애인복지법」에 따라 등록된 장애인 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "「한부모가족지원법」에 따른 한부모가족"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애인이 있는 가구", "excerpt": "「국민기초생활보장법」에 따른 차상위계층으로서 「장애인복지법」에 따라 등록된 장애인 세대"},
+        {"name": "제외 대상", "excerpt": "「국민기초생활보장법」에 따른 생계·의료급여 수급자는 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000127",
+      "policyName": "화순군 출산양육지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006063&bnefType=all&svcId=490000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000130",
+      "policyName": "교통약자 특별교통수단 운영비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104219&bnefType=all&svcId=490000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "이용대상: 대중교통 이용이 어려운 장애인, 65세 이상, 임신부, 일시적 휠체어 이용자"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "이용대상: 대중교통 이용이 어려운 장애인, 65세 이상, 임신부, 일시적 휠체어 이용자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "이용대상: 대중교통 이용이 어려운 장애인, 65세 이상, 임신부, 일시적 휠체어 이용자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "이용대상: 대중교통 이용이 어려운 장애인, 65세 이상, 임신부, 일시적 휠체어 이용자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "이용대상: 대중교통 이용이 어려운 장애인, 65세 이상, 임신부, 일시적 휠체어 이용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40, "gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000275",
+      "policyName": "화순군 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118004&bnefType=all&svcId=490000000275",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "조례 시행일(‘20. 3. 10.)이후 혼인신고 한 부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "조례 시행일(‘20. 3. 10.)이후 혼인신고 한 부부"},
+        {"name": "제외 대상", "excerpt": "제한 없음"},
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "(혼인신고 당일 전입신고 하더라도 거주 요건 충족으로 인정 / 혼인신고 후 화순군 외 지역으로 전출 후 재전입한 경우 해당 안 됨)"},
+        {"name": "출산 여부와 시기", "excerpt": "외국인과 혼인한 경우 : \"자녀 출산 또는 국적 취득 후 자녀나 외국인 배우자가 군 내 주민등록을 한 경우” 최초 신청 가능"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000278",
+      "policyName": "산후조리 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123104&bnefType=all&svcId=490000000278",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산여성으로 출산일 기준 본인 또는 배우자, 출생아가 화순군에 주민등록을 둔 경우"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산여성으로 출산일 기준 본인 또는 배우자, 출생아가 화순군에 주민등록을 둔 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산여성으로 출산일 기준 본인 또는 배우자, 출생아가 화순군에 주민등록을 둔 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산여성으로 출산일 기준 본인 또는 배우자, 출생아가 화순군에 주민등록을 둔 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000287",
+      "policyName": "출산 준비용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164725&bnefType=all&svcId=490000000287",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "화순군보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "화순군보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "화순군보건소 등록 임산부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(임신 36~37주 출산전 방문)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000288",
+      "policyName": "화순형 난임부부 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164727&bnefType=all&svcId=490000000288",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부로, 난임시술비 건강보험 적용 횟수 종료자(유사 성격의 지원과 중복 불가)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부로, 난임시술비 건강보험 적용 횟수 종료자(유사 성격의 지원과 중복 불가)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·제외 대상·그 밖의 대상 조건", "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부로, 난임시술비 건강보험 적용 횟수 종료자(유사 성격의 지원과 중복 불가)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000289",
+      "policyName": "화순군 난임진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164728&bnefType=all&svcId=490000000289",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "진단서 상 필수검사 시행일 현재 화순군에 주민등록을 두어야 함"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000290",
+      "policyName": "화순군 난임부부 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164729&bnefType=all&svcId=490000000290",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부부 모두 화순군에 주민등록을 둔 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "490000000291",
+      "policyName": "화순군 군복무 청년 상해보험 가입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164738&bnefType=all&svcId=490000000291",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": false, "excerpt": "화순군에 주민등록을 두고 군복무 중인 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(복무) 훈련소(신교대) 입소를 위해 병영 내에 도착한 시점부터 전역 명령일까지 적용(휴가·외출 등 기간 포함)"},
+        {"name": "나이 기준", "excerpt": "화순군에 주민등록을 두고 군복무 중인 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260908005400213384",
+      "policyName": "화순군 청년 자격증 응시료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [17, 49], "core": true, "excerpt": "만 17세 ~ 48세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "기타 : 2026. 1. 1. 이후 실시된 어학 및 자격증 시험 응시자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

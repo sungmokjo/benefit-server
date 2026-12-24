@@ -1,0 +1,267 @@
+{
+  "area": "서울특별시 용산구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002341",
+      "policyName": "생활보장(저소득주민 명절위문)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002341&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계, 의료급여 수급가구"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "입양대상 아동및 시설수급자 제외"},
+        {"name": "수급 자격", "excerpt": "기초 생계, 의료급여 수급가구"},
+        {"name": "선정 기준", "excerpt": "기초생활보장수급자(생계, 의료급여 대상자)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002364",
+      "policyName": "장애인 휠체어 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002364&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 등록장애인 중 전동 휠체어 등 이용인의 수리비 지원(용산장애인이동기기수리센터 이용)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "관내 등록장애인 중 전동 휠체어 등 이용인의 수리비 지원(용산장애인이동기기수리센터 이용)"},
+        {"name": "선정 기준", "excerpt": "용산구 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000101",
+      "policyName": "저소득 어르신 건강음료 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000042&bnefType=all&svcId=302000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계 의료 수급자중 만 65세이상 홀몸 어르신(용산구 주민)"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "생계 의료 수급자중 만 65세이상 홀몸 어르신(용산구 주민)"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "생계 의료 수급자중 만 65세이상 홀몸 어르신(용산구 주민)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "생계 의료 수급자중 만 65세이상 홀몸 어르신(용산구 주민)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000102",
+      "policyName": "장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000683&bnefType=all&svcId=302000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "용산구에 연속하여 3년 이상 주민등록을 두고 계신 100세 도래 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "용산구에 연속하여 3년 이상 주민등록을 두고 계신 100세 도래 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000105",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001461&bnefType=all&svcId=302000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "최중증 독거 장애인 및 성인발달 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "최중증 독거 장애인 및 성인발달 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000106",
+      "policyName": "지역화폐(용산사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001462&bnefType=all&svcId=302000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000109",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001800&bnefType=all&svcId=302000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "용산구 임신부 대상"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "용산구 임신부 대상"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "용산구 임신부 대상"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000110",
+      "policyName": "장애인 휠체어 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003182&bnefType=all&svcId=302000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "용산구 거주 이동기구(수동휠체어, 전동휠체어, 스쿠터) 이용 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "「국민기초생활 보장법」에 따른 수급자와 차상위계층에 해당하는 장애인 : 연간 30만원 이내"},
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "용산구 거주 이동기구(수동휠체어, 전동휠체어, 스쿠터) 이용 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000112",
+      "policyName": "장애인가정 출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004938&bnefType=all&svcId=302000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준, 장애인으로 등록된 부 또는 모가 용산구 관내 주민등록을 두고 3개월 이상 거주한 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준, 장애인으로 등록된 부 또는 모가 용산구 관내 주민등록을 두고 3개월 이상 거주한 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준, 장애인으로 등록된 부 또는 모가 용산구 관내 주민등록을 두고 3개월 이상 거주한 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준, 장애인으로 등록된 부 또는 모가 용산구 관내 주민등록을 두고 3개월 이상 거주한 자"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "(단, 출생일 기준 거주기간이 3개월 미만인 경우 3개월 이상된 때에 지급대상)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000113",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004945&bnefType=all&svcId=302000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000115",
+      "policyName": "기초 생계·의료급여 수급가구 명절위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005996&bnefType=all&svcId=302000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "설, 추석 명절위문금 : 기초생계급여·의료급여가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "설, 추석 명절위문금 : 기초생계급여·의료급여가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000124",
+      "policyName": "보훈예우수당 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152318&bnefType=all&svcId=302000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급조건 : 용산구에 거주하는 국가보훈대상자 (제대군인은 미해당)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급조건 : 용산구에 거주하는 국가보훈대상자 (제대군인은 미해당)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000125",
+      "policyName": "용산구 산모신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152520&bnefType=all&svcId=302000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준 12개월 전부터 주민등록상 용산구에 신청일까지 계속 거주하는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일 기준 12개월 전부터 주민등록상 용산구에 신청일까지 계속 거주하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일 기준 12개월 전부터 주민등록상 용산구에 신청일까지 계속 거주하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아의 출생일 기준 12개월 전부터 주민등록상 용산구에 신청일까지 계속 거주하는 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "<★아래 3가지 중 단 1가지라도 불충족 할 경우 환급대상 아닙니다.★>"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 100% 이하 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "302000000126",
+      "policyName": "임산부 및 배우자 백일해 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2175820&bnefType=all&svcId=302000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "용산구에 주민등록을 두고 거주하는 임산부(분만 후 2개월까지 지원 가능)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "용산구에 주민등록을 두고 거주하는 임산부(분만 후 2개월까지 지원 가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "용산구에 주민등록을 두고 거주하는 임산부의 배우자(※배우자의 경우 타구민도 접종 가능)"},
+        {"name": "임신·출산 여부", "excerpt": "용산구에 주민등록을 두고 거주하는 임산부(분만 후 2개월까지 지원 가능)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

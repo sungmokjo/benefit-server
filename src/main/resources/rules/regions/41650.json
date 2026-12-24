@@ -1,0 +1,235 @@
+{
+  "area": "경기도 포천시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000102",
+      "policyName": "성인장애인을 위한 심리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000215&bnefType=all&svcId=560000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "포천시 거주 성인장애인(지적, 자폐)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "포천시 거주 성인장애인(지적, 자폐)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000103",
+      "policyName": "중증장애인 활동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000632&bnefType=all&svcId=560000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 6세~만 65세 미만 등록 장애인 중 보건복지부 및 경기도 추가급여 대상자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 6세~만 65세 미만 등록 장애인 중 보건복지부 및 경기도 추가급여 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "만 6세~만 65세 미만 등록 장애인 중 보건복지부 및 경기도 추가급여 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000104",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000821&bnefType=all&svcId=560000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 현재 시에 주민등록을 두고 거주하는 보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000106",
+      "policyName": "장애인 활동지원급여 24시간 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001275&bnefType=all&svcId=560000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 6세~만 65세 미만 등록 장애인 중 도 추가지원 수급자로 아래 기준(①~②)을모두 충족하는 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 6세~만 65세 미만 등록 장애인 중 도 추가지원 수급자로 아래 기준(①~②)을모두 충족하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "위험 인지 및 언어소통능력 : 위급 상황 시 타인에게 도움을 요청할 수 없는 장애인"},
+        {"name": "제외 대상", "excerpt": "인정점수 400점 이상 [기능제한 (성인 360점), (아동 280점)]+독거․취약가구+와상+호흡기착용(상시․수시)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000107",
+      "policyName": "가사·간병 방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001680&bnefType=all&svcId=560000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": false, "excerpt": "만 65세 미만의 기준중위소득 70%이하의 계층 중 아래에 해당하는 사람으로 가사·간병 서비스가 필요한 자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 미만의 기준중위소득 70%이하의 계층 중 아래에 해당하는 사람으로 가사·간병 서비스가 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "장애정도가 심한 장애인"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "기타 시군구청장이 예산의 범위 내에서 장애 정도가 심하지 않은 장애인, 질환 및 부상으로 인한 장기치료자 등 가사간병 서비스가 필요하다고 인정하는 자"},
+        {"name": "수급 자격", "excerpt": "만65세미만의 의료급여수급자 중 장기입원 사례관리 퇴원자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000108",
+      "policyName": "지역화폐(포천사랑)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001681&bnefType=all&svcId=560000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000111",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001782&bnefType=all&svcId=560000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 장애인가정 부 또는 모(여성장애인 출산비용지원과 중복지원 불가)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 장애인가정 부 또는 모(여성장애인 출산비용지원과 중복지원 불가)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 장애인가정 부 또는 모(여성장애인 출산비용지원과 중복지원 불가)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·제외 대상·그 밖의 대상 조건", "excerpt": "출산 장애인가정 부 또는 모(여성장애인 출산비용지원과 중복지원 불가)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000112",
+      "policyName": "저소득층 쓰레기봉투 무상 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001783&bnefType=all&svcId=560000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자(생계·의료급여) 저소득 모·부자 가정"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "수급자(생계·의료급여) 저소득 모·부자 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "수급자(생계·의료급여) 저소득 모·부자 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000126",
+      "policyName": "명절 이웃돕기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006202&bnefType=all&svcId=560000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주하는 기초생활보장 생계 또는 의료급여 일반수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 거주하는 기초생활보장 생계 또는 의료급여 일반수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000140",
+      "policyName": "포천시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128606&bnefType=all&svcId=560000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41650", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41650"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000141",
+      "policyName": "포천시 전입대학생 및 제대군인 지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128910&bnefType=all&svcId=560000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": false, "excerpt": "전입대학생 : 포천시 소재 대학의 재학생 중 타 시군구에 주민등록을 1년 이상 두고 있다가 포천시에 전입한 사람"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·거주 기간", "excerpt": "전입대학생 : 포천시 소재 대학의 재학생 중 타 시군구에 주민등록을 1년 이상 두고 있다가 포천시에 전입한 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "제대군인 : 5년 이상 현역으로 복무한 장교 또는 부사관으로 타 시군구에 주민등록을 1년 이상 두고 있다가 포천시에 전입한 사람"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "560000000142",
+      "policyName": "난임시술 약제비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2143318&bnefType=all&svcId=560000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연령제한 없으며 법적 혼인에 있거나 신청일 기준 1년 이상 사실상 혼인 관계를 유지한 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연령제한 없으며 법적 혼인에 있거나 신청일 기준 1년 이상 사실상 혼인 관계를 유지한 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·임신·출산 여부·그 밖의 대상 조건", "excerpt": "연령제한 없으며 법적 혼인에 있거나 신청일 기준 1년 이상 사실상 혼인 관계를 유지한 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20240305005400200002",
+      "policyName": "포천청년 키움옷장",
+      "version": 1,
+      "sourceUrl": "https://apply.jobaba.net/bsns/bsnsDetailView.do?bsnsSeq=2933",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "포천시에 주민등록을 두고 있는 미취업 상태의 청년 구직자(19세~49세)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기타 자세한 모집요강 및 세부 내용은 공고문을 참고하시기 바랍니다."}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

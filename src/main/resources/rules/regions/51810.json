@@ -1,0 +1,292 @@
+{
+  "area": "강원특별자치도 인제군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000417",
+      "policyName": "시각장애인 소리신문 구독료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000417&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "시각장애인으로 기초생활보장수급자 및 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "시각장애인으로 기초생활보장수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·수급 자격", "excerpt": "시각장애인으로 기초생활보장수급자 및 차상위계층"},
+        {"name": "선정 기준", "excerpt": "기초수급자 및 차상위, 시각 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000124",
+      "policyName": "노인장기요양보험 재가서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000351&bnefType=all&svcId=433000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "장기요양등급 판정자(1-5등급) 중 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "장기요양등급 판정자(1-5등급) 중 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000130",
+      "policyName": "농어촌학교 학생 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003909&bnefType=all&svcId=433000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "인제군에 주소를 두거나「강원특별자치도 중학교 학교군 및 중학구 설정 고시」에 따라 통학구역이 인제군 농어촌학교로 지정되어 관내 중·고등학교에 재학 중인 학생(이에도 불구하고 통학택시비 지원대상은 관내 주소를 두고 관내 고등학교의 야간학습을 마치고 대중교통 운행시간이 종료된 후 귀가하는"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "인제군에 주소를 두거나「강원특별자치도 중학교 학교군 및 중학구 설정 고시」에 따라 통학구역이 인제군 농어촌학교로 지정되어 관내 중·고등학교에 재학 중인 학생(이에도 불구하고 통학택시비 지원대상은 관내 주소를 두고 관내 고등학교의 야간학습을 마치고 대중교통 운행시간이 종료된 후 귀가하는"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51810", "core": false, "excerpt": "인제군에 주소를 두거나「강원특별자치도 중학교 학교군 및 중학구 설정 고시」에 따라 통학구역이 인제군 농어촌학교로 지정되어 관내 중·고등학교에 재학 중인 학생(이에도 불구하고 통학택시비 지원대상은 관내 주소를 두고 관내 고등학교의 야간학습을 마치고 대중교통 운행시간이 종료된 후 귀가하는"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "교통비 지원대상 : 인제군에 주소를 두거나「강원특별자치도 중학교 학교군 및 중학구 설정 고시」에 따라 통학구역이 인제군 농어촌학교로 지정되어 관내 중·고등학교에 재학 중인 학생(이에도 불구하고 통학택시비 지원대상은 관내 주소를 두고 관내 고등학교의 야간학습을 마치고 대중교통 운행시간이"},
+        {"name": "제외 대상", "excerpt": "제외대상 : 거주지에서 재학중인 학교와의 도로상거리가 2km이내이거나, 기숙사에 입사한 학생은 제외"},
+        {"name": "학교 조건·자녀 나이", "excerpt": "인제군에 주소를 두거나「강원특별자치도 중학교 학교군 및 중학구 설정 고시」에 따라 통학구역이 인제군 농어촌학교로 지정되어 관내 중·고등학교에 재학 중인 학생(이에도 불구하고 통학택시비 지원대상은 관내 주소를 두고 관내 고등학교의 야간학습을 마치고 대중교통 운행시간이 종료된 후 귀가하는"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51810"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000131",
+      "policyName": "저소득 주민자녀 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003910&bnefType=all&svcId=433000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000133",
+      "policyName": "보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004431&bnefType=all&svcId=433000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인제군 관내 보훈대상자 및 유족"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000134",
+      "policyName": "다문화가족 사회적응프로그램 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004705&bnefType=all&svcId=433000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내에 주소를 둔 결혼이민자 중"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "인제군가족센터에 등록한 자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000135",
+      "policyName": "노인건강 진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004706&bnefType=all&svcId=433000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 거주 65세 이상 의료급여 수급권자(제외자 : 건강한 자 및 타 건강검진 수검 가능 대상자)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주 65세 이상 의료급여 수급권자(제외자 : 건강한 자 및 타 건강검진 수검 가능 대상자)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "관내 거주 65세 이상 의료급여 수급권자(제외자 : 건강한 자 및 타 건강검진 수검 가능 대상자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000136",
+      "policyName": "한부모가족 생활안정비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005109&bnefType=all&svcId=433000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내에 주소를 둔 저소득 한부모가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내에 주소를 둔 저소득 한부모가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000137",
+      "policyName": "인제군 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005131&bnefType=all&svcId=433000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000140",
+      "policyName": "교육부가급여금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006013&bnefType=all&svcId=433000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 기초수급 및 차상위 가정의 자녀로 입학하기 6개월 전부터 관내에 주민등록을 둔 보호자 또는 학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "국민기초생활보장법에 따른 기초수급 및 차상위 가정의 자녀로 입학하기 6개월 전부터 관내에 주민등록을 둔 보호자 또는 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "국민기초생활보장법에 따른 기초수급 및 차상위 가정의 자녀로 입학하기 6개월 전부터 관내에 주민등록을 둔 보호자 또는 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 기초수급 및 차상위 가정의 자녀로 입학하기 6개월 전부터 관내에 주민등록을 둔 보호자 또는 학생"},
+        {"name": "자녀 나이", "excerpt": "기숙사비 : 고등학교 기숙사비 실 납입금 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000141",
+      "policyName": "저소득주민 국민건강보험료 및 노인장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006039&bnefType=all&svcId=433000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "국민건강보험공단 인제군 지역가입자로서 보험료가 보건복지부장관이 고시한 최저보험료 이하인 노인·장애인·한부모세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "국민건강보험공단 인제군 지역가입자로서 보험료가 보건복지부장관이 고시한 최저보험료 이하인 노인·장애인·한부모세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "국민건강보험공단 인제군 지역가입자로서 보험료가 보건복지부장관이 고시한 최저보험료 이하인 노인·장애인·한부모세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "국민건강보험공단 인제군 지역가입자로서 보험료가 보건복지부장관이 고시한 최저보험료 이하인 노인·장애인·한부모세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 취약계층의 국민건강보험료 및 장기요양보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433000000142",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006440&bnefType=all&svcId=433000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "인제군에 주민등록주소를 둔 출산산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "인제군에 주민등록주소를 둔 출산산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "인제군에 주민등록주소를 둔 출산산모"},
+        {"name": "수급 자격", "excerpt": "기본지원대상: 의료급여수급자(생계, 의료, 주거, 교육급여수급자) 또는 차상위계층, 건강보험료기준 중위소득 150%이하에 해당하는 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "예외지원대상: 건강보험료기준 중위소득150%이상 초과 출산가정"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기본지원대상: 의료급여수급자(생계, 의료, 주거, 교육급여수급자) 또는 차상위계층, 건강보험료기준 중위소득 150%이하에 해당하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433100000001",
+      "policyName": "인제군 산모·신생아 건강관리 서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108901&bnefType=all&svcId=433100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아의 출생일 6개월 전부터 부모 모두 인제군에 계속 거주(신생아와 부모는 동일 세대원)하며"},
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433100000003",
+      "policyName": "인제군 산모 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117327&bnefType=all&svcId=433100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2024. 1. 1.이후 출산 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2024. 1. 1.이후 출산 산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2024. 1. 1.이후 출산 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "2024. 1. 1.이후 출산 산모"},
+        {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 6개월 전부터 신청일까지 인제군에 부모 모두 주민등록상 계속 거주하며, 부모와 신생아는 동일 세대원이어야 함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "433100000004",
+      "policyName": "인제군 군민안전보험(시민안전공제)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128455&bnefType=all&svcId=433100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51810", "core": true, "excerpt": "인제군에 주민등록을 두고 있는 인제군 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51810"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

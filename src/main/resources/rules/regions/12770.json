@@ -1,0 +1,324 @@
+{
+  "area": "전남광주통합특별시 장흥군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000102",
+      "policyName": "가임여성 풍진 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000494&bnefType=all&svcId=491000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 두고 거주중인 가임여성 및 초기 임신부(12주 이내)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 두고 거주중인 가임여성 및 초기 임신부(12주 이내)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 거주중인 가임여성 및 초기 임신부(12주 이내)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000108",
+      "policyName": "난임부부 시술비 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002692&bnefType=all&svcId=491000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000110",
+      "policyName": "독립유공자 가족 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003249&bnefType=all&svcId=491000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "장흥군에 주민등록을 두고 거주하는 독립유공자 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "장흥군에 주민등록을 두고 거주하는 독립유공자 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000111",
+      "policyName": "주택구입 및 전세대출 등 주거비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003347&bnefType=all&svcId=491000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사업신청일 기준 혼인기간 5년이내 부부, 중위소득 200% 이하 가구, 사업신청일 기준 부부가 함께 혼인신고일로부터 관내 지속 거주"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 200, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "사업신청일 기준 혼인기간 5년이내 부부, 중위소득 200% 이하 가구, 사업신청일 기준 부부가 함께 혼인신고일로부터 관내 지속 거주"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "사업신청일 기준 혼인기간 5년이내 부부, 중위소득 200% 이하 가구, 사업신청일 기준 부부가 함께 혼인신고일로부터 관내 지속 거주"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전용면적 85제곱미터 이하 관내주택구입 및 전세자금 대출 가구"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000113",
+      "policyName": "참전유공자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003720&bnefType=all&svcId=491000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "장흥군에 주민등록을 두고 거주하는 65세이상 참전유공자 및 유족(배우자에 한함)"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "장흥군에 주민등록을 두고 거주하는 65세이상 참전유공자 및 유족(배우자에 한함)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "장흥군에 주민등록을 두고 거주하는 65세이상 참전유공자 및 유족(배우자에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000115",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004530&bnefType=all&svcId=491000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000117",
+      "policyName": "국가유공자 및 유족 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004921&bnefType=all&svcId=491000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "장흥군에 주민등록을 두고 거주하는 국가유공자 및 유족"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000119",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005324&bnefType=all&svcId=491000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "장흥군에 주민등록을 두고 거주하는 65세이상 중 국가유공자 및 그 유족(선순위자 1인) 또는 특수임무 부상자 및 공로자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "장흥군에 주민등록을 두고 거주하는 65세이상 중 국가유공자 및 그 유족(선순위자 1인) 또는 특수임무 부상자 및 공로자"},
+        {"name": "임신·출산 여부", "excerpt": "특수임부부상자, 특수임무공로자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000122",
+      "policyName": "정남진장흥사랑상품권",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005739&bnefType=all&svcId=491000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "거주지와 관계없이 만19세이상 누구나 구매 가능"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "지원대상 : 거주지와 관계없이 만19세이상 누구나 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "실물카드 : ‘지역상품권 chak’ 모바일 앱 설치 가입 후 우편수령 신청 또는 농협·광주은행·새마을금고·신협·수협 방문수령"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000283",
+      "policyName": "장흥군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128777&bnefType=all&svcId=491000000283",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12770", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12770"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "491000000287",
+      "policyName": "장애인 평생교육이용권",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2140916&bnefType=all&svcId=491000000287",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "19세 이상 성인 중 주민등록등본 주소지 상 전남광주통합특별시에 거주하는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "기타 아래 사항 중 1개에 해당하는 사람 중 기초생활수급자, 차상위계층 우선 선발"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "일반(지역특화) : 19세 이상 성인 중 기초생활수급자, 차상위계층, 중위소득 65%"},
+        {"name": "그 밖의 대상 조건", "excerpt": "디지털 : 30세 이상 성인 중 디지털 학습자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261019005400214012",
+      "policyName": "장흥군 청년의 날 행사",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261019005400214022",
+      "policyName": "전남형 청년공동체(시)",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/youth",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "청년 5인 이상으로 구성된 공동체(단체, 법인, 소모임)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261019005400214023",
+      "policyName": "청년 동아리",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/youth",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "연령: 만 19세 ~ 49세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12770", "core": false, "excerpt": "지원 대상 : 만 19세 ~ 49세의 장흥군에 거주 또는 활동하는 5인 이상으로 구성된 동아리"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세 ~ 49세의 장흥군에 거주 또는 활동하는 5인 이상으로 구성된 동아리"},
+        {"name": "단체 요건", "excerpt": "지원 대상 : 만 19세 ~ 49세의 장흥군에 거주 또는 활동하는 5인 이상으로 구성된 동아리"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "12770"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261025005400214372",
+      "policyName": "결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261025005400214373",
+      "policyName": "신혼부부 주거지원",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인기간 5년 이내"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인기간 5년 이내"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "1. 지원대상 : 혼인기간 5년 이내, 중위소득 200% 이하"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261025005400214374",
+      "policyName": "신혼부부 웨딩포토비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "‘23. 1. 1.이후 혼인 / 49세 이하 / 혼인신고일로부터 6개월 이내"},
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261025005400214375",
+      "policyName": "신혼부부 이사비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "‘23. 1. 1.이후 혼인 / 49세 이하 / 이사일로부터 3개월 이내"},
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

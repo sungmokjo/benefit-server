@@ -1,0 +1,135 @@
+{
+  "area": "대전광역시 대덕구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001795",
+      "policyName": "국가유공자 및 보훈가족 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001795&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 및 보훈가족"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000101",
+      "policyName": "명절(설, 추석) 어려운 이웃 위문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000159&bnefType=all&svcId=368000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여 수급자 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "생계급여, 의료급여 수급자 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000102",
+      "policyName": "주거튼튼서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000271&bnefType=all&svcId=368000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인거주 가구 중 거동이 불편하여 주거환경개선이 필요한 가구"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인거주 가구 중 거동이 불편하여 주거환경개선이 필요한 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000103",
+      "policyName": "채움돌봄서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000666&bnefType=all&svcId=368000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 거동불편 노인 중 *유사서비스를 받고 있지 않은 자"}
+      ]},
+      "unstructured": [
+        {"name": "예외·제외 대상·그 밖의 대상 조건", "excerpt": "만65세 이상 거동불편 노인 중 *유사서비스를 받고 있지 않은 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000104",
+      "policyName": "저소득주민자녀 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002308&bnefType=all&svcId=368000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 거주하는 저소득주민자녀 중 학업성적이 우수한 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주하는 저소득주민자녀 중 학업성적이 우수한 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 거주하는 저소득주민자녀 중 학업성적이 우수한 학생"},
+        {"name": "학교 조건·성적 기준", "excerpt": "관내 거주하는 저소득주민자녀 중 학업성적이 우수한 학생"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "중학생: 당해학년(직전 학기) 과목 전체 평균성적이 70점 이상인 자"},
+        {"name": "선정 순위", "excerpt": "(1순위) 국민기초생활보장법에 의한 \"\"수급자\"\" 및 \"\"차상위계층\"\""}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000114",
+      "policyName": "대덕구출생축하금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809782&bnefType=all&svcId=368000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "368000000497",
+      "policyName": "대덕구 산모회복비지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

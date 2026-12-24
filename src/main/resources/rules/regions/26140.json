@@ -1,0 +1,113 @@
+{
+  "area": "부산광역시 서구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001631",
+      "policyName": "셋째이후 출생아 건강보장 보험료 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001631&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서·자녀 나이", "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부모소득 무관, 출생신고일 현재 서구 거주자(주민등록자)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "326000000154",
+      "policyName": "셋째 이후 출생아 건강보장보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000132&bnefType=all&svcId=326000000154",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "부산광역시 서구에 주민등록을 둔 셋째 이후 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서", "excerpt": "부산광역시 서구에 주민등록을 둔 셋째 이후 출산가정"},
+        {"name": "거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "보장기간 중 서구에 계속 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "326000000156",
+      "policyName": "출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001473&bnefType=all&svcId=326000000156",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "326000000158",
+      "policyName": "중증장애인 활동보조 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001475&bnefType=all&svcId=326000000158",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 추가지원 필요자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "직전 3개월의 국비지원시간 사용률 90% 미만일 경우 선정 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기존 시비지원대상자 중 사용률 70%미만인 대상자, 국비대상자 중 사용률 90%미만인 자를 선정 할 경우에는 반드시 수급자격심의위원회의 심의를 통해 선정의 공정성 확보"},
+        {"name": "장애 유형", "excerpt": "장애인활동지원 추가지원 필요자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "326000000248",
+      "policyName": "부산광역시 서구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128738&bnefType=all&svcId=326000000248",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26140", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26140"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250117005400210324",
+      "policyName": "청년 자격증 시험 응시료 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250117005400210324",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "청년 1인당 자격증시험 1종 연1회 10만원 한도"},
+        {"name": "취업 상태", "excerpt": "만 19세 ~ 34세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

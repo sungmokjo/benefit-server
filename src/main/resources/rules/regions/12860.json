@@ -1,0 +1,303 @@
+{
+  "area": "전남광주통합특별시 진도군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000236",
+      "policyName": "산모신생아건강관리사 인력양성지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000236&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"},
+        {"name": "선정 기준", "excerpt": "만18세 이상 ~ 64세 이하 기준"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000103",
+      "policyName": "국가보훈대상자명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000928&bnefType=all&svcId=500000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "진도군 거주 만65세이상 공상군경 및 유족, 무공수훈 및 유족,보국수훈자 및 유족, 순직군경유족, 전몰군경유족, 전상군경 및 유족"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "진도군 거주 만65세이상 공상군경 및 유족, 무공수훈 및 유족,보국수훈자 및 유족, 순직군경유족, 전몰군경유족, 전상군경 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "진도군 거주 만65세이상 공상군경 및 유족, 무공수훈 및 유족,보국수훈자 및 유족, 순직군경유족, 전몰군경유족, 전상군경 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000107",
+      "policyName": "다문화가족 정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002261&bnefType=all&svcId=500000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가족 국적 취득자 중 6개월 이상 진도군에 거주한 사람"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "다문화 가족 국적 취득자 중 6개월 이상 진도군에 거주한 사람"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000108",
+      "policyName": "장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002998&bnefType=all&svcId=500000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 85, "core": true, "excerpt": "만 85세(10만원), 90세(30만원), 95세(50만원), 100세(100만원)"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "관내에 6개월 이상 주민등록을 두고 실제 거주하고 있는 장수노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000109",
+      "policyName": "재래식 주거환경정비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002999&bnefType=all&svcId=500000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법 제2조에 의한 기준중위소득 44퍼센트 이상 60퍼센트 이하인 자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인·고령자 등 주거약자 지원에 관한 법률 제2조에 따른 주거약자"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "장애인·고령자 등 주거약자 지원에 관한 법률 제2조에 따른 주거약자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장법 제2조에 의한 기준중위소득 44퍼센트 이상 60퍼센트 이하인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "진도군 관내에 거주하며, 재래식화장실이나 재래식 부엌을 수세식 화장실, 입식부엌으로 변경하려는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000112",
+      "policyName": "진도군 출생아 건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003002&bnefType=all&svcId=500000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진도군 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진도군 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "진도군 출생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000113",
+      "policyName": "진도군 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003026&bnefType=all&svcId=500000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
+        {"name": "자녀 나이", "excerpt": "신청 후 하루라도 전출 시 지급 종료"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000114",
+      "policyName": "95세이상 생신축하 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003027&bnefType=all&svcId=500000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 95, "core": true, "excerpt": "95세 이상 장수노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 100}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000120",
+      "policyName": "어르신 소농 직불제",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003708&bnefType=all&svcId=500000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000121",
+      "policyName": "국가유공자 및 유족 위문금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004397&bnefType=all&svcId=500000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 국가유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 국가유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000126",
+      "policyName": "진도군 상반기 지역 인재육성 장학금 지급(대학교 입학 장학생)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005769&bnefType=all&svcId=500000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학 입학생"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12860", "core": false, "excerpt": "전년도 12월 31일부터 장학생 선발 공고일 현재 진도군에 주민등록 주소지를 두고 있는 학생 또는 군민의 자녀로서"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "대학 입학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전년도 12월 31일부터 장학생 선발 공고일 현재 진도군에 주민등록 주소지를 두고 있는 학생 또는 군민의 자녀로서"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12860"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000134",
+      "policyName": "진도군 청소년 꿈키움 바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114703&bnefType=all&svcId=500000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000141",
+      "policyName": "진도군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128778&bnefType=all&svcId=500000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12860", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12860"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000143",
+      "policyName": "진도군 초·중·고등학교 입학축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2133716&bnefType=all&svcId=500000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000145",
+      "policyName": "진도군 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142316&bnefType=all&svcId=500000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "500000000146",
+      "policyName": "복합민원 사전 상담 예약",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150427&bnefType=all&svcId=500000000146",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12860", "core": true, "excerpt": "모든 군민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12860"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

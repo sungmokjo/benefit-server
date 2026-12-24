@@ -1,0 +1,407 @@
+{
+  "area": "전북특별자치도 고창군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000564",
+      "policyName": "100세어르신 마을 큰잔치",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000564&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "100세 도래 어르신"}
+      ]},
+      "examples": [
+        {"profile": {"age": 100}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000591",
+      "policyName": "고창군 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000591&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 6개월 경과하였으나 12개월 경과"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일로부터 6개월 경과하였으나 12개월 경과"},
+        {"name": "제외 대상", "excerpt": "이혼 후 동일인과 재혼 시 지원 불가"},
+        {"name": "그 밖의 대상 조건", "excerpt": "재혼까지만 지원(부부 중 1명이 삼혼 이상인 경우 대상 제외)"},
+        {"name": "거주 기간", "excerpt": "혼인신고일기준, 혼인신고일 직전까지 부부 중 한명 이상은 고창군에 연속 2년 이상 주민등록을 두고 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000592",
+      "policyName": "무료경로식당 (성봉회)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000592&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "가정형편이 어렵거나 부득이한 사정으로 식사를 거를 우려가 있는 65세이상 노인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세이상 저소득 독거노인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가정형편이 어렵거나 부득이한 사정으로 식사를 거를 우려가 있는 65세이상 노인"},
+        {"name": "선정 기준", "excerpt": "65세이상 저소득 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001828",
+      "policyName": "분만진료비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001828&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"},
+        {"name": "선정 기준", "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록으 ㄹ두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002163",
+      "policyName": "산모신생아 건강관리 이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002163&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
+        {"name": "선정 기준", "excerpt": "보건복지부 산모신생아건강관리 지원사업 기준으로 본인부담금 확인"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002165",
+      "policyName": "차상위계층 등 건강보험료지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002165&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "차상위계층 이하 노인가구 중 군수가 정한 기준에 해당한 자를 대상으로 한다.(단 노인 가구 중 실제 자녀등과 동거중인 세대는 제외한다)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·제외 대상·그 밖의 대상 조건", "excerpt": "차상위계층 이하 노인가구 중 군수가 정한 기준에 해당한 자를 대상으로 한다.(단 노인 가구 중 실제 자녀등과 동거중인 세대는 제외한다)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료 22,800원 미만"},
+        {"name": "선정 기준", "excerpt": "건강보험료 22,800원 미만"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478000000103",
+      "policyName": "차상위계층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000515&bnefType=all&svcId=478000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "65세 이상 노인 중 차상위계층 선정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478000000105",
+      "policyName": "경로 목욕 및 이·미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003181&bnefType=all&svcId=478000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 75, "core": true, "excerpt": "고창군에 주소를 두고 실제로 거주중이신 만75세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고창군에 주소를 두고 실제로 거주중이신 만75세 이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 75}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478000000113",
+      "policyName": "지역화폐(고창사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005076&bnefType=all&svcId=478000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478000000118",
+      "policyName": "지역사회서비스투자사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006064&bnefType=all&svcId=478000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 120%~150% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 120%~150% 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478000000119",
+      "policyName": "무료경로식당 운영 및 도시락 배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006358&bnefType=all&svcId=478000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "식사를 거를 우려가 있는 만65세 이상 저소득 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "식사를 거를 우려가 있는 만65세 이상 저소득 어르신"},
+        {"name": "그 밖의 대상 조건", "excerpt": "식사를 거를 우려가 있는 만65세 이상 저소득 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000005",
+      "policyName": "임신출생축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126118&bnefType=all&svcId=478100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000006",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126119&bnefType=all&svcId=478100000006",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000007",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126120&bnefType=all&svcId=478100000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "거주기간이 1년 미만일 경우, 1년이 경과한 날부터 지원 대상"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000008",
+      "policyName": "분만진료비 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126121&bnefType=all&svcId=478100000008",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000009",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126122&bnefType=all&svcId=478100000009",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "단, 부 또는 모가 신생아의 출생일을 기준으로 군에 거주기간이 1년 미만인 경우에는 1년이 경과한 날 부터 지원대상이 됨."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000011",
+      "policyName": "고창군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128788&bnefType=all&svcId=478100000011",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52790", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52790"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000015",
+      "policyName": "노인 불소도포 및 스케일링 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167123&bnefType=all&svcId=478100000015",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세이상 노인 (저소득층 우선)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 65세이상 노인 (저소득층 우선)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "만 65세이상 노인 (저소득층 우선)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000032",
+      "policyName": "어르신 임플란트 및 틀니 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168521&bnefType=all&svcId=478100000032",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 의료급여수급권자(1, 2종) 및 차상위본인부담경감대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "65세 이상 의료급여수급권자(1, 2종) 및 차상위본인부담경감대상자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상 건강보험료 하위50% 이하자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 고창군에 3년 이상 주민등록상 주소를 둔 실제 거주자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세 이상 건강보험료 하위50% 이하자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000045",
+      "policyName": "저소득층 자녀 안경지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169217&bnefType=all&svcId=478100000045",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득세대 : 기초생활수급자, 차상위계층(기준 중위소득 50% 이하)"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신규착용(시력 0.7이하), 교체(안경 착용 1년 이상)"},
+        {"name": "학교 조건·자녀 나이", "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"},
+        {"name": "수급 자격", "excerpt": "저소득세대 : 기초생활수급자, 차상위계층(기준 중위소득 50% 이하)"},
+        {"name": "제외 대상", "excerpt": "미용목적 착용자 및 타 지원사업(안경지원) 중복지원 불가"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "478100000046",
+      "policyName": "2026년 고창군 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168601&bnefType=all&svcId=478100000046",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 6개월 경과 하였으나 12개월 경과하지 않은 자"},
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": false, "excerpt": "부부 중 한명 이상은 19세~49세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "부부 중 1명이라도 이전에 결혼축하금이나 결혼장려금을 받은 경우 재지원 불가"},
+        {"name": "혼인 기간", "excerpt": "혼인신고일로부터 6개월 경과 하였으나 12개월 경과하지 않은 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "재혼까지만 지원(부부 중 1명이라도 삼혼 이상이거나 기지원 받은 경우 지원 제외)"},
+        {"name": "거주 기간", "excerpt": "혼인신고일기준, 혼인신고일 직전까지 부부 중 한명 이상은 고창군에 연속 2년 이상 주민등록을 두고 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

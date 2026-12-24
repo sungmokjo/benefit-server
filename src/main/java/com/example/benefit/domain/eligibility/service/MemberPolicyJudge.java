@@ -74,10 +74,9 @@ public class MemberPolicyJudge {
     @Transactional
     public void judgeAndSave(MemberContext context, List<Long> policyIds, LocalDateTime now, String trigger) {
         Map<Long, List<EligibilityRule>> rules = ruleRepository.findApproved(policyIds);
-        Map<Long, PolicyMatch> matches = matchRepository.findByMemberIdAndPolicyIdIn(context.memberId(), policyIds).stream()
-                .collect(Collectors.toMap(PolicyMatch::getPolicyId, Function.identity()));
+        Map<Long, PolicyMatch> matches = matches(context.memberId(), policyIds);
         for (Policy policy : policyRepository.findByIdIn(policyIds)) {
-            Judgment judgment = judge(context, policy, rules.getOrDefault(policy.getId(), List.of()), now);
+            Judgment judgment = kept(judge(context, policy, rules.getOrDefault(policy.getId(), List.of()), now));
             PolicyMatch match = matches.get(policy.getId());
             if (match != null) {
                 rejudge(match, judgment, now, trigger);
@@ -90,6 +89,23 @@ public class MemberPolicyJudge {
     }
 
     /**
+     * 이미 있는 판정 결과만 지금 규칙으로 고친다(규칙이 바뀐 정책). 결과가 없는 회원에게는 만들지 않는다.
+     *
+     * @param rules 정책 ID → 승인된 규칙
+     */
+    @Transactional
+    public void refresh(MemberContext context, List<Policy> policies, Map<Long, List<EligibilityRule>> rules,
+                        LocalDateTime now, String trigger) {
+        Map<Long, PolicyMatch> matches = matches(context.memberId(), policies.stream().map(Policy::getId).toList());
+        for (Policy policy : policies) {
+            PolicyMatch match = matches.get(policy.getId());
+            if (match != null) {
+                rejudge(match, kept(judge(context, policy, rules.getOrDefault(policy.getId(), List.of()), now)), now, trigger);
+            }
+        }
+    }
+
+    /**
      * 정책 하나를 지금 정보로 판정한다(상세 조회). 판정해 둔 결과가 있으면 이 결과로 바꾸고, 없으면 남기지 않는다:
      * 결과가 한 건이라도 있으면 모든 정책을 판정한 회원으로 다루기 때문에, 첫 결과는 판정 작업이 한꺼번에 남긴다.
      */
@@ -97,8 +113,27 @@ public class MemberPolicyJudge {
     public Judgment judgeAndRefresh(MemberContext context, Policy policy, LocalDateTime now, String trigger) {
         Judgment judgment = judge(context, policy, ruleRepository.findApproved(policy.getId()), now);
         matchRepository.findByMemberIdAndPolicyId(context.memberId(), policy.getId())
-                .ifPresent(match -> rejudge(match, judgment, now, trigger));
+                .ifPresent(match -> rejudge(match, kept(judgment), now, trigger));
         return judgment;
+    }
+
+    /**
+     * 판정 결과로 남길 것. 사는 지역이 달라 대상이 아닌 정책은 지역 조건만 남긴다: 회원마다 수천 건이라 나머지 조건까지 남기면
+     * 너무 크고, 규칙 버전을 남기면 '조건이 맞지 않는 정책' 목록이 다른 지역 정책으로 찬다
+     * ({@link PolicyMatchRepository#findExcludedPolicyIds}). 상세 조회는 모든 조건을 다시 계산해 보여준다.
+     */
+    static Judgment kept(Judgment judgment) {
+        return judgment.reasons().stream()
+                .filter(reason -> ResidenceCondition.CONDITION_NAME.equals(reason.conditionName())
+                        && reason.conditionType() == ConditionType.CORE && reason.result() == RuleResult.FAIL)
+                .findFirst()
+                .map(residence -> new Judgment(judgment.status(), List.of(residence), List.of(), null, false))
+                .orElse(judgment);
+    }
+
+    private Map<Long, PolicyMatch> matches(Long memberId, List<Long> policyIds) {
+        return matchRepository.findByMemberIdAndPolicyIdIn(memberId, policyIds).stream()
+                .collect(Collectors.toMap(PolicyMatch::getPolicyId, Function.identity()));
     }
 
     private Judgment judge(MemberContext context, Policy policy, List<EligibilityRule> rules, LocalDateTime now) {
@@ -108,9 +143,13 @@ public class MemberPolicyJudge {
 
     private void rejudge(PolicyMatch match, Judgment judgment, LocalDateTime now, String trigger) {
         MatchStatus previous = match.getStatus();
+        // 규칙 버전이 없는 '대상 아님'은 사는 지역만 달라 빠진 정책이다. 규칙이 생겨 일부 조건 미충족이 되어도 회원에게 새 소식이
+        // 아니고, 규칙을 한꺼번에 넣으면 수백 건이라 진짜 변화가 최근 목록에서 밀려난다
+        boolean stillElsewhere = RuleRejudger.RULES_UPDATED.equals(trigger) && previous == MatchStatus.NOT_ELIGIBLE
+                && match.getRuleVersion() == null && judgment.status() == MatchStatus.PARTIAL;
         match.rejudge(judgment.status(), jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(),
                 judgment.ruleVersion(), judgment.ruleRecheck(), now);
-        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status()) {
+        if (previous != MatchStatus.NOT_JUDGED && judgment.judged() && previous != judgment.status() && !stillElsewhere) {
             changeRepository.save(EligibilityChange.of(match.getMemberId(), match.getPolicyId(), previous, judgment.status(),
                     changeReason(judgment), trigger, now));
         }

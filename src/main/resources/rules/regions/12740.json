@@ -1,0 +1,457 @@
+{
+  "area": "전남광주통합특별시 고흥군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000228",
+      "policyName": "고흥군 초중고학생 100원 버스 운행 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000228&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "전라남도 고흥군 관내 초,중,고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "전라남도 고흥군 관내 초,중,고등학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12", "core": true, "excerpt": "전라남도 고흥군 관내 초,중,고등학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "12740", "core": false, "excerpt": "전라남도 고흥군 관내 초,중,고등학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "전라남도 고흥군 관내 초,중,고등학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "12740"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000229",
+      "policyName": "산모·신생아 건강관리사업 본인부담금 확대 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000229&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 사회서비스 바우처 이용자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 사회서비스 바우처 이용자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 사회서비스 바우처 이용자"},
+        {"name": "선정 기준", "excerpt": "소득기준에 따라 본인부담금 차등 지원"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000101",
+      "policyName": "청년부부 내 집 마련 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000189&bnefType=all&svcId=488000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년부부(혼인기간 5년 이내/1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년부부(혼인기간 5년 이내/1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년부부(혼인기간 5년 이내/1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000103",
+      "policyName": "신생아 백일사진 촬영권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000405&bnefType=all&svcId=488000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정"},
+        {"name": "자녀 나이", "excerpt": "신생아 백일사진 촬영권 지원(20만원 상당)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000105",
+      "policyName": "청년부부 결혼축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002595&bnefType=all&svcId=488000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "고흥군에 거주하는 49세 이하 청년부부(최초 지급에 한함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2022. 7. 4일 이후 혼인신고한 부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "2022. 7. 4일 이후 혼인신고한 부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "고흥군에 거주하는 49세 이하 청년부부(최초 지급에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000107",
+      "policyName": "산모건강회복비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002734&bnefType=all&svcId=488000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 고흥군에 주소를 둔 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 고흥군에 주소를 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "출산일 현재 고흥군에 주소를 둔 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000108",
+      "policyName": "귀농·귀촌인 농가주택 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002735&bnefType=all&svcId=488000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 69, "core": true, "excerpt": "타 시군에서 1년 이상 거주하다 고흥군으로 전입한 지 5년 이내인 만 69세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "타 시군에서 1년 이상 거주하다 고흥군으로 전입한 지 5년 이내인 만 69세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 70}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000109",
+      "policyName": "귀농·귀촌인 삶터기반 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002736&bnefType=all&svcId=488000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 69, "core": true, "excerpt": "타 시군에서 1년 이상 거주하다 고흥군으로 전입한 지 5년 이내인 69세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "타 시군에서 1년 이상 거주하다 고흥군으로 전입한 지 5년 이내인 69세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 70}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000111",
+      "policyName": "청년 CEO 마케팅 활성화 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002747&bnefType=all&svcId=488000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "공고일 기준 관내에 거주하는 18세 ~ 49세 이하인 3년 이내의 창업가"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·거주 기간", "excerpt": "공고일 기준 관내에 거주하는 18세 ~ 49세 이하인 3년 이내의 창업가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000112",
+      "policyName": "체육청년 사회 첫걸음 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002754&bnefType=all&svcId=488000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 34, "core": true, "excerpt": "고흥군체육회로 채용된 직원 임용일 기준 만 34세 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고흥군체육회로 채용된 직원 임용일 기준 만 34세 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000113",
+      "policyName": "저소득 한부모가족 지원(명절위문품)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002755&bnefType=all&svcId=488000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "한부모가족 명절위문품 지원 : 저소득 한부모가족 대상으로 명절위문품(현물) 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000115",
+      "policyName": "돌맞이 축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002757&bnefType=all&svcId=488000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정 중 돌맞이축하금 지급일까지 고흥군에 계속 거주하는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정 중 돌맞이축하금 지급일까지 고흥군에 계속 거주하는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정 중 돌맞이축하금 지급일까지 고흥군에 계속 거주하는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 현재 부 또는 모가 고흥군에 주소를 둔 출산가정 중 돌맞이축하금 지급일까지 고흥군에 계속 거주하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000116",
+      "policyName": "고교졸업생 사회진출 성장사다리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002758&bnefType=all&svcId=488000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 30, "core": true, "excerpt": "고흥군에 주소를 두고 있으면서 고흥군 소재 고등학교를 졸업한 만 30세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "고흥군에 주소를 두고 있으면서 고흥군 소재 고등학교를 졸업한 만 30세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000117",
+      "policyName": "저소득 노인가구 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002759&bnefType=all&svcId=488000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 저소득 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만65세 이상 저소득 노인가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000120",
+      "policyName": "귀향청년 정착장려금(부부) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003448&bnefType=all&svcId=488000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "고흥군에서 출생한 자 또는 고흥군에서 5년 이상 거주했던 자(18~49세)로 타 시군에서 1년 이상 거주 후 전입 3년 이내인 자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "고흥군에서 출생한 자 또는 고흥군에서 5년 이상 거주했던 자(18~49세)로 타 시군에서 1년 이상 거주 후 전입 3년 이내인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000123",
+      "policyName": "쌍둥이 출산가정 행복축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003763&bnefType=all&svcId=488000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 쌍둥이 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 쌍둥이 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 쌍둥이 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 둔 쌍둥이 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000126",
+      "policyName": "만성질환관리 저소득농인 인공관절 수술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004343&bnefType=all&svcId=488000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "고흥관내 거주자로 수급자 또는 차상위계층 본인부담 경감대상자"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "고흥군 관내에 1년 이상 계속해서 주소를 두고 있는 만 60세 이상인 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "고흥관내 거주자로 수급자 또는 차상위계층 본인부담 경감대상자"},
+        {"name": "거주 기간", "excerpt": "고흥군 관내에 1년 이상 계속해서 주소를 두고 있는 만 60세 이상인 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000129",
+      "policyName": "고흥군 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004486&bnefType=all&svcId=488000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 두고 출생등록을 한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 두고 출생등록을 한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 두고 출생등록을 한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출산일 현재 부 또는 모가 고흥군에 주소를 두고 출생등록을 한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000132",
+      "policyName": "저소득 한부모가족 지원(학자금, 생활용품비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004951&bnefType=all&svcId=488000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 생계 또는 의료급여를 받지 않는 가정을 대상으로 지원"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "한부모가족자격(모자가정, 부자가정, 조손가정, 청소년한부모, 미혼한부모)", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000133",
+      "policyName": "고흥 청년 디딤돌 주거안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004980&bnefType=all&svcId=488000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년(1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년(1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 18세 이상 ~ 49세 이하 청년(1년 평균 가구소득인정액 기준중위소득 180% 이하/전용면적 85㎡ 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000136",
+      "policyName": "청년부부 웨딩비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005744&bnefType=all&svcId=488000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "고흥군에 거주하는 18세 ~ 49세 이하 예비 청년부부(1명이상이 초혼)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고흥군에 거주하는 18세 ~ 49세 이하 예비 청년부부(1명이상이 초혼)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000138",
+      "policyName": "가업승계 청년 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006439&bnefType=all&svcId=488000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "18세 ~ 49세 이하, 본인과 (조)부모 주민등록상 주소지가 고흥군이면서 가업승계를 희망하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "18세 ~ 49세 이하, 본인과 (조)부모 주민등록상 주소지가 고흥군이면서 가업승계를 희망하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000139",
+      "policyName": "타 시군 전입영아 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006448&bnefType=all&svcId=488000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모 중 1명 이상과 함께 고흥군으로 전입한 36개월 미만 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기·전입 여부·그 밖의 대상 조건", "excerpt": "부모 중 1명 이상과 함께 고흥군으로 전입한 36개월 미만 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "488000000356",
+      "policyName": "2024년 고흥군 군민안전공제",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128756&bnefType=all&svcId=488000000356",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12740", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12740"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

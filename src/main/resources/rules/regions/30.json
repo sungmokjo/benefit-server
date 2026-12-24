@@ -1,0 +1,1228 @@
+{
+  "area": "대전광역시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002541",
+      "policyName": "국가유공자 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002541&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "위문대상 : 국가유공자 16,700여명 / 대전지방보훈청 자료에 의거"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "위문대상 : 국가유공자 16,700여명 / 대전지방보훈청 자료에 의거"},
+        {"name": "선정 기준", "excerpt": "국가보훈부에 국가보훈대상자로 등록이 되야 함."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002543",
+      "policyName": "산모신생아 건강관리지원 확대(자체, 구 공공산후조리지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002543&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "정부지원 산모신생아 건강관리지원사업 소득기준(기준중위소득 150%)을 초과하는 출산가정 중 바우처 서비스 신청자(단, 신청일 기준 대전광역시에 주민등록상 주소를 둔 산모, 연령제한없음)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정부지원 산모신생아 건강관리지원사업 소득기준(기준중위소득 150%)을 초과하는 출산가정 중 바우처 서비스 신청자(단, 신청일 기준 대전광역시에 주민등록상 주소를 둔 산모, 연령제한없음)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·제외 대상·그 밖의 대상 조건", "excerpt": "정부지원 산모신생아 건강관리지원사업 소득기준(기준중위소득 150%)을 초과하는 출산가정 중 바우처 서비스 신청자(단, 신청일 기준 대전광역시에 주민등록상 주소를 둔 산모, 연령제한없음)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "정부지원 산모신생아 건강관리지원사업 소득기준(기준중위소득 150%)을 초과하는 출산가정 중 바우처 서비스 신청자(단, 신청일 기준 대전광역시에 주민등록상 주소를 둔 산모, 연령제한없음)"},
+        {"name": "선정 기준", "excerpt": "정부지원 건강보험료 소득기준을 초과하는 출산가정, 산모 주민등록상 주소지가 대전광역시, 출산예정일 40일전 부터 출산 후 30일이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002544",
+      "policyName": "소상공인 노란우산공제 정액장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002544&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "연매출 3억원 이하 소상공인 중 공제 신규 가입자"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "연매출 3억원 이하 소상공인 중 공제 신규 가입자"},
+        {"name": "제외 대상·선정 기준", "excerpt": "연매출 3억원 이하 소상공인(단 주점업, 무도장, 도박장, 의로행위 아닌 안마업 등은 가입제한)"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002546",
+      "policyName": "장수축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002546&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "89명 / 지급기준일(주민등록상 100세가 되는 날) 현재 대전광역시에 2년 이상 주민등록을 두고 계속하여 거주하는 100세 노인"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "89명 / 지급기준일(주민등록상 100세가 되는 날) 현재 대전광역시에 2년 이상 주민등록을 두고 계속하여 거주하는 100세 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002548",
+      "policyName": "장애인특별운송사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002548&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 및 비장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인 및 비장애인"},
+        {"name": "선정 기준", "excerpt": "보행상 장애"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000104",
+      "policyName": "중증장애인 자립생활지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000066&bnefType=all&svcId=630000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거주시설 퇴소 장애인 및 체험홈 퇴소자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "거주시설 퇴소 장애인 및 체험홈 퇴소자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000106",
+      "policyName": "청각장애인 인공달팽이관 수술 및 교육지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000107&bnefType=all&svcId=630000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 청각장애인(중위소득 150%이내)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득 청각장애인(중위소득 150%이내)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "저소득 청각장애인(중위소득 150%이내)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000108",
+      "policyName": "여성장애인 사회참여 확대지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000398&bnefType=all&svcId=630000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "「장애인복지법」 제32조에 등록한 여성장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」 제32조에 등록한 여성장애인"}
+      ]},
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000113",
+      "policyName": "보호대상아동 심성관리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000827&bnefType=all&svcId=630000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "가정위탁아동 및 아동복지시설 입소 아동 중, 초.중.고 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가정위탁아동 및 아동복지시설 입소 아동 중, 초.중.고 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "가정위탁아동 및 아동복지시설 입소 아동 중, 초.중.고 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000114",
+      "policyName": "수급자 및 시설생활자 위문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000906&bnefType=all&svcId=630000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장 수급자(생계급여, 의료급여), 시설생활자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장 수급자(생계급여, 의료급여), 시설생활자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000116",
+      "policyName": "성취 장학금 장학생 선발",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001100&bnefType=all&svcId=630000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전광역시에 소재 학교에 재학하며 학교장 추천을 받은 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전광역시에 소재 학교에 재학하며 학교장 추천을 받은 학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "30", "core": false, "excerpt": "대전광역시에 소재 학교에 재학하며 학교장 추천을 받은 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "대전광역시에 소재 학교에 재학하며 학교장 추천을 받은 학생"},
+        {"name": "자녀 나이·성적 기준", "excerpt": "고등학생 : 2~3학년, 직전 1년 종합내신성적 평균 2등급 이내"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "30110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000119",
+      "policyName": "보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001572&bnefType=all&svcId=630000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대전광역시에 주소를 두고 거주하는 독립유공자(유족), 전몰순직군경유족, 특수임무유공자, 5.18유공자, 4.19유공자, 무공수훈자, 보국수훈자, 전상군경, 공상군경, 순직공무원 유족, 공상공무원"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "대전광역시에 주소를 두고 거주하는 독립유공자(유족), 전몰순직군경유족, 특수임무유공자, 5.18유공자, 4.19유공자, 무공수훈자, 보국수훈자, 전상군경, 공상군경, 순직공무원 유족, 공상공무원"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000120",
+      "policyName": "새마을지도자 자녀 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001573&bnefType=all&svcId=630000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "새마을 봉사경력 2년 이상 지도자의 대학생 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "새마을 봉사경력 2년 이상 지도자의 대학생 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "새마을 봉사경력 2년 이상 지도자의 대학생 자녀"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000124",
+      "policyName": "출산장려 지원(대전형 양육기본수당)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002479&bnefType=all&svcId=630000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동이 시에 주민등록 되어있고 친권자(부 또는 모)가 출생일기준 6개월 이상 시에 주민등록 되어 있을 것"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아동이 시에 주민등록 되어있고 친권자(부 또는 모)가 출생일기준 6개월 이상 시에 주민등록 되어 있을 것"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아동이 시에 주민등록 되어있고 친권자(부 또는 모)가 출생일기준 6개월 이상 시에 주민등록 되어 있을 것"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "지원 대상: 대전시 거주중인 0세~2세 영유아 친권자"},
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "아동이 시에 주민등록 되어있고 친권자(부 또는 모)가 출생일기준 6개월 이상 시에 주민등록 되어 있을 것"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000125",
+      "policyName": "한부모가족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002497&bnefType=all&svcId=630000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액 기준 중위소득 65% 이하 저소득 한부모가족 가족"},
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "소득인정액 기준 중위소득 65% 이하 저소득 한부모가족 가족"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "소득인정액 기준 중위소득 65% 이하 저소득 한부모가족 가족"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000128",
+      "policyName": "독립유공자 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002500&bnefType=all&svcId=630000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대전광역시에 주소를 둔 독립유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "대전광역시에 주소를 둔 독립유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000132",
+      "policyName": "대전 대학생 학자금 대출 이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002504&bnefType=all&svcId=630000000132",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전시 소재 대학교에 다니는 대학생(대학원생)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "30", "core": false, "excerpt": "대전시외 소재 대학교에 다니는 대학생(대학원생)의 경우 본인 또는 직계존속(부모 등)이 1년 이상 대전시에 거주하는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "대전시 소재 대학교에 다니는 대학생(대학원생)"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "대전시외 소재 대학교에 다니는 대학생(대학원생)의 경우 본인 또는 직계존속(부모 등)이 1년 이상 대전시에 거주하는 경우"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "30110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000144",
+      "policyName": "노인장기요양 의료급여부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003644&bnefType=all&svcId=630000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "노인장기요양등급 인정자 중 기초, 의료급여수급권자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "노인장기요양등급 인정자 중 기초, 의료급여수급권자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000149",
+      "policyName": "장애인연금지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004209&bnefType=all&svcId=630000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계, 의료 수급자 중 중증 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "생계, 의료 수급자 중 중증 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "생계, 의료 수급자 중 중증 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000150",
+      "policyName": "경로식당 무료급식지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005009&bnefType=all&svcId=630000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "만 55세 이상 기초생활수급자 노인 및 차상위계층 노인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 55세 이상 기초생활수급자 노인 및 차상위계층 노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만 55세 이상 기초생활수급자 노인 및 차상위계층 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000151",
+      "policyName": "보훈대상자 위문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005010&bnefType=all&svcId=630000000151",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대전광역시에 주소를 둔 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000152",
+      "policyName": "산모·신생아 건강관리 지원(자체)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005541&bnefType=all&svcId=630000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 초과 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 초과 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 초과 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "기준중위소득 150% 초과 출산가정"},
+        {"name": "제외 대상", "excerpt": "동 사업과 유사급여, 서비스(입양숙려기간 모자지원 사업)를 받은 경우 지원 대상에서 제외(중복지원 불가)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 초과 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000153",
+      "policyName": "누리과정 아동 차액보육료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005608&bnefType=all&svcId=630000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원일 현재 부 또는 모와 아동이 대전시(세종, 충남, 충북, 전북)에 주민등록 되어있고 대전시 소재 어린이집 이용하는 누리과정 자격 아동"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["30", "36", "43", "44", "52"], "core": true, "excerpt": "지원일 현재 부 또는 모와 아동이 대전시(세종, 충남, 충북, 전북)에 주민등록 되어있고 대전시 소재 어린이집 이용하는 누리과정 자격 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "지원일 현재 부 또는 모와 아동이 대전시(세종, 충남, 충북, 전북)에 주민등록 되어있고 대전시 소재 어린이집 이용하는 누리과정 자격 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "30110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000155",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005669&bnefType=all&svcId=630000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "6세~65세미만 장애인중 유형별로 추가지원이 필요한 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "6세~65세미만 장애인중 유형별로 추가지원이 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "6세~65세미만 장애인중 유형별로 추가지원이 필요한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000157",
+      "policyName": "노인건강진단비지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006329&bnefType=all&svcId=630000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 의료급여 수급권자 중 노인건강진단 희망자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 의료급여 수급권자 중 노인건강진단 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만 65세 이상 의료급여 수급권자 중 노인건강진단 희망자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000158",
+      "policyName": "대전시 한방난임 치료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006381&bnefType=all&svcId=630000000158",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 44, "core": true, "excerpt": "대전시 6개월이상 거주 44세 이하(1983년도 이후 출생자) 난임여성 / 소득기준 없음"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대전시 6개월이상 거주 44세 이하(1983년도 이후 출생자) 난임여성 / 소득기준 없음"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "대전시 6개월이상 거주 44세 이하(1983년도 이후 출생자) 난임여성 / 소득기준 없음"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "대전시 6개월이상 거주 44세 이하(1983년도 이후 출생자) 난임여성 / 소득기준 없음"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000162",
+      "policyName": "노란우산공제 정액장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809817&bnefType=all&svcId=630000000162",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "연매출 3억원 이하 대전 소재 소상공인 중 공제 신규가입자"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "연매출 3억원 이하 대전 소재 소상공인 중 공제 신규가입자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000652",
+      "policyName": "구직청년 면접용 정장 무료 대여",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113502&bnefType=all&svcId=630000000652",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "대전에 주민 등록을 한 18~39세 미취업 청년 구직자 및 마이스터·특성화 고등학교 3학년 재학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전에 주민 등록을 한 18~39세 미취업 청년 구직자 및 마이스터·특성화 고등학교 3학년 재학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "대전에 주민 등록을 한 18~39세 미취업 청년 구직자 및 마이스터·특성화 고등학교 3학년 재학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전에 주민 등록을 한 18~39세 미취업 청년 구직자 및 마이스터·특성화 고등학교 3학년 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "대전에 주민 등록을 한 18~39세 미취업 청년 구직자 및 마이스터·특성화 고등학교 3학년 재학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000658",
+      "policyName": "대전광역시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128706&bnefType=all&svcId=630000000658",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "30", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "30110"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000660",
+      "policyName": "대전시 다자녀가정 수도 요금 감면 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142819&bnefType=all&svcId=630000000660",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "｢대전광역시 다자녀가정 지원 조례｣ 에 따른 다자녀가정"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "｢대전광역시 다자녀가정 지원 조례｣ 에 따른 다자녀가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대전광역시에 주민등록을 두고 거주하는 자녀가 2명 이상이고, 막내자녀의 나이가 18세 이하인 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000662",
+      "policyName": "대전 소상공인 출산 및 양육 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149119&bnefType=all&svcId=630000000662",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "소상공인(사업주)"},
+          {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세 이상(2008. 1. 1.이전출생자)이며, 2026. 1. 1.이후"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대표자 1인이 복수 사업장을 운영하는 경우, 1개 사업장만 지원 가능하며, 2개 이상 업종 영위 시 매출액 비중이 주된 업종으로 판단"},
+        {"name": "제외 대상", "excerpt": "제외업종(첨부1)에 해당하지 않는 사업자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 3개월 전부터 주민등록상 대전시 거주자이며, 대전시 소재 사업장을 3개월 이상 정상 운영중인 소상공인"},
+        {"name": "사업 요건", "excerpt": "사업장 기준 상시근로자 5인 미만 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000663",
+      "policyName": "꿈나무사랑카드(다자녀 카드)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150428&bnefType=all&svcId=630000000663",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "대전 거주 자녀가 2명 이상이면서"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "② 막내 자녀가 18세 이하인 다자녀가정"},
+        {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "막내 자녀가 18세 이하인 다자녀가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000665",
+      "policyName": "대전광역시 청년부부 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159226&bnefType=all&svcId=630000000665",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일 기준 18세 ~ 39세 청년(외국인 제외)"},
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "혼인신고일 기준 18세 ~ 39세 청년(외국인 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일 기준 18세 ~ 39세 청년(외국인 제외)"},
+        {"name": "제외 대상", "excerpt": "혼인신고일이 ~ 2025. 1. 1. 포함하여 그 이전인 경우에는 2026년 결혼장려금 신청 불가"},
+        {"name": "그 밖의 대상 조건", "excerpt": "연령기준은 혼인신고일 기준(민법 제158조로 연령 계산)으로 생일도래 기준"},
+        {"name": "거주 기간", "excerpt": "6개월 이상 주민등록을 두고 거주한 자(혼인신고일 전, 후 기간 포함)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000666",
+      "policyName": "대전 청년성장 프로젝트(청년카페)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159227&bnefType=all&svcId=630000000666",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "15세~39세 청년 누구나"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대전광역시 청년 기본조례 제2조(청년의 범위)에 의거한 청년은 35∼39세 목표인원의 30% 이내 참여 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000667",
+      "policyName": "대전청년 월세지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159768&bnefType=all&svcId=630000000667",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "신청일 기준 대전광역시에 주민등록이 되어있고 매달 월세를 납부하는 19세 ~ 39세 무주택 청년 가구"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 대전광역시에 주민등록이 되어있고 매달 월세를 납부하는 19세 ~ 39세 무주택 청년 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 대전광역시에 주민등록이 되어있고 매달 월세를 납부하는 19세 ~ 39세 무주택 청년 가구"},
+        {"name": "제외 대상", "excerpt": "외국인, 재외국민 등은 신청 불가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000669",
+      "policyName": "대전 교통복지카드",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159770&bnefType=all&svcId=630000000669",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인(대전지역 도시철도만 이용 희망자)"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀 부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "다자녀 부모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인(대전지역 도시철도만 이용 희망자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000677",
+      "policyName": "대전광역시 가족센터 주관 사회적 관계망 형성 프로그램 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163222&bnefType=all&svcId=630000000677",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [25, 39], "core": true, "excerpt": "대전시 거주하는 25~39세 미혼남녀"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "대전시 거주하는 25~39세 미혼남녀"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000680",
+      "policyName": "임산부 교통약자 이동지원 서비스 신청 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163225&bnefType=all&svcId=630000000680",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대전시에 주소를 둔 임산부(임신 중이거나 출산후 6개월 미만)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "대전시에 주소를 둔 임산부(임신 중이거나 출산후 6개월 미만)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "출산전: 임신확인서(출산예정일을 확인가능할 수 있는 서류, 단, 산모수첩은 해당안됨), 주민등록등본(3개월 이내 발급)"},
+        {"name": "임신·출산 여부", "excerpt": "대전시에 주소를 둔 임산부(임신 중이거나 출산후 6개월 미만)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "630000000686",
+      "policyName": "청년만남지원사업 <연In대전> 프로그램 참가 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2163316&bnefType=all&svcId=630000000686",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [25, 39], "core": true, "excerpt": "대전을 생활 기반으로 하는 직장인, 개인 사업자(프리랜서) 등 25~39세의 미혼 남녀"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "대전을 생활 기반으로 하는 직장인, 개인 사업자(프리랜서) 등 25~39세의 미혼 남녀"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "(직업 제한 없으며 초혼자에 한함, 외국인은 참여 불가)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대전을 생활 기반으로 하는 직장인, 개인 사업자(프리랜서) 등 25~39세의 미혼 남녀"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000001",
+      "policyName": "진로·진학 상담",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000037&bnefType=all&svcId=743000000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 중고등학생 및 학부모"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 중고등학생 및 학부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 중고등학생 및 학부모"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000002",
+      "policyName": "다(多)사랑 통·번역 학습보조요원 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000584&bnefType=all&svcId=743000000002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생"}
+        ]},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "대전 관내 초,중,고 다문화학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000003",
+      "policyName": "다문화 이중언어 방과후 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000587&bnefType=all&svcId=743000000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전 관내 초,중,고 이주배경학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전 관내 초,중,고 이주배경학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "대전 관내 초,중,고 이주배경학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000004",
+      "policyName": "다문화가정 통·번역 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000609&bnefType=all&svcId=743000000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생 및 학부모"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생 및 학부모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생 및 학부모"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전 관내 초,중,고 다문화학생 및 학부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "대전 관내 초,중,고 다문화학생 및 학부모"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000005",
+      "policyName": "저소득층 학생 방과후학교 자유수강권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000770&bnefType=all&svcId=743000000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "난민인정자 및 특별기여자, 기회균등 전형대상자, 소규모학교 재학생, 국가유공자 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "난민인정자 및 특별기여자, 기회균등 전형대상자, 소규모학교 재학생, 국가유공자 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이", "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "학교장 추천 대상자 : 1"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 80%이하 저소득층"},
+        {"name": "선정 순위", "excerpt": "2순위의 10%미만, 신취약계층의 경우 1"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000007",
+      "policyName": "저소득층 및 특수교육대상 학생 고교 학교급식비(석식) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000931&bnefType=all&svcId=743000000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수교육대상 학생"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전 관내 고등학생 중 중위소득 80%이하 가정의 자녀, 특수교육대상자"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전 관내 고등학생 중 중위소득 80%이하 가정의 자녀, 특수교육대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준 중위소득 80%이하 저소득층"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "특수교육대상 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 80%이하 저소득층"},
+        {"name": "자녀 나이", "excerpt": "대상 : 대전 관내 고등학생 중 중위소득 80%이하 가정의 자녀, 특수교육대상자"},
+        {"name": "장애 여부", "excerpt": "특수교육대상 학생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 0, "age": 29, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "childCount": 1, "householdType": "GENERAL", "householdMonthlyIncome": 90000000, "disability": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000009",
+      "policyName": "특수교육대상자 방과후 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001398&bnefType=all&svcId=743000000009",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사립유치원 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타 학교 혹은 비영리기관 및 단체(대학부설기관, 복지관, 장애인부모회 등)에서 운영하는 방과후교육활동"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "타 학교 혹은 비영리기관 및 단체(대학부설기관, 복지관, 장애인부모회 등)에서 운영하는 방과후교육활동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타 학교 혹은 비영리기관 및 단체(대학부설기관, 복지관, 장애인부모회 등)에서 운영하는 방과후교육활동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·자녀 나이·그 밖의 대상 조건", "excerpt": "유·초·중학교의 특수교육대상자(사립유치원 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000011",
+      "policyName": "유·초·중·고 학생 무상급식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001514&bnefType=all&svcId=743000000011",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "대전광역시 관내 유·초·중·고·학력인정 대안학교·방송통신중고 재학생 전체"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대전광역시 관내 유·초·중·고·학력인정 대안학교·방송통신중고 재학생 전체"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "대전광역시 관내 유·초·중·고·학력인정 대안학교·방송통신중고 재학생 전체"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000012",
+      "policyName": "초·중·고 학생 교육정보화 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001602&bnefType=all&svcId=743000000012",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "인터넷통신비 : 생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "인터넷통신비 : 생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "PC : 생계급여, 의료급여, 한부모가족보호대상자, 차상위계층 자격이 있는 초 4 ~ 중 3 학생 중 중위소득비율 등을 고려하여 총 300여명 선정"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "인터넷통신비 : 생계급여, 의료급여, 주거급여, 교육급여, 한부모가족보호대상자, 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000013",
+      "policyName": "초·중·고 학생 졸업앨범비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001605&bnefType=all&svcId=743000000013",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "특수교육대상 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특수교육대상 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 80%이하 저소득층"},
+        {"name": "장애 여부·학교 조건", "excerpt": "특수교육대상 학생"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "법정자격대상자(국민기초생활수급자,한부모가족보호대상자,법정차상위)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000016",
+      "policyName": "초·중·고 학생 현장체험학습비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001684&bnefType=all&svcId=743000000016",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여), 한부모가족보호대상자, 차상위계층, 기준중위소득 80% 이내, 다자녀 가정의 둘째 이후 자녀"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여), 한부모가족보호대상자, 차상위계층, 기준중위소득 80% 이내, 다자녀 가정의 둘째 이후 자녀"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여), 한부모가족보호대상자, 차상위계층, 기준중위소득 80% 이내, 다자녀 가정의 둘째 이후 자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "국민기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여), 한부모가족보호대상자, 차상위계층, 기준중위소득 80% 이내, 다자녀 가정의 둘째 이후 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·다자녀 기준·그 밖의 대상 조건", "excerpt": "국민기초생활수급자(생계급여, 의료급여, 주거급여, 교육급여), 한부모가족보호대상자, 차상위계층, 기준중위소득 80% 이내, 다자녀 가정의 둘째 이후 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "householdMonthlyIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000018",
+      "policyName": "학교 내 장애인 일자리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001747&bnefType=all&svcId=743000000018",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법상 장애의 정도가 심한 자(복지카드에 '1~3급' 또는 '중증'으로 표기된 자)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·그 밖의 대상 조건", "excerpt": "장애인복지법상 장애의 정도가 심한 자(복지카드에 '1~3급' 또는 '중증'으로 표기된 자)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000019",
+      "policyName": "저소득층 학생 고교 교과서비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001834&bnefType=all&svcId=743000000019",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대상: 대전 관내 무상교육 제외 고교에 재학중인 한부모가족보호대상자,법정차상위, 중위소득 80%이하 저소득층 학생,기회균등 전형입학자,난민인정자 및 특별기여자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대상: 대전 관내 무상교육 제외 고교에 재학중인 한부모가족보호대상자,법정차상위, 중위소득 80%이하 저소득층 학생,기회균등 전형입학자,난민인정자 및 특별기여자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기회균등 전형입학자"},
+        {"name": "수급 자격", "excerpt": "법정차상위"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 80%이하 저소득층"},
+        {"name": "학교 조건", "excerpt": "내용 : 저소득층 학생 교과서비 지원"},
+        {"name": "자녀 나이", "excerpt": "한부모가족보호대상자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000020",
+      "policyName": "저소득층 학생 고교 학비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001835&bnefType=all&svcId=743000000020",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대상: 무상교육 제외고교에 재학중인 중위소득 80%이하 저소득층 학생, 학교장 추천자, 기회균등 전형입학자,난민인정자 및 특별기여자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대상: 무상교육 제외고교에 재학중인 중위소득 80%이하 저소득층 학생, 학교장 추천자, 기회균등 전형입학자,난민인정자 및 특별기여자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 80%이하 저소득층"},
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "학교장 추천 대상자"},
+        {"name": "자녀 나이", "excerpt": "법정자격대상자(국민기초생활수급자,한부모가족보호대상자,법정차상위)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000021",
+      "policyName": "특수교육대상자 통학비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001840&bnefType=all&svcId=743000000021",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "초·중학교에 재학 중인 특수교육대상자 및 보호자(단, 유치원생은 지원 제외되나, 유치원생 보호자는 지원)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중학교에 재학 중인 특수교육대상자 및 보호자(단, 유치원생은 지원 제외되나, 유치원생 보호자는 지원)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중학교에 재학 중인 특수교육대상자 및 보호자(단, 유치원생은 지원 제외되나, 유치원생 보호자는 지원)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "초·중학교에 재학 중인 특수교육대상자 및 보호자(단, 유치원생은 지원 제외되나, 유치원생 보호자는 지원)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부·제외 대상·그 밖의 대상 조건", "excerpt": "초·중학교에 재학 중인 특수교육대상자 및 보호자(단, 유치원생은 지원 제외되나, 유치원생 보호자는 지원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 16, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "743000000022",
+      "policyName": "특수교육대상자 통학비 지원(대전동부)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100922&bnefType=all&svcId=743000000022",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·장애 여부·그 밖의 대상 조건", "excerpt": "장애인 등에 대한 특수교육법 제28조에 의거 초·중·고·전공과에 재학중인 특수교육대상자 중 다음의 기준에 해당되는 경우"},
+        {"name": "제외 대상", "excerpt": "2㎞ 범위 내일지라도 학생의 독립적 통학이 불가능(중증장애학생)하여 대중교통을 이용하는 학생 및 해당 학생의 통학을 지원하는 보호자는 통학비 지원(영아·유치원 과정인 경우에는 보호자만 지원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00019800001",
+      "policyName": "장애인 작업 활동 프로그램 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113402&bnefType=all&svcId=O00019800001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대전 내 근로능력이 낮은 중증장애인 대상"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "대전 내 근로능력이 낮은 중증장애인 대상"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00019800002",
+      "policyName": "장애인 근로 사업장 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113403&bnefType=all&svcId=O00019800002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대전시 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250325005400210652",
+      "policyName": "우수기업 청년채용 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.daejeon.go.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만39세 이하 대전지역 미취업 청년을 채용한, 유망중소기업, 좋은일터 인증기업 등 일정 규모의 중소기업을 대상으로 신규 채용 인력 1인당 연 2,400만원 기준으로 90%의 인건비 및 정규직 2년 유지 시 인센티브 1,000만원을 지원"},
+        {"name": "특화 분야", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260107005400212074",
+      "policyName": "청년 네트워크 활성화 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.daejeonyouthportal.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260107005400212075",
+      "policyName": "대전청년챔프",
+      "version": 1,
+      "sourceUrl": "https://www.daejeonyouthportal.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260128005400212083",
+      "policyName": "대전광역시 청년부부 결혼장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.daejeonyouthportal.kr/content/CT_000000000497/cntPage.do?commonMenuNo=",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "대전광역시에 주민등록을 둔 만18~39세 청년 중 초혼 혼인신고한 내국인(혼인신고일로부터 1년 이내 신청)"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "대전광역시에 주민등록을 둔 만18~39세 청년 중 초혼 혼인신고한 내국인(혼인신고일로부터 1년 이내 신청)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260128005400212084",
+      "policyName": "청년도전지원사업",
+      "version": 1,
+      "sourceUrl": "https://youth-up.kr",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "구직단념청년: 사업 신청일 이전 6개월 이상 취창업, 교육, 직업훈련 참여 이력이 없고, 상담원 문답표 21점 이상(30점 만점)인 18~34세 청년"},
+        {"name": "제외 대상", "excerpt": "1. 6개월 이내 의무복무 예정자 또는 군인(사회복무요원) 참여 불가 2. 고용보험법에 따른 구직급여를 받고 있거나 구직급여의 지급이 끝난 날부터 6개월이 지나지 아니한 자 3. 국민취업지원제도에 참여하여 수혜 중인 자 4. 사이버대학교, 대학원"},
+        {"name": "취업 상태", "excerpt": "1. 구직단념청년: 사업 신청일 이전 6개월 이상 취창업, 교육, 직업훈련 참여 이력이 없고, 상담원 문답표 21점 이상(30점 만점)인 18~34세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261002005400113836",
+      "policyName": "대학생 천원의 아침밥 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.mafra.go.kr/home/5248/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGaG9tZSUyRjc5NSUyRjU3NjAxMyUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "사업 시행 연도 농림축산식품부 지원 '대학생 천원의 아침밥' 선정 대학 중 관내 시비 지원 희망 대학"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "사업 시행 연도 농림축산식품부 지원 '대학생 천원의 아침밥' 선정 대학 중 관내 시비 지원 희망 대학"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

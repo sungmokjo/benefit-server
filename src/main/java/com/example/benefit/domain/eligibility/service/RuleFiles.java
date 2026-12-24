@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class RuleFiles {
 
-    static final String LOCATION = "classpath*:rules/*.json";
+    static final String LOCATION = "classpath*:rules/**/*.json";
 
     private final RuleFileReader reader;
 
@@ -31,7 +31,7 @@ class RuleFiles {
         List<String> broken = new ArrayList<>();
         for (Resource resource : resources) {
             try {
-                files.add(reader.read(resource.getFilename(), resource.getContentAsString(StandardCharsets.UTF_8)));
+                files.addAll(reader.read(resource.getFilename(), resource.getContentAsString(StandardCharsets.UTF_8)));
             } catch (RuleFileException e) {
                 log.error("[ops-alert] 규칙 파일을 건너뛰었어요: {}", e.getMessage());
                 broken.add(resource.getFilename());

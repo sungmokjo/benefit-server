@@ -1,0 +1,403 @@
+{
+  "area": "경상북도 안동시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002022",
+      "policyName": "출산축하금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002022&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "안동시에 거주하는 출생아와 함께 안동시에 주민등록이 되어 있는 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안동시에 거주하는 출생아와 함께 안동시에 주민등록이 되어 있는 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안동시에 거주하는 출생아와 함께 안동시에 주민등록이 되어 있는 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "안동시에 거주하는 출생아와 함께 안동시에 주민등록이 되어 있는 부 또는 모"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "출생일 기준으로 지원대상 자녀와 함께 시에 주민등록을 두고 있는 보호자로 한다이경우 2020년 1월1일이후 출산한때부터 적용한다"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002318",
+      "policyName": "다문화가족지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002318&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 다문화가족"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "관내 거주 다문화가족, 임신출산 결혼이주여성, 다문화가족 자녀 등"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000750",
+      "policyName": "저소득 한부모가족 자녀교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001944&bnefType=all&svcId=507000000750",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득한부모가족 자녀 초등4학년~고등2학년"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득한부모가족 자녀 초등4학년~고등2학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득한부모가족 자녀 초등4학년~고등2학년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "저소득한부모가족 자녀 초등4학년~고등2학년"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득한부모가족 자녀 초등4학년~고등2학년"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000752",
+      "policyName": "긴급 구호비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001962&bnefType=all&svcId=507000000752",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 30, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "안동시 관내에 주민등록을 둔 기준중위소득 30%이하 해당하는 가구"}
+      ]},
+      "unstructured": [
+        {"name": "위기 사유", "excerpt": "각종 재해와 경제적 어려움에 처한 저소득계층의 생계, 의료비 지원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000755",
+      "policyName": "한부모가족복지시설 아동학습지도 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001965&bnefType=all&svcId=507000000755",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족복지시설 입소 아동"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "한부모가족복지시설 입소 아동"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000758",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003726&bnefType=all&svcId=507000000758",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "출산축하금 추가(돌축하금) : 출산축하금을 받고 12개월동안 보호자와 함께 안동시에 주소를 계속 둔 경우 돌 때 50만원 추가 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000760",
+      "policyName": "임산부 및 영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004139&bnefType=all&svcId=507000000760",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안동시에 주소를 둔 모든 산모 중 관내 등록된 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안동시에 주소를 둔 모든 산모 중 관내 등록된 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "안동시에 주소를 둔 모든 산모 중 관내 등록된 임산부"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "철분제 : 임신 16주~출산 전(최대 6개월)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000764",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005437&bnefType=all&svcId=507000000764",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "출산장려금 : 출생아(입양아) 등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아, 전입아일 경우 보호자가 자녀와 함께 관할 읍면동으로 전입 신고한 날의 다음 달부터 남은 기간에 대하여 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000769",
+      "policyName": "국가보훈대상자 보훈예우수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006256&bnefType=all&svcId=507000000769",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "지급기준일 현재 안동시에 주소를 둔 「 국가유공자 등 예우및 지원에 관한법률」 제4조제1항제1호부터 제18호까지의 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지급기준일 현재 안동시에 주소를 둔 「 국가유공자 등 예우및 지원에 관한법률」 제4조제1항제1호부터 제18호까지의 국가보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000785",
+      "policyName": "안동시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128472&bnefType=all&svcId=507000000785",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47170", "core": true, "excerpt": "안동시 주민등록자(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47170"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000786",
+      "policyName": "장애인틈새돌봄서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134716&bnefType=all&svcId=507000000786",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 신청자 중 판정 전 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 신청자 중 등급 외 중증장애인(판정결과 당해년도만 적용)"},
+        {"name": "장애인이 있는 가구", "excerpt": "장애인활동지원 신청자 중 판정 전 장애인"},
+        {"name": "장애 유형", "excerpt": "사지마비, 와상, 24시간 호흡기 착용자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000787",
+      "policyName": "중증장애인돌봄 및 가족휴식지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134916&bnefType=all&svcId=507000000787",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "중증장애인 돌봄지원 대상"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "안동시 거주하는 기준중위소득 180% 이내 6세 이상의 장애인등록법상 심한 장애인 또는 포함된 가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "안동시 거주하는 기준중위소득 180% 이내 6세 이상의 장애인등록법상 심한 장애인 또는 포함된 가정"},
+        {"name": "장애 유형", "excerpt": "중증장애인 돌봄지원 대상"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000788",
+      "policyName": "영유아가정 상수도사용료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134630&bnefType=all&svcId=507000000788",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영유아가정"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출생일로부터 2년 미만인 영아를 포함한 가정의 상수도사용료 감면"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000789",
+      "policyName": "다자녀가정 상수도사용료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134631&bnefType=all&svcId=507000000789",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가정"}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "다자녀가정"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "안동시에 주민등록을 두고 실제 거주 중인 둘 이상의 자녀를 양육하는 가정으로 막내가 19세 미만인 가정의 상수도사용료 감면"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "507000000790",
+      "policyName": "기초생활수급자 상수도사용료 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134632&bnefType=all&svcId=507000000790",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 생계ㆍ의료급여 수급자 가정"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 따른 생계ㆍ의료급여 수급자 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260331005400212365",
+      "policyName": "청년 구직활동 지원사업",
+      "version": 1,
+      "sourceUrl": "https://gbyouth.go.kr/main.tc",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214545",
+      "policyName": "청년창업펀드 조성",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "7년 이내 청년 창업기업"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·창업 여부·취업 상태", "excerpt": "7년 이내 청년 창업기업"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214546",
+      "policyName": "지역기업 인턴십 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "우리시에 거주중인 18~39세 청년"},
+        {"name": "취업 상태", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214547",
+      "policyName": "청년 구직활동 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/portal/contents.do?mId=0615080100",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "우리시에 거주중인 18~39세 청년"},
+        {"name": "취업 상태", "excerpt": "ㅇ (목적) 청년 구직자 경제적 부담 완화"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214548",
+      "policyName": "안동시 청년전용지식산업센터 운영",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "연령: 만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "예비창업가 또는 7년 미만 초기 청년기업"},
+        {"name": "취업 상태", "excerpt": "ㅇ (목적) 기업의 안정적인 성장과 창업 활성화 기여"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214549",
+      "policyName": "안동시청 행정인턴",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 29], "core": true, "excerpt": "만 19세 ~ 29세"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "만29세 이하, 우리시 거주중인 지역소재 대학생 및 고등학교 졸업생"},
+        {"name": "학력·재학 상태", "excerpt": "만 19세 ~ 29세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261029005400214551",
+      "policyName": "전통주 마스터 청년 창업 인력 양성사업",
+      "version": 1,
+      "sourceUrl": "https://www.andong.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "39세 이하 지역 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

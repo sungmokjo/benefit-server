@@ -1,0 +1,103 @@
+{
+  "area": "경상북도 영양군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "517000000106",
+      "policyName": "무료 목욕 및 이미용 바우처 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001986&bnefType=all&svcId=517000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "517000000108",
+      "policyName": "저소득가구 명절위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001988&bnefType=all&svcId=517000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초수급자 및 차상위계층, 보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "517000000110",
+      "policyName": "영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004010&bnefType=all&svcId=517000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록을 둔 만3세 ~ 5세 유아(36개월이상 71개월이하)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간", "excerpt": "관내 주민등록을 둔 만3세 ~ 5세 유아(36개월이상 71개월이하)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "517000000114",
+      "policyName": "장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006248&bnefType=all&svcId=517000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대학생 장학금(반값) :부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 관내 초중고등학교를 졸업한 국내 대학교 정규학기 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "계속장학생 : ~20년도 신입 장학생으로 선발된 학생 중 해당 정규 학기 재학 중이며 부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 학생"},
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학생 : 부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "47760", "core": false, "excerpt": "대학생 장학금(반값) :부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 관내 초중고등학교를 졸업한 국내 대학교 정규학기 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·거주 기간", "excerpt": "대학생 장학금(반값) :부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 관내 초중고등학교를 졸업한 국내 대학교 정규학기 재학생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "계속장학생 : ~20년도 신입 장학생으로 선발된 학생 중 해당 정규 학기 재학 중이며 부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 학생"},
+        {"name": "제외 대상", "excerpt": "대학생 장학금(영양사랑) : 관내 고등학교를 졸업하고 국내 대학교에 입학한 신입생 중 대학생 장학금(반값)과 대학생 장학금(재학)에 해당하지 않는 학생"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(단, 학교장이 추천하는 가정 형편 등이 어려운 학생은 성적에 관계없이 예외)"},
+        {"name": "성적 기준", "excerpt": "특별장학생 : 부 또는 모(부모가 없는 경우 보호자)가 연속하여 1년 이상 영양군에 주소를 두고 있는 관내 고등학교를 졸업하고 수능성적(국어,수학,영어) 3개 과목 중 1등급 1개, 2등급 2개 이상의 성적으로 국내 대학교에 입학한 신입생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "47760"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "517000000119",
+      "policyName": "영양군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128473&bnefType=all&svcId=517000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "47760", "core": true, "excerpt": "영양군에 주민등록을 둔 사람(등록 외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "47760"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

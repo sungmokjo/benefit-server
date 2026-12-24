@@ -50,7 +50,7 @@ class RuleFileReaderTest {
 
     @Test
     void 조건마다_한_그룹이고_또는_묶음만_같은_그룹이다() {
-        RuleFile file = reader.read(FILE, VALID);
+        RuleFile file = reader.read(FILE, VALID).getFirst();
 
         assertThat(file.source()).isEqualTo(CollectionSource.YOUTH_CENTER);
         assertThat(file.version()).isEqualTo(2);
@@ -73,7 +73,7 @@ class RuleFileReaderTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             "excerpt": "만 19~39세"                | "excerpt": " "                        | rules.conditions[0].excerpt
-            "field": "age"                         | "field": "childCount"                 | rules.conditions[0].field
+            "field": "age"                         | "field": "assetRange"                 | rules.conditions[0].field
             "operator": "BETWEEN"                  | "operator": "NE"                      | rules.conditions[0].operator
             "value": [19, 39]                      | "value": [39, 19]                     | rules.conditions[0].value
             "value": [19, 39]                      | "value": ["19", "39"]                 | rules.conditions[0].value
@@ -115,8 +115,34 @@ class RuleFileReaderTest {
     }
 
     @Test
+    void 지역별_파일에는_여러_정책을_묶고_틀린_정책이_있으면_어느_정책인지_알려준다() {
+        String another = VALID.replace("\"P1\"", "\"P2\"");
+
+        assertThat(reader.read("11440.json", bundle(VALID, another))).extracting(RuleFile::sourcePolicyId).containsExactly("P1", "P2");
+
+        assertThat(catchThrowableOfType(RuleFileException.class, () -> reader.read("11440.json",
+                bundle(VALID, another.replace("\"version\": 2", "\"version\": 0")))).problems())
+                .singleElement().asString().startsWith("YOUTH_CENTER-P2 version");
+        assertThat(catchThrowableOfType(RuleFileException.class, () -> reader.read("11440.json", bundle())).problems())
+                .singleElement().asString().startsWith("policies");
+    }
+
+    @Test
+    void 비교할_수_없는_조건은_이름만_적어도_되지만_이름도_메모도_없으면_거부한다() {
+        String nameOnly = VALID.replace(", \"note\": \"재산 입력이 없음\"", "");
+        assertThat(reader.read(FILE, nameOnly).getFirst().rules()).last().extracting(Rule::name).isEqualTo("재산");
+
+        assertThat(problems(VALID.replace(", \"note\": \"기관 확인 필요\"", "")))
+                .singleElement().asString().startsWith("unstructured[0]: name이나 note");
+    }
+
+    @Test
     void 파일_이름에_쓰기_어려운_글자는_바꾼다() {
         assertThat(RuleFile.fileName(CollectionSource.KOSAF, "ab12#2")).isEqualTo("KOSAF-ab12_2.json");
+    }
+
+    private static String bundle(String... policies) {
+        return "{ \"area\": \"서울특별시 마포구\", \"policies\": [" + String.join(",", policies) + "] }";
     }
 
     private List<String> problems(String json) {

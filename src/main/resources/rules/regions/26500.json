@@ -1,0 +1,468 @@
+{
+  "area": "부산광역시 수영구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000952",
+      "policyName": "장애인과 함께하는 1일 체험행사",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000952&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "수영구 거주 장애인으로 나들이 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "수영구 거주 장애인으로 나들이 희망자"},
+        {"name": "선정 기준", "excerpt": "수영구 거주 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002676",
+      "policyName": "보훈업무 추진",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002676&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전명예수당 지급 : 65세이상 참전유공자보훈명예수당 지급 : 65세이상 전몰군경 순직군경 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전명예수당 지급 : 65세이상 참전유공자보훈명예수당 지급 : 65세이상 전몰군경 순직군경 유족, 특수임무유공자 본인, 4.19혁명 공로자 및 유족독립유공자수당 지급 : 독립유공자 유족호국보훈의 달 생계곤란 국가유공자 및 유족 지원"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "참전명예수당 지급 : 65세이상 참전유공자보훈명예수당 지급 : 65세이상 전몰군경 순직군경 유족, 특수임무유공자 본인, 4.19혁명 공로자 및 유족독립유공자수당 지급 : 독립유공자 유족호국보훈의 달 생계곤란 국가유공자 및 유족 지원"},
+        {"name": "선정 기준", "excerpt": "참전명예수당 : 부산광역시 수영구에 주민등록을 둔 65세 이상 참전유공자, ○ 보훈명예수당 : 부산광역시 수영구에 주민등록을 둔 65세 이상 전몰군경 및 순직군경 유족, 4.19혁명 부상 공로자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002679",
+      "policyName": "저소득 한부모가족 생활안정자금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002679&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 가정(부산광역시 수영구 거주)(최근 3년간 기 수혜대상자 및 기초생계급여 수급자 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "저소득 한부모 가정(부산광역시 수영구 거주)(최근 3년간 기 수혜대상자 및 기초생계급여 수급자 제외)"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "저소득 한부모 가정(부산광역시 수영구 거주)(최근 3년간 기 수혜대상자 및 기초생계급여 수급자 제외)"},
+        {"name": "선정 기준", "excerpt": "한부모가족 지원법상 한부모가족 대상"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000101",
+      "policyName": "예비부부 및 신혼부부 무료 건강검진",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000106&bnefType=all&svcId=338000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "주민등록상 관내 예비부부 및 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "주민등록상 관내 예비부부 및 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000102",
+      "policyName": "저소득 한부모가족 생활안정지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000272&bnefType=all&svcId=338000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득한부모 가족 50가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득한부모 가족 50가구"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000107",
+      "policyName": "국가보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001499&bnefType=all&svcId=338000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전명예수당 지급 : 수영구에 주소를 둔 65세이상 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당 지급 : 수영구에 주소를 둔 65세이상 참전유공자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈명예수당 지급 : 수영구에 주소를 둔 65세이상 전몰군경 및 순직군경 유족, 특수임무유공자 본인, 4.19혁명 부상 공로자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000108",
+      "policyName": "아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001500&bnefType=all&svcId=338000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "아래 요건을 모두 충족하는 2020.7.1. 이후 육아휴직을 신청한 남성근로자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "아래 요건을 모두 충족하는 2020.7.1. 이후 육아휴직을 신청한 남성근로자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "「고용보험법」제70조(육아휴직 급여)에 따른 지급요건을 충족한 경우"},
+        {"name": "거주 기간", "excerpt": "육아휴직자가 관내에 신청일 기준 1년 이상 계속하여 주민등록을 두고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000109",
+      "policyName": "저소득층 아동급식 토·공휴일 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001501&bnefType=all&svcId=338000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
+        {"name": "제외 대상", "excerpt": "다만, 1~6 중 「아동복지법」제15조에 따라 생활시설 및 가정위탁으로 보호조치 된 아동 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 52퍼센트 이하인 가구의 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 담임교사, 사회복지사, 통장, 담당 공무원 등이 추천하는 아동(추후 부산광역시 수영구 아동급식위원회에서 급식지원 결정 필요)"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000112",
+      "policyName": "저소득층 아동급식 평일·방학 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003528&bnefType=all&svcId=338000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
+        {"name": "제외 대상", "excerpt": "다만, 1~6 중 「아동복지법」제15조에 따라 생활시설 및 가정위탁으로 보호조치 된 아동 제외"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 52퍼센트 이하인 가구의 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 담임교사, 사회복지사, 통장, 담당 공무원 등이 추천하는 아동(추후 부산광역시 수영구 아동급식위원회에서 급식지원 결정 필요)"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000113",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004232&bnefType=all&svcId=338000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다음 기준에 해당하는 둘째이후자녀 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "다음 기준에 해당하는 둘째이후자녀 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000116",
+      "policyName": "풍진검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005397&bnefType=all&svcId=338000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 관내 가임기 여성 및 임신 12주 이내 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 관내 가임기 여성 및 임신 12주 이내 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "주민등록상 관내 가임기 여성 및 임신 12주 이내 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000118",
+      "policyName": "저소득 주민생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005830&bnefType=all&svcId=338000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 기준 및 중위소득 100% 이하인 자 중 생활의 어려움이 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료 기준 및 중위소득 100% 이하인 자 중 생활의 어려움이 있는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 기준 및 중위소득 100% 이하인 자 중 생활의 어려움이 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000123",
+      "policyName": "수영구 저소득층 결혼축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104623&bnefType=all&svcId=338000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일 기준, 저소득층 49세 이하인 자"},
+          {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "혼인신고일 기준, 저소득층 49세 이하인 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위계층 : 차상위계층 확인, 차상위 자활, 차상위 본인부담경감, 「한부모가족지원법」에 따른 한부모, 차상위 장애인"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "차상위계층 : 차상위계층 확인, 차상위 자활, 차상위 본인부담경감, 「한부모가족지원법」에 따른 한부모, 차상위 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고일 기준, 저소득층 49세 이하인 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "혼인신고일 기준, 저소득층 49세 이하인 자"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "통계청(인구동향조사) 출산율 산정시 출산이 가능한 연령기준 : 15세 ~ 만49세"},
+        {"name": "수급 자격", "excerpt": "국민기초생활보장수급자 또는 차상위계층"},
+        {"name": "거주 기간", "excerpt": "혼인신고 전, 1년 이상 수영구에 계속 거주"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000393",
+      "policyName": "수영둥이 안심팔찌 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113716&bnefType=all&svcId=338000000393",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 수영구에 주민등록주소를 두고 거주하는 관내 출생아동"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 수영구에 주민등록주소를 두고 거주하는 관내 출생아동"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 수영구에 주민등록주소를 두고 거주하는 관내 출생아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 수영구에 주민등록주소를 두고 거주하는 관내 출생아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000397",
+      "policyName": "수영구 어린이 안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130820&bnefType=all&svcId=338000000397",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "13세 미만 수영구 어린이(등록외국인, 외국국적동포 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "13세 미만 수영구 어린이(등록외국인, 외국국적동포 포함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000400",
+      "policyName": "치매진단(감별)검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2141419&bnefType=all&svcId=338000000400",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "협약병원에서 진단검사 또는 감별검사가 필요한 자 중 만 60세 이상, 소득재산 조사 결과 소득인정액 기준 중위소득 120% 이하인 자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "협약병원에서 진단검사 또는 감별검사가 필요한 자 중 만 60세 이상, 소득재산 조사 결과 소득인정액 기준 중위소득 120% 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "협약병원에서 진단검사 또는 감별검사가 필요한 자 중 만 60세 이상, 소득재산 조사 결과 소득인정액 기준 중위소득 120% 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000403",
+      "policyName": "혼인신고 즉석기념촬영 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152120&bnefType=all&svcId=338000000403",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고 부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "혼인신고 부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000405",
+      "policyName": "민원실 구민 맞춤형 편의 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152218&bnefType=all&svcId=338000000405",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26500", "core": true, "excerpt": "구민"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26500"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000408",
+      "policyName": "출생아 기본증명서 및 출산축하문 우편송부 서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152221&bnefType=all&svcId=338000000408",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000413",
+      "policyName": "취약계층 고등학생 교육관련 이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168591&bnefType=all&svcId=338000000413",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학교 재학중인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교 재학중인 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"},
+        {"name": "자녀 나이", "excerpt": "고등학교 재학중인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 90000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 29, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000416",
+      "policyName": "임산부영유아 도서 택배 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168598&bnefType=all&svcId=338000000416",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000426",
+      "policyName": "기초생활수급세대 대형폐기물 처리 수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170922&bnefType=all&svcId=338000000426",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "338000000429",
+      "policyName": "저소득노인 건강효도비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2171516&bnefType=all&svcId=338000000429",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261012005400213936",
+      "policyName": "(수영구)무인화랑 운영",
+      "version": 1,
+      "sourceUrl": "https://www.suyeong.go.kr/board/view.suyeong?boardId=BBS_0000001&menuCd=DOM_000000103001001000&startPage=1&dataSid=286400",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "지역 내 청년예술작가"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

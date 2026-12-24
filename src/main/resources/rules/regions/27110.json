@@ -1,0 +1,140 @@
+{
+  "area": "대구광역시 중구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000104",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001776&bnefType=all&svcId=341000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만 6세 이상부터 만 65세 미만의 등록장애인 중 법정급여 외에 추가지원이 필요하다고 인정되는 자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 6세 이상부터 만 65세 미만의 등록장애인 중 법정급여 외에 추가지원이 필요하다고 인정되는 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 6세 이상부터 만 65세 미만의 등록장애인 중 법정급여 외에 추가지원이 필요하다고 인정되는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000108",
+      "policyName": "중구 저소득 주민 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003198&bnefType=all&svcId=341000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "장애인복지법에 따른 저소득 장애인 및 한부모가족지원법에 따른 한부모세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "장애인복지법에 따른 저소득 장애인 및 한부모가족지원법에 따른 한부모세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인복지법에 따른 저소득 장애인 및 한부모가족지원법에 따른 한부모세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "장애인복지법에 따른 저소득 장애인 및 한부모가족지원법에 따른 한부모세대"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000111",
+      "policyName": "임산부 영유아 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005627&bnefType=all&svcId=341000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대구광역시 중구에 주민등록을 두고 거주하는 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "대구광역시 중구에 주민등록을 두고 거주하는 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "대구광역시 중구에 주민등록을 두고 거주하는 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000112",
+      "policyName": "효·사랑나눔 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005953&bnefType=all&svcId=341000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [84, 85], "core": true, "excerpt": "효행장려금 : 85세의 직계존비속을 포함한 중구에 1년 이상 거주하는 3세대 이상 가정"},
+          {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "장수축하금 : 중구에 1년 이상 거주하며 100세가 되는 사람"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "효행장려금 : 85세의 직계존비속을 포함한 중구에 1년 이상 거주하는 3세대 이상 가정"}
+      ],
+      "examples": [
+        {"profile": {"age": 85}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000113",
+      "policyName": "이동목욕사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006144&bnefType=all&svcId=341000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "재가 심한 장애인 및 거동불편 독거노인(추천 시)"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "재가 심한 장애인 및 거동불편 독거노인(추천 시)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·나이 기준·그 밖의 대상 조건", "excerpt": "재가 심한 장애인 및 거동불편 독거노인(추천 시)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000312",
+      "policyName": "청년 사업자 임대료 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173527&bnefType=all&svcId=341000000312",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "공고일 기준 중구에 주민등록을 두고, 사업장 소재지가 중구 관내에 있는 청년사업자(19세 ~ 39세)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공고일 기준 중구에 주민등록을 두고, 사업장 소재지가 중구 관내에 있는 청년사업자(19세 ~ 39세)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "341000000313",
+      "policyName": "청년 부동산중개보수 및 이사비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173528&bnefType=all&svcId=341000000313",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "2025. 12. 1. 이후 중구 관내에 전입신고를 완료한 무주택 1인 청년 세대주(19세~ 39세)"},
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "2025. 12. 1. 이후 중구 관내에 전입신고를 완료한 무주택 1인 청년 세대주(19세~ 39세)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 150% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·세대주 여부·그 밖의 대상 조건", "excerpt": "2025. 12. 1. 이후 중구 관내에 전입신고를 완료한 무주택 1인 청년 세대주(19세~ 39세)"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

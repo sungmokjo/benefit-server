@@ -1,0 +1,198 @@
+{
+  "area": "서울특별시 노원구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000103",
+      "policyName": "장수축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000682&bnefType=all&svcId=310000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "관내 1년이상 거주한 만100세 및 만90세 어르신"},
+          {"field": "age", "operator": "BETWEEN", "value": [89, 90], "core": true, "excerpt": "관내 1년이상 거주한 만100세 및 만90세 어르신"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "관내 1년이상 거주한 만100세 및 만90세 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000107",
+      "policyName": "청년일경험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001523&bnefType=all&svcId=310000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "노원구 거주 만 18세~39세 미취업 청년 40명"},
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "노원구 거주 만 18세~39세 미취업 청년 40명"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "노원구 거주 만 18세~39세 미취업 청년 40명"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 25}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000115",
+      "policyName": "한부모가족 자녀 학습 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004364&bnefType=all&svcId=310000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"},
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT", "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000116",
+      "policyName": "중증장애인 자립생활 지원(장애인 활동지원 구비추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004804&bnefType=all&svcId=310000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만19세 이상 장애인활동지원 수급자 중 선정기준에 해당되는 최중증 (고령)독거장애인, 중증 (고령)독거장애인, 성인 발달장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만19세 이상 장애인활동지원 수급자 중 선정기준에 해당되는 최중증 (고령)독거장애인, 중증 (고령)독거장애인, 성인 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "만19세 이상 장애인활동지원 수급자 중 선정기준에 해당되는 최중증 (고령)독거장애인, 중증 (고령)독거장애인, 성인 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000117",
+      "policyName": "장애인 이동기기 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005190&bnefType=all&svcId=310000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000120",
+      "policyName": "국가유공자 위문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005720&bnefType=all&svcId=310000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "국가보훈대상자 및 수권유족"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "유족승계를 받지 못한 사망한 참전유공자 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000121",
+      "policyName": "저소득 주민 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005765&bnefType=all&svcId=310000000121",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "의료급여 수급자가 아니며 국민건강보험료(노인장기요양보험료 포함) 월 2만원 이하로 금융재산이 500만원 이하이면서 65세 이상 저소득 노인세대"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·재산 기준·그 밖의 대상 조건", "excerpt": "의료급여 수급자가 아니며 국민건강보험료(노인장기요양보험료 포함) 월 2만원 이하로 금융재산이 500만원 이하이면서 65세 이상 저소득 노인세대"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "의료급여 수급자가 아니며 국민건강보험료(노인장기요양보험료 포함) 월 2만원 이하로 금융재산이 500만원 이하이면서 65세 이상 저소득 노인세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000122",
+      "policyName": "임신초기검사 및 기형아검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005850&bnefType=all&svcId=310000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "노원구에 주민등록 주소지를 둔 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "노원구에 주민등록 주소지를 둔 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "노원구에 주민등록 주소지를 둔 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000123",
+      "policyName": "북한이탈주민 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005901&bnefType=all&svcId=310000000123",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "노원구 거주 취약계층 북한이탈주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "노원구 거주 취약계층 북한이탈주민"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "노원구 거주 취약계층 북한이탈주민"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000124",
+      "policyName": "다문화 이해 교육 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006263&bnefType=all&svcId=310000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화에 대한 관심을 갖고 있는 노원구 주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다문화에 대한 관심을 갖고 있는 노원구 주민"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "310000000376",
+      "policyName": "노원구민 안심보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128735&bnefType=all&svcId=310000000376",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11350", "core": true, "excerpt": "노원구에 주민등록이 되어있는 주민(외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11350"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

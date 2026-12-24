@@ -1,0 +1,407 @@
+{
+  "area": "전남광주통합특별시 영암군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000104",
+      "policyName": "저소득층 국민건강보험료 및 장기요양보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000251&bnefType=all&svcId=494000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "영암군 지역가입자로써 보건복지부 기준 최저보험료 이내 미만인 세대중 만65세이상 노인세대, 등록장애인이 세대주인 세대, 한부모가정"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "영암군 지역가입자로써 보건복지부 기준 최저보험료 이내 미만인 세대중 만65세이상 노인세대, 등록장애인이 세대주인 세대, 한부모가정"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": false, "excerpt": "영암군 지역가입자로써 보건복지부 기준 최저보험료 이내 미만인 세대중 만65세이상 노인세대, 등록장애인이 세대주인 세대, 한부모가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "세대주 여부·그 밖의 대상 조건", "excerpt": "영암군 지역가입자로써 보건복지부 기준 최저보험료 이내 미만인 세대중 만65세이상 노인세대, 등록장애인이 세대주인 세대, 한부모가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "최저건강보험료 이하 지역가입자중 65세 이상 노인세대, 장애인세대주, 한부모가정에 건강보험료 및 장기요양보험료 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false, "householdType": "GENERAL"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000107",
+      "policyName": "어르신 행복 바우처카드 사업(어르신 목욕비 및 이미용비 지원사업)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000619&bnefType=all&svcId=494000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 어르신으로 영암군에 주소를 두고 거주하는자."}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 시설입소자, 관내미거주자, 거동불능자, 중복수혜자 등 제외"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000114",
+      "policyName": "영암군 청년 희망 디딤돌 통장",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002884&bnefType=all&svcId=494000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "19세 이상 49세 이하"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구소득인정액이 기준중위소득 120% 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "최근 6개월 동안 3개월 이상의 근로경력이 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000115",
+      "policyName": "다문화결혼이주여성 운전면허 취득 교육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002885&bnefType=all&svcId=494000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 다문화가족결혼여성"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 다문화가족결혼여성"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000116",
+      "policyName": "모자보건 건강 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002908&bnefType=all&svcId=494000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000126",
+      "policyName": "우리집 이자안심 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002940&bnefType=all&svcId=494000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "영암군에 거주하는 결혼 7년 이하의 무주택 신혼부부 또는 만 25세 미만 미혼자녀 2명 이상 무주택 가구"},
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영암군에 거주하는 결혼 7년 이하의 무주택 신혼부부 또는 만 25세 미만 미혼자녀 2명 이상 무주택 가구"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "영암군에 거주하는 결혼 7년 이하의 무주택 신혼부부 또는 만 25세 미만 미혼자녀 2명 이상 무주택 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·자녀 나이", "excerpt": "영암군에 거주하는 결혼 7년 이하의 무주택 신혼부부 또는 만 25세 미만 미혼자녀 2명 이상 무주택 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "소득기준 충족 필요 : (신혼부부) 부부 합산 연소득 8500만원 이하 (다자녀가정) 부부합산 연소득 1억원 이하"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득기준 충족 필요 : (신혼부부) 부부 합산 연소득 8500만원 이하 (다자녀가정) 부부합산 연소득 1억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000130",
+      "policyName": "영암군 청년 월세 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003402&bnefType=all&svcId=494000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "공고일 기준 영암군 소재의 민간 월세주택에 거주하는 19세 이상 49세 이하 1인 가구"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "공고일 기준 영암군 소재의 민간 월세주택에 거주하는 19세 이상 49세 이하 1인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "공고일 기준 영암군 소재의 민간 월세주택에 거주하는 19세 이상 49세 이하 1인 가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "19세 이상 49세 이하 월세거주 저소득 청년에게 월10만원 현금지원(최대 12개월)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000133",
+      "policyName": "참전유공자명예수당 및 사망위로금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003640&bnefType=all&svcId=494000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "6.25 및 월남전 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "6.25 및 월남전 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000138",
+      "policyName": "영암군 대학생 전입장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004381&bnefType=all&svcId=494000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "타 시군구에 거주 중인 학생이 영암군 소재의 대학교에 입학 확정이후 영암군으로 전입신고 하는 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12800", "core": false, "excerpt": "타 시군구에 거주 중인 학생이 영암군 소재의 대학교에 입학 확정이후 영암군으로 전입신고 하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·그 밖의 대상 조건", "excerpt": "타 시군구에 거주 중인 학생이 영암군 소재의 대학교에 입학 확정이후 영암군으로 전입신고 하는 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12800"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000143",
+      "policyName": "국가보훈대상자 명예수당 및 사망위로금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005272&bnefType=all&svcId=494000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "65세이상 국가유공자(상이군경, 무공수훈자) 및 유족(전몰군경유족 등)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 국가유공자(상이군경, 무공수훈자) 및 유족(전몰군경유족 등)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000149",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006318&bnefType=all&svcId=494000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 신생아의 출생일 또는 입양일을 기준으로 부 또는 모의 주민등록이 영암군에 등록되어 있는 가구"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아의 출생일 또는 입양일을 기준으로 부 또는 모의 주민등록이 영암군에 등록되어 있는 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000175",
+      "policyName": "장애인가정 홈헬퍼서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104449&bnefType=all&svcId=494000000175",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000211",
+      "policyName": "예비맘 풍진 예방접종지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114310&bnefType=all&svcId=494000000211",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신가능성이 없는 가임기 여성으로 풍진항체검사 음성인 군민"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신가능성이 없는 가임기 여성으로 풍진항체검사 음성인 군민"},
+        {"name": "그 밖의 대상 조건", "excerpt": "최근 4주이내 생백신 접종 이력이 없어야 함"},
+        {"name": "제외 대상", "excerpt": "임신 가능성이 없는 여성(임신중 예방접종 불가)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000224",
+      "policyName": "행복한 임신과 출산교실",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114241&bnefType=all&svcId=494000000224",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부 또는 임신 준비 여성"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부 또는 임신 준비 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 등록 임산부 또는 임신 준비 여성"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000225",
+      "policyName": "쑥쑥크는 우리아기 오감발달교실",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114242&bnefType=all&svcId=494000000225",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 및 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "영유아 및 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000227",
+      "policyName": "임부 산전검진비 지원(초음파 쿠폰 제공)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114244&bnefType=all&svcId=494000000227",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000234",
+      "policyName": "영암형 공공주택 입주자 모집",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120206&bnefType=all&svcId=494000000234",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "청년 및 신혼부부 등 주거 취약계층"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청년 및 신혼부부 등 주거 취약계층"}
+        ]},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 현재 영암군에 주민등록을 둔(또는 입주일 즉시 전입할 수 있는 전입 예정자) 무주택자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12800", "core": false, "excerpt": "신청일 현재 영암군에 주민등록을 둔(또는 입주일 즉시 전입할 수 있는 전입 예정자) 무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "신청일 현재 영암군에 주민등록을 둔(또는 입주일 즉시 전입할 수 있는 전입 예정자) 무주택자"},
+        {"name": "혼인 기간", "excerpt": "청년 및 신혼부부 등 주거 취약계층"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "근로소득증빙이가능하고 해당 소득이 기준중위소득 170% 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "sigunguCode": "12800"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "494000000289",
+      "policyName": "영암군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128774&bnefType=all&svcId=494000000289",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12800", "core": true, "excerpt": "영암군에 주민등록을 둔 모든 군민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12800"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "587500000001",
+      "policyName": "영암형 공공주택 계약연장",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186216&bnefType=all&svcId=587500000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "청년 및 신혼부부 등 주거 취약계층"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청년 및 신혼부부 등 주거 취약계층"}
+        ]},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 현재 해당 영암형공공주택에 주민등록을 둔 무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "(서류제출일 기준 직장 재직 또는 사업자등록증 및 농업경영체등록확인서 발급 가능할 것)"},
+        {"name": "혼인 기간", "excerpt": "청년 및 신혼부부 등 주거 취약계층"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "근로소득증빙이 가능하고 해당 소득이 기준중위소득 170% 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210268",
+      "policyName": "영암군 결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210268",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "부부 중 한명이라도 전라남도 결혼축하금 수령 이력이 있는 경우 지원 불가 - 부부 모두 외국인인 경우 지원 불가"},
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261027005400214462",
+      "policyName": "영암군 결혼장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.yeongam.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "신청일 직전까지 부부 모두 계속해서 전라남도에 6개월 이상 거주"},
+        {"name": "혼인 기간", "excerpt": "혼인신고일 기준, 남녀 모두 49세 이하인 부부"},
+        {"name": "제외 대상", "excerpt": "결혼장려금과 유사한 사업의 지원을 받은 경우"},
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

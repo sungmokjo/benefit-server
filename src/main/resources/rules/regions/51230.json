@@ -1,0 +1,334 @@
+{
+  "area": "강원특별자치도 삼척시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000552",
+      "policyName": "학기중(평일)아동급식지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000552&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세미만 결식우려아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세미만 결식우려아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세미만 결식우려아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000145",
+      "policyName": "기초생활보장수급자 이사비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000204&bnefType=all&svcId=424000000145",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계급여 또는 의료급여 또는 주거급여)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자(생계급여 또는 의료급여 또는 주거급여)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000146",
+      "policyName": "저소득층 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000434&bnefType=all&svcId=424000000146",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국민건강보험료 납부액이 최저보험료 이하인 만65세 이상 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민건강보험료 납부액이 최저보험료 이하인 만65세 이상 노인가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민건강보험료 납부액이 최저보험료 이하인 만65세 이상 노인가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000148",
+      "policyName": "어르신 목욕비 및 이미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000759&bnefType=all&svcId=424000000148",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 75, "core": true, "excerpt": "삼척시 거주 75세 이상인 어르신"}
+      ]},
+      "examples": [
+        {"profile": {"age": 75}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000149",
+      "policyName": "삼척향토장학재단 향토 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001040&bnefType=all&svcId=424000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "본인 또는 친권자의 주소가 공고일 이전부터 현재까지 연속하여 주민등록상 삼척시에 2년 이상 거주한 자이며, 공고일 현재 만 49세 이하인 자"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51230", "core": false, "excerpt": "본인 또는 친권자의 주소가 공고일 이전부터 현재까지 연속하여 주민등록상 삼척시에 2년 이상 거주한 자이며, 공고일 현재 만 49세 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "본인 또는 친권자의 주소가 공고일 이전부터 현재까지 연속하여 주민등록상 삼척시에 2년 이상 거주한 자이며, 공고일 현재 만 49세 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "51230"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000150",
+      "policyName": "장애인 비급여 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001072&bnefType=all&svcId=424000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 등록 장애인 중 의료급여 수급자에 의료급여 지원액 제외한 본인부담금 중 추가 급여액(정액) 지원"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 등록 장애인 중 의료급여 수급자에 의료급여 지원액 제외한 본인부담금 중 추가 급여액(정액) 지원"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "관내 등록 장애인 중 의료급여 수급자에 의료급여 지원액 제외한 본인부담금 중 추가 급여액(정액) 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000153",
+      "policyName": "성인 노인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002243&bnefType=all&svcId=424000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "장기요양 등급외 A,B 판정을 받은 만65세이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "기초수급자, 차상위계층, 의료급여 수급권자 그 밖에 질병, 상해, 재해 등으로 보행이 불편한 자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초수급자, 차상위계층, 의료급여 수급권자 그 밖에 질병, 상해, 재해 등으로 보행이 불편한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000155",
+      "policyName": "중증장애인 교통보조수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002245&bnefType=all&svcId=424000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 중증장애인 중 장애인연금법 상 중증장애인에 해당되는 자"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "관내 거주하는 중증장애인 중 장애인연금법 상 중증장애인에 해당되는 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000157",
+      "policyName": "저소득층 및 국가보훈대상자 명절 위문품 배부",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002560&bnefType=all&svcId=424000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주 중인 기초수급자, 차상위계층, 국가보훈대상자에게 현물(잡곡세트 등) 및 현금지원"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주 중인 기초수급자, 차상위계층, 국가보훈대상자에게 현물(잡곡세트 등) 및 현금지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 거주 중인 기초수급자, 차상위계층, 국가보훈대상자에게 현물(잡곡세트 등) 및 현금지원"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000160",
+      "policyName": "장애인활동지원서비스 추가 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003502&bnefType=all&svcId=424000000160",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인으로 장애인활동지원 서비스 부적합 판정자 중 서비스 지원이 필요하다고 판단되는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "등록장애인으로 장애인활동지원 서비스 부적합 판정자 중 서비스 지원이 필요하다고 판단되는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000164",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004594&bnefType=all&svcId=424000000164",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000167",
+      "policyName": "공공산후조리원 이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005130&bnefType=all&svcId=424000000167",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 관내 주민등록이 되어 있는 임산부(출산일 현재 1년 이상 거주 증명)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 관내 주민등록이 되어 있는 임산부(출산일 현재 1년 이상 거주 증명)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 관내 주민등록이 되어 있는 임산부(출산일 현재 1년 이상 거주 증명)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000168",
+      "policyName": "재가장애인 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005424&bnefType=all&svcId=424000000168",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장 수급자, 차상위계층 등록 장애인 중 독거 장애인 가구"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "국민기초생활 보장 수급자, 차상위계층 등록 장애인 중 독거 장애인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "국민기초생활 보장 수급자, 차상위계층 등록 장애인 중 독거 장애인 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000172",
+      "policyName": "재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005756&bnefType=all&svcId=424000000172",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "거동불편으로 경로식당을 이용하지 못하여 식사를 거를 우려가 있는 만65세 이상 차상위, 기초수급자 재가노인(관내거주)"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "거동불편으로 경로식당을 이용하지 못하여 식사를 거를 우려가 있는 만65세 이상 차상위, 기초수급자 재가노인(관내거주)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "거동불편으로 경로식당을 이용하지 못하여 식사를 거를 우려가 있는 만65세 이상 차상위, 기초수급자 재가노인(관내거주)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "424000000174",
+      "policyName": "지역화폐(삼척사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005905&bnefType=all&svcId=424000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상 삼척사랑카드 발급 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상 삼척사랑상품권 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00039300001",
+      "policyName": "원덕읍향토장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001583&bnefType=all&svcId=O00039300001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "원덕읍 지역 출신 재학생(고등학생, 전문대생, 대학생)은 공고일 기준 본인 또는 부모(친권자, 후견인)중 1인이상 원덕읍 관내에 3년이상 주민등록상 거주하고 있는자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "원덕읍 지역 출신 재학생(고등학생, 전문대생, 대학생)은 공고일 기준 본인 또는 부모(친권자, 후견인)중 1인이상 원덕읍 관내에 3년이상 주민등록상 거주하고 있는자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51230", "core": false, "excerpt": "원덕읍 지역 출신 재학생(고등학생, 전문대생, 대학생)은 공고일 기준 본인 또는 부모(친권자, 후견인)중 1인이상 원덕읍 관내에 3년이상 주민등록상 거주하고 있는자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "원덕고등학교, 원덕중학교, 임원중학교, 호산초등학교, 임원초등학교 재학생은 학교장 추천에 의함(출신, 주소 관계없음)"},
+        {"name": "학교 조건·거주 기간·자녀 나이", "excerpt": "원덕읍 지역 출신 재학생(고등학생, 전문대생, 대학생)은 공고일 기준 본인 또는 부모(친권자, 후견인)중 1인이상 원덕읍 관내에 3년이상 주민등록상 거주하고 있는자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51230"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260831005400213361",
+      "policyName": "삼척중앙시장 청년몰 청년상인 수시모집",
+      "version": 1,
+      "sourceUrl": "https://www.samcheok.go.kr/media/00084/00095.web?amode=view&mgtNo=37890&cd=01&cpage=1&sstring=%EC%B2%AD%EB%85%84%EB%AA%B0&stype=title",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "만 18세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "[결격사유] ① 피성년후견인 또는 피한정후견인 ② 파산선고를 받고 복권되지 아니한 자 ③ 금고 이상의 실형 후 집행종료 또는 집행면제 후 5년이 지나지 아니한 자 ④ 금고 이상의 실형 후 집행유예 기간이 끝난 날부터 2년이 지나지 아니한 자"},
+        {"name": "취업 상태", "excerpt": "⑥ 공고일 기준 청년상인 육성사업(전통시장 청년상인 창업지원)에 참여 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214113",
+      "policyName": "삼척중앙시장 청년몰 청년상인 수시모집",
+      "version": 1,
+      "sourceUrl": "https://www.samcheok.go.kr/media/00084/00095.web?amode=view&mgtNo=37890&cd=01&cpage=1&sstring=%EC%B2%AD%EB%85%84%EB%AA%B0&stype=title",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "만 18세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "계약기간 최대 7년(최초 계약기간 5년, 재평가 1회 2년 재계약 가능) 공유재산 사용료: 연 50~60만 원(면적 등 점포 여건에 따른 차액 발생)"},
+        {"name": "제외 대상", "excerpt": "[결격사유] ① 피성년후견인 또는 피한정후견인 ② 파산선고를 받고 복권되지 아니한 자 ③ 금고 이상의 실형 후 집행종료 또는 집행면제 후 5년이 지나지 아니한 자 ④ 금고 이상의 실형 후 집행유예 기간이 끝난 날부터 2년이 지나지 아니한 자 ⑤ 금고 이상의 형의 선고유예를 받은"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

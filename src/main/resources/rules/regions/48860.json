@@ -1,0 +1,234 @@
+{
+  "area": "경상남도 산청군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000545",
+      "policyName": "장애우신문보급사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000545&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "읍면사무소 및 장애인단체, 장애인복지시설 등에 비치"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000101",
+      "policyName": "여성결혼이민자 기능취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000301&bnefType=all&svcId=545000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 두고 실제 거주하는 여성결혼이민자"},
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주민등록을 두고 실제 거주하는 여성결혼이민자"}
+      ]},
+      "examples": [
+        {"profile": {"gender": "FEMALE", "multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000106",
+      "policyName": "둘째이상 출생아 건강보장보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001113&bnefType=all&svcId=545000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000107",
+      "policyName": "2자녀이상 세대 대학생 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001136&bnefType=all&svcId=545000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부모(부모가 없는 경우 자녀 1명이상)가 신청일 현재 관내에 6개월이상 주민등록을 둔 2자녀이상 세대의 만30세이하 미혼인 대학교 재학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "부모(부모가 없는 경우 자녀 1명이상)가 신청일 현재 관내에 6개월이상 주민등록을 둔 2자녀이상 세대의 만30세이하 미혼인 대학교 재학생"}
+        ]},
+        {"field": "age", "operator": "LTE", "value": 30, "core": true, "excerpt": "부모(부모가 없는 경우 자녀 1명이상)가 신청일 현재 관내에 6개월이상 주민등록을 둔 2자녀이상 세대의 만30세이하 미혼인 대학교 재학생"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "부모(부모가 없는 경우 자녀 1명이상)가 신청일 현재 관내에 6개월이상 주민등록을 둔 2자녀이상 세대의 만30세이하 미혼인 대학교 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "부모(부모가 없는 경우 자녀 1명이상)가 신청일 현재 관내에 6개월이상 주민등록을 둔 2자녀이상 세대의 만30세이하 미혼인 대학교 재학생"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2, "age": 25, "maritalStatus": "SINGLE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000108",
+      "policyName": "기업체근로자 전입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001137&bnefType=all&svcId=545000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 관내 주민등록을 하고 1년이상 계속하여 주민등록을 두고 거주하는 관내 기업체(공장 등록된)의 근로자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 관내 주민등록을 하고 1년이상 계속하여 주민등록을 두고 거주하는 관내 기업체(공장 등록된)의 근로자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "SEEKING"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000109",
+      "policyName": "초 · 중 · 고 전입학생 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001138&bnefType=all&svcId=545000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000111",
+      "policyName": "결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003593&bnefType=all&svcId=545000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청년 결혼당사자 중 1명이상이 혼인신고일 현재 6개월이상 관내에 주민등록을 하고 혼인신고 후 부부 모두 관내에 주민등록을 두고 계속 거주하는 경우"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·혼인 기간·거주 기간", "excerpt": "청년 결혼당사자 중 1명이상이 혼인신고일 현재 6개월이상 관내에 주민등록을 하고 혼인신고 후 부부 모두 관내에 주민등록을 두고 계속 거주하는 경우"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "다문화 가정인 경우 법령이나 다른 조례 또는 그 밖의 방법으로 결혼지원금을 지원받지 않은 당사자로 \"국적 취득 후 주민등록을 한 경우\" 신청가능"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000113",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003664&bnefType=all&svcId=545000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000115",
+      "policyName": "산청사랑상품권 발행지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004638&bnefType=all&svcId=545000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 구매 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상이면 누구든지 구매 가능"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000117",
+      "policyName": "산모 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006304&bnefType=all&svcId=545000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000118",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006451&bnefType=all&svcId=545000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "지원중 지원대상자가 다른 지역으로 전출할 시 자격상실"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "545000000194",
+      "policyName": "산청군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128463&bnefType=all&svcId=545000000194",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48860", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48860"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

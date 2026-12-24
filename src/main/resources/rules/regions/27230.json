@@ -1,0 +1,157 @@
+{
+  "area": "대구광역시 북구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002178",
+      "policyName": "다둥이 차량렌탈 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002178&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"},
+        {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"},
+        {"name": "선정 기준", "excerpt": "대구 북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하) 세 자녀 이상은 소득무관"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "345000000101",
+      "policyName": "임신성 당뇨검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001576&bnefType=all&svcId=345000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신주수 24~28주이내 북구 거주 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신주수 24~28주이내 북구 거주 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "임신주수 24~28주이내 북구 거주 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "345000000103",
+      "policyName": "예비부모 웨딩건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004233&bnefType=all&svcId=345000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "북구 관내 주민으로 결혼 앞둔 예비부부 및 결혼 3년이내 무자녀 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "북구 관내 주민으로 결혼 앞둔 예비부부 및 결혼 3년이내 무자녀 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "345000000105",
+      "policyName": "장애인 활동지원(구비추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005859&bnefType=all&svcId=345000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "긴급활동지원 필요 대상자, 탈시설 장애인, 종합조사결과 X1점수 360점 이상(아동 280점) 최중증장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "긴급활동지원 필요 대상자, 탈시설 장애인, 종합조사결과 X1점수 360점 이상(아동 280점) 최중증장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 정도·그 밖의 대상 조건", "excerpt": "긴급활동지원 필요 대상자, 탈시설 장애인, 종합조사결과 X1점수 360점 이상(아동 280점) 최중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "345000000107",
+      "policyName": "보훈대상자 자활지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006512&bnefType=all&svcId=345000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 및 선순위유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 및 선순위유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "345000000108",
+      "policyName": "다둥이가정 차량 무료렌탈지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809401&bnefType=all&svcId=345000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 두자녀 이상 다둥이가정(10세이하 자녀를 1명이상 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "자녀 중 10세 이하 자녀(2015년생 이하)를 1명이상 포함"},
+        {"name": "다자녀 기준", "excerpt": "관내 두자녀 이상 다둥이가정(10세이하 자녀를 1명이상 포함)"},
+        {"name": "선정 순위", "excerpt": "자 녀수 : 주민등록등본(필요시 가족관계증명서) 상 자녀가 2명이상"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "2자녀 가구 : 기초생활수급자 또는 차상위계층(기준중위소득 50% 이하) / 3자녀 이상 : 소득무관"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261110005400214810",
+      "policyName": "2026 대구 북구 청년창업 특례보증 지원(이차보전금)",
+      "version": 1,
+      "sourceUrl": "https://www.buk.daegu.kr/index.do?menu_id=00000198",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부", "excerpt": "<청년창업 특례보증 지원사업>"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청 : 대출기업 신청 필요 없으며, 대출은행에서 구청으로 분기별 익월 초 청구"},
+        {"name": "제외 대상", "excerpt": "소상공인 및 중소기업 정책자금 지원 제외 업종, 융자제외 업종 등"},
+        {"name": "특화 분야", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261110005400214811",
+      "policyName": "청년놀이터·창업놀이터 운영",
+      "version": 1,
+      "sourceUrl": "https://bukguplayground.or.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "매년 입주기업 모집, 멤버십 회원 모집, 프로그램 모집 등 자격요건이 다를 수 있으며"},
+        {"name": "제외 대상", "excerpt": "공고문 확인"},
+        {"name": "특화 분야", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

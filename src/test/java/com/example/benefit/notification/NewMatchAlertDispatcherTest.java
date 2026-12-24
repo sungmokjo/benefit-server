@@ -66,6 +66,30 @@ class NewMatchAlertDispatcherTest {
     }
 
     @Test
+    void many_new_policies_at_once_become_one_alert_even_when_instant() {
+        setDigest(NewPolicyDigest.INSTANT, true);
+        match(1L, MatchStatus.LIKELY);
+        dispatcher.dispatch(TUE_11);
+
+        for (long policyId = 2; policyId <= 7; policyId++) {
+            match(policyId, MatchStatus.LIKELY);
+        }
+        assertThat(dispatcher.dispatch(TUE_11)).isEqualTo(1);
+        assertThat(inbox()).singleElement().satisfies(n -> {
+            assertThat(n.title()).isEqualTo("새 맞춤 정책 6개");
+            assertThat(n.body()).contains("정책2", "외 5개");
+        });
+        assertThat(dispatcher.dispatch(TUE_11.plusHours(1))).isZero();
+
+        // 같은 날 또 몰려도 새 정책은 놓치지 않고 한 번 더 묶어 알린다
+        for (long policyId = 8; policyId <= 13; policyId++) {
+            match(policyId, MatchStatus.LIKELY);
+        }
+        assertThat(dispatcher.dispatch(TUE_11.plusHours(2))).isEqualTo(1);
+        assertThat(inbox()).hasSize(2);
+    }
+
+    @Test
     void daily_digest_bundles_once_per_day() {
         setDigest(NewPolicyDigest.DAILY, true);
         match(1L, MatchStatus.LIKELY);

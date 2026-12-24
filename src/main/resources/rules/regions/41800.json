@@ -1,0 +1,455 @@
+{
+  "area": "경기도 연천군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000941",
+      "policyName": "홀로사는 노인 지원(명절 생필품, 주거환경개선)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000941&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생필품 지원 : 기초수급자 노인가구"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "생필품 지원 : 기초수급자 노인가구"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준", "excerpt": "생필품 지원 : 기초수급자 노인가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "주거환경개선 : 기초수급자 노인가구중 읍면 담당자 확인조사"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000102",
+      "policyName": "저소득 보훈회원 위문(설, 추석)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000658&bnefType=all&svcId=414000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000107",
+      "policyName": "홀로사는노인 생필품 지원서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003835&bnefType=all&svcId=414000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 독거노인 가구 중 의료급여수급자 이상 자격을 갖춘 자"},
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "만 65세 이상 독거노인 가구 중 의료급여수급자 이상 자격을 갖춘 자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 독거노인 가구 중 의료급여수급자 이상 자격을 갖춘 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만 65세 이상 독거노인 가구 중 의료급여수급자 이상 자격을 갖춘 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000108",
+      "policyName": "노인용보조보행차 본인부담비용지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004008&bnefType=all&svcId=414000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 요양등급외A,B, 저소득보행불편자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세이상 요양등급외A,B, 저소득보행불편자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 요양등급외A,B, 저소득보행불편자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000109",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004376&bnefType=all&svcId=414000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산가정(산모)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산가정(산모)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산가정(산모)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산가정(산모)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000110",
+      "policyName": "중,고,대학생 장학금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004810&bnefType=all&svcId=414000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중·고·대학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중·고·대학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "중·고·대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000117",
+      "policyName": "임산부 산전검사(신혼부부검진)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006146&bnefType=all&svcId=414000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연천군에 주민등록을 두고 거주중인 임산부, 신혼부부 첫아이를 임신계획중인 부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연천군에 주민등록을 두고 거주중인 임산부, 신혼부부 첫아이를 임신계획중인 부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·혼인 기간·그 밖의 대상 조건", "excerpt": "연천군에 주민등록을 두고 거주중인 임산부, 신혼부부 첫아이를 임신계획중인 부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000119",
+      "policyName": "장애인 보조기구 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006655&bnefType=all&svcId=414000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자 또는 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "수급자 또는 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000124",
+      "policyName": "기초생활수급자 등 수도요금 감면서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102314&bnefType=all&svcId=414000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법의 규정에 따른 기초생활수급자와「의료급여법」규정에 따른 의료급여대상자(총 사용수량의 10㎥이하 면제)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법의 규정에 따른 기초생활수급자와「의료급여법」규정에 따른 의료급여대상자(총 사용수량의 10㎥이하 면제)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000426",
+      "policyName": "장수수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118008&bnefType=all&svcId=414000000426",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 80, "core": true, "excerpt": "연천군에 주소를 두고 거주하는 만 80세 이상인 사람"}
+      ]},
+      "examples": [
+        {"profile": {"age": 80}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000427",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118401&bnefType=all&svcId=414000000427",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다음 각 호의 요건을 모두 갖춘 출생아의 보호자에게 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "다음 각 호의 요건을 모두 갖춘 출생아의 보호자에게 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "다음 각 호의 요건을 모두 갖춘 출생아의 보호자에게 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "다음 각 호의 요건을 모두 갖춘 출생아의 보호자에게 지원"},
+        {"name": "거주 기간", "excerpt": "보호자가 신청일 현재 군에 180일 이상 주민등록을 두고 출생아와 함께 거주할 것"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000428",
+      "policyName": "외국인여성 출산가사 돌보미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118402&bnefType=all&svcId=414000000428",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 외국인주민(다문화가정)으로 자녀를 출생한 자"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주하는 외국인주민(다문화가정)으로 자녀를 출생한 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주하는 외국인주민(다문화가정)으로 자녀를 출생한 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주하는 외국인주민(다문화가정)으로 자녀를 출생한 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "관내 거주하는 외국인주민(다문화가정)으로 자녀를 출생한 자"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "외국인주민의 정의: 관내에 90일을 초과하여 거주하며 생계 활동에 종사하고 있는 외국인과 한국 국적을 취득한 사람과 그 자녀 및 한국어 등 한국문화와 생활에 익숙하지 않은 사람"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000434",
+      "policyName": "연천군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128486&bnefType=all&svcId=414000000434",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41800", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41800"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000436",
+      "policyName": "신생아 출산용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160033&bnefType=all&svcId=414000000436",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "연천군에 출생등록을 한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연천군에 출생등록을 한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연천군에 출생등록을 한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "연천군에 출생등록을 한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000437",
+      "policyName": "유축기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160034&bnefType=all&svcId=414000000437",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "연천군에 주민등록을 둔 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연천군에 주민등록을 둔 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연천군에 주민등록을 둔 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "연천군에 주민등록을 둔 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000438",
+      "policyName": "임산부 등록 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160035&bnefType=all&svcId=414000000438",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연천군에 주민등록을 둔 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연천군에 주민등록을 둔 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "연천군에 주민등록을 둔 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000439",
+      "policyName": "100세 이상 장수어르신 생필품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160416&bnefType=all&svcId=414000000439",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 100, "core": true, "excerpt": "연천군에 주소를 두고 거주하는 만 100세 이상 노인"}
+      ]},
+      "examples": [
+        {"profile": {"age": 100}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000442",
+      "policyName": "연천군 무료법률상담서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160047&bnefType=all&svcId=414000000442",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41800", "core": true, "excerpt": "연천군민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41800"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000444",
+      "policyName": "연천군 부업대학생 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160048&bnefType=all&svcId=414000000444",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학생의 주소가 타지역으로 되어 있는 경우, 학생의 부모가 5년 전부터 현재까지 연천군 주소지로 되어 있다면 신청 가능"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학생의 주소가 타지역으로 되어 있는 경우, 학생의 부모가 5년 전부터 현재까지 연천군 주소지로 되어 있다면 신청 가능"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41800", "core": false, "excerpt": "학생의 주소가 타지역으로 되어 있는 경우, 학생의 부모가 5년 전부터 현재까지 연천군 주소지로 되어 있다면 신청 가능"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "학생의 주소가 타지역으로 되어 있는 경우, 학생의 부모가 5년 전부터 현재까지 연천군 주소지로 되어 있다면 신청 가능"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대학교(전문대학교 포함) 이상의 학교에 재학 중인 자"},
+        {"name": "제외 대상", "excerpt": "사업 참여의 고른 기회를 위해 직전 1년간 사업 참여자 신청 불가"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "41800"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000446",
+      "policyName": "연천군민 65세 이상 및 장애인 진료비 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161118&bnefType=all&svcId=414000000446",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "연천군에 주민등록상 주소를 둔 65세 이상 노인과 장애인복지법 상 장애정도가 심한 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "연천군에 주민등록상 주소를 둔 65세 이상 노인과 장애인복지법 상 장애정도가 심한 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·그 밖의 대상 조건", "excerpt": "연천군에 주민등록상 주소를 둔 65세 이상 노인과 장애인복지법 상 장애정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000447",
+      "policyName": "고대산 자연휴양림 시설사용료 경감",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160060&bnefType=all&svcId=414000000447",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀 가정"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」제32조에 따라 등록된 장애인(장애정도가 심한 장애인의 경우에는 그 보호자를 포함한다)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자로서 다음 각 목에 해당하는 사람"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준", "excerpt": "다자녀 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "「장애인복지법」제32조에 따라 등록된 장애인(장애정도가 심한 장애인의 경우에는 그 보호자를 포함한다)"},
+        {"name": "보훈 대상 종류", "excerpt": "「국가유공자 등 예우 및 지원에 관한 법률」에 따른 전상군경, 공상군경, 4ㆍ19혁명부상자, 공상공무원, 특별공로상이자, 6ㆍ18자유상이자, 지원공상군경, 지원공상공무원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000448",
+      "policyName": "보훈명예수당 등, 사망참전유공자의 배우자 복지수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160066&bnefType=all&svcId=414000000448",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈 명예수당: 연천군에 주민등록을 두고 국가보훈부에 국가보훈대상자로 등록된 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "사망참전유공자의 배우자 복지수당: 연천군에 주민등록을 둔 사망참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000449",
+      "policyName": "연천군 어르신 교통비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160068&bnefType=all&svcId=414000000449",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "신청일 기준 만65세 이상 연천군 거주 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "대한민국 국적이 아닌 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "유의사항: 국민기초생활수급자 및 차상위계층 대상자는 해당 주소지 행정복지센터 사회복지 담당자와 상담 후 신청"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "414000000459",
+      "policyName": "대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164744&bnefType=all&svcId=414000000459",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "1년 이상 연천군에 주민등록을 두고 거주하는 65세 이상 내국인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "다만, 대상포진 백신 금기자는 접종 대상자에서 제외하며, 민간 접종과 중복 접종은 불가"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "1년 이상 연천군에 주민등록을 두고 거주하는 65세 이상 내국인"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

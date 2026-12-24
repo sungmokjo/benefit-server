@@ -1,0 +1,457 @@
+{
+  "area": "전남광주통합특별시 강진군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000426",
+      "policyName": "홀로 사는 남자어르신 밑반찬 배달사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000426&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 저소득 홀로사는 남자 어르신"},
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "65세이상 저소득 홀로사는 남자 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세이상 저소득 홀로사는 남자 어르신"},
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 저소득 홀로사는 남자 어르신"},
+        {"name": "선정 기준", "excerpt": "65세이상 홀로사는 남자어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "gender": "MALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002132",
+      "policyName": "결혼이민자가정 정착금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002132&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "강진군에 거주하는 미혼자가 국제결혼으로 가정을 이룬 결혼이민자 가정의 정착지원을 통해 건강가정 육성"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "강진군에 거주하는 미혼자가 국제결혼으로 가정을 이룬 결혼이민자 가정의 정착지원을 통해 건강가정 육성"},
+        {"name": "거주 기간", "excerpt": "1년 이전부터 강진군에 주민등록을 두고 실거주하는 30세 이상의 초혼남성"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002154",
+      "policyName": "저소득 한부모가족 가구주 생신챙겨드리기 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002154&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원법 상 지원받는 한부모 및 조손가족 가구주"},
+          {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "한부모가족지원법 상 지원받는 한부모 및 조손가족 가구주"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "한부모가족지원법 상 지원받는 한부모 및 조손가족 가구주"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액 최저생계비 130%"},
+        {"name": "선정 기준", "excerpt": "소득인정액 최저생계비 130%"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000101",
+      "policyName": "홀로사는 어르신 생신 방문",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000219&bnefType=all&svcId=492000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자 중 선정"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자 중 선정"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000102",
+      "policyName": "홀로사는 어르신 안부살피기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000296&bnefType=all&svcId=492000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000103",
+      "policyName": "중증장애인 이·미용 서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000544&bnefType=all&svcId=492000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도·장애 유형", "excerpt": "정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000110",
+      "policyName": "강진품애 청년 주거비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002732&bnefType=all&svcId=492000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "타 시군구에서 거주하다 관내로 전입 신고하고 3개월 이상 거주한 19세~45세 이하 무주택 청년가구"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "타 시군구에서 거주하다 관내로 전입 신고하고 3개월 이상 거주한 19세~45세 이하 무주택 청년가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "(소득) 기준중위소득 60 ~ 160% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "타 시군구에서 거주하다 관내로 전입 신고하고 3개월 이상 거주한 19세~45세 이하 무주택 청년가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000114",
+      "policyName": "이동 목욕서비스 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003365&bnefType=all&svcId=492000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "장기요양등급을 받지 않은 거동불편 노인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·나이 기준·그 밖의 대상 조건", "excerpt": "장기요양등급을 받지 않은 거동불편 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000116",
+      "policyName": "홀로사는 남자어르신 밑반찬 배달 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003571&bnefType=all&svcId=492000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "홀로사는 남자 어르신"},
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "홀로사는 남자 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "홀로사는 남자 어르신"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000126",
+      "policyName": "지역화폐(강진사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005390&bnefType=all&svcId=492000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "19세 이상 전 국민"},
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "19세 이상 전 국민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000127",
+      "policyName": "한부모가족 생신 챙겨드리기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005522&bnefType=all&svcId=492000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 가정 가구주"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 한부모 가정 가구주"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 한부모 가정 가구주"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000133",
+      "policyName": "독거노인 생신상 차려드리기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006361&bnefType=all&svcId=492000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "노인맞춤돌봄서비스 대상자 중 선정"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "노인맞춤돌봄서비스 대상자 중 선정"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000135",
+      "policyName": "공공산후조리원 이용료 감면(보조)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806042&bnefType=all&svcId=492000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모가 출산일 현재, 도내에 주민등록을 두고 거주하고 있는 사람 중 아래의 감면사유에 해당하는 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모가 출산일 현재, 도내에 주민등록을 두고 거주하고 있는 사람 중 아래의 감면사유에 해당하는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모가 출산일 현재, 도내에 주민등록을 두고 거주하고 있는 사람 중 아래의 감면사유에 해당하는 자"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "국민기초생활 수급자"},
+        {"name": "자녀 순서", "excerpt": "둘째아 이상을 출산한 산모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "제1~제3급에 해당하는 장애인 또는 그 배우자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000136",
+      "policyName": "산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806157&bnefType=all&svcId=492000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산가정"},
+        {"name": "제외 대상", "excerpt": "공공산후조리원 이용료지원 대상자 제외"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000137",
+      "policyName": "공공산후조리원 지원사업(감면료, 자체)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806044&bnefType=all&svcId=492000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출산일 현재 산모 또는 산모의 배우자가 강진군에 주민등록을 두고 있는 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000138",
+      "policyName": "전라남도 공공산후조리원 지원사업(운영비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806045&bnefType=all&svcId=492000000138",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전남광주통합특별시 공공산후조리원 운영비 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전남광주통합특별시 공공산후조리원 운영비 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "산모교육프로그램비 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전남광주통합특별시 공공산후조리원 운영비 지원"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000141",
+      "policyName": "치매치료관리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806049&bnefType=all&svcId=492000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "연령기준 : 60세 이상인 자(초로기 치매 환자도 선정가능)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "혈관성치매치료제 성분 : aspirin, cilostazol, clopidogrel, Ticlopidine, triflusal, wafarin"},
+        {"name": "제외 대상", "excerpt": "지원제외 대상자 : 보훈대상의료대상자 및 보훈의료대상자 가족, 의료급여본인부담금상한제, 의료급여본인부담금보상제, 긴급복지의료지원 대상자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 120% 이하인 경우"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000142",
+      "policyName": "강진군민장학재단 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=807688&bnefType=all&svcId=492000000142",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중･고등학생의 경우 강진군 관내 학교에 재학 중인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "귀농인자녀 분야(대학생)는 강진군 관내 고등학교 졸업생을 우선 선발하되, 귀농일 기준 관외 중‧고등학교 졸업생도 후순위로 선발 가능"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12780", "core": false, "excerpt": "공고일 현재 본인 또는 보호자가 강진군 내에 1년 이상 주소를 두고 실제 거주하고 있는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이", "excerpt": "중･고등학생의 경우 강진군 관내 학교에 재학 중인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "1가족당 1명만 신청(형제 및 자매 또는 장학금 종류별로 중복 지급할 수 없음)"},
+        {"name": "거주 기간", "excerpt": "공고일 현재 본인 또는 보호자가 강진군 내에 1년 이상 주소를 두고 실제 거주하고 있는 자"},
+        {"name": "제외 대상", "excerpt": "당해 학기에 타 장학금 수혜 대학생은 등록금(본인 실납입 금액 50만원 이상) 범위 내 중복수혜 가능"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12780"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "492000000144",
+      "policyName": "강진군 육아수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104503&bnefType=all&svcId=492000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 모 또는 부 / 만 7세 미만 모든 아동(0~83개월) / 최대 84개월간 지급"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "(출생일 기준 강진군에 6개월 이상 주민등록)"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "출생아의 모 또는 부 / 만 7세 미만 모든 아동(0~83개월) / 최대 84개월간 지급"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250109005400210129",
+      "policyName": "빈집.빈점포 임대료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250109005400210129",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "임대차 계약", "excerpt": "빈점포 임대인과 전대차 계약을 체결한 임차인(청년)에게 저렴한 가격으로 임대료를 부과"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212139",
+      "policyName": "강진품애(愛) 청년 주거비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gangjin.go.kr/www/government/notice/gosi",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "연령: 만 19세 ~ 45세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "19~45세 무주택 청년(공공기관 근로자도 신청 가능)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세 ~ 45세"},
+        {"name": "제외 대상", "excerpt": "사치, 향락 등 업종 종사자 - 타 주거지원 사업 및 유사사업을 수혜중인 자 - 주택 소유자 - 저소득층 주거급여 대상자 - 임대인이 가족인 경우 등"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 주거급여 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214173",
+      "policyName": "강진품애 청년 일자리장려금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gangjin.go.kr/www/government/notice/gosi?idx=27905&mode=view&search_type=title&search_word=%EC%9D%BC%EC%9E%90%EB%A6%AC%20%EC%9E%A5%EB%A0%A4%EA%B8%88&start_date=20251021&finish_date=20261021",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214186",
+      "policyName": "강진군 창업 청년 임대료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gangjin.go.kr/www/government/notice/gosi?idx=27906&mode=view&search_type=title&search_word=%EC%9E%84%EB%8C%80%EB%A3%8C&start_date=20251021&finish_date=20261021",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261021005400214238",
+      "policyName": "강진품애(愛) 청년 주거비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.gangjin.go.kr/www/government/notice/gosi?mode=view&idx=27942",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "공고일 기준 관내로 전입 신고하고 3개월 이상 거주한 19세 ~ 45세 기준중위소득 60 ~ 160%이하인 무주택 청년 가구로 전세(대출금 1억 이하) 또는 월세(임대료 환산액 60만원 이하) 거주자"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "공고일 기준 관내로 전입 신고하고 3개월 이상 거주한 19세 ~ 45세 기준중위소득 60 ~ 160%이하인 무주택 청년 가구로 전세(대출금 1억 이하) 또는 월세(임대료 환산액 60만원 이하) 거주자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "공고일 기준 관내로 전입 신고하고 3개월 이상 거주한 19세 ~ 45세 기준중위소득 60 ~ 160%이하인 무주택 청년 가구로 전세(대출금 1억 이하) 또는 월세(임대료 환산액 60만원 이하) 거주자"},
+        {"name": "전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 기준 관내로 전입 신고하고 3개월 이상 거주한 19세 ~ 45세 기준중위소득 60 ~ 160%이하인 무주택 청년 가구로 전세(대출금 1억 이하) 또는 월세(임대료 환산액 60만원 이하) 거주자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

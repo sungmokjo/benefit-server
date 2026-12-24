@@ -1,0 +1,201 @@
+{
+  "area": "부산광역시 해운대구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000007",
+      "policyName": "둘째이상 자녀 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000007&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘째 이상 자녀 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기", "excerpt": "둘째 이상 자녀 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "접 수 처: 거주지 동 행정복지센터"},
+        {"name": "선정 기준", "excerpt": "2026. 1. 1. 이후 출생신고하여 부산시 해운대구에 출생신고(주민등록)한 둘째 이후 자녀 출산가정 ※ 시 지원금: 출생일로부터 3개월 이내 신청 가능 ※ 구 지원금: 출생일로부터 6개월 이내 신청 가능 - 접 수 처: 거주지 동 행정복지센터"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000904",
+      "policyName": "참전유공자(6.25) 명예수당",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000904&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 참전유공자(6.25)로써 참전명예수당 지급일 현재 해운대구에 주소를 두고 , 거주하고 있는 사람"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "65세 이상 참전유공자(6.25)로써 참전명예수당 지급일 현재 해운대구에 주소를 두고 , 거주하고 있는 사람"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "65세 이상 참전유공자(6.25)로써 참전명예수당 지급일 현재 해운대구에 주소를 두고 , 거주하고 있는 사람"},
+        {"name": "선정 기준", "excerpt": "참전유공자(6.25)로서 참전명예수당 지급일 현재 해운대구에 주민등록을 두고 거주하는 65세이상의 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000370",
+      "policyName": "해운대구 노인 성인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002332&bnefType=all&svcId=333000000370",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 65세 이상 저소득노인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(의료, 생계급여) / 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자(의료, 생계급여) / 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000373",
+      "policyName": "해운대구 사랑의 쌀 나눔행사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002335&bnefType=all&svcId=333000000373",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "해운대구에 주민등록 주소를 둔 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "가구당 지원으로 동일가구 2인 등록장애인 추천 불가"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "해운대구에 거주 중인 저소득 장애인을 대상으로 가구당 백미 지원"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000375",
+      "policyName": "해운대구 임산부 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005400&bnefType=all&svcId=333000000375",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록등본상 주소지가 해운대구인 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록등본상 주소지가 해운대구인 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "주민등록등본상 주소지가 해운대구인 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000376",
+      "policyName": "해운대구 무의탁 노인세대 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006345&bnefType=all&svcId=333000000376",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "무의탁 독거노인세대 명절위로금"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "무의탁 독거노인세대 명절위로금"},
+        {"name": "수급 자격", "excerpt": "기초생활수급자무의탁 독거노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 독거노인 명절위로금"},
+        {"name": "그 밖의 대상 조건", "excerpt": "경로의 달 무의탁 노인세대 격려"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000377",
+      "policyName": "해운대구 산모·신생아 건강관리 지원(확대)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006379&bnefType=all&svcId=333000000377",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(신청일 기준) 부산시 거주중인 기준중위소득 150% 초과 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(신청일 기준) 부산시 거주중인 기준중위소득 150% 초과 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·임신·출산 여부·그 밖의 대상 조건", "excerpt": "(신청일 기준) 부산시 거주중인 기준중위소득 150% 초과 산모"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(신청일 기준) 부산시 거주중인 기준중위소득 150% 초과 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000381",
+      "policyName": "해운대구 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104458&bnefType=all&svcId=333000000381",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부산광역시 해운대구에 출생신고(주민등록)한 모든 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부산광역시 해운대구에 출생신고(주민등록)한 모든 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부산광역시 해운대구에 출생신고(주민등록)한 모든 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "부산광역시 해운대구에 출생신고(주민등록)한 모든 출생아"},
+        {"name": "자녀 나이", "excerpt": "부 또는 모와 자녀가 모두 자녀 출생신고일에 현재 해운대구 동일한 주민등록지에 등재 및 거주하여야함"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(출산지원금 신청 후 출산지원금 지급 전 타시도로 전출할 경우 지급대상 아님)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000503",
+      "policyName": "해운대구 학교 밖 청소년 검정고시 합격축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117908&bnefType=all&svcId=333000000503",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9~24세 당해 연도 고졸 검정고시 합격자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "9~24세 당해 연도 고졸 검정고시 합격자"}
+      ],
+      "examples": [
+        {"profile": {"age": 22}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "333000000507",
+      "policyName": "해운대구 청년 구직활동비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128539&bnefType=all&svcId=333000000507",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "19~39세 (1986.1.1. 이후 ~ 2007.12.31. 이전 출생) - 2026년 기"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150% 이하 가구인 자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "단, 병역기간은 나이 산정에서 제외(최대 24개월)"},
+        {"name": "예외·학교 조건·그 밖의 대상 조건", "excerpt": "최종학력** 기준 졸업(중퇴·제적)자 **가장 마지막으로 입학한 학교"},
+        {"name": "거주 기간", "excerpt": "해운대구에 주민등록을 두고 계속 거주 중인 자"},
+        {"name": "사업 요건", "excerpt": "(미취업) 고용보험(상용) 미가입 및 사업자 등록이 안된 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

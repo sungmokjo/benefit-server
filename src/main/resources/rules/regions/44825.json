@@ -1,0 +1,546 @@
+{
+  "area": "충청남도 태안군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000599",
+      "policyName": "저소득 보훈대상자 생활보조 수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000599&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "태안군에 거주하는 만65세 이상 보훈대상자로서 태안군 복지급여대상자로 선정된 수급권자 또는 차상위계층(중위소득50%이하)"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "태안군에 거주하는 만65세 이상 보훈대상자로서 태안군 복지급여대상자로 선정된 수급권자 또는 차상위계층(중위소득50%이하)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "태안군에 거주하는 만65세 이상 보훈대상자로서 태안군 복지급여대상자로 선정된 수급권자 또는 차상위계층(중위소득50%이하)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "태안군에 거주하는 만65세 이상 보훈대상자로서 태안군 복지급여대상자로 선정된 수급권자 또는 차상위계층(중위소득50%이하)"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "태안군에 거주하는 만65세 이상 보훈대상자로서 태안군 복지급여대상자로 선정된 수급권자 또는 차상위계층(중위소득50%이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002355",
+      "policyName": "출산장려 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002355&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "태안군 출생 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산장려금 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "실제 거주하며, 첫째 둘째 및 영유아의 주민등록이 태안군에 되어 있을 것"},
+        {"name": "거주 기간", "excerpt": "신생아 출산일 기준 전후로 6개월 이상 신생아 부모가 태안군에 주민등록을 두고 함께 거주하고 있으며 출생한 신생아의"},
+        {"name": "선정 기준", "excerpt": "부모 모두 6개월 이상 거주 등"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000295",
+      "policyName": "셋째 이후 영육아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000228&bnefType=all&svcId=462000000295",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋째이후영유아: 만 3세까지 월 10만원 지원"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "셋째이후영유아: 만 3세까지 월 10만원 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "첫째, 둘째 및 영유아의 주민등록이 태안군이어야 함."},
+        {"name": "거주 기간", "excerpt": "신청일 현재 영유아의 부모가 모두 태안군에 6개월 이상 계속하여 주민등록 두고 실제 거주하고 있어야 함."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000296",
+      "policyName": "중증장애인 통합위생돌봄 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000275&bnefType=all&svcId=462000000296",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "거동불편 중증장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "거동불편 중증장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000297",
+      "policyName": "성인 발달장애인 인큐베이팅",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000309&bnefType=all&svcId=462000000297",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "성인 발달장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "성인 발달장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000299",
+      "policyName": "임산부 영양제 구입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000456&bnefType=all&svcId=462000000299",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건의료원 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건의료원 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건의료원 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000304",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002347&bnefType=all&svcId=462000000304",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "태안군에서 출생(출생등록)하는 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "태안군에서 출생(출생등록)하는 신생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "태안군에서 출생(출생등록)하는 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "태안군에서 출생(출생등록)하는 신생아"},
+        {"name": "그 밖의 대상 조건", "excerpt": "태안군에 주민등록을 두고 있으나 실제 거주하지 아니하는 경우에는 제외 대상임"},
+        {"name": "거주 기간", "excerpt": "부모 : 출산일 전후로 6개월 이상 태안군에 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000306",
+      "policyName": "참전유공자 생일축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002349&bnefType=all&svcId=462000000306",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "관내 주소지를 두고 있는 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000307",
+      "policyName": "임산부 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002350&bnefType=all&svcId=462000000307",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건의료원 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건의료원 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건의료원 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000310",
+      "policyName": "영유아 급간식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002353&bnefType=all&svcId=462000000310",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 어린이집 이용 영유아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "도내 어린이집 이용 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000313",
+      "policyName": "신혼부부 주택자금(구매,전세) 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003153&bnefType=all&svcId=462000000313",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "최근 7년이내에 혼인신고한 18세 이상 45세 이하 신혼부부로서 구매또는 전세자금대출을 받은 무주택 가구"},
+          {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "최근 7년이내에 혼인신고한 18세 이상 45세 이하 신혼부부로서 구매또는 전세자금대출을 받은 무주택 가구"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부부합산 중위소득 180% 이하자"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "최근 7년이내에 혼인신고한 18세 이상 45세 이하 신혼부부로서 구매또는 전세자금대출을 받은 무주택 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46, "homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000314",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003177&bnefType=all&svcId=462000000314",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000315",
+      "policyName": "저소득 보훈대상자 주거급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003317&bnefType=all&svcId=462000000315",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자 중 기초주거급여를 받고 있지 않는 무주택 가구"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자 중 기초주거급여를 받고 있지 않는 무주택 가구"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자 중 기초주거급여를 받고 있지 않는 무주택 가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자 중 기초주거급여를 받고 있지 않는 무주택 가구"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000316",
+      "policyName": "참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003408&bnefType=all&svcId=462000000316",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "관내 주소지를 두고 있는 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000321",
+      "policyName": "산후도우미이용 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003840&bnefType=all&svcId=462000000321",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모가 신생아 출생일 기준으로 6개월전부터 태안군에 주소를 둔 사람 중 산후조리도우미 서비스 이용 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모가 신생아 출생일 기준으로 6개월전부터 태안군에 주소를 둔 사람 중 산후조리도우미 서비스 이용 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·거주 기간", "excerpt": "산모가 신생아 출생일 기준으로 6개월전부터 태안군에 주소를 둔 사람 중 산후조리도우미 서비스 이용 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000329",
+      "policyName": "저소득 보훈대상자 생활보조수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003988&bnefType=all&svcId=462000000329",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000332",
+      "policyName": "태안군 보훈의료카드",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004819&bnefType=all&svcId=462000000332",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 주소지를 두고 있는 저소득 보훈대상자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000338",
+      "policyName": "아이돌봄 본인부담금 추가지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005875&bnefType=all&svcId=462000000338",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "태안군에 주민등록을 두고, 실제 거주중인 만12세 이하 아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "태안군에 주민등록을 두고, 실제 거주중인 만12세 이하 아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000340",
+      "policyName": "고등학교 신입생 교복구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005970&bnefType=all&svcId=462000000340",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 고등학교 신입생(교복 착용학교)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 고등학교 신입생(교복 착용학교)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "관내 고등학교 신입생(교복 착용학교)"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44825", "core": false, "excerpt": "관내 고등학교 신입생(교복 착용학교)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 고등학교 신입생(교복 착용학교)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "44825"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000346",
+      "policyName": "상하수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101801&bnefType=all&svcId=462000000346",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제7조제1항제1호부터 제3호까지의 생계, 주거, 의료급여 수급자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "태안군 국가보훈대상자 예우 및 지원에 관한 조례에 의한 예우 및 지원대상자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법에 의한 장애인(장애의 정도가 심한 장애인)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활 보장법 제7조제1항제1호부터 제3호까지의 생계, 주거, 의료급여 수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000358",
+      "policyName": "태안군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128811&bnefType=all&svcId=462000000358",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44825", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44825"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "462000000359",
+      "policyName": "전입지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128913&bnefType=all&svcId=462000000359",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "공고년 기준 18세~45세 청년가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150%이하(1인가가 3,343,000원 이하)"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "세대주(신청인) 및 세대원 전원 무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·세대주 여부·그 밖의 대상 조건", "excerpt": "'24.1.1.이후 태안군으로 전입 후 1개월 이상 경과한 청년 세대주"},
+        {"name": "재산 기준", "excerpt": "임차보증금 5천만원 이하이고 월세 60만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20251211005400211959",
+      "policyName": "태안 청년 창업 지원입주기업 사업화 자금 지원 및 창업교육과정 운영 등",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260504005400213020",
+      "policyName": "서산시 청년 신혼부부 주택 전세자금 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M040-05/view?bizId=A20260402LC000000000003154",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "부부 중 1명이 만 19~39세"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부부합산 기준중위소득 180%이하"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태·그 밖의 대상 조건", "excerpt": "부부 중 1명이 만 19~39세"},
+        {"name": "제외 대상", "excerpt": "부부 중 1명이 만 19~39세 부부합산 기준중위소득 180%이하"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260504005400213026",
+      "policyName": "서산시 임신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M040-06/view?bizId=A20260402LC000000000003157",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서산시보건소 등록 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서산시보건소 등록 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·특화 분야·그 밖의 대상 조건", "excerpt": "서산시보건소 등록 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260504005400213042",
+      "policyName": "서산시 군복무 청년 상해보험 가입",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M040-06/view?bizId=A20260401LC000000000003092",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "군복무 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·제외 대상·취업 상태·특화 분야·그 밖의 대상 조건", "excerpt": "군복무 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260504005400213048",
+      "policyName": "서산시 청년정책네트워크 구성·운영",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M060-09/view?bizId=A20260401LC000000000003081",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·특화 분야·그 밖의 대상 조건", "excerpt": "서산시에서 거주 및 활동하는 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260504005400213073",
+      "policyName": "서산시 전입 대학생 생활안정 지원",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M040-06/view?bizId=A20260401LC000000000003120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상 대학생"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "만 19세 이상 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·제외 대상·취업 상태·특화 분야", "excerpt": "만 19세 이상 대학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261112005400214833",
+      "policyName": "공공근로 사업(청년실업대책)",
+      "version": 1,
+      "sourceUrl": "https://youth.chungnam.go.kr/web/main/customSupp/M030-01/view?bizId=A20260401LC000000000003138",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "1인 가구 기준 중위소득 120% 이하, 2인 가구 기준 중위소득 70% 이하, 재산 4억원 이하 등"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·특화 분야·그 밖의 대상 조건", "excerpt": "1인 가구 기준 중위소득 120% 이하, 2인 가구 기준 중위소득 70% 이하, 재산 4억원 이하 등"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "1인 가구 기준 중위소득 120% 이하, 2인 가구 기준 중위소득 70% 이하, 재산 4억원 이하 등"},
+        {"name": "제외 대상", "excerpt": "2단계 연속 참여자, 직전단계 사업 중도 포기자, 실업급여 수급자, 공적연금 수령자, 재산 4억 초과, 1세대 2인 참여, 기준중위소득 70% 이상 등"},
+        {"name": "취업 상태", "excerpt": "실업급여 수급자, 공적연금 수령자, 재산 4억 초과"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

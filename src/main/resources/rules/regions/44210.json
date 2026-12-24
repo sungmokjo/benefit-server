@@ -1,0 +1,615 @@
+{
+  "area": "충청남도 서산시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001659",
+      "policyName": "노인,장애인 의치보철사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001659&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세이상 국민기초생활수급자 중 의료급여 1종, 2종"},
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세이상 1-3급 등록 장애인 중 의료급여 1종, 2종"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세이상 국민기초생활수급자 중 의료급여 1종, 2종"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 19세이상 1-3급 등록 장애인 중 의료급여 1종, 2종"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "excerpt": "만 65세이상 국민기초생활수급자 중 의료급여 1종, 2종"},
+        {"name": "선정 기준", "excerpt": "만 65세이상 국민기초생활수급자 또는 만 19세 이상 1-3급 장애인 중 국민기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000168",
+      "policyName": "여성장애인 출산지원금 및 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002311&bnefType=all&svcId=453000000168",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 6개월 전부터 신청일 현재까지 계속하여 관내에 주민등록 두고 거주하는 여성장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출생일 기준 6개월 전부터 신청일 현재까지 계속하여 관내에 주민등록 두고 거주하는 여성장애인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준 6개월 전부터 신청일 현재까지 계속하여 관내에 주민등록 두고 거주하는 여성장애인"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000169",
+      "policyName": "장애인연금 급여 지급(자체)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002312&bnefType=all&svcId=453000000169",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「장애인연금법」 제2조제4호에 따른 수급자 가운데"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "「장애인연금법」 제2조제4호에 따른 수급자 가운데"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000170",
+      "policyName": "장수노인 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002594&bnefType=all&svcId=453000000170",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "장수수당 : 주민등록상 출생년도가 1930년 이전이고, 관내 1년 이상 주민등록을 두고 있는 노인(전입자는 전입일이 속하는 달의 다음 달부터 지급)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "장수수당 : 주민등록상 출생년도가 1930년 이전이고, 관내 1년 이상 주민등록을 두고 있는 노인(전입자는 전입일이 속하는 달의 다음 달부터 지급)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000172",
+      "policyName": "청년 신혼부부 주택 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002597&bnefType=all&svcId=453000000172",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": false, "excerpt": "부부 중 1명이 만18세 이상~만 39세 이하인 기준중위소득 180%이하 가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부부 중 1명이 만18세 이상~만 39세 이하인 기준중위소득 180%이하 가구"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "신청일 기준 신혼부부 중 1명이 만 18세 이상 만 39세 이하에 해당할 것"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 부부 모두 6개월 이상 서산시에 주민등록을 두고 있고, 서산시 소재 주거용 주택(전용면적 85㎡ 이하)에 전세가액 2.5억원 이하의 임차계약을 체결하였을 것"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000173",
+      "policyName": "임산부·영유아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002598&bnefType=all&svcId=453000000173",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "산전검사 : 주민등록상 서산시 거주 임신부 및 예비부모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "산전검사 : 주민등록상 서산시 거주 임신부 및 예비부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "산전검사 : 주민등록상 서산시 거주 임신부 및 예비부모"},
+        {"name": "그 밖의 대상 조건", "excerpt": "태아기형아 검사, 엽산제 및 철분제 지원 : 주민등록상 서산시 거주 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000175",
+      "policyName": "서산시 둘째이후 영유아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002600&bnefType=all&svcId=453000000175",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "둘째 이후 자녀에 대하여 출생일을 기준으로 만3세 이하인 자녀이며 시 관내에 주민등록을 두고 실제로 거주하고 있는 출산 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "둘째 이후 자녀에 대하여 출생일을 기준으로 만3세 이하인 자녀이며 시 관내에 주민등록을 두고 실제로 거주하고 있는 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000183",
+      "policyName": "무연고 어르신 이송처치료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003933&bnefType=all&svcId=453000000183",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세이상 기초생활수급권자 노인으로"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세이상 기초생활수급권자 노인으로"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 65세이상 기초생활수급권자 노인으로"},
+        {"name": "그 밖의 대상 조건", "excerpt": "서산시 생활보장위원회에서 심의한 결과 부양가족 전원에 대하여 해체 심사 의결을 받은 사람"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000184",
+      "policyName": "발달장애아동 위치추적 단말기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004370&bnefType=all&svcId=453000000184",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법상 등록발달장애인 (장애인복지법상 지적, 자폐성 장애인)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "장애인복지법상 등록발달장애인 (장애인복지법상 지적, 자폐성 장애인)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000187",
+      "policyName": "보훈선양사업 추진 및 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004475&bnefType=all&svcId=453000000187",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전명예수당"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전명예수당"},
+        {"name": "그 밖의 대상 조건", "excerpt": "6·25전쟁에 참전(병역의무 없이 참전한 소년지원병을 포함한다) 또는 월남전쟁에 참전한 사실이 있다고 국방부장관이 인정한 사람"},
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "지급대상 : 보훈수당 지급대상에 해당하면서 기초생활수급자이거나 차상위계층인 자"},
+        {"name": "제외 대상", "excerpt": "“참전유공자”란 다음 각목의 어느 하나에 해당하는 사람을 말한다. 다만, 6·25전쟁이나 1964년 7월 18일부터 1973년 3월 23일까지 월남전쟁에 참전중 범죄행위로 인하여 금고 이상의 형의 선고를 받고 불명예스러운 제대를 하거나 파면된 사실이 있는 사람을 제외한다."}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000196",
+      "policyName": "지역사랑상품권(서산사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005047&bnefType=all&svcId=453000000196",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000197",
+      "policyName": "안전취약계층 안전환경 지원(전기 안전점검)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005138&bnefType=all&svcId=453000000197",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"},
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "서산시 거주자 중 기초생활수급자 및 차상위계층, 장애인, 한부모가족, 65세 이상 노인으로만 구성된 세대, 다문화가족, 청소년이 가장인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "disability": false, "householdType": "GENERAL", "age": 45, "multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000199",
+      "policyName": "산모·신생아 건강관리 지원(서산시)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005393&bnefType=all&svcId=453000000199",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액 기준중위소득 150%초과(첫째아)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정부지원 기준중위소득 150%초과자(첫째아)는 출산예정일 또는 출산일로 3개월전 서산시에 주민등록을 둔 산모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "정부지원 기준중위소득 150%초과자(첫째아)는 출산예정일 또는 출산일로 3개월전 서산시에 주민등록을 둔 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "소득인정액 기준중위소득 150%초과(첫째아)"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액 기준중위소득 150%초과(첫째아)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000201",
+      "policyName": "출산지원서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006006&bnefType=all&svcId=453000000201",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 서산시 관내 주민등록을 두고 첫째, 둘째는 1개월 이상, 셋째이상은 1년이상 거주한 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "거주 기간에서 출산일은 불산입"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "거주 기간에서 출산일은 불산입"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "재혼가정의 경우 친권, 양육권, 동일 주소(1년 전부터 등록) 중 하나에 해당하는 경우 양육자녀로 인정하여 부 또는 모의 재혼 전의 자녀수를 인정"},
+        {"name": "거주 기간·출산 여부와 시기", "excerpt": "출생일 기준 부 또는 모가 서산시 관내 주민등록을 두고 첫째, 둘째는 1개월 이상, 셋째이상은 1년이상 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000202",
+      "policyName": "서산시 전입대학생 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006322&bnefType=all&svcId=453000000202",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "전입 대학생 생활용품 구입 지원 : 타 시군구에서 3년 이상 거주 후 서산시에 전입한 서산시 소재 대학의 재학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "전입 대학생 생활용품 구입 지원 : 타 시군구에서 3년 이상 거주 후 서산시에 전입한 서산시 소재 대학의 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000206",
+      "policyName": "청년농업인 행복바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803530&bnefType=all&svcId=453000000206",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "관내 거주하며 실제 영농에 종사하는 청년농업인(만18세 이상~만39세 이하)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "서산시에 주민등록 주소만 두고 있는 학생, 직장인 등"},
+        {"name": "그 밖의 대상 조건", "excerpt": "농업경영주나 연령 등 타 지원조건 불총족으로 영농바우처 지원제외 될 경우 행복바우처 지원대상에 포함"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "농외소득 3천7백만원 이상인 자(사업자등록증 소지자. 농업외 종사자 등)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000207",
+      "policyName": "농가 도우미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803535&bnefType=all&svcId=453000000207",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서산시에 주소를 둔 출산(예정) 여성농업인으로서 1,000㎡ 이상의 농지를 소유 또는 경작하는 여성농업인(농업경영체 등록자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "함께 동거하는 직계 존ㆍ비속, 형제ㆍ자매 및 가족 등은 농가도우미로 선정ㆍ이용할 수 없음"},
+        {"name": "출산 여부와 시기", "excerpt": "서산시에 주소를 둔 출산(예정) 여성농업인으로서 1,000㎡ 이상의 농지를 소유 또는 경작하는 여성농업인(농업경영체 등록자)"},
+        {"name": "제외 대상", "excerpt": "[지원제외] 농업경영체를 등록하지 않은 농가는 원칙적으로 지원 제외, 농업경영체에 등록되어있으나, 실제 농업경영을 하고 있지 않은 농가."}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000212",
+      "policyName": "서산시민 정보화교육",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104239&bnefType=all&svcId=453000000212",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "44210", "core": true, "excerpt": "서산시민 누구나"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "44210"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000443",
+      "policyName": "서산시 다자녀 가족카드 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2122803&bnefType=all&svcId=453000000443",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "자녀 중 1명 이상이 18세 이하인 가정"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀 중 1명 이상이 18세 이하인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "자녀 중 1명 이상이 18세 이하인 가정"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "453000000445",
+      "policyName": "장애인 일자리 사업 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2188616&bnefType=all&svcId=453000000445",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "만 18세 이상 장애인복지법상 등록된 미취업 장애인(사업유형별로 일부 상이)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 18세 이상 장애인복지법상 등록된 미취업 장애인(사업유형별로 일부 상이)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "만 18세 이상 장애인복지법상 등록된 미취업 장애인(사업유형별로 일부 상이)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 18세 이상 장애인복지법상 등록된 미취업 장애인(사업유형별로 일부 상이)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00032700001",
+      "policyName": "하수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001640&bnefType=all&svcId=O00032700001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00111200001",
+      "policyName": "서산인재육성재단 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001720&bnefType=all&svcId=O00111200001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "서산시에 주소를 두고 공고일 기준 만 5년 이상 계속 거주하고 있는 시민 또는 시민의 자녀로서 해당 연도 관내 고등학교 및 관내 고등학교 출신 대학교 신입생 중"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "서산시에 주소를 두고 공고일 기준 만 5년 이상 계속 거주하고 있는 시민 또는 시민의 자녀로서 해당 연도 관내 고등학교 및 관내 고등학교 출신 대학교 신입생 중"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·거주 기간", "excerpt": "서산시에 주소를 두고 공고일 기준 만 5년 이상 계속 거주하고 있는 시민 또는 시민의 자녀로서 해당 연도 관내 고등학교 및 관내 고등학교 출신 대학교 신입생 중"},
+        {"name": "수급 자격·성적 기준", "excerpt": "국민기초생활수급자, 한부모 자녀, 차상위 자녀, 기타 생활형편이 곤란한 학생 중 성적이 우수한 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "학술, 예술, 체육, 기능분야에서 탁월한 능력을 발휘한 자로 공공기관 및 단체에서 주최 주관한 전국규모 이상 대회에서 입상한 자 또는 국가대표로 선발된 고등학생, 대학생"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "국민기초생활수급자, 한부모 자녀, 차상위 자녀, 기타 생활형편이 곤란한 학생 중 성적이 우수한 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210029",
+      "policyName": "출산가정 산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210029",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "서산시에 출생신고를 하고, 산모 또는 배우자가 출산일 기준 6개월 전부터 현재까지 서산시에 주민등록을 두고 거주한 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서산시에 출생신고를 하고, 산모 또는 배우자가 출산일 기준 6개월 전부터 현재까지 서산시에 주민등록을 두고 거주한 자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서산시에 출생신고를 하고, 산모 또는 배우자가 출산일 기준 6개월 전부터 현재까지 서산시에 주민등록을 두고 거주한 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "서산시에 출생신고를 하고, 산모 또는 배우자가 출산일 기준 6개월 전부터 현재까지 서산시에 주민등록을 두고 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210030",
+      "policyName": "임신축하금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210030",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 이전부터 서산시에 주민등록이 3개월 이상 된 임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 이전부터 서산시에 주민등록이 3개월 이상 된 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 이전부터 서산시에 주민등록이 3개월 이상 된 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210038",
+      "policyName": "서산시청년정책네트워크 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210038",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서산시청년정책네트워크 운영규정에 의거함."}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210041",
+      "policyName": "대학생 아르바이트 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210041",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 대학생"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "보훈대상자 및 사회적약자 우선 선발"},
+        {"name": "학교 조건·취업 상태·학력·재학 상태", "excerpt": "지원대상 : 대학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210043",
+      "policyName": "공공근로사업(청년실업대책)",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210043",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "지원대상 : 청년 미취업자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원내용 : 저소득 실업자 및 청년 미취업자에게 공공분야 일자리 제공"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210045",
+      "policyName": "서산시 군복무 청년 상해보험 가입",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210045",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "특화 분야·그 밖의 대상 조건", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210046",
+      "policyName": "출산지원금 및 둘째 이후 영유아 양육비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210046",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록상 신생아를 출생 신고한 가정일 시 지원가능"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록상 신생아를 출생 신고한 가정일 시 지원가능"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록상 신생아를 출생 신고한 가정일 시 지원가능"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·특화 분야", "excerpt": "관내 주민등록상 신생아를 출생 신고한 가정일 시 지원가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210047",
+      "policyName": "전입 대학생 생활안전 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210047",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 전입 후 6개월이 지난 관내 소재 대학교의 재학생일 시 지원가능"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 전입 후 6개월이 지난 관내 소재 대학교의 재학생일 시 지원가능"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·전입 여부·그 밖의 대상 조건", "excerpt": "관내 전입 후 6개월이 지난 관내 소재 대학교의 재학생일 시 지원가능"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210048",
+      "policyName": "신혼부부 주택 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210048",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": false, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "부부 중 1명이 18 ~ 39세 이하"},
+        {"name": "혼인 상태", "excerpt": "만 18세 ~ 39세"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "지원대상 : 부부합산 연소득 기준 중위소득 180% 이하 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250103005400210049",
+      "policyName": "찾아가는 청년문화 예술 활동 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250103005400210049",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "서산시 소재 청년 문화예술인 단체(5인 이상 구성)"},
+        {"name": "특화 분야", "excerpt": "만 18세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

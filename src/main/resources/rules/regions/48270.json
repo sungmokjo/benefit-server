@@ -1,0 +1,233 @@
+{
+  "area": "경상남도 밀양시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000003",
+      "policyName": "장애인활동지원 시추가지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000003&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "6세 이상 ~ 65세 미만 장애인활동지원사업 이용자 중 급여량 부족으로 추가 시간이 필요한자"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "6세 이상 ~ 65세 미만 장애인활동지원사업 이용자 중 급여량 부족으로 추가 시간이 필요한자"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "이용제한대상"},
+        {"name": "그 밖의 대상 조건", "excerpt": "1-3급 장애인 중 중복장애 없이 청각·언어·안면장애로만 장애등급을 받은 자"},
+        {"name": "선정 기준", "excerpt": "장애인활동지원사업 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001802",
+      "policyName": "결혼이민자 국적취득비용 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001802&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주 결혼이민자로 그 배우자가 6개월 이전부터 관내 주소를 두고 있는자-신청일 기준 최근 6개월 이내 국적을 취득한 자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "관내 거주 결혼이민자로 그 배우자가 6개월 이전부터 관내 주소를 두고 있는자-신청일 기준 최근 6개월 이내 국적을 취득한 자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000104",
+      "policyName": "여성결혼이민자 국적취득비 및 기술취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000861&bnefType=all&svcId=536000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "여성결혼이민자 및 다문화 청소년 기술취득비 지원"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가, 공공기관이 발급하는 공인 자격증을 취득한 자"},
+        {"name": "거주 기간", "excerpt": "관내 거주 여성결혼이민자 및 다문화, 중도입국 청소년 중 3개월 이상 관내 주소지를 두고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000112",
+      "policyName": "아이돌봄서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004272&bnefType=all&svcId=536000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "밀양시 거주, 12세 이하 양육공백이 발생하여 아이돌봄서비스를 이용하는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "밀양시 거주, 12세 이하 양육공백이 발생하여 아이돌봄서비스를 이용하는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000117",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005022&bnefType=all&svcId=536000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "밀양시 전 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "밀양시 전 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "밀양시 전 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "밀양시 전 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000605",
+      "policyName": "저소득층 특수질병 검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2141221&bnefType=all&svcId=536000000605",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 40, "core": true, "excerpt": "26.1.1부터 계속해서 경남에 주소를 두고 거주 중인 40세 이상 의료급여수급권자 및 건강보험료 하위 50% 기준에 해당하는 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "26.1.1부터 계속해서 경남에 주소를 두고 거주 중인 40세 이상 의료급여수급권자 및 건강보험료 하위 50% 기준에 해당하는 대상자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "26.1.1부터 계속해서 경남에 주소를 두고 거주 중인 40세 이상 의료급여수급권자 및 건강보험료 하위 50% 기준에 해당하는 대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 40}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000607",
+      "policyName": "밀양시 난임부부 난임시술(약제비) 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2143017&bnefType=all&svcId=536000000607",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "밀양시 거주 난임부부 시술비 지원 대상자 중 해당 지원회차의 정부지원 범위 외 본인부담금에 대해 90% 추가지원(26. 8. 20.일자 이후 발급된 결정통지서의 경우 비급여도 포함.)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "밀양시 거주 난임부부 시술비 지원 대상자 중 해당 지원회차의 정부지원 범위 외 본인부담금에 대해 90% 추가지원(26. 8. 20.일자 이후 발급된 결정통지서의 경우 비급여도 포함.)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "밀양시 거주 난임부부 시술비 지원 대상자 중 해당 지원회차의 정부지원 범위 외 본인부담금에 대해 90% 추가지원(26. 8. 20.일자 이후 발급된 결정통지서의 경우 비급여도 포함.)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000610",
+      "policyName": "밀양시 임신지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161016&bnefType=all&svcId=536000000610",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소급대상: 2025년 1월 1일 이후 출산한 경우라도 지급조건에 해당되면 소급 신청 가능"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "소급대상: 2025년 1월 1일 이후 출산한 경우라도 지급조건에 해당되면 소급 신청 가능"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "소급대상: 2025년 1월 1일 이후 출산한 경우라도 지급조건에 해당되면 소급 신청 가능"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "임신지원금 신청일 기준 밀양시에 180일 이상 주소를 둔 임신 20주 이상 임신부"},
+        {"name": "제외 대상", "excerpt": "출산일까지 신청가능, 출산일 경과 후 지원 제외"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "소급대상: 2025년 1월 1일 이후 출산한 경우라도 지급조건에 해당되면 소급 신청 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000611",
+      "policyName": "밀양시 난임부부 시술비 추가 지원(시비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160072&bnefType=all&svcId=536000000611",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성의 주소가 신청일 기준 밀양시에 180일 이상 주소를 둔 난임부부"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "여성의 주소가 신청일 기준 밀양시에 180일 이상 주소를 둔 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000613",
+      "policyName": "밀양시 산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2177617&bnefType=all&svcId=536000000613",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "출산 후 90일 이내 신청하여야 한다. (2026.1.1.부터 2026. 3.25.이내 출산가정 2026. 6. 30.까지 신청할 수 있다)"},
+        {"name": "출산 여부와 시기·거주 기간·제외 대상", "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000617",
+      "policyName": "4~6세 아동 대상 수두 추가 예방접종 무료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2190920&bnefType=all&svcId=536000000617",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "밀양시 4-6세 아동(생후 48개월 이상~)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "밀양시 4-6세 아동(생후 48개월 이상~)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "536000000618",
+      "policyName": "밀양시 55세 이상 저소득층 대상포진 예방접종비용 일부 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2190921&bnefType=all&svcId=536000000618",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "밀양시에 주소를 둔 55세 이상 기초생활수급자 또는 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "밀양시에 주소를 둔 55세 이상 기초생활수급자 또는 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "밀양시에 주소를 둔 55세 이상 기초생활수급자 또는 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

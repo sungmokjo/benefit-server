@@ -1,0 +1,379 @@
+{
+  "area": "경기도 김포시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000916",
+      "policyName": "김포청년 내일옷장(면접정장 무료대여)사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000916&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "15세~39세 김포시 거주 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "면접증빙서류"},
+        {"name": "선정 기준", "excerpt": "① 구직신청서 ② 주민등록 초본 또는 신분증 앞·뒷면 ③ 면접증빙서류"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000918",
+      "policyName": "중증장애인 치과치료비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000918&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "지급대상 : 만65세미만 심한장애 등록장애인 중 수급자 및 차상위계층"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지급대상 : 만65세미만 심한장애 등록장애인 중 수급자 및 차상위계층"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지급대상 : 만65세미만 심한장애 등록장애인 중 수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "excerpt": "지급대상 : 만65세미만 심한장애 등록장애인 중 수급자 및 차상위계층"},
+        {"name": "선정 기준", "excerpt": "65세 미만 기초생활수급자 및 차상위 계층 중 심한장애 등록 장애인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001601",
+      "policyName": "국가유공자 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001601&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "관내에 주소를 둔 다음 각 호의 어느 하나에 해당하는 자로 지급기준 월의 전월말까지 김포시에 실제 거주하면서 주소를 두고 관할 보훈부(인천보훈지청)에 등록된 사람에게 예산의 범위 안에서 지급"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "관내에 주소를 둔 다음 각 호의 어느 하나에 해당하는 자로 지급기준 월의 전월말까지 김포시에 실제 거주하면서 주소를 두고 관할 보훈부(인천보훈지청)에 등록된 사람에게 예산의 범위 안에서 지급"},
+        {"name": "보훈 대상 종류·선정 기준", "excerpt": "보훈명예수당 : 만75세이상 - 10만원, 만75세미만 - 8만원참전명예수당 : 만80세이상 6.25 참전유공자 - 10만원, 월남 참전유공자 - 5만원참전유공자배우자수당 : 5만원독립유공자명예수당 : 20만원"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001602",
+      "policyName": "독거노인 후생복지",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001602&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "독거노인 후생복지비"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장 수급자 중 만65세 이상 독거노인"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "국민기초생활보장 수급자 중 만65세 이상 독거노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장 수급자 중 만65세 이상 독거노인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초생활보장 제도의 동일 적용"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000101",
+      "policyName": "북한이탈주민 교육수강료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000023&bnefType=all&svcId=409000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "김포시에 거주하는 북한이탈주민(주민등록 기준) 25명"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "선착순, 예산소진 시 서비스 종료"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000103",
+      "policyName": "저소득층 이사비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001408&bnefType=all&svcId=409000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계, 의료) 중 관내 전입자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·전입 여부·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계, 의료) 중 관내 전입자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000104",
+      "policyName": "임신축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004283&bnefType=all&svcId=409000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 이전부터 180일 이상 김포시에 주민등록을 두고 거주한 임신부로하며, 외국인 임신부인 경우 신청일 이전부터 180일 이상 시에 외국인등록을 두고 거주한 임신부로서 배우자가 대한민국 국적인 경우 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 이전부터 180일 이상 김포시에 주민등록을 두고 거주한 임신부로하며, 외국인 임신부인 경우 신청일 이전부터 180일 이상 시에 외국인등록을 두고 거주한 임신부로서 배우자가 대한민국 국적인 경우 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 이전부터 180일 이상 김포시에 주민등록을 두고 거주한 임신부로하며, 외국인 임신부인 경우 신청일 이전부터 180일 이상 시에 외국인등록을 두고 거주한 임신부로서 배우자가 대한민국 국적인 경우 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(거주기간이 180일 미만인 경우 신생아의 출생일로부터 180일이 경과한 날까지 시에 주민등록을 두고 거주하였을 경우 지원 가능)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000105",
+      "policyName": "출산축하금 지원 (둘째자녀부터 적용)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005986&bnefType=all&svcId=409000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"},
+        {"name": "그 밖의 대상 조건", "excerpt": "거주기간이 180일 미만인 경우에는 신생아의 출생일로부터 180일이 경과한 날까지 시에 주민등록을 두고 거주하였을 경우 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000106",
+      "policyName": "노인 성인용 보행기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006331&bnefType=all&svcId=409000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계, 의료, 주거급여 수급자)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "노인장기요양등급 외 A, B 판정자 중"},
+        {"name": "수급 자격", "excerpt": "기초생활수급자(생계, 의료, 주거급여 수급자)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000107",
+      "policyName": "김포시 의료급여 노인틀니·임플란트 본인부담금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006626&bnefType=all&svcId=409000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 의료급여수급자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 의료급여수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "만 65세 이상 의료급여수급자"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 김포시에 1년 이상 주민등록을 두고 실제 거주하는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000108",
+      "policyName": "북한이탈주민 건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806293&bnefType=all&svcId=409000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "northKoreanDefector", "operator": "EQ", "value": true, "core": true, "excerpt": "김포시 거주 북한이탈주민 중 희망자 40명 (2025년 수혜자 불가)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "김포시 거주 북한이탈주민 중 희망자 40명 (2025년 수혜자 불가)"}
+      ],
+      "examples": [
+        {"profile": {"northKoreanDefector": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"northKoreanDefector": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000110",
+      "policyName": "노인 보청기 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806333&bnefType=all&svcId=409000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "신청일 현재 김포시에 주민등록상 주소를 1년 이상 두고 거주하고 있는 만 65세 이상인 사람"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "field": "recognizedIncome", "excerpt": "「국민기초생활 보장법」 또는 「기초연금법」에 따른 수급자"},
+        {"name": "거주 기간", "excerpt": "신청일 현재 김포시에 주민등록상 주소를 1년 이상 두고 거주하고 있는 만 65세 이상인 사람"},
+        {"name": "그 밖의 대상 조건", "excerpt": "한 귀의 청력손실이 40데시벨 이상, 80데시벨 미만이고, 다른 귀의 청력손실이 40데시벨 이상, 60데시벨 미만으로 확진을 받은 사람"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000114",
+      "policyName": "북부지역 찾아가는 인지선별검사",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809938&bnefType=all&svcId=409000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "북부지역 거주 만60세 이상 주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "북부지역 거주 만60세 이상 주민"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000116",
+      "policyName": "김포청년 내일옷장",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810127&bnefType=all&svcId=409000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "주민등록상 김포에 거주하는 만15세~만39세 이하 청년구직자"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "주민등록상 김포에 거주하는 만15세~만39세 이하 청년구직자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 15세 : 2010년 출생이면서 신청일 당시 주민등록상 생년월일이 지난 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000127",
+      "policyName": "북부지역 어르신 신체활동 강화 지원서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104206&bnefType=all&svcId=409000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "북부지역 거주 만60세 이상 주민"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "북부지역 거주 만60세 이상 주민"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000134",
+      "policyName": "산모신생아 건강관리사업 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127007&bnefType=all&svcId=409000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"},
+        {"name": "그 밖의 대상 조건", "excerpt": "산모의 김포시 거주 기한이 신생아 출생일 이전 180일 미만인 경우, 신생아의 출생일로부터 180일 경과한 날까지 시에 주민등록 또는 외국인등록을 두고 계속하여 거주한 산모"},
+        {"name": "제외 대상", "excerpt": "단, 지급 시 다른 지방자치단체로 전출한 경우 지급대상 제외"},
+        {"name": "거주 기간", "excerpt": "신생아의 출생일 180일 이전부터 본인부담금 신청일 현재까지 시에 주민등록 또는 외국인 등록을 두고 계속하여 거주한 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000144",
+      "policyName": "장수축하물품 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169688&bnefType=all&svcId=409000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 100, "core": true, "excerpt": "김포시에 1년 이상 거주하고 있는 100세 이상 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "김포시에 1년 이상 거주하고 있는 100세 이상 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000150",
+      "policyName": "소상공인 대출이자차액 보전",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170221&bnefType=all&svcId=409000000150",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "김포시에 사업장을 두고 사업자 등록 기준 3개월이 경과한 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "김포시에 사업장을 두고 사업자 등록 기준 3개월이 경과한 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000155",
+      "policyName": "대학생 공공기관 직장체험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170521&bnefType=all&svcId=409000000155",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "김포시 소재 또는 김포시 거주 대학생(휴학생 포함)"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41570", "core": false, "excerpt": "김포시 소재 또는 김포시 거주 대학생(휴학생 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "김포시 소재 또는 김포시 거주 대학생(휴학생 포함)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "41570"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "409000000160",
+      "policyName": "김포시 백일해 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186616&bnefType=all&svcId=409000000160",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김포시 거주 임신 27주 이상이거나 출산 후 60일 이내의 임산부와 배우자 및 (외)조부모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "김포시 거주 임신 27주 이상이거나 출산 후 60일 이내의 임산부와 배우자 및 (외)조부모"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "김포시 거주 임신 27주 이상이거나 출산 후 60일 이내의 임산부와 배우자 및 (외)조부모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·출산 여부와 시기·혼인 기간·그 밖의 대상 조건", "excerpt": "김포시 거주 임신 27주 이상이거나 출산 후 60일 이내의 임산부와 배우자 및 (외)조부모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

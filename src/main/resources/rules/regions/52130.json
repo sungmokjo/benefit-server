@@ -1,0 +1,497 @@
+{
+  "area": "전북특별자치도 군산시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000425",
+      "policyName": "출산장려추진사업(군산시 출산지원금 지급)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000425&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "군산시에 출생 신고한 가정으로 신생아의 출생일을 기준으로 부 또는 모가 군산시에 1년 이상 주민등록이 되어 있어야 함"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군산시에 출생 신고한 가정으로 신생아의 출생일을 기준으로 부 또는 모가 군산시에 1년 이상 주민등록이 되어 있어야 함"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군산시에 출생 신고한 가정으로 신생아의 출생일을 기준으로 부 또는 모가 군산시에 1년 이상 주민등록이 되어 있어야 함"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "군산시에 출생 신고한 가정으로 신생아의 출생일을 기준으로 부 또는 모가 군산시에 1년 이상 주민등록이 되어 있어야 함"},
+        {"name": "예외·선정 기준", "excerpt": "군산시에 출생신고한 가정으로 신생아(이하 출생 후 1년 미만의 '영아')의 출생일을 기준으로 부 또는 모가 시에 1년이상 주민등록이 되어 있어야 함. 거주기간이 1년 미만일 경우 1년 지난날로부터 지원대상이 됨. 단, 신생아(출생 후 1년 미만)에게 지급."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002170",
+      "policyName": "희망스터디 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002170&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 65%이하 중.고등학생"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기준중위소득 65%이하 중.고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 65%이하 중.고등학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자, 차상위 및 한부모 가정"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "수급자, 차상위 및 한부모 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "기준중위소득 65%이하 중.고등학생"},
+        {"name": "수급 자격", "excerpt": "수급자, 차상위 및 한부모 가정"},
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "기준중위소득 50%이하 수급자(기초생계,의료,주거, 교육급여수급자), 차상위(장애수당, 자활, 본인부담경감, 차상위계층확인) 및 한부모 가정(기준중위소득 63% 이하)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 19, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002352",
+      "policyName": "무료급식소 및 장애우 쉼터 운영비",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002352&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "경로식당 : 60세 이상 국민기초수급세대 및 차상위 계층 노인, 국민기초수급 장애인 1급~3급"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "경로식당 : 60세 이상 국민기초수급세대 및 차상위 계층 노인, 국민기초수급 장애인 1급~3급"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "경로식당 : 60세 이상 국민기초수급세대 및 차상위 계층 노인, 국민기초수급 장애인 1급~3급"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인쉼터 : 성인장애인 누구나 이용"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "경로식당 : 60세 이상 국민기초수급세대 및 차상위 계층 노인, 국민기초수급 장애인 1급~3급"},
+        {"name": "선정 기준", "excerpt": "회원제 운영"}
+      ],
+      "examples": [
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002354",
+      "policyName": "산후조리비용지원(기존:산후건강관리비지원)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002354&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000101",
+      "policyName": "국가보훈대상자 보훈수당 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000050&bnefType=all&svcId=467000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000103",
+      "policyName": "군산형 긴급복지 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002469&bnefType=all&svcId=467000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 85, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "실직, 사고, 질병, 단수단전단가스 등의 사유로 위기상황에 처한 저소득 (기준 중위소득 85%이하, 일반재산 152백만원이하, 금융재산 10백만원 이하에 해당하는 가구)"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "실직, 사고, 질병, 단수단전단가스 등의 사유로 위기상황에 처한 저소득 (기준 중위소득 85%이하, 일반재산 152백만원이하, 금융재산 10백만원 이하에 해당하는 가구)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000104",
+      "policyName": "임산부 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002470&bnefType=all&svcId=467000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영양제 지원 : 보건소 등록 임부·60일 이내의 출산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영양제 지원 : 보건소 등록 임부·60일 이내의 출산부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영양제 지원 : 보건소 등록 임부·60일 이내의 출산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "엽산제 : 임신 등록일~임신 12주의 임부"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "영양제 지원 : 보건소 등록 임부·60일 이내의 출산부"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000105",
+      "policyName": "예비맘 산전검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002471&bnefType=all&svcId=467000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성(초산 전)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성(초산 전)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성(초산 전)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000106",
+      "policyName": "예비맘 엽산제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002472&bnefType=all&svcId=467000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "군산시 관내에 주민등록을 둔 예비·신혼부부 중 가임기 여성"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000109",
+      "policyName": "저소득층 이사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002491&bnefType=all&svcId=467000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 독거노인, 심한 장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "기초생활수급자 중 독거노인, 심한 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자 중 독거노인, 심한 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 독거노인, 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000110",
+      "policyName": "장애인 보장구 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002492&bnefType=all&svcId=467000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "군산시 거주 등록장애인 중 장애인보장구(전동휠체어,전동스쿠터,수동휠체어) 이용 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "군산시 거주 등록장애인 중 장애인보장구(전동휠체어,전동스쿠터,수동휠체어) 이용 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000114",
+      "policyName": "출산지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002496&bnefType=all&svcId=467000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준으로 부 또는 모가 1년 이상 군산시에 거주하고 출생일 기준 1년 이내에 신청한 신생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일 기준으로 부 또는 모가 1년 이상 군산시에 거주하고 출생일 기준 1년 이내에 신청한 신생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일 기준으로 부 또는 모가 1년 이상 군산시에 거주하고 출생일 기준 1년 이내에 신청한 신생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아의 출생일 기준으로 부 또는 모가 1년 이상 군산시에 거주하고 출생일 기준 1년 이내에 신청한 신생아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000116",
+      "policyName": "임산부 건강관리 서비스(산모도우미)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002949&bnefType=all&svcId=467000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 160%이하 금액에 해당하는 출산가정(단, 첫째아 출산가정만 해당)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 160%이하 금액에 해당하는 출산가정(단, 첫째아 출산가정만 해당)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기초생활수급자, 차상위계층 가정"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 160%이하 금액에 해당하는 출산가정(단, 첫째아 출산가정만 해당)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자, 차상위계층 가정"},
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
+        {"name": "제외 대상·자녀 순서·그 밖의 대상 조건", "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 160%이하 금액에 해당하는 출산가정(단, 첫째아 출산가정만 해당)"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 3, "recognizedIncome": 500000, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "maritalStatus": "MARRIED", "householdMonthlyIncome": 90000000, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000118",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003718&bnefType=all&svcId=467000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "장애인이 있는 가구·출산 여부와 시기·거주 기간", "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "1년이 아직 되지 않은 가정은 1년이 되는 날로부터 신청 가능(단, 신생아의 출생일로부터 2년이내에 지원금을 신청하여야 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467000000120",
+      "policyName": "산후 조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005082&bnefType=all&svcId=467000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467100000003",
+      "policyName": "군산시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128790&bnefType=all&svcId=467100000003",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52130", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52130"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467100000004",
+      "policyName": "전입자 무료 건강검진",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128912&bnefType=all&svcId=467100000004",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "타지역에서 전입한 만 18세 이상 검진 희망자 (전입후 1년이내/1회)"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "타지역에서 전입한 만 18세 이상 검진 희망자 (전입후 1년이내/1회)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467100000005",
+      "policyName": "군산형 가사서비스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170421&bnefType=all&svcId=467100000005",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "일반유형 : 군산시에 주민등록을 두고 거주하는 중위소득 150% 이하 맞벌이, 다자녀, 한부모, 임산부 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(맞벌이) 부부 모두 주 15시간 이상 근로, 12세 이하 자녀 1명 이상 양육하는 가구"},
+        {"name": "다자녀 기준·임신·출산 여부", "excerpt": "일반유형 : 군산시에 주민등록을 두고 거주하는 중위소득 150% 이하 맞벌이, 다자녀, 한부모, 임산부 가구"},
+        {"name": "제외 대상", "excerpt": "(임산부) 임신 6개월~출산 후 1년 이내 가구 *산모∙신생아 건강관리지원사업과 중복 지원 불가"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "일반유형 : 군산시에 주민등록을 두고 거주하는 중위소득 150% 이하 맞벌이, 다자녀, 한부모, 임산부 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "467100000007",
+      "policyName": "군산시 남성 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173518&bnefType=all&svcId=467100000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "아래의 요건을 모두 충족하는 육아휴직 남성근로자"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "아래의 요건을 모두 충족하는 육아휴직 남성근로자"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "육아휴직자가 신청일 기준 6개월 이상 계속하여 군산시에 주민등록을 둔 경우"},
+        {"name": "그 밖의 대상 조건", "excerpt": "「고용보험법」 제70조에 따른 육아휴직 급여 지급 대상인 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00029000001",
+      "policyName": "상수도요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001608&bnefType=all&svcId=O00029000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따른 장애의 정도가 심한 장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2명 이상의 자녀를 둔 가정 중 막내가 18세 이하인 가정(주민등록등본상 동일 세대원인 경우에 한함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도", "excerpt": "「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2명 이상의 자녀를 둔 가정 중 막내가 18세 이하인 가정(주민등록등본상 동일 세대원인 경우에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "disability": false, "childCount": 1}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00102100001",
+      "policyName": "예술체육기능상업과학분야 지역인재 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001908&bnefType=all&svcId=O00102100001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 중 고등학생 대회 수상자 및 국가대표, 상비군 선발자/대학생(국가대표, 상비군)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 중 고등학생 대회 수상자 및 국가대표, 상비군 선발자/대학생(국가대표, 상비군)"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "52", "core": true, "excerpt": "관내 중 고등학생 대회 수상자 및 국가대표, 상비군 선발자/대학생(국가대표, 상비군)"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "52130", "core": false, "excerpt": "관내 중 고등학생 대회 수상자 및 국가대표, 상비군 선발자/대학생(국가대표, 상비군)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 중 고등학생 대회 수상자 및 국가대표, 상비군 선발자/대학생(국가대표, 상비군)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "52130"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00102100002",
+      "policyName": "방과후 맞춤형 교육 프로그램 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001909&bnefType=all&svcId=O00102100002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 고등학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 고등학생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "52", "core": true, "excerpt": "관내 고등학생"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "52130", "core": false, "excerpt": "관내 고등학생"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 고등학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "52130"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00102100004",
+      "policyName": "으뜸성장 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001986&bnefType=all&svcId=O00102100004",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 중학교 3학년, 고등학교 2학년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 중학교 3학년, 고등학교 2학년"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "52", "core": true, "excerpt": "관내 중학교 3학년, 고등학교 2학년"},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "52130", "core": false, "excerpt": "관내 중학교 3학년, 고등학교 2학년"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 중학교 3학년, 고등학교 2학년"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "sigunguCode": "52130"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00102200002",
+      "policyName": "온라인 판로확대를 위한 경영지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001356&bnefType=all&svcId=O00102200002",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "군산시 관내 소상공인 20개소"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "군산시 관내 소상공인 20개소"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

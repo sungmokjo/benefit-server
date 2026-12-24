@@ -1,0 +1,1068 @@
+{
+  "area": "전남광주통합특별시 광양시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000211",
+      "policyName": "생활불편사항기동처리반운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000211&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "65세 이상 독거노인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
+        {"name": "그 밖의 대상 조건", "excerpt": "그 밖에 시장이 사회취약계층으로 인정하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000101",
+      "policyName": "광양시 참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000069&bnefType=all&svcId=484000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "(6.25전쟁 및 월남전쟁 참전자)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(6.25전쟁 및 월남전쟁 참전자)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000107",
+      "policyName": "광양시 대학생 학자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002812&bnefType=all&svcId=484000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "국내 대학(원) 재(휴)학생, 졸업 후 5년* 이내 미취업자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "국내 대학(원) 재(휴)학생, 졸업 후 5년* 이내 미취업자"},
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "국내 대학(원) 재(휴)학생, 졸업 후 5년* 이내 미취업자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "국내 대학(원) 재(휴)학생, 졸업 후 5년* 이내 미취업자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0, "employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000108",
+      "policyName": "결혼이민자 한국어능력시험 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002813&bnefType=all&svcId=484000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "광양시에 주소를 두고 실제 거주하면서 한국어능력시험에 응시하여 시험성적증명서를 발급받은 결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "성적 기준·그 밖의 대상 조건", "excerpt": "광양시에 주소를 두고 실제 거주하면서 한국어능력시험에 응시하여 시험성적증명서를 발급받은 결혼이민자"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000109",
+      "policyName": "홀로사는 노인 안부살피기",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002814&bnefType=all&svcId=484000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인맞춤돌봄서비스 대상자 중 건강지원(건강음료)을 통한 안부확인 필요한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "65세 이상 노인맞춤돌봄서비스 대상자 중 건강지원(건강음료)을 통한 안부확인 필요한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000111",
+      "policyName": "치매환자 치매약제비 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002816&bnefType=all&svcId=484000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "60세 이상 치매치료제를 복용중인 치매환자(초기 치매 환자도 선정가능)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "60세 이상 치매치료제를 복용중인 치매환자(초기 치매 환자도 선정가능)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000113",
+      "policyName": "광양시 국가보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002818&bnefType=all&svcId=484000000113",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자 (순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000114",
+      "policyName": "다자녀 출산맘 행복쿠폰",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002819&bnefType=all&svcId=484000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생 지원금: 출생일 기준 시에 주민등록을 두고 실제 거주한 둘째아 이상 출산가정"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 순서", "excerpt": "출생 지원금: 출생일 기준 시에 주민등록을 두고 실제 거주한 둘째아 이상 출산가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "돌 지원금: 출생일부터 신청일까지 계속하여 시에 주민등록을 두고 실제 거주한 둘째아 이상 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000115",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003020&bnefType=all&svcId=484000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광양시 주민등록을 둔 모든 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시 주민등록을 둔 모든 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시 주민등록을 둔 모든 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "광양시 주민등록을 둔 모든 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000116",
+      "policyName": "기초수급자 대입 학자금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003081&bnefType=all&svcId=484000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활생계수급자로 대학교 입학 신입생"},
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활생계수급자로 대학교 입학 신입생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·수급 자격·그 밖의 대상 조건", "excerpt": "기초생활생계수급자로 대학교 입학 신입생"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000117",
+      "policyName": "장애인 교통비 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003419&bnefType=all&svcId=484000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 정도", "excerpt": "정도가 심한 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000119",
+      "policyName": "광양시 난임 진단 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003577&bnefType=all&svcId=484000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시에 주민등록을 둔 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시에 주민등록을 둔 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "광양시에 주민등록을 둔 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000122",
+      "policyName": "다문화가정 우리가족행복 문화체험비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003749&bnefType=all&svcId=484000000122",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "광양시에 6개월이상 주소를 두고 실제 거주하는 다문화 가정"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "최근 2년이내 해당사업으로 지원받은 가구"},
+        {"name": "거주 기간", "excerpt": "광양시에 6개월이상 주소를 두고 실제 거주하는 다문화 가정"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000129",
+      "policyName": "유축기 대여서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004914&bnefType=all&svcId=484000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시 주민등록을 두고 거주중인 출산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시 주민등록을 두고 거주중인 출산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "광양시 주민등록을 두고 거주중인 출산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000134",
+      "policyName": "임산부 산전무료검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005034&bnefType=all&svcId=484000000134",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시 주민등록을 둔 등록임신부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시 주민등록을 둔 등록임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "광양시 주민등록을 둔 등록임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000135",
+      "policyName": "저소득층 노인세대 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005375&bnefType=all&svcId=484000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 건강보험료 부과금액 최저보험료(22,340원) 이하이고 국민건강보험공단 광양시 지역가입자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "65세이상 건강보험료 부과금액 최저보험료(22,340원) 이하이고 국민건강보험공단 광양시 지역가입자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "65세이상 건강보험료 부과금액 최저보험료(22,340원) 이하이고 국민건강보험공단 광양시 지역가입자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000136",
+      "policyName": "장애인 휠체어 등 보장구 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005436&bnefType=all&svcId=484000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 휠체어를 사용하는 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "관내 거주하는 휠체어를 사용하는 장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000137",
+      "policyName": "광양시 출생축하금(출산장려금)지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005902&bnefType=all&svcId=484000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일(또는 입양일) 기준 6개월 전부터 네돌 지원금 신청일까지 5년 동안 계속하여 광양시에 주민등록을 두고 실거주한 출산가정 및 입양가정(12개월 미만의 입양아)(2025. 1. 1. 이후 출생아 기준)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일(또는 입양일) 기준 6개월 전부터 네돌 지원금 신청일까지 5년 동안 계속하여 광양시에 주민등록을 두고 실거주한 출산가정 및 입양가정(12개월 미만의 입양아)(2025. 1. 1. 이후 출생아 기준)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일(또는 입양일) 기준 6개월 전부터 네돌 지원금 신청일까지 5년 동안 계속하여 광양시에 주민등록을 두고 실거주한 출산가정 및 입양가정(12개월 미만의 입양아)(2025. 1. 1. 이후 출생아 기준)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출생일(또는 입양일) 기준 6개월 전부터 네돌 지원금 신청일까지 5년 동안 계속하여 광양시에 주민등록을 두고 실거주한 출산가정 및 입양가정(12개월 미만의 입양아)(2025. 1. 1. 이후 출생아 기준)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000139",
+      "policyName": "저소득 중증장애인가구 유료방송 이용요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006289&bnefType=all&svcId=484000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 등록 중증 시각장애인"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형", "excerpt": "관내 등록 중증 시각장애인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 등록 중증 시각장애인", "note": "정책 이름에 저소득층이 적혀 있어 소득 기준이 있는지 확인해야 해요."}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000141",
+      "policyName": "저소득 한부모가족 가족사랑 문화체험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006484&bnefType=all&svcId=484000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "광양시에 주소를 두고 실제 거주하는 법정 저소득한부모 가정"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "광양시에 주소를 두고 실제 거주하는 법정 저소득한부모 가정"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000144",
+      "policyName": "광양청년 주택자금 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809983&bnefType=all&svcId=484000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "신청일 기준 19세~45세로 광양시 거주(예정) 무주택자"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 19세~45세로 광양시 거주(예정) 무주택자"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "기혼자의 경우 부부 모두 19세~45세여야 함"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청일 기준 전년도 12개월 소득 확인이 가능한 자(취업준비생 제외)"},
+        {"name": "제외 대상", "excerpt": "신청일 기준 전년도 12개월 소득 확인이 가능한 자(취업준비생 제외)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "대상주택 : 주거전용면적 85m² 이하의 주택법상의 주택(다자녀가정은 면적제한 없음)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000149",
+      "policyName": "수능 끝난 고3, 자격증 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810025&bnefType=all&svcId=484000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "부모(보호자)와 함께 광양시에 주소를 두고 있는 관내 고등학교 3학년 재학생이 국가공인자격증 취득 시 응시비용(최대 30만원) 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모(보호자)와 함께 광양시에 주소를 두고 있는 관내 고등학교 3학년 재학생이 국가공인자격증 취득 시 응시비용(최대 30만원) 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "부모(보호자)와 함께 광양시에 주소를 두고 있는 관내 고등학교 3학년 재학생이 국가공인자격증 취득 시 응시비용(최대 30만원) 지원"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모(보호자)와 함께 광양시에 주소를 두고 있는 관내 고등학교 3학년 재학생이 국가공인자격증 취득 시 응시비용(최대 30만원) 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "부모(보호자)와 함께 광양시에 주소를 두고 있는 관내 고등학교 3학년 재학생이 국가공인자격증 취득 시 응시비용(최대 30만원) 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000152",
+      "policyName": "발달장애인 자격증 취득비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810203&bnefType=all&svcId=484000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 64], "core": true, "excerpt": "관내 거주 18세 이상 ~ 65세 미만 발달장애인(지적, 자폐성)"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주 18세 이상 ~ 65세 미만 발달장애인(지적, 자폐성)"}
+      ]},
+      "unstructured": [
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "관내 거주 18세 이상 ~ 65세 미만 발달장애인(지적, 자폐성)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000153",
+      "policyName": "힘내라! 청년 도서 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810210&bnefType=all&svcId=484000000153",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18~45세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광양시 거주자(행정정보공동이용 통해 확인)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000374",
+      "policyName": "아빠 육아휴직 장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117024&bnefType=all&svcId=484000000374",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "2026. 1. 1. 기준 고용보험법에 따른 육아휴직 급여를 받고 있는 남성근로자 중 아래 지원기준을 모두 충족하는 사람 (고용보험가입자만 해당)"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "2026. 1. 1. 기준 고용보험법에 따른 육아휴직 급여를 받고 있는 남성근로자 중 아래 지원기준을 모두 충족하는 사람 (고용보험가입자만 해당)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "고용보험법 제 70조에 따른 육아휴직 급여 지급대상인 경우"},
+        {"name": "거주 기간", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 광양시에 주민등록을 두고 있는 경우"}
+      ],
+      "examples": [
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000376",
+      "policyName": "광양시 시민안전보험 운영 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128759&bnefType=all&svcId=484000000376",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "12190", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하는 시민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "12190"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000377",
+      "policyName": "전남광주통합특별시 보훈명예수당(광양)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128821&bnefType=all&svcId=484000000377",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "전남광주통합특별시에 주민등록을 두고 거주하고 있는 전몰군경 유족 및 순직군경 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "전남광주통합특별시에 주민등록을 두고 거주하고 있는 전몰군경 유족 및 순직군경 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000379",
+      "policyName": "전남광주통합특별시 참전명예수당(광양)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129029&bnefType=all&svcId=484000000379",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "(6.25전쟁 및 월남전쟁 참전자)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(6.25전쟁 및 월남전쟁 참전자)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000382",
+      "policyName": "서민층 가스안전장치(타이머콕) 보급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129032&bnefType=all&svcId=484000000382",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "LPG금속배관 및 도시가스를 사용하는 만 55세이상 서민층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자, 차상위계층, 소외계층(독거노인, 장애인, 한부모가족, 소년소녀가장, 기초노령연금수급자), 일반가구 등"},
+        {"name": "기초연금 수급 여부·그 밖의 대상 조건", "excerpt": "LPG금속배관 및 도시가스를 사용하는 만 55세이상 서민층"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자, 차상위계층, 소외계층(독거노인, 장애인, 한부모가족, 소년소녀가장, 기초노령연금수급자), 일반가구 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 55}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000385",
+      "policyName": "청년부부 결혼축하금 지원(광양)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129035&bnefType=all&svcId=484000000385",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "광양시 거주 49세 이하 청년부부"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "혼인신고 이후, 부부 모두 계속해서 도내 6개월 이상 주민등록을 두고, 부부 중 1명(신청자)은 신청일에서 지급일까지 광양시에 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000387",
+      "policyName": "산모·신생아 건강관리 본인부담금 환급 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129043&bnefType=all&svcId=484000000387",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모신생아 건강관리 지원사업(바우처 생성) 대상자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업(바우처 생성) 대상자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업(바우처 생성) 대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 지원사업(바우처 생성) 대상자"},
+        {"name": "자녀 나이", "excerpt": "시 지원: 부모와 그 신생아가 주민등록을 둔 출산가정(표준서비스시간이용료의 90%지원)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000396",
+      "policyName": "난임부부 교통비 등 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172417&bnefType=all&svcId=484000000396",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000397",
+      "policyName": "고위험 임산부 의료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172418&bnefType=all&svcId=484000000397",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시에 주민등록을 둔 임산부 중 19대 고위험 임신질환으로 진단받고 입원치료한 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시에 주민등록을 둔 임산부 중 19대 고위험 임신질환으로 진단받고 입원치료한 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "광양시에 주민등록을 둔 임산부 중 19대 고위험 임신질환으로 진단받고 입원치료한 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "19대 고위험 임신질환: 조기진통, 분만관련 출혈, 임신중독증, 태반조기박리, 양막의 조기파열, 전치태반, 절박유산, 양수과다증, 양수과소증, 분만 전 출혈, 자궁경부무력증, 고혈압, 다태임신, 당뇨병, 대사장애를 동반한 임신과다구토, 신질환, 심부전, 자궁 내 성장제한, 자궁 및"},
+        {"name": "제외 대상", "excerpt": "당뇨병, 대사장애를 동반한 임신과다구토, 신질환, 심부전, 자궁 내 성장제한"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000398",
+      "policyName": "난임부부 시술비 본인부담금 확대지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172419&bnefType=all&svcId=484000000398",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "광양시에 주민등록을 두고 거주하는 난임시술자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000400",
+      "policyName": "광양시 장난감 도서관 운영 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172716&bnefType=all&svcId=484000000400",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "광양시에 주소를 두고 거주하는 취학 전 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광양시에 주소를 두고 거주하는 취학 전 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "광양시에 주소를 두고 거주하는 취학 전 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000401",
+      "policyName": "청년 행정인턴 체험 프로그램 제공",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172816&bnefType=all&svcId=484000000401",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "광양시에 주민등록 되어있으며, 근로 및 사업을 하고 있지 않은 18~45세 청년"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "기존에 행정인턴 근무경험이 있는자, 광양시청 및 예하 센터·사업소에서 기간제근로자로 근무한 이력이 있는 자는 신청 불가"},
+        {"name": "그 밖의 대상 조건", "excerpt": "광양시에 주민등록 되어있으며, 근로 및 사업을 하고 있지 않은 18~45세 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000404",
+      "policyName": "광양시 고령임부 의료비 플러스 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172916&bnefType=all&svcId=484000000404",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록된 35세 이상 임부(’26년 기준, ’91. 12. 31. 이전 출생자) 또는 기형아검사 유소견자 임부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록된 35세 이상 임부(’26년 기준, ’91. 12. 31. 이전 출생자) 또는 기형아검사 유소견자 임부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 등록된 35세 이상 임부(’26년 기준, ’91. 12. 31. 이전 출생자) 또는 기형아검사 유소견자 임부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000405",
+      "policyName": "상수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172919&bnefType=all&svcId=484000000405",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀: 광양시에 거주하고 있는 19세 이하인 자녀 2명 이상을 둔 세대"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자: 국민기초생활보장법 제7조제1항제1호 및 제3호의 생계, 의료급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인: 장애인복지법에 따른 장애정도가 심한 장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "다자녀 기준·자녀 나이", "excerpt": "다자녀: 광양시에 거주하고 있는 19세 이하인 자녀 2명 이상을 둔 세대"},
+        {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "excerpt": "기초수급자: 국민기초생활보장법 제7조제1항제1호 및 제3호의 생계, 의료급여 수급자"},
+        {"name": "제외 대상", "excerpt": "단, 기초수급자 감면 및 장애인 감면은 중복 적용 불가"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000407",
+      "policyName": "광양시립도서관 책 읽는 가게 가입",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172826&bnefType=all&svcId=484000000407",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "광양시 소재 소상공인"}
+      ]},
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "LIKELY"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "484000000409",
+      "policyName": "광양시 임신축하지원금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172828&bnefType=all&svcId=484000000409",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하고 있는 임신부(부부 모두 외국인은 제외)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "광양시에 주민등록을 두고 거주하고 있는 임신부(부부 모두 외국인은 제외)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·제외 대상·그 밖의 대상 조건", "excerpt": "광양시에 주민등록을 두고 거주하고 있는 임신부(부부 모두 외국인은 제외)"},
+        {"name": "거주 기간", "excerpt": "신청일 기준 6개월 전부터 계속하여 광양시에 주민등록을 두고 거주(거주 요건 미충족자는 6개월 거주 충족 후 신청가능)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260204005400212092",
+      "policyName": "(광양시) 청년 행정인턴",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172816&bnefType=all&svcId=484000000401",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "신분: 근로 및 사업을 하고 있지 않은 자"},
+        {"name": "취업 상태", "excerpt": "광양시청 및 광양시청 예하 센터,사업소에서 기간제근로자로 근무한 이력이 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260204005400212093",
+      "policyName": "(광양시) 청년 창업 희망스타트",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172817&bnefType=all&svcId=484000000402",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12190", "core": false, "excerpt": "공고일 기준 광양시 거주 또는 광양시 거주 예정인 18세 ~ 45세 이하 청년"}
+      ]},
+      "unstructured": [
+        {"name": "창업 여부·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "거주 예정인은 창업자 선정 후 1개월 이내 전입(주민등록초본 제출)"},
+        {"name": "제외 대상", "excerpt": "▸국세 또는 지방세 체납자 ▸정부, 지방자치단체 등 유사사업 중복참여자 ▸금융기관 등으로부터 채무불이행으로 규제 중인 자 ▸신청서, 사업계획서 등 본 사업관련 서류를 허위로 기재한 자 ▸신청일 기준 사업을 운영하고 있는 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "12190"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260317005400212172",
+      "policyName": "(광양시)주민참여예산제 청년참여 확대 운영",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260317005400212177",
+      "policyName": "(광양시)청년 이음버디 사업",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260317005400212178",
+      "policyName": "(광양시) 시 위원회 청년위원 의무 위촉",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260317005400212180",
+      "policyName": "(광양시)드림카페 운영",
+      "version": 1,
+      "sourceUrl": "https://ssnr.or.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "특화 분야", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212187",
+      "policyName": "(광양시)포스코그룹 취업 아카데미 운영",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/board.es?mid=a11001000000&bid=0001&list_no=197061&act=view",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "포스코그룹 취업 대비 교육과정 운영, 교육생 모집·선발, 취업준비생 대상 교육훈련 제공, 과정 수료 후 취업 연계 지원"},
+        {"name": "학력·재학 상태", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212188",
+      "policyName": "(광양시)청년 주택자금 대출이자 지원사업",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212195",
+      "policyName": "(광양시)사라실예술촌 운영",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260318005400212195",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "입주작가 모집 시 청년예술가 우대"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "입주작가 모집 시 청년예술가 우대"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212196",
+      "policyName": "(광양시)고3 자격증 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/kor/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 19], "core": true, "excerpt": "만 18세 ~ 19세"}
+      ]},
+      "unstructured": [
+        {"name": "학력·재학 상태", "excerpt": "만 18세 ~ 19세"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212199",
+      "policyName": "(광양시)대학생 생활비 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/fund/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태·학력·재학 상태", "excerpt": "만 19세 ~ 34세"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "거주기간·소득구간에 따라 연 100만~350만원 차등 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212207",
+      "policyName": "(광양시)미혼남녀 만남 프로그램 추진",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [27, 45], "core": true, "excerpt": "만 27세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 27세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 30}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212210",
+      "policyName": "(광양시)나만의 특별한 작은 결혼식",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.familynet.or.kr/center/lay1/bbs/S295T311C312/A/6/view.do?article_seq=236396&cpage=1&rows=10&condition=&keyword=",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": false, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "가족센터 연계 운영"},
+        {"name": "혼인 상태", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260318005400212211",
+      "policyName": "(광양시) 힘내라! 청년 도서 구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260319005400212215",
+      "policyName": "(광양시)임신 준비 부부 엽산제 지원",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/menu.es?mid=a11209060427",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "만 18세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 18세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260319005400212222",
+      "policyName": "(광양시)청년 역량 강화 교육",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/board.es?mid=a11007000000&bid=0057&list_no=186081&act=view",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260319005400212226",
+      "policyName": "(광양시)청년 독서문화 거점 「미소청년 플러스+」",
+      "version": 1,
+      "sourceUrl": "https://lib.gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260319005400212228",
+      "policyName": "(광양시)귀농청년 자격증 취득비 지원",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 18세 ~ 45세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260803005400213317",
+      "policyName": "(광양시)광양청년꿈터 드림클래스",
+      "version": 1,
+      "sourceUrl": "https://gwangyang.go.kr/youth/kr/board/view.do?bbsId=BBS_000000000000000&nttId=6906&menuNo=102002000000",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "광양청년꿈터 청년DB 및 국무조정실 청년인재DB 등록 완료자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

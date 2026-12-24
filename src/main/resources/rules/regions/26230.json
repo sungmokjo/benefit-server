@@ -1,0 +1,207 @@
+{
+  "area": "부산광역시 부산진구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001777",
+      "policyName": "교복구입비 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001777&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "2026. 3. 1. 현재 부산진구에 주민등록이 되어있고 교복을 입는 고등학교에 입학하는 신입생* 부산시 외 타 시도 소재 중학교 입학생 포함"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026. 3. 1. 현재 부산진구에 주민등록이 되어있고 교복을 입는 고등학교에 입학하는 신입생* 부산시 외 타 시도 소재 중학교 입학생 포함"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "예외·학교 조건·그 밖의 대상 조건", "excerpt": "2026. 3. 1. 현재 부산진구에 주민등록이 되어있고 교복을 입는 고등학교에 입학하는 신입생* 부산시 외 타 시도 소재 중학교 입학생 포함"},
+        {"name": "선정 기준", "excerpt": "2026. 3. 1. 현재 부산진구에 주민등록이 되어있고, 교복을 입는 고등학교에 입학하는 신입생* 부산시 외 타 시도 소재 중학교 입학생 포함"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000101",
+      "policyName": "태아기형아(쿼드) 검사비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001538&bnefType=all&svcId=329000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 협약 5개소 의료기관 이용 부산진구 거주 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 협약 5개소 의료기관 이용 부산진구 거주 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 협약 5개소 의료기관 이용 부산진구 거주 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000102",
+      "policyName": "장애인 거주시설 명절 위문비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001539&bnefType=all&svcId=329000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "장애인 거주시설에 거주하는 기초수급자 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 거주시설에 거주하는 기초수급자 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "장애인 거주시설에 거주하는 기초수급자 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000103",
+      "policyName": "저소득 노인 국민건강보험료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001540&bnefType=all&svcId=329000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "부산진구에 주소를 둔 「국민건강보험법」에 따른 지역 가입자로서 보험료가 보건복지부장관이 정하여 고시하는 최저보험료 이하인 노인세대"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "부산진구에 주소를 둔 「국민건강보험법」에 따른 지역 가입자로서 보험료가 보건복지부장관이 정하여 고시하는 최저보험료 이하인 노인세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부산진구에 주소를 둔 「국민건강보험법」에 따른 지역 가입자로서 보험료가 보건복지부장관이 정하여 고시하는 최저보험료 이하인 노인세대"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000104",
+      "policyName": "참전유공자명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001541&bnefType=all&svcId=329000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "참전유공자 명예수당 : 부산진구 거주 중인 65세이상의 참전유공자"},
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "참전유공자 명예수당 : 부산진구 거주 중인 65세이상의 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자 명예수당 : 부산진구 거주 중인 65세이상의 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000105",
+      "policyName": "취약계층 어르신 건강검진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001542&bnefType=all&svcId=329000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "부산진구 거주 65세 이상 의료급여수급자 중 당해 검진대상자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부산진구 거주 65세 이상 의료급여수급자 중 당해 검진대상자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "부산진구 거주 65세 이상 의료급여수급자 중 당해 검진대상자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000106",
+      "policyName": "한부모가족 신입생 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004000&bnefType=all&svcId=329000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "부산진구에 주소지를 둔 법정 한부모가구로 자녀가 중, 고등학교에 입학"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "기초생계급여 수급자 및 부산광역시 한부모가족 입학준비금 지원자 제외"},
+        {"name": "그 밖의 대상 조건", "excerpt": "부산진구에 주소지를 둔 법정 한부모가구로 자녀가 중, 고등학교에 입학"}
+      ],
+      "examples": [
+        {"profile": {"householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000108",
+      "policyName": "출산축하금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005963&bnefType=all&svcId=329000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일 현재 부산진구에 주소지를 둔 자녀 출산 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일 현재 부산진구에 주소지를 둔 자녀 출산 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일 현재 부산진구에 주소지를 둔 자녀 출산 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출생신고일 현재 부산진구에 주소지를 둔 자녀 출산 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000112",
+      "policyName": "보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113702&bnefType=all&svcId=329000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "부산진구에 거주하는 만 65세 이상의 다음에 해당하는 국가보훈대상자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "부산진구에 거주하는 만 65세 이상의 다음에 해당하는 국가보훈대상자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "▹ 전몰‧순직군경 유족 (선순위자 1명)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "▹ 국내고엽 본인(비참전 고엽제후유증·후유의증환자)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "329000000116",
+      "policyName": "2025년 부산진구 생활안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128733&bnefType=all&svcId=329000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "26230", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "26230"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250115005400210266",
+      "policyName": "청년 전월세 중개수수료 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210266",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 29], "core": true, "excerpt": "만 19세 ~ 29세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "임대차 거래금액 1억원 이하 주거용 주택"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

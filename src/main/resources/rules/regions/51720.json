@@ -1,0 +1,253 @@
+{
+  "area": "강원특별자치도 홍천군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000584",
+      "policyName": "주거취약계층 노후주택 개량 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000584&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 45%~60%(기초교육급여,차상위계층,한부모가족) 중 자가가구, 전체무료임차 대상자"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "주거급여수급자 중 긴급보수가 필요한 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 45%~60%(기초교육급여,차상위계층,한부모가족) 중 자가가구, 전체무료임차 대상자"},
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기준중위소득 45%~60%(기초교육급여,차상위계층,한부모가족) 중 자가가구, 전체무료임차 대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000586",
+      "policyName": "취약계층 능력개발 학습지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000586&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"},
+        {"name": "선정 기준", "excerpt": "국민기초생활보장수급자,법정한부모"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000587",
+      "policyName": "학기중토.일.공휴일급식지원(교육청사업)",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000587&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원대상 : 결식우려가 있는 수급자.차상위.한부모 등의 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 결식우려가 있는 수급자.차상위.한부모 등의 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청자의 소득조사를 통해 선정, 위원회 결정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "신청자의 소득조사를 통해 선정, 위원회 결정"},
+        {"name": "자녀 나이", "excerpt": "결식우려가 있는 수급자.차상위.한부모 등의 아동"},
+        {"name": "선정 기준", "excerpt": "(신청)이웃, 학교, 아동 및 보호자 등-> (접수,조사) 읍.면.동 주민센터->(선정)시군구 및 아동급식위원회->급식지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000626",
+      "policyName": "저소득 노인 건강진단비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000436&bnefType=all&svcId=425000000626",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "관내거주 만65세이상 의료급여 수급권자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000634",
+      "policyName": "홍천군 무궁화장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001853&bnefType=all&svcId=425000000634",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "각 장학금 선발기준(고등학생, 대학 신입생, 대학 재학생, 예체기능 특기생)에 도달한 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장학생 선발공고일 현재 본인 또는 부모 중 1명 이상이 관내에 주소를 두고 최근 5년이상 연속하여 거주한 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "51720", "core": false, "excerpt": "장학생 선발공고일 현재 본인 또는 부모 중 1명 이상이 관내에 주소를 두고 최근 5년이상 연속하여 거주한 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간", "excerpt": "장학생 선발공고일 현재 본인 또는 부모 중 1명 이상이 관내에 주소를 두고 최근 5년이상 연속하여 거주한 자"},
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "각 장학금 선발기준(고등학생, 대학 신입생, 대학 재학생, 예체기능 특기생)에 도달한 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "51720"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000638",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001872&bnefType=all&svcId=425000000638",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "거동이 불편하여 경로식당을 이용하지못하는 저소득 재가 결식 노인"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "거동이 불편하여 경로식당을 이용하지못하는 저소득 재가 결식 노인"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "거동이 불편하여 경로식당을 이용하지못하는 저소득 재가 결식 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000641",
+      "policyName": "출생아 안전보험 가입 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003773&bnefType=all&svcId=425000000641",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"}
+      ]},
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "LIKELY"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000646",
+      "policyName": "한센병 환자 생계비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005737&bnefType=all&svcId=425000000646",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000648",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006010&bnefType=all&svcId=425000000648",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000649",
+      "policyName": "가정위탁 양육보조금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006209&bnefType=all&svcId=425000000649",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "18세 미만의 가정위탁보호아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000650",
+      "policyName": "임산부 및 영유아 영양제 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006333&bnefType=all&svcId=425000000650",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 보건소 등록 임산부, 영유아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425000000651",
+      "policyName": "지역화폐(홍천사랑상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006464&bnefType=all&svcId=425000000651",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능, 만 19세 이상 충전 가능"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "카드형"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "425100000007",
+      "policyName": "홍천군 군민안전보험(시민안전공제)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128459&bnefType=all&svcId=425100000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51720", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51720"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

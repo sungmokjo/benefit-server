@@ -1,0 +1,77 @@
+{
+  "area": "대구광역시 동구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002669",
+      "policyName": "경로우대업소 보상",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002669&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "동구 내 65세이상 어르신"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002671",
+      "policyName": "애국지사 유족위문금 및 참전유공자 사망위로금",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002671&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "<사망위로금>참전 유공자로서 사망일 현재 동구에 주소를 둔 사람. 참전유공자일지라도 국가보훈부장이 법 3조제2항에 따른 지원 부적격자로 통보한 사람은 제외함<애국지사 유족위문금>독립유공자 유족(시 명단 통보)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·사망한 사람이 대상·제외 대상·그 밖의 대상 조건", "excerpt": "<사망위로금>참전 유공자로서 사망일 현재 동구에 주소를 둔 사람. 참전유공자일지라도 국가보훈부장이 법 3조제2항에 따른 지원 부적격자로 통보한 사람은 제외함<애국지사 유족위문금>독립유공자 유족(시 명단 통보)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "342000000105",
+      "policyName": "동구아이사랑 통장개설축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002423&bnefType=all&svcId=342000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생등록일부터 신청일(*출생일로부터 1년 이내)까지 대구 동구에 주소지를 둔 영아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생등록일부터 신청일(*출생일로부터 1년 이내)까지 대구 동구에 주소지를 둔 영아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생등록일부터 신청일(*출생일로부터 1년 이내)까지 대구 동구에 주소지를 둔 영아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생등록일부터 신청일(*출생일로부터 1년 이내)까지 대구 동구에 주소지를 둔 영아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "342000000106",
+      "policyName": "모자보건사업운영 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002424&bnefType=all&svcId=342000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신을 원하는 예비(법적)부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신을 원하는 예비(법적)부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임신을 원하는 예비(법적)부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

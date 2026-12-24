@@ -1,0 +1,74 @@
+{
+  "area": "부산광역시 북구",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "332000000102",
+      "policyName": "고위험 임산부 가사도우미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001635&bnefType=all&svcId=332000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "고혈압, 당뇨병, 갑상선질환, 심장병, 신장병, 자가면역질환 등의 질환자로 절대안정을 요하는 임신부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "332000000104",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806305&bnefType=all&svcId=332000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위·자녀 나이·거주 기간", "excerpt": "별도의 신청기간은 없으나, 바우처 유효기간(주민등록상 출생일로부터 2년 이내)을 고려하여 출생일로부터 2개월 이전에 신청하여야 사용가능"},
+        {"name": "출산 여부와 시기", "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "자녀 출생신고일 당시 부모 중 1명과 두(세)자녀가 모두 부산 북구 내 동일 주소지에 주민등록을 두고 거주"},
+        {"name": "자녀 순서", "excerpt": "부모 중 1명과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 부산광역시 내 동일 주소지에 함께 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00080900001",
+      "policyName": "부산북구장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001282&bnefType=all&svcId=O00080900001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "가정형편이 어려운 학생 중 타의 모범이 되는 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "가정형편이 어려운 학생 중 타의 모범이 되는 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "부동산 및 동산 합계액에서 부채를 제외한 합계 10억원 이상 보유 세대"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "가구의 연 소득 9,600만원 이상인 세대"},
+        {"name": "학교 조건", "excerpt": "가정형편이 어려운 학생 중 타의 모범이 되는 자"},
+        {"name": "자녀 나이", "excerpt": "고등학생: 직전학기 성적 평점 7등급 이내"},
+        {"name": "거주 기간·성적 기준·그 밖의 대상 조건", "excerpt": "신청일 현재 북구 관내 3년 이상 계속 거주자(세대주, 보호자)의 자녀로서 학업성적이 우수하거나 예․체능 등 각 분야에 뛰어난 자질을 갖춘 자이거나"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

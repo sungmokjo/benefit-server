@@ -1,0 +1,278 @@
+{
+  "area": "경기도 안성시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000915",
+      "policyName": "지자체 공공근로사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000915&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상의 안성시민으로서 가구재산이 4억원 이하 및 기준중위소득 70% 이내인 자"},
+          {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상의 안성시민으로서 가구재산이 4억원 이하 및 기준중위소득 70% 이내인 자"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 70, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상의 안성시민으로서 가구재산이 4억원 이하 및 기준중위소득 70% 이내인 자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "사업개시일 현재 실직 또는 정기소득이 없는 만 18세 이상의 안성시민으로서 가구재산이 4억원 이하 및 기준중위소득 70% 이내인 자"},
+        {"name": "선정 순위", "excerpt": "가구재산 및 소득상황, 세대주 여부 및 부양가족, 장애인 등 취업취약계층 여부, 국가유공자 등 취업보호지원대상자 여부 등을 종합적으로 고려하여 선발"},
+        {"name": "선정 기준", "excerpt": "주민등록상 세대기준 재산 4억원 이하 및 기준중위소득 70% 이내인 자"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED", "age": 17}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000520",
+      "policyName": "안성시 대학생 학자금 대출 이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000130&bnefType=all&svcId=408000000520",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 안성시에 주민등록을 두고 있는 대학생 및 대학원생(휴학생 포함)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·그 밖의 대상 조건", "excerpt": "공고일 기준 안성시에 주민등록을 두고 있는 대학생 및 대학원생(휴학생 포함)"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000525",
+      "policyName": "국가보훈명예수당 등 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001254&bnefType=all&svcId=408000000525",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "안성시에 신청일현재 주민등록이 되어 있는 만 60세 이상의 국가보훈대상자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "안성시에 신청일현재 주민등록이 되어 있는 만 60세 이상의 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"age": 60, "veteran": true}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000527",
+      "policyName": "북한이탈주민 정착 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001256&bnefType=all&svcId=408000000527",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "안성시 거주 만4세이상(2021.1.1.이전 출생)부터 초등학교 재학생까지의 북한이탈주민 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "안성시 거주 만4세이상(2021.1.1.이전 출생)부터 초등학교 재학생까지의 북한이탈주민 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000529",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001258&bnefType=all&svcId=408000000529",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "예비 부모 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "예비 부모 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "예비 부모 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000533",
+      "policyName": "안성 맞춤 가사 돌봄 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001391&bnefType=all&svcId=408000000533",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중위소득 150%이하, 만12세 이하 자녀를 양육중인 맞벌이·한부모 가정 등"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "19대 고위험 임신질환으로 진단받은 임신부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "19대 고위험 임신질환으로 진단받은 임신부"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 150%이하, 만12세 이하 자녀를 양육중인 맞벌이·한부모 가정 등"},
+        {"name": "자녀 나이", "excerpt": "중위소득 150%이하, 만12세 이하 자녀를 양육중인 맞벌이·한부모 가정 등"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000536",
+      "policyName": "지역화폐(안성사랑카드) 인센티브 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004081&bnefType=all&svcId=408000000536",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상이면 누구든지 발급 가능"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000537",
+      "policyName": "취약계층 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004323&bnefType=all&svcId=408000000537",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "명절위문금 : 기초생계,의료, 주거급여 수급자 차상위 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "명절위문금 : 기초생계,의료, 주거급여 수급자 차상위 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000539",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004881&bnefType=all&svcId=408000000539",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000540",
+      "policyName": "저소득층 공동전기요금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004895&bnefType=all&svcId=408000000540",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "임대주택 거주 차상위, 기초생활수급자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "임대주택 거주 차상위, 기초생활수급자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000562",
+      "policyName": "안성시 청년 부동산 중개수수료 및 이사비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128509&bnefType=all&svcId=408000000562",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "공고일 기준 19세 이상 39세 이하 청년(1986. 1. 1. ~ 2007. 12. 31.) 단, 신청일 기준 민법상 성년이어야 함"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "전입신고일부터 신청일까지 가구구성원 모두 무주택자(단, 부모제외)"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 170, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구원수별 소득합산액이 기준중위소득 170% 이하인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "임대인 또는 매매인이 “가족관계증명서”에 등재된 신청인의 직계존속(부모 등)인 경우"},
+        {"name": "예외", "excerpt": "공고일 기준 19세 이상 39세 이하 청년(1986. 1. 1. ~ 2007. 12. 31.) 단, 신청일 기준 민법상 성년이어야 함"},
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "신청월 기준 최근 6개월 이내(신청월 포함) 안성시로 전입 또는 안성시 내에서 이사 후 신청일까지 전입신고 완료한 청년 가구(계약자 기준)"},
+        {"name": "재산 기준", "excerpt": "‣ 재산기준"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000563",
+      "policyName": "2025년 안성시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128710&bnefType=all&svcId=408000000563",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41550", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41550"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000566",
+      "policyName": "2026년 안성시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172839&bnefType=all&svcId=408000000566",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "41550", "core": true, "excerpt": "안성시에 주민등록이 되어 있는 모든 시민(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "41550"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "408000000567",
+      "policyName": "여성장애인 출산비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2190021&bnefType=all&svcId=408000000567",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260319005400212229",
+      "policyName": "안성시 청년맞춤 이력서 사진촬영 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.anseong.go.kr/findjob/bbs/view.do?mId=0301000000&bIdx=191450&ptIdx=285",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "41550", "core": true, "excerpt": "안성시 거주 청년구직자, 안성시 소재 학교 재(휴)학생 및 고교졸업예정자 연 1회 이력서 사진촬영 비용 실비 지원(최대 2만 5천원)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "안성시 거주 청년구직자, 안성시 소재 학교 재(휴)학생 및 고교졸업예정자 연 1회 이력서 사진촬영 비용 실비 지원(최대 2만 5천원)"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "41550", "core": false, "excerpt": "안성시 거주 청년구직자, 안성시 소재 학교 재(휴)학생 및 고교졸업예정자 연 1회 이력서 사진촬영 비용 실비 지원(최대 2만 5천원)"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·취업 상태", "excerpt": "안성시 거주 청년구직자, 안성시 소재 학교 재(휴)학생 및 고교졸업예정자 연 1회 이력서 사진촬영 비용 실비 지원(최대 2만 5천원)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41550"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

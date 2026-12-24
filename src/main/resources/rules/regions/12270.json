@@ -1,0 +1,342 @@
+{
+  "area": "전남광주통합특별시 남구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000777",
+      "policyName": "다문화가정 교육프로그램",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000777&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "결혼이민자"}
+      ]},
+      "unstructured": [
+        {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "입국일 순"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001615",
+      "policyName": "장애아동지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001615&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지원대상 : 국민기초, 차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 국민기초, 차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민기초, 차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+        {"name": "학교 조건", "excerpt": "지원연령 : 18세 미만인 자 또는 재학중인 18세 이상인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초, 차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+        {"name": "자녀 나이", "excerpt": "1) 지원대상 : 국민기초, 차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동 2) 지원연령 : 18세 미만인 자 또는 재학중인 18세 이상인 자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000101",
+      "policyName": "재가장애아동 학습지도 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000465&bnefType=all&svcId=361000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지원자격 : 국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원자격 : 국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+        {"name": "학교 조건·자녀 나이", "excerpt": "지원연령 : 18세 미만인 자 또는 재학 중인 18세 이상인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+        {"name": "장애 유형", "excerpt": "지원자격 : 국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000102",
+      "policyName": "참전유공자명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000736&bnefType=all&svcId=361000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "전남광주통합특별시(남구)에 주민등록을 두고 거주하는 65세 이상 참전유공자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "전남광주통합특별시(남구)에 주민등록을 두고 거주하는 65세 이상 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "전남광주통합특별시(남구)에 주민등록을 두고 거주하는 65세 이상 참전유공자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000103",
+      "policyName": "장애인 복지카드 개별우편 배송서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001627&bnefType=all&svcId=361000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000104",
+      "policyName": "저소득주민 자녀 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001632&bnefType=all&svcId=361000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000105",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001633&bnefType=all&svcId=361000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000108",
+      "policyName": "저소득장애아동 건강음료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003731&bnefType=all&svcId=361000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지원자격 : 국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원자격 : 국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"},
+        {"name": "학교 조건·자녀 나이", "excerpt": "지원연령 : 18세 미만인 자 또는 재학 중인 18세 이상인 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "국민기초․차상위계층 전체 장애아동 및 사례관리 개입 대상 장애아동"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000109",
+      "policyName": "효행자 지원(장수축하금)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005003&bnefType=all&svcId=361000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "100세 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "신청일 기준 5년 이상 계속하여 남구에 주민등록을 두고 실제 거주하는 대상자가 주민등록상 100세에 도달할 때 지급"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000114",
+      "policyName": "장애인 임산부 건강관리",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806288&bnefType=all&svcId=361000000114",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "361000000116",
+      "policyName": "(재)남구장학회 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809816&bnefType=all&svcId=361000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 기준 신청 학생 또는 학생의 부모(부 또는 모)가 전남광주통합특별시 남구에 주민등록상 1년 이상 주소를 두고 있고 유형별 자격과 요건을 모두 충족하는 자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 기준 신청 학생 또는 학생의 부모(부 또는 모)가 전남광주통합특별시 남구에 주민등록상 1년 이상 주소를 두고 있고 유형별 자격과 요건을 모두 충족하는 자"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "12270", "core": false, "excerpt": "공고일 기준 신청 학생 또는 학생의 부모(부 또는 모)가 전남광주통합특별시 남구에 주민등록상 1년 이상 주소를 두고 있고 유형별 자격과 요건을 모두 충족하는 자"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·거주 기간·그 밖의 대상 조건", "excerpt": "공고일 기준 신청 학생 또는 학생의 부모(부 또는 모)가 전남광주통합특별시 남구에 주민등록상 1년 이상 주소를 두고 있고 유형별 자격과 요건을 모두 충족하는 자"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "12270"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250428005400210727",
+      "policyName": "자격증 취득 지원(광주 남구)",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250428005400210727",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "광주 남구에 거주(주민등록)하는 미취업 청년(19세~39세)"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "광주광역시 자격증 응시료 지원 대상자, 광주광역시 청년구직활동수당 지원 대상자, 국민취업지원제도 지원 대상자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 39세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260408005400212624",
+      "policyName": "[남구] 2월 청년월간밋업 프로그램",
+      "version": 1,
+      "sourceUrl": "https://youth.gwangju.go.kr/www/50?siteId=www&policyId=1281&url=%2Fwww%2Fpolicy%2FgjYgPolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "지역 청년 15명 내외"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "지역 청년 15명 내외"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260429005400212931",
+      "policyName": "[남구] 월간 청년밋업 강연(1월)",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260429005400212931",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "남구 청년네트워크 및 지역 청년 50여 명"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "남구 청년네트워크 및 지역 청년 50여 명"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260828005400213359",
+      "policyName": "[남구] 방송, 엔터 취업역량강화 교육캠프",
+      "version": 1,
+      "sourceUrl": "https://youth.gwangju.go.kr/www/50?siteId=www&policyId=1450&url=%2Fwww%2Fpolicy%2FgjYgPolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "취업 준비 청년(19~39세) 15명"},
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "취업 준비 청년(19~39세) 15명"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "취업 준비 청년(19~39세) 15명"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SEEKING", "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260831005400213365",
+      "policyName": "[남구] 증명사진 무료지원",
+      "version": 1,
+      "sourceUrl": "https://youth.gwangju.go.kr/www/50?siteId=www&policyId=1453&url=%2Fwww%2Fpolicy%2FgjYgPolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "12270", "core": true, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "12270", "core": false, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+        {"name": "학교 조건", "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING", "sigunguCode": "12270"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261016005400213956",
+      "policyName": "[남구] 증명사진 무료 지원",
+      "version": 1,
+      "sourceUrl": "https://youth.jeonnam-gwangju.go.kr/www/50?siteId=www&policyId=1483&url=%2Fwww%2Fpolicy%2FgjYgPolicyView",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "12270", "core": true, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "12270", "core": false, "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"},
+        {"name": "학교 조건", "excerpt": "지원대상 : 신청일 기준 청년 구직자로서, 본인이 남구 주민이거나 남구 소재 대학교에 재(휴)학 중인 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING", "sigunguCode": "12270"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

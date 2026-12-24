@@ -1,0 +1,159 @@
+{
+  "area": "전북특별자치도 장수군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001999",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001999&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장수군 관내에서 신생아를 출산.입양한 가정으로서 출생일을 기준으로 1년 이상 장수군에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "장수군 관내에서 신생아를 출산.입양한 가정으로서 출생일을 기준으로 1년 이상 장수군에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장수군 관내에서 신생아를 출산.입양한 가정으로서 출생일을 기준으로 1년 이상 장수군에 주민등록을 두고 거주하고 있는 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "장수군 관내에서 신생아를 출산.입양한 가정으로서 출생일을 기준으로 1년 이상 장수군에 주민등록을 두고 거주하고 있는 가정"},
+        {"name": "선정 기준", "excerpt": "부모가 자녀의 출생일을 기준으로 군에 거주한 기간이 1년 미만인 경우 1년이 경과한 날부터 지원대상이 된다.-출산장려금의 분할지급분을 지원 받는 대상자가 타 시군으로 전출하는 경우에는 그 다음달부터 지급을 중단한다."}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "475000000208",
+      "policyName": "장수군 출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002827&bnefType=all&svcId=475000000208",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 장수군 거주기간이 1년 이상인 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 장수군 거주기간이 1년 이상인 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 장수군 거주기간이 1년 이상인 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준 장수군 거주기간이 1년 이상인 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "475000000216",
+      "policyName": "거동불편 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003744&bnefType=all&svcId=475000000216",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "식사를 거를 우려가 있는 65세 이상 저소득 노인(수급자, 차상위계층, 저소득 독거노인 등)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "식사를 거를 우려가 있는 65세 이상 저소득 노인(수급자, 차상위계층, 저소득 독거노인 등)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "식사를 거를 우려가 있는 65세 이상 저소득 노인(수급자, 차상위계층, 저소득 독거노인 등)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "475000000220",
+      "policyName": "산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004479&bnefType=all&svcId=475000000220",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 장수군에 주민등록이 되어있는 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 장수군에 주민등록이 되어있는 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "출산일 기준 장수군에 주민등록이 되어있는 산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "475100000001",
+      "policyName": "장수군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128804&bnefType=all&svcId=475100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "52740", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "52740"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250716005400211305",
+      "policyName": "청년·신혼부부 주거비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250716005400211305",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": false, "excerpt": "만 19세 ~ 39세"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·혼인 기간·그 밖의 대상 조건", "excerpt": "공고일 현재 관내 주소를 두고 실 거주하는 중위소득 150% 이하(사업소득 또는 근로소득자, 구직급여 수급자격자) 청년·신혼부부 무주택 임차가구(주거공급면적 85㎡ 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 19, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "householdSize": 1, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 49, "householdSize": 1, "householdMonthlyIncome": 500000, "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250716005400211318",
+      "policyName": "결혼축하금 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250716005400211318",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250716005400211322",
+      "policyName": "특성화 전문반 고등학교 육성지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250716005400211322",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 16세 ~ 18세"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 16세 ~ 18세"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학력·재학 상태", "excerpt": "만 16세 ~ 18세"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

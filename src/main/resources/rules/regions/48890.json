@@ -1,0 +1,240 @@
+{
+  "area": "경상남도 합천군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001821",
+      "policyName": "여성 결혼이민자 친정나들이 사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001821&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "합천군에 주소를 둔 다문화가족"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "3년이내 친정방문이력이 없는 다문화가족"},
+        {"name": "선정 기준", "excerpt": "3년이내 친정방문이력이 없는 다문화가족 5년간 민관 친정방문사업 지원이력 없는 다문화가족"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000101",
+      "policyName": "저소득층 틀니·가교 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000556&bnefType=all&svcId=548000000101",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [40, 64], "core": true, "excerpt": "40세이상 ~ 64세 저소득층"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "40세이상 ~ 64세 저소득층"},
+        {"name": "수급 자격", "excerpt": "의료급여수급권자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 하위50%이하 (2026년 기준 직장127,500원/월 이하, 지역 60,000원/월 이하)"}
+      ],
+      "examples": [
+        {"profile": {"age": 40}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 39}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000105",
+      "policyName": "저소득층 화재안심보험 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000825&bnefType=all&svcId=548000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계, 의료, 주거급여 수급자[* 교육급여 및 시설수급자, 6개월 이상 장기입원자, 무주택자 제외]"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생계, 의료, 주거급여 수급자[* 교육급여 및 시설수급자, 6개월 이상 장기입원자, 무주택자 제외]"},
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "기초생계, 의료, 주거급여 수급자[* 교육급여 및 시설수급자, 6개월 이상 장기입원자, 무주택자 제외]"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000108",
+      "policyName": "365안심병동 사업 간병료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000980&bnefType=all&svcId=548000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내 주소지 365안심병동 입원환자 중 65세이상, 의료급여 수급자, 차상위계층"},
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주소지 365안심병동 입원환자 중 65세이상, 의료급여 수급자, 차상위계층"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 주소지 365안심병동 입원환자 중 65세이상, 의료급여 수급자, 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000111",
+      "policyName": "아동가장세대 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001241&bnefType=all&svcId=548000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세미만 아동(18세 이상인 경우에도 고등학교 재학중인 아동은 포함)으로서"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "18세미만 아동(18세 이상인 경우에도 고등학교 재학중인 아동은 포함)으로서"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "아동을 학대하는 경우 등 그 보호자가 아동을 양육하기에 적당하지 아니하거나 능력이 없는 경우의 아동"},
+        {"name": "자녀 나이", "excerpt": "18세미만 아동(18세 이상인 경우에도 고등학교 재학중인 아동은 포함)으로서"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000112",
+      "policyName": "재가한센인 생계비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001242&bnefType=all&svcId=548000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 60, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·제외 대상·그 밖의 대상 조건", "excerpt": "관내 한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 한센사업대상자 중 생계급여와 의료급여에서 제외된 자로서 중위소득 60% 이하인 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000116",
+      "policyName": "난임부부 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002095&bnefType=all&svcId=548000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내주소지 난임부부"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내주소지 난임부부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "관내주소지 난임부부"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000124",
+      "policyName": "합천군 인구증가시책 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004994&bnefType=all&svcId=548000000124",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 장려 지원"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 장려 지원"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 장려 지원"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "출산 장려 지원"},
+        {"name": "가구 구성·그 밖의 대상 조건", "excerpt": "종량제 봉투 : 다른 시·군·구에 1년 이상 주민등록을 두고 있다가 같은 날, 같은 주소로 전입한 2인 이상 세대"},
+        {"name": "혼인 기간", "excerpt": "결혼 축하금 : 혼인신고일 기준 합천군에 주민등록을 둔 부부"},
+        {"name": "다자녀 기준·자녀 나이", "excerpt": "다자녀지원금 : 83개월 이하 자녀를 포함한 둘 이상의 자녀와 함께 군에 주민등록을 둔 부모"},
+        {"name": "학교 조건", "excerpt": "중·고등학생 : 관내 중·고등학교에 재학중인 군에 출생 등록한 자녀와 함께 군에 주민등록을 둔 부모"},
+        {"name": "출생 연도", "excerpt": "대학생: 2008.1.1. 이후 출생자로서, 출생등록일부터 고등학교 졸업일까지 군에 주소를 둔 대학생"},
+        {"name": "전입 여부·거주 기간", "excerpt": "전입지원금 : 다른 시·군·구에 1년 이상 주민등록을 두고 있다가 합천군으로 주민등록을 이전한 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000126",
+      "policyName": "산모·신생아 건강관리 본인부담금지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005848&bnefType=all&svcId=548000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "합천군에 출생신고를 한 신생아의 출생일 기준 6개월 전부터 신청일 현재까지 부 또는 모가 합천군에 주민등록 주소를 두고 있는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "합천군에 출생신고를 한 신생아의 출생일 기준 6개월 전부터 신청일 현재까지 부 또는 모가 합천군에 주민등록 주소를 두고 있는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "합천군에 출생신고를 한 신생아의 출생일 기준 6개월 전부터 신청일 현재까지 부 또는 모가 합천군에 주민등록 주소를 두고 있는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "합천군에 출생신고를 한 신생아의 출생일 기준 6개월 전부터 신청일 현재까지 부 또는 모가 합천군에 주민등록 주소를 두고 있는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000131",
+      "policyName": "산후조리비 지원 사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809928&bnefType=all&svcId=548000000131",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 출생신고일까지 계속해서 산모가 합천군에 주민등록을 두고 있으면서 신생아의 주민등록을 합천군에 등재한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 6개월 전부터 출생신고일까지 계속해서 산모가 합천군에 주민등록을 두고 있으면서 신생아의 주민등록을 합천군에 등재한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준 6개월 전부터 출생신고일까지 계속해서 산모가 합천군에 주민등록을 두고 있으면서 신생아의 주민등록을 합천군에 등재한 가정"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000135",
+      "policyName": "합천군 보훈명예수당 등 신청",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108002&bnefType=all&svcId=548000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈명예수당"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "합천군 보훈예우수당 : 「국가유공자 등 예우 및 지원에 관한 법률」제4조제1항 각 호에 해다하는 사람, 다만 참전명예수당을 지급받는 사람 제외"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "합천군 명절위문금 : 1번 각 항에 해당하는 사람(설, 추석 연 2회 지급)"},
+        {"name": "보훈 대상 종류", "excerpt": "합천군 참전명예수당 : 「참전유공자 예우 및 단체설립에 관한 법률」제2조제2호 각 목에 해당하는 사람"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "548000000315",
+      "policyName": "합천군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128467&bnefType=all&svcId=548000000315",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48890", "core": true, "excerpt": "지역 주민 모두(등록외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48890"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

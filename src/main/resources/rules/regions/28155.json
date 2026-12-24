@@ -1,0 +1,182 @@
+{
+  "area": "인천광역시 영종구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000760",
+      "policyName": "국가보훈대상자 건강증진수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000760&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "인천광역시 영종구에 주민등록을 두고 거주하는 만 65세 이상 국가보훈대상자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인천광역시 영종구에 주민등록을 두고 거주하는 만 65세 이상 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"age": 65, "veteran": true}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002488",
+      "policyName": "국가보훈대상자 위문품 지급",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002488&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인천 영종구 거주 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "LIKELY"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000103",
+      "policyName": "지역사회서비스투자사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003037&bnefType=all&svcId=349000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 140% 이하"}
+      ]},
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000105",
+      "policyName": "사회복지 증진 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003674&bnefType=all&svcId=349000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "주거급여수급자 월세보증금 지원"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "무주택 세대 구성원"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·재산 기준", "excerpt": "주거급여수급자 월세보증금 지원"},
+        {"name": "제외 대상", "excerpt": "제외대상 : 다음 조건에 해당하는 자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "전체 월세보증금액이 5,000천원을 초과하지 않는 자"},
+        {"name": "거주 기간", "excerpt": "영종구에서 연속하여 2년 이상 거주한 자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000107",
+      "policyName": "대상포진 예방접종 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004516&bnefType=all&svcId=349000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "접종일 현재 중구에 1년 이상 주민등록을 두고 거주하는 65세 이상 지역주민(단, 과거 대상포진 예방접종 이력이 있는 경우는 제외)"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·제외 대상·그 밖의 대상 조건", "excerpt": "접종일 현재 중구에 1년 이상 주민등록을 두고 거주하는 65세 이상 지역주민(단, 과거 대상포진 예방접종 이력이 있는 경우는 제외)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000108",
+      "policyName": "저소득 노인 부분틀니 지대치 비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004993&bnefType=all&svcId=349000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "인천광역시 영종구에 2년 이상 주민등록상 주소를 두고 거주하는 65세 이상 의료급여 수급권자 중"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "인천광역시 영종구에 2년 이상 주민등록상 주소를 두고 거주하는 65세 이상 의료급여 수급권자 중"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "excerpt": "인천광역시 영종구에 2년 이상 주민등록상 주소를 두고 거주하는 65세 이상 의료급여 수급권자 중"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의료급여법에 따른 노인틀니 지원대상자로 부분틀니를 사전등록하고 지대치 시술을 종료한 자"}
+      ],
+      "examples": [
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000116",
+      "policyName": "소상공인 특례협약보증 이차보전 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808925&bnefType=all&svcId=349000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "인천광역시 영종구에 사업장을 둔 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "인천광역시 영종구에 사업장을 둔 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"employmentStatus": "EMPLOYED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000127",
+      "policyName": "산모·신생아 건강관리서비스 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128209&bnefType=all&svcId=349000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 산모·신생아 건강관리서비스 이용 완료자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 산모·신생아 건강관리서비스 이용 완료자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 산모·신생아 건강관리서비스 이용 완료자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "349000000130",
+      "policyName": "영종구 산후조리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170117&bnefType=all&svcId=349000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영종구에 신생아 출생등록을 하고, 출산일 기준 1년(12개월) 이상 계속하여 영종구에 주민등록을 두고 거주 중인 산모*"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영종구에 신생아 출생등록을 하고, 출산일 기준 1년(12개월) 이상 계속하여 영종구에 주민등록을 두고 거주 중인 산모*"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영종구에 신생아 출생등록을 하고, 출산일 기준 1년(12개월) 이상 계속하여 영종구에 주민등록을 두고 거주 중인 산모*"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "영종구에 신생아 출생등록을 하고, 출산일 기준 1년(12개월) 이상 계속하여 영종구에 주민등록을 두고 거주 중인 산모*"},
+        {"name": "그 밖의 대상 조건", "excerpt": "외국인의 경우 「재한외국인 처우 기본법」제2조제3호의 결혼이민자(F-6)로서 대한민국 국민과 혼인관계에 있는 산모만 지원 가능"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260506005400213169",
+      "policyName": "(영종구) 청년네트워크(청년불패) 운영",
+      "version": 1,
+      "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "28155", "core": false, "excerpt": "중구에 거주하거나 활동중인 청년"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "중구에 거주하거나 활동중인 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "28155"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

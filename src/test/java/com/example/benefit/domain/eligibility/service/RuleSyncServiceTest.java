@@ -119,6 +119,42 @@ class RuleSyncServiceTest extends ApiTestSupport {
     }
 
     @Test
+    void 합쳐진_정책의_원천이_모르는_값이면_그_줄만_건너뛰고_나머지_규칙을_넣는다() {
+        long policyId = collected("청년 월세 지원", "P1", "만 19세 이상 34세 이하");
+        jdbcClient.sql("""
+                        INSERT INTO policy_merged_sources (source, source_policy_id, policy_id, merged_at)
+                        VALUES ('OLD_SOURCE', 'X1', :policyId, :now)
+                        """)
+                .param("policyId", policyId).param("now", NOW).update();
+
+        assertThat(syncService.sync(files(file("P1", 1, age("19,34", "만 19세 이상 34세 이하"))))).containsExactly(policyId);
+    }
+
+    /** 규칙을 처음 넣으면 다른 지역 정책 수백 건이 한꺼번에 '일부 조건 미충족'이 되어, 이력에 남기면 진짜 변화가 밀려난다. */
+    @Test
+    void 규칙이_생겨_다른_지역_정책이_일부_미충족이_된_것은_변경_이력에_남기지_않는다() {
+        long elsewhere = collected("부산 장학금", "P1", "만 19세 이상 34세 이하");
+        long nearby = collected("서울 장학금", "P2", "만 19세 이상 34세 이하");
+        given(memberProfileReader.read(MEMBER))
+                .willReturn(Optional.of(new MemberProfile("11440", Map.of("birthYearMonth", "2000-03"))));
+        jdbcClient.sql("""
+                        INSERT INTO user_policy_match (member_id, policy_id, status, reasons_json, rule_version, judged_at)
+                        VALUES (1, :elsewhere, 'NOT_ELIGIBLE', '[]', NULL, :before), (1, :nearby, 'NOT_ELIGIBLE', '[]', 1, :before)
+                        """)
+                .param("elsewhere", elsewhere).param("nearby", nearby).param("before", NOW.minusDays(1)).update();
+        Rule region = new Rule(1, GroupLogic.AND, 0, "거주 지역", ConditionType.EXTRA, "sigunguCode", RuleOperator.EQ, "26", null,
+                "만 19세 이상 34세 이하");
+        Set<Long> policyIds = syncService.sync(files(
+                new RuleFile(CollectionSource.YOUTH_CENTER, "P1", "부산 장학금", 1, "https://example.go.kr/P1", List.of(region), List.of()),
+                new RuleFile(CollectionSource.YOUTH_CENTER, "P2", "서울 장학금", 2, "https://example.go.kr/P2", List.of(region), List.of())));
+
+        rejudger.rejudge(policyIds);
+
+        assertThat(jdbcClient.sql("SELECT DISTINCT status FROM user_policy_match").query(String.class).list()).containsExactly("PARTIAL");
+        assertThat(jdbcClient.sql("SELECT policy_id FROM eligibility_changes").query(Long.class).list()).containsExactly(nearby);
+    }
+
+    @Test
     void 규칙이_바뀐_정책의_판정_결과를_고치되_결과가_없는_회원에게는_만들지_않는다() {
         long changed = collected("청년 월세 지원", "P1", "만 19세 이상 34세 이하");
         long other = collected("다른 정책", "P2", "본문");

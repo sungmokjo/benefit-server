@@ -1,0 +1,299 @@
+{
+  "area": "경상북도 울진군",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000103",
+      "policyName": "장애인 보장구 수리서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000560&bnefType=all&svcId=525000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "등록장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000106",
+      "policyName": "기초진료비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002212&bnefType=all&svcId=525000000106",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울진군의료원을 방문하는 6세 미만 아동 및 장애인 등록된 자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "울진군의료원을 방문하는 6세 미만 아동 및 장애인 등록된 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "울진군의료원을 방문하는 6세 미만 아동 및 장애인 등록된 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000107",
+      "policyName": "산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002213&bnefType=all&svcId=525000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "입양숙려기간 모자지원(입양특례법 제13조 및 제33조) 사업에 따른 지원을 받은 자"},
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000108",
+      "policyName": "울진군 출산장려 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002214&bnefType=all&svcId=525000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "출생아건강보험료 지원 : 관내 부 또는 모와 출생일 기준 주민등록을 두고 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000111",
+      "policyName": "보육아동 급간식비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002236&bnefType=all&svcId=525000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집 재원아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "어린이집 재원아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000115",
+      "policyName": "장애아동 이동 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002514&bnefType=all&svcId=525000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 19세 미만의 장애아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 19세 미만의 장애아동"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 19세 미만의 장애아동"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만 19세 미만의 장애아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부", "excerpt": "만 19세 미만의 장애아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000125",
+      "policyName": "임산부, 영유아 영양 교육 및 보충식품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005753&bnefType=all&svcId=525000000125",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
+        {"name": "출산 여부와 시기", "excerpt": "임신부(출산 후 6주)"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "525000000127",
+      "policyName": "보육아동 친환경 농산물 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006057&bnefType=all&svcId=525000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집 재원아동"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "어린이집 재원아동"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260313005400212124",
+      "policyName": "청년신혼부부 월세지원 사업",
+      "version": 1,
+      "sourceUrl": "https://www.gbhome.kr/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 39세"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "청년 신혼부부가 기납부한 월세에 대한 연소득(부부합산) 구간별 차등하여 최대 월 30만원(2년)을 지원하는 방식"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214145",
+      "policyName": "제안공모 채택자 창업지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.uljin.go.kr/upload_data/board_data/BBS_0000130/174597366874273.pdf",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 75], "core": true, "excerpt": "(대상) 19~75세 울진군민"}
+      ]},
+      "unstructured": [
+        {"name": "취업 상태", "excerpt": "(대상) 19~75세 울진군민"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214146",
+      "policyName": "울진군 청년 자격증 응시료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000103002007001&type=view&ancmtMgtNo=33772",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214149",
+      "policyName": "자격증 취득교육 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.welfarehello.com/policy/2026-%EA%B2%BD%EB%B6%81-%EC%9A%B8%EC%A7%84-%EC%9E%90%EA%B2%A9%EC%A6%9D-%EC%B7%A8%EB%93%9D-%EA%B5%90%EC%9C%A1%EC%A7%80%EC%9B%90--6233a001-f95c-4e47-88d4-4412383ae0eb",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 75], "core": true, "excerpt": "만 19세 ~ 75세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 75세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214150",
+      "policyName": "산림분야 자격증 취득 교육과정 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.uljin.go.kr/images/01_potal/file/work/2024/15.pdf",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 74], "core": true, "excerpt": "만 19세 ~ 74세"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국민내일배움카드를 발급받은 19세 이상 74세 이하 울진군민"},
+        {"name": "특화 분야", "excerpt": "만 19세 ~ 74세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214154",
+      "policyName": "청년 이사비 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000103002007001&type=view&ancmtMgtNo=33676",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "울진군으로 전입오는 무주택 청년"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·그 밖의 대상 조건", "excerpt": "울진군으로 전입오는 무주택 청년"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214156",
+      "policyName": "청년공동체 활성화",
+      "version": 1,
+      "sourceUrl": "https://www.imaeil.com/page/view/2023062909332055498",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20261020005400214157",
+      "policyName": "청년공동체 활성화",
+      "version": 1,
+      "sourceUrl": "https://www.imaeil.com/page/view/2023062909332055498",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "area": "강원특별자치도 속초시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000481",
+      "policyName": "속초시 출산장려금 및 출산축하물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003852&bnefType=all&svcId=423000000481",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"},
+        {"name": "자녀 나이", "excerpt": "단, 거주기간이 6개월 미만인 경우 6개월 경과시 지원대상"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000482",
+      "policyName": "신장장애인 혈액 및 복막투석비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004707&bnefType=all&svcId=423000000482",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애기준 : 혈액 및 복막 투석을 받는 장애의 정도가 심한 신장 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "제외대상 : 의료급여 수급자, 차상위본인부담경감 대상자, 희귀질환자 의료비지원 대상자, 기타 타법에 의한 의료비 지원대상자"},
+        {"name": "장애 유형·장애 정도·그 밖의 대상 조건", "excerpt": "장애기준 : 혈액 및 복막 투석을 받는 장애의 정도가 심한 신장 장애인"},
+        {"name": "수급 자격", "excerpt": "기초생활수급자(생계, 주거, 교육) 및 차상위계층, 국가보훈대상자, 희귀난치성질환자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "자격기준 : 기초생활수급자(생계, 주거, 교육) 및 차상위계층, 국가보훈대상자, 희귀난치성질환자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000483",
+      "policyName": "결혼이민자 운전면허취득 및 다문화가족모국방문 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005132&bnefType=all&svcId=423000000483",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "속초시 거주 결혼이민자 및 다문화가족"}
+      ]},
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "LIKELY"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000487",
+      "policyName": "국가보훈대상자 수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005983&bnefType=all&svcId=423000000487",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "국가유공자 및 유족, 참전유공자 및 (참전유공자 사망 시) 배우자 등"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "국가유공자 및 유족, 참전유공자 및 (참전유공자 사망 시) 배우자 등"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000490",
+      "policyName": "기초생활수급자, 장애인 가구 상하수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810102&bnefType=all&svcId=423000000490",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "속초시 관내에 주소지를 두고 있는 의료급여 수급자, 정도가 심한 장애인 가구"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "속초시 관내에 주소지를 두고 있는 의료급여 수급자, 정도가 심한 장애인 가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애인이 있는 가구·장애 정도", "excerpt": "속초시 관내에 주소지를 두고 있는 의료급여 수급자, 정도가 심한 장애인 가구"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423000000491",
+      "policyName": "다자녀 가구 상하수도 요금 감면",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810108&bnefType=all&svcId=423000000491",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "속초시 관내에 주소지를 두고 있는 19세 이하 미성년 자녀가 세 명 이상 있는 다자녀 가구"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·다자녀 기준", "excerpt": "속초시 관내에 주소지를 두고 있는 19세 이하 미성년 자녀가 세 명 이상 있는 다자녀 가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "423100000001",
+      "policyName": "속초시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130519&bnefType=all&svcId=423100000001",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51210", "core": true, "excerpt": "속초시에 주민등록을 둔 모든 시민(등록 외국인 포함)"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51210"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250512005400210808",
+      "policyName": "속초시 청년 취업자격증 취득 응시료 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250512005400210808",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "시험응시일 기준 주민등록상 속초시 거주 18세 ~ 45세 이하 구직자"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구당 기준 중위소득 150% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(응시상태) 2025. 1. 1. 이후 시행된 자격증 시험 실응시자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250512005400210809",
+      "policyName": "속초시 청년 이사비용 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250512005400210809",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "2025년 1월 1일 이후 관외에서 속초시로 또는 관내 전입하는 18세 이상 45세 이하 무주택 청년가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구당 기준 중위소득 150% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "전·월세 임차보증금 1억원 이하이고 월세 100만원 이하 주택 등에 거주"},
+        {"name": "전입 여부", "excerpt": "2025년 1월 1일 이후 관외에서 속초시로 또는 관내 전입하는 18세 이상 45세 이하 무주택 청년가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "area": "충청남도 부여군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001312",
+      "policyName": "국제결혼가정지원 (자녀 입학금 지원금 )",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001312&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 군내에 거주하고 있는 국제결혼가정 자녀와 중도입국 자녀 중 만 25세 이하의 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "신청일 현재 군내에 거주하고 있는 국제결혼가정 자녀와 중도입국 자녀 중 만 25세 이하의 자녀"},
+        {"name": "학교 조건·선정 기준", "excerpt": "초.중.고.대학생 입학금 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001313",
+      "policyName": "노인 목욕비 및 이미용비 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001313&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"},
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만 70세이상 기초생활(생계,의료,주거급여)수급자 및 차상위 계층"},
+        {"name": "선정 기준", "excerpt": "만 70세이상 기초생활(생계,의료,주거급여)수급자 및 차상위 계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00001314",
+      "policyName": "보훈명예수당 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001314&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "순국선열ㆍ애국지사ㆍ전몰군경ㆍ전상군경ㆍ순직순경ㆍ공상군경ㆍ무공수훈자ㆍ특수임무수행자, 6.18자유상이자, 지원대상자, 5.18민주유공자, 보훈보상대상자, 순직공무원, 공상공무원 본인 및 유족, 보국수훈자 본인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "순국선열ㆍ애국지사ㆍ전몰군경ㆍ전상군경ㆍ순직순경ㆍ공상군경ㆍ무공수훈자ㆍ특수임무수행자, 6.18자유상이자, 지원대상자, 5.18민주유공자, 보훈보상대상자, 순직공무원, 공상공무원 본인 및 유족, 보국수훈자 본인"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000104",
+      "policyName": "부여군 출산·육아지원금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002291&bnefType=all&svcId=457000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(일시금) 신생아(입양아)의 출생(입양)일 기준으로 보호자가 군에 주소를 두고 출생(입양)신고 시 신생아(입양아)의 주소를 군에 둔 가정"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "(일시금) 신생아(입양아)의 출생(입양)일 기준으로 보호자가 군에 주소를 두고 출생(입양)신고 시 신생아(입양아)의 주소를 군에 둔 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000105",
+      "policyName": "다태아 출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002292&bnefType=all&svcId=457000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 행정복지센터 방문 출생신고한 경우에 한함"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000107",
+      "policyName": "국제결혼가정 자녀 대학 입학준비금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002294&bnefType=all&svcId=457000000107",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 25, "core": true, "excerpt": "청일 현재 관내에 주민등록을 두고 거주하고 있는 국제결혼가정 자녀와 중도입국자녀 중 만 25세 이하의 대학 입학자"},
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "청일 현재 관내에 주민등록을 두고 거주하고 있는 국제결혼가정 자녀와 중도입국자녀 중 만 25세 이하의 대학 입학자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "청일 현재 관내에 주민등록을 두고 거주하고 있는 국제결혼가정 자녀와 중도입국자녀 중 만 25세 이하의 대학 입학자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "청일 현재 관내에 주민등록을 두고 거주하고 있는 국제결혼가정 자녀와 중도입국자녀 중 만 25세 이하의 대학 입학자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000109",
+      "policyName": "아동 안전물품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002318&bnefType=all&svcId=457000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원현황 : 관내 어린이집 이용 아동 (340명 지원)"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원현황 : 관내 어린이집 이용 아동 (340명 지원)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "관내 18세 미만 아동"},
+        {"name": "그 밖의 대상 조건", "excerpt": "아동안전 발광우산 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000111",
+      "policyName": "다자녀 맘 산후 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002570&bnefType=all&svcId=457000000111",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"},
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 순서·출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000112",
+      "policyName": "산모·신생아 건강관리 지원사업",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002571&bnefType=all&svcId=457000000112",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 초과 첫째아 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·수급 자격·출산 여부와 시기", "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000115",
+      "policyName": "독립유공자(유족) 명절 위문금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002616&bnefType=all&svcId=457000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "독립유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "독립유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000119",
+      "policyName": "참전명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002638&bnefType=all&svcId=457000000119",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "6.25전쟁 및 월남전 참전유공자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "사망한 참전유공자의 배우자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000120",
+      "policyName": "보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002639&bnefType=all&svcId=457000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "순국선열, 애국지사, 전몰군경, 순직군경, 전상군경, 공상군경, 무공수훈자, 특수임무유공자, 6.18자유상이자, 지원대상자, 5.18민주유공자, 보훈보상대상자, 순직공무원, 공상공무원 본인 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "순국선열, 애국지사, 전몰군경, 순직군경, 전상군경, 공상군경, 무공수훈자, 특수임무유공자, 6.18자유상이자, 지원대상자, 5.18민주유공자, 보훈보상대상자, 순직공무원, 공상공무원 본인 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000126",
+      "policyName": "장애인 운전면허 취득 학원비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003487&bnefType=all&svcId=457000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "부여군에 거주하는등록장애인으로 중위소득 50%이내"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부여군에 거주하는등록장애인으로 중위소득 50%이내"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "부여군에 거주하는등록장애인으로 중위소득 50%이내"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000136",
+      "policyName": "농가 도우미 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005819&bnefType=all&svcId=457000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000139",
+      "policyName": "고령운전자 운전면허 자진반납 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006031&bnefType=all&svcId=457000000139",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 운전면허증 자진반납자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "70세 이상 운전면허증 자진반납자"}
+      ],
+      "examples": [
+        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000140",
+      "policyName": "부여군 전입학생 생활용품구입비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006340&bnefType=all&svcId=457000000140",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다른 시군구에서 1년 이상 거주하고 군으로 전입신고를 한 관내 중학교, 고등학교, 대학교 및 대학원 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다른 시군구에서 1년 이상 거주하고 군으로 전입신고를 한 관내 중학교, 고등학교, 대학교 및 대학원 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "다른 시군구에서 1년 이상 거주하고 군으로 전입신고를 한 관내 중학교, 고등학교, 대학교 및 대학원 재학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000143",
+      "policyName": "긴급복지",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806299&bnefType=all&svcId=457000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 75, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위소득 75% 이하"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "긴급 또는 위기사유가 발생한 대상자"},
+        {"name": "재산 기준", "excerpt": "일반재산: 1억 3천만원 이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000147",
+      "policyName": "결혼정착지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104238&bnefType=all&svcId=457000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "2022. 5. 18. 조례공포일 이후 혼인신고한 만18~49세 부부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인당사자 모두 혼인신고일로부터 지원금 분할지급 경과 조건 기간까지 부여군에 주민등록을 계속 두고 거주하고 있는 부부"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화 가정의 경우 국적취득하고 주민등록을 한 경우에 신청 가능"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "재혼부부도 지원하되 과거의 혼인과 동일하게 구성된 경우는 제외"},
+        {"name": "혼인 기간", "excerpt": "2022. 5. 18. 조례공포일 이후 혼인신고한 만18~49세 부부"},
+        {"name": "그 밖의 대상 조건", "excerpt": "혼인당사자 모두 혼인신고일로부터 지원금 분할지급 경과 조건 기간까지 부여군에 주민등록을 계속 두고 거주하고 있는 부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50, "maritalStatus": "SINGLE", "multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000157",
+      "policyName": "부여군 청년셰어하우스 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128287&bnefType=all&svcId=457000000157",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "44760", "core": false, "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·전입 여부·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 거주하거나 전입하고자 하는 무주택자 중 기준 중위소득 150%이하인 18~39세 청년 또는 신혼부부"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000, "age": 25, "sigunguCode": "44760"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "457000000159",
+      "policyName": "부여군 군복무 청년 상해보험 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128526&bnefType=all&svcId=457000000159",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "부여군에 주소지를 둔 현역 군복무 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "부여군에 주소지를 둔 현역 군복무 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00110900001",
+      "policyName": "부여군굿뜨래장학회 장학금",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001637&bnefType=all&svcId=O00110900001",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "공고일 1년전부터 부여군에 주소를 둔 군민 또는 군민의 자녀로 관내 중,고등학교 및 대학교 진학,재학 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공고일 1년전부터 부여군에 주소를 둔 군민 또는 군민의 자녀로 관내 중,고등학교 및 대학교 진학,재학 학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간·학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "공고일 1년전부터 부여군에 주소를 둔 군민 또는 군민의 자녀로 관내 중,고등학교 및 대학교 진학,재학 학생"}
+      ],
+      "examples": [
+        {"profile": {"enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

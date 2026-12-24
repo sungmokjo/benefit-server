@@ -1,0 +1,281 @@
+{
+  "area": "강원특별자치도 양구군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000410",
+      "policyName": "결식아동급식비지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000410&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"},
+        {"name": "선정 기준", "excerpt": "결식우려 대상 아동"}
+      ],
+      "examples": [
+        {"profile": {"age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000413",
+      "policyName": "의치보철지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000413&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000414",
+      "policyName": "재가노인 식사배달사업",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000414&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "3분위: 이 외에 본 사업의 지원이 필요할 것으로 인정되는 노인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위·나이 기준", "excerpt": "1순위: 저소득 독거노인 가구"},
+        {"name": "제외 대상", "excerpt": "제외대상: 자녀 혹은 보호자가 동거중인 가구(의사무능력자 제외)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "3분위: 이 외에 본 사업의 지원이 필요할 것으로 인정되는 노인 가구"},
+        {"name": "선정 기준", "excerpt": "홀로 사는 노인 등에 대한 보건복지증진의 책임으로 읍면에서 재배정 예산으로 반찬배달을 지원하고 있으며, 결원이 발생할 경우 대기자로 등록 시 지원 가능"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "1순위: 저소득 독거노인 가구"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000227",
+      "policyName": "글로벌 인재양성 장학금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000493&bnefType=all&svcId=432000000227",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "양구군에 주소를 둔 강원외국어고등학교 입학생 및 재학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "양구군에 주소를 둔 강원외국어고등학교 입학생 및 재학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "양구군에 주소를 둔 강원외국어고등학교 입학생 및 재학생"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "양구군에 주소를 둔 강원외국어고등학교 입학생 및 재학생"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000230",
+      "policyName": "치매 무료검사 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000760&bnefType=all&svcId=432000000230",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세이상 지역주민"}
+      ]},
+      "examples": [
+        {"profile": {"age": 60}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000232",
+      "policyName": "난임부부 시술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002076&bnefType=all&svcId=432000000232",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부", "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"},
+        {"name": "그 밖의 대상 조건", "excerpt": "법적 혼인상태에 있거나, 신청일 기준 1년 이상 사실상 혼인관계를 유지하였다고 관할 보건소로부터 확인된 난임부부(지원신청 접수일 기준)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000233",
+      "policyName": "의치보철 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002077&bnefType=all&svcId=432000000233",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "의료수급권자 및 차상위건강보험전화자 중 만19세 이상"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "의료수급권자 및 차상위건강보험전화자 중 만19세 이상"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의료수급권자 및 차상위건강보험전화자 중 만19세 이상"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000238",
+      "policyName": "장애인 보장구 무상대여 및 수리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003627&bnefType=all&svcId=432000000238",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "보장구를 이용하지 못하게 됐을 경우 군에 기증하기로 약속한 장애인 또는 노인(235명)"},
+          {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "보장구를 이용하지 못하게 됐을 경우 군에 기증하기로 약속한 장애인 또는 노인(235명)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "보장구를 이용하지 못하게 됐을 경우 군에 기증하기로 약속한 장애인 또는 노인(235명)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false, "age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000239",
+      "policyName": "저소득층 전세자금 및 창업자금 융자지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003657&bnefType=all&svcId=432000000239",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "기초생활수급자 및 차상위계층"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000241",
+      "policyName": "재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003795&bnefType=all&svcId=432000000241",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "저소득 독거노인 또는 노인부부 등"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 독거노인 또는 노인부부 등"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득 독거노인 또는 노인부부 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000243",
+      "policyName": "공공산후조리원 감면이용료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004031&bnefType=all&svcId=432000000243",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "공공산후조리원 감면이용료 지원 대상자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공공산후조리원 감면이용료 지원 대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간", "excerpt": "양구관내 1년 이상 거주 산모와 그 배우자는 100% 감면"},
+        {"name": "그 밖의 대상 조건", "excerpt": "공공산후조리원 감면이용료 지원 대상자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000244",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004647&bnefType=all&svcId=432000000244",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모가 양구군에 주민등록을 두고 6개월 이상 거주한 영아가 있는 가정"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·거주 기간", "excerpt": "부모가 양구군에 주민등록을 두고 6개월 이상 거주한 영아가 있는 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000245",
+      "policyName": "복지사각지대 및 저소득층 긴급 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004794&bnefType=all&svcId=432000000245",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 85, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "일반재산기준은 국민기초생활보장법에 따른 농어촌 기본재산액의 2.5배 이하, 소득기준 중위소득 85% 이하, 금융기준은 긴급복지 지원사업 금융재산기준의 110% 이하 대상자"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "일반재산기준은 국민기초생활보장법에 따른 농어촌 기본재산액의 2.5배 이하, 소득기준 중위소득 85% 이하, 금융기준은 긴급복지 지원사업 금융재산기준의 110% 이하 대상자"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432000000247",
+      "policyName": "국가유공자 및 보훈가족 집수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005631&bnefType=all&svcId=432000000247",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득 국가유공자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득 국가유공자"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "432100000007",
+      "policyName": "양구군 군민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128604&bnefType=all&svcId=432100000007",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "51800", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "51800"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

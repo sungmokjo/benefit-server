@@ -1,0 +1,231 @@
+{
+  "area": "경기도 의정부시",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000711",
+      "policyName": "독립유공자 및 유족 위문",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000711&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "의정부시 거주 독립유공자 및 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류", "excerpt": "의정부시 거주 독립유공자 및 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000714",
+      "policyName": "장애인활동지원 의정부시 추가 지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000714&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국비 급여 수급자로서 장애인활동지원 종합조사 일정 요건을 갖춘 자* * 종합조사 기능제한 영역 합산 점수 360점(아동 280점) 이상인 최중증 장애인 등 (23년 현재 선정 기준: 수급자 상위 약 15% 수준)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "활동지원사를 통한 서비스 지원에 어려움*이 있는 최중증 장애인** * 서비스 연계 요청 이후에도 일정 기간동안 활동지원사가 연계되지 않은 경우 ** 활동지원 종합조사 결과, 장애 상태가 심한 순서로 나열할 때 상위 약 15%에 해당"},
+        {"name": "예외·수급 자격·장애 유형·제외 대상·그 밖의 대상 조건", "excerpt": "국비 급여 수급자로서 장애인활동지원 종합조사 일정 요건을 갖춘 자* * 종합조사 기능제한 영역 합산 점수 360점(아동 280점) 이상인 최중증 장애인 등 (23년 현재 선정 기준: 수급자 상위 약 15% 수준)"},
+        {"name": "선정 기준", "excerpt": "종합점수에 따라 선정 기준과 지원 시간 차등하여 구분"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000129",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001694&bnefType=all&svcId=382000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "첫째 자녀는 30만 원, 둘째 이상 자녀는 100만 원 현금 또는 지역화폐 지급(※ 첫째 자녀 지원은 2025년 1월 1일 이후 출생한 자녀부터 적용)"},
+        {"name": "출산 여부와 시기", "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000133",
+      "policyName": "국가보훈대상자 보훈명예수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003283&bnefType=all&svcId=382000000133",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세 이상 의정부시 주민등록된 국가보훈대상자"},
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "60세 이상 의정부시 주민등록된 국가보훈대상자"}
+      ]},
+      "examples": [
+        {"profile": {"age": 60, "veteran": true}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000137",
+      "policyName": "임산부 건강관리 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003863&bnefType=all&svcId=382000000137",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신준비 여성 및 임산부"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신준비 여성 및 임산부"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신준비 여성 및 임산부"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000141",
+      "policyName": "100세 생신 축하금 지급",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005267&bnefType=all&svcId=382000000141",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [99, 100], "core": true, "excerpt": "1년 이상 시에 주민등록을 두고 실제 거주하는 만 100세의 노인"}
+      ]},
+      "unstructured": [
+        {"name": "거주 기간", "excerpt": "1년 이상 시에 주민등록을 두고 실제 거주하는 만 100세의 노인"}
+      ],
+      "examples": [
+        {"profile": {"age": 100}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000143",
+      "policyName": "장애인보장구 수리비용 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006324&bnefType=all&svcId=382000000143",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인보장구 이용자 중 기초수급자, 차상위계층 및 일반 장애인 (의정부시에 6개월 이상 거주)"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·거주 기간", "field": "recognizedIncome", "excerpt": "장애인보장구 이용자 중 기초수급자, 차상위계층 및 일반 장애인 (의정부시에 6개월 이상 거주)"},
+        {"name": "그 밖의 대상 조건", "excerpt": "기초생활수급자 및 차상위: 연 20만 원 지원(본인부담금 없음)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000144",
+      "policyName": "독립유공자 수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006566&bnefType=all&svcId=382000000144",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "의정부시 주민등록된 독립유공자 및 독립유공자 유족"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "의정부시 주민등록된 독립유공자 및 독립유공자 유족"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000152",
+      "policyName": "의정부시 청년 취업비용 지원(면접정장 대여비, 이력서 사진 촬영비)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128393&bnefType=all&svcId=382000000152",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "주민등록상 의정부시 거주 청년(18세~39세)"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "의정부시 소재 대학교 재학생 또는 졸업생"}
+        ]},
+        {"field": "sigunguCode", "operator": "EQ", "value": "41150", "core": false, "excerpt": "의정부시 소재 대학교 재학생 또는 졸업생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건", "excerpt": "의정부시 소재 대학교 재학생 또는 졸업생"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의정부시 소재 고등학교 졸업 예정자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "41150"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000173",
+      "policyName": "강남구청 인터넷수능방송 온라인 학습 수강권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153117&bnefType=all&svcId=382000000173",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"},
+        {"name": "선정 순위", "excerpt": "우선지원대상자의 경우 대상자 여부 확인"},
+        {"name": "그 밖의 대상 조건", "excerpt": "의정부시 거주 여부 및 나이 확인"}
+      ],
+      "examples": [
+        {"profile": {"age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000174",
+      "policyName": "전세보증금반환보증 보증료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2182716&bnefType=all&svcId=382000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "전세보증금 3억원 이하, 연소득 기준 이하(청년 5천만원, 신혼부부 7.5천만원, 청년 외 6천만원)인 무주택 임차인이 납입한 전세보증금반환보증 보증료(40만원 상한)"}
+      ]},
+      "unstructured": [
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "전세보증금 3억원 이하, 연소득 기준 이하(청년 5천만원, 신혼부부 7.5천만원, 청년 외 6천만원)인 무주택 임차인이 납입한 전세보증금반환보증 보증료(40만원 상한)"},
+        {"name": "제외 대상", "excerpt": "외국인 및 국내에 거주하지 않는 재외국민"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "전세보증금 3억원 이하, 연소득 기준 이하(청년 5천만원, 신혼부부 7.5천만원, 청년 외 6천만원)인 무주택 임차인이 납입한 전세보증금반환보증 보증료(40만원 상한)"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "382000000175",
+      "policyName": "장애인 주택개조 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2182718&bnefType=all&svcId=382000000175",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "관내 거주하는 저소득 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "관내 거주하는 저소득 장애인"},
+        {"name": "제외 대상", "excerpt": "유사 주택개조 지원을 받고 3년이 경과하지 아니한 자, 수선유지급여 수급자 지원제외"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

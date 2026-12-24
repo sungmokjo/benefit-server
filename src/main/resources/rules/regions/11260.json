@@ -1,0 +1,341 @@
+{
+  "area": "서울특별시 중랑구",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002168",
+      "policyName": "장난감도서관 운영",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002168&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중랑구에 거주하거나 직장을 두고 있으며, 취학전 자녀를 양육하고 있는 부모"},
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": true, "excerpt": "중랑구에 거주하거나 직장을 두고 있으며, 취학전 자녀를 양육하고 있는 부모"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "중랑구에 거주하거나 직장을 두고 있으며, 취학전 자녀를 양육하고 있는 부모"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구에 거주하거나 직장을 두고 있으며, 취학전 자녀를 양육하고 있는 부모"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "중랑구에 거주하거나 직장을 두고 있으며, 취학전 자녀를 양육하고 있는 부모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1, "sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000104",
+      "policyName": "장애인 활동지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001551&bnefType=all&svcId=306000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인활동지원 수급자 중 중증, 최중증 와상사지마비 수급자"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "장애인활동지원 수급자 중 중증, 최중증 와상사지마비 수급자"},
+        {"name": "그 밖의 대상 조건", "excerpt": "장애인활동지원 수급자 중 중증, 최중증 와상사지마비 수급자"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000105",
+      "policyName": "장애인가정 출산지원금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001552&bnefType=all&svcId=306000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아를 출산한 장애인가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아를 출산한 장애인가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아를 출산한 장애인가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "신생아를 출산한 장애인가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000210",
+      "policyName": "[중랑구]난임부부 약제비 지원(난임시술 이후 원외약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117202&bnefType=all&svcId=306000000210",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "서울시 거주 모든 난임부부(1년 이상의 사실혼 포함)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "서울시 거주 모든 난임부부(1년 이상의 사실혼 포함)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "서울시 거주 모든 난임부부(1년 이상의 사실혼 포함)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000212",
+      "policyName": "중랑구 구민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128741&bnefType=all&svcId=306000000212",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "11260"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000220",
+      "policyName": "중랑구 공동육아방 서비스 이용 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152557&bnefType=all&svcId=306000000220",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만5세 이하 영유아 및 보호자"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만5세 이하 영유아 및 보호자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000223",
+      "policyName": "망우역사문화공원 천체관측 프로그램 안내",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152930&bnefType=all&svcId=306000000223",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초등학생 이상의 자녀와 부모님(회당 40명)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "초등학생 이상의 자녀와 부모님(회당 40명)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000224",
+      "policyName": "중랑 미취업 청년 자격증 응시료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152931&bnefType=all&svcId=306000000224",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "중랑구 거주 19~39세 미취업 청년(1988년∼2008년생)"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "중랑구 거주 19~39세 미취업 청년(1988년∼2008년생)"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000229",
+      "policyName": "생활체육교실 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153020&bnefType=all&svcId=306000000229",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 20, "core": true, "excerpt": "중랑구에 주소지를 둔 20세 이상 중랑구민(주민등록지 기준)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "청소년 생활체육교실은 중랑구에 주소지를 둔 학생 대상으로 실시"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000233",
+      "policyName": "중랑청년청 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "중랑구 청년"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "중랑구 청년"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000234",
+      "policyName": "중랑양원미디어센터 미디어 교육 및 영화 상영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": true, "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"},
+          {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"},
+          {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"}
+        ]},
+        {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"}
+      ]},
+      "unstructured": [
+        {"name": "학교 조건·자녀 나이·그 밖의 대상 조건", "excerpt": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생"}
+      ],
+      "examples": [
+        {"profile": {"sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "11440", "enrollmentStatus": "GRADUATED", "employmentStatus": "SEEKING", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000239",
+      "policyName": "출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2182117&bnefType=all&svcId=306000000239",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026년 1월 1일 이후 출생한 우리구 모든 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2026년 1월 1일 이후 출생한 우리구 모든 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026년 1월 1일 이후 출생한 우리구 모든 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "2026년 1월 1일 이후 출생한 우리구 모든 출생아"},
+        {"name": "그 밖의 대상 조건", "excerpt": "거주 기간 미충족 시 중랑구 거주 12개월이 되는 날부터 지원 대상, 충족일부터 6개월 이내 신청"},
+        {"name": "거주 기간", "excerpt": "중랑구 거주 12개월 이상, 출생일로부터 6개월 이내 신청"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "306000000243",
+      "policyName": "유축기 대여 서비스",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2184016&bnefType=all&svcId=306000000243",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "중랑구에 주민등록을 둔 출산모"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "중랑구에 주민등록을 둔 출산모"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "중랑구에 주민등록을 둔 출산모"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260410005400212688",
+      "policyName": "2026년 중랑구 청년 취창업 특강 및 멘토링 운영",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/jn_youth_/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구 거주 청년 우선"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "중랑구 거주 청년 우선"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260415005400212747",
+      "policyName": "2026년 중랑구 청년 재테크 교육",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/jn_youth_/",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구 거주 또는 활동하는 19~39세 청년(중랑구 거주자 우선선발)"}
+      ]},
+      "unstructured": [
+        {"name": "선정 순위", "excerpt": "중랑구 거주 또는 활동하는 19~39세 청년(중랑구 거주자 우선선발)"},
+        {"name": "제외 대상", "excerpt": "당일 불참자 등"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260415005400212748",
+      "policyName": "2026년 중랑구 청년 창업 아카데미",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/jn_youth_",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구 거주 또는 활돋 예비 및 초기 창업가 20팀"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "(프로그램 완주 의지가 높고 실제 창업까지 연계가능한 중랑구 거주자 우선)"},
+        {"name": "취업 상태", "excerpt": "중랑구 거주 또는 활돋 예비 및 초기 창업가 20팀"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260415005400212749",
+      "policyName": "중랑청년청 동네친구 커뮤니티(중랑구)",
+      "version": 1,
+      "sourceUrl": "https://www.instagram.com/p/DXEOOvzkwyH/?img_index=1",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "sigunguCode", "operator": "EQ", "value": "11260", "core": false, "excerpt": "중랑구 거주 또는 활동 청년(19~39세)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "중랑구 거주 또는 활동 청년(19~39세)"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "sigunguCode": "11260"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20260415005400212750",
+      "policyName": "2026년 미취업청년 자격증 응시료 지원사업(중랑구)",
+      "version": 1,
+      "sourceUrl": "https://www.jungnang.go.kr/health/bbs/view/B0000117/164097?menuNo=400493",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "employmentStatus", "operator": "IN", "value": ["SEEKING", "NOT_SEEKING"], "core": true, "excerpt": "주민등록상 중랑구 거주 19 ~ 39세(1987.1.1.~2007.12.31.출생자) 미취업 청년"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상", "excerpt": "현재까지 생애 10만원 이상 지원받은 자는 지원 제외(1인 생애 10만원 까지 지원가능) - 2026년 서울 청년수당, 국민취업지원제도(1,2유형) 참여자는 지원 제외 - 2026년 타자치구 유사사업(자격증 응시료 지원사업 등) 참여자 지원 제외"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SEEKING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

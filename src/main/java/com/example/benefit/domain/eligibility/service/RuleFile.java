@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * 검사를 통과한 규칙 파일 하나(ADM-01). 파일 하나가 정책 하나다.
+ * 검사를 통과한 정책 하나의 규칙(ADM-01). 정책 하나짜리 파일이나 지역별 묶음 파일에서 읽는다.
  * DB의 정책 번호는 서버마다 달라서, 원천과 원천이 붙인 정책 ID로 정책을 찾는다.
  *
  * @param examples 기대 판정표. 테스트에서만 쓴다

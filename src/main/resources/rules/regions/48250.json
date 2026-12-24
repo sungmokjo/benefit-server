@@ -1,0 +1,378 @@
+{
+  "area": "경상남도 김해시",
+  "policies": [
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000147",
+      "policyName": "(경남 김해시)산모·신생아 건강관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000007&bnefType=all&svcId=535000000147",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"},
+        {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "경상남도 예외지원형: 기준중위소득 150%초과 출산가정"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000148",
+      "policyName": "청각장애인 인공달팽이관 수술비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000196&bnefType=all&svcId=535000000148",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·장애 여부·장애 유형", "excerpt": "기준중위소득 100% 이하인 만18세 미만의 청각장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "age": 16, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000149",
+      "policyName": "장애인 활동지원급여 지원(추가)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000342&bnefType=all&svcId=535000000149",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "LTE", "value": 64, "core": true, "excerpt": "만6세 이상 만65세 미만의 장애인복지법상 등록 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "만6세 이상 만65세 미만의 장애인복지법상 등록 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "독거 및 준독거자로 국비, 도비 시간 소진 후 시간이 부족한 이용자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000158",
+      "policyName": "신혼부부 전월세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001020&bnefType=all&svcId=535000000158",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구건강보험료 본인부담금 월평균액이 기준중위소득 180%이하"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "무주택 신혼부부: 혼인신고일 기준 7년 이내"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "무주택 신혼부부: 혼인신고일 기준 7년 이내"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "무주택 신혼부부: 혼인신고일 기준 7년 이내"},
+        {"name": "그 밖의 대상 조건", "excerpt": "가구건강보험료 본인부담금 월평균액이 기준중위소득 180%이하"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000159",
+      "policyName": "아토피천식 예방관리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001021&bnefType=all&svcId=535000000159",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "취약계층에 해당하는 만18세 미만 아토피천식 질환자"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "취약계층에 해당하는 만18세 미만 아토피천식 질환자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "취약계층 : 의료수급권자(차상위계층), 세자녀이상 가구자, 다문화가구자, 편(조)부모 가구자, 건강보험가입자 중 중위소득 120%이하 가구자"},
+        {"name": "자녀 나이", "excerpt": "취약계층에 해당하는 만18세 미만 아토피천식 질환자"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "취약계층 : 의료수급권자(차상위계층), 세자녀이상 가구자, 다문화가구자, 편(조)부모 가구자, 건강보험가입자 중 중위소득 120%이하 가구자"}
+      ],
+      "examples": [
+        {"profile": {"age": 16}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000160",
+      "policyName": "(경남 김해시)출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001048&bnefType=all&svcId=535000000160",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 김해시 관내 주민 등록을 두고 90일 이상 거주한 자(단, 출생일 기준 1년 이내 신청 가능, 90일 미거주시 자녀 출생일로부터 90일 경과 후 지원가능)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 김해시 관내 주민 등록을 두고 90일 이상 거주한 자(단, 출생일 기준 1년 이내 신청 가능, 90일 미거주시 자녀 출생일로부터 90일 경과 후 지원가능)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 김해시 관내 주민 등록을 두고 90일 이상 거주한 자(단, 출생일 기준 1년 이내 신청 가능, 90일 미거주시 자녀 출생일로부터 90일 경과 후 지원가능)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 김해시 관내 주민 등록을 두고 90일 이상 거주한 자(단, 출생일 기준 1년 이내 신청 가능, 90일 미거주시 자녀 출생일로부터 90일 경과 후 지원가능)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000171",
+      "policyName": "중증장애인 급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003668&bnefType=all&svcId=535000000171",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인연금을 수급하는 기초생계, 의료급여 수급자 중 2급 및 3급 중복 등록장애인"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "장애인연금을 수급하는 기초생계, 의료급여 수급자 중 2급 및 3급 중복 등록장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·제외 대상·그 밖의 대상 조건", "excerpt": "장애인연금을 수급하는 기초생계, 의료급여 수급자 중 2급 및 3급 중복 등록장애인"}
+      ],
+      "examples": [
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000173",
+      "policyName": "참전유공자 및 유족 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003965&bnefType=all&svcId=535000000173",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈수당 종류 : 6.25참전명예수당, 월남참전명예수당, 전몰군경유족수당"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "보훈수당 종류 : 6.25참전명예수당, 월남참전명예수당, 전몰군경유족수당, 독립유공자유족수당, 순직군경유족수당, 특수임무유공자수당, 공상군경유공자수당, 공상군경유족수당, 전상군경유공자수당, 전상군경유족수당, 사망한6.25유공자배우자수당, 사망한 월남참전배우자수당"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000174",
+      "policyName": "중증장애인 전동휠체어 소모품비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004320&bnefType=all&svcId=535000000174",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 전동보장구 사용 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자 중 전동보장구 사용 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 전동보장구 사용 장애인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000179",
+      "policyName": "경남장애인 신문보급 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005363&bnefType=all&svcId=535000000179",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "저소득층 장애 정도가 심한 장애인(읍면동장 추천 가정에 한함)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 장애 정도가 심한 장애인(읍면동장 추천 가정에 한함)"},
+        {"name": "장애 정도·그 밖의 대상 조건", "excerpt": "저소득층 장애 정도가 심한 장애인(읍면동장 추천 가정에 한함)"}
+      ],
+      "examples": [
+        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000188",
+      "policyName": "(경남 김해시)산모·신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006325&bnefType=all&svcId=535000000188",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정"},
+        {"name": "그 밖의 대상 조건", "excerpt": "김해시(칠산서부동, 회현동, 내외동, 북부동, 불암동, 삼안동, 활천동, 부원동, 동상동, 대동, 상동, 생림, 주촌)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000189",
+      "policyName": "셋째아 이상 양육수당 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006446&bnefType=all&svcId=535000000189",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "김해시 거주하는 셋째아 이상 아동 중 취학전 6세 미만의 아동(아동은 보호자와 함께 김해시 관내에 주민등록상 등재 및 거주 하여야 함)"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "김해시 거주하는 셋째아 이상 아동 중 취학전 6세 미만의 아동(아동은 보호자와 함께 김해시 관내에 주민등록상 등재 및 거주 하여야 함)"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000600",
+      "policyName": "(경남 김해시서부)산모신생아 건강관리 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120601&bnefType=all&svcId=535000000600",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"}
+        ]},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "김해시 서부지역(장유1/2/3동, 진영읍, 진례면, 한림면) 산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000602",
+      "policyName": "(경남 김해시)둘째아 축하상품권 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123201&bnefType=all&svcId=535000000602",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2023년~2025년 김해시에서 출생한 둘째아가 만1세(12개월)가 된 가정의 부 또는 모"}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "2023년~2025년 김해시에서 출생한 둘째아가 만1세(12개월)가 된 가정의 부 또는 모"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000605",
+      "policyName": "2024년 김해시 시민안전보험",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128743&bnefType=all&svcId=535000000605",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "sigunguCode", "operator": "EQ", "value": "48250", "core": true, "excerpt": "지역 주민 모두"}
+      ]},
+      "examples": [
+        {"profile": {"sigunguCode": "48250"}, "expected": "LIKELY"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000607",
+      "policyName": "다자녀가구 전세자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149034&bnefType=all&svcId=535000000607",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "공고일 기준 만18세 이하 자녀가 2명 이상인 가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부부합산 연소득 기준 중위소득 180% 이하"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "세대 구성원 모두 전국 기준 무주택인 가구"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "공고일 기준 만18세 이하 자녀가 2명 이상인 가구"},
+        {"name": "그 밖의 대상 조건", "excerpt": "금융기관으로부터 주택전세자금 대출을 받은 자"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2, "householdSize": 3, "householdMonthlyIncome": 500000, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000608",
+      "policyName": "신혼부부 및 다자녀가구 주택 리모델링 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149037&bnefType=all&svcId=535000000608",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "10년 이상된 노후주택을 구입하여 리모델링 하고자 하는 1주택자 신혼부부 및 다자녀가구"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "10년 이상된 노후주택을 구입하여 리모델링 하고자 하는 1주택자 신혼부부 및 다자녀가구"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간·다자녀 기준·그 밖의 대상 조건", "excerpt": "10년 이상된 노후주택을 구입하여 리모델링 하고자 하는 1주택자 신혼부부 및 다자녀가구"},
+        {"name": "자녀 나이", "excerpt": "다자녀가구 : 만18세 이하인 자녀가 2명 이상인 가구"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부합산 연소득 1억원 이하"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000612",
+      "policyName": "(김해시보건소)난임부부시술 약제비 지원(난임시술 후 원외처방 약제비청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191230&bnefType=all&svcId=535000000612",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (김해시 동부지역 관할만 가능/ 장유,진영,한림면,진례면 거주자는 김해시서부보건소 관할로 신청)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (김해시 동부지역 관할만 가능/ 장유,진영,한림면,진례면 거주자는 김해시서부보건소 관할로 신청)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (김해시 동부지역 관할만 가능/ 장유,진영,한림면,진례면 거주자는 김해시서부보건소 관할로 신청)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "535000000613",
+      "policyName": "(김해시서부보건소)난임부부 시술 약제비 지원(난임시술 후 원외처방 약제비 청구)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191231&bnefType=all&svcId=535000000613",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (장유1동,장유2동, 장유3동, 진영읍, 진례면, 한림면)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (장유1동,장유2동, 장유3동, 진영읍, 진례면, 한림면)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자 (장유1동,장유2동, 장유3동, 진영읍, 진례면, 한림면)"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

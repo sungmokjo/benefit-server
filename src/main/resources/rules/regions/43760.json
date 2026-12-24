@@ -1,0 +1,272 @@
+{
+  "area": "충청북도 괴산군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00002681",
+      "policyName": "행복한 가정 이루기 합동결혼식",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002681&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "이주여성의 행복한가정을 이루는 계기 마련"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "괴산군민과 함께하는 축제의 장 마련"},
+        {"name": "선정 기준", "excerpt": "ㅇ 선정기준 - 괴산군 거주 - 결혼식을 올리지 못한 다문화부부 3쌍"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000102",
+      "policyName": "결혼이민자 고국방문 및 역량강화 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000211&bnefType=all&svcId=446000000102",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "다문화가족"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "저소득층 결혼이민자 모국방문 지원"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000104",
+      "policyName": "결식우려노인 경로식당 무료급식 운영",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000763&bnefType=all&svcId=446000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "결식우려노인(기초수급자, 차상위계층, 장수노인(85세 이상) 등 저소득계층)"}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "결식우려노인(기초수급자, 차상위계층, 장수노인(85세 이상) 등 저소득계층)"},
+        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "결식우려노인(기초수급자, 차상위계층, 장수노인(85세 이상) 등 저소득계층)"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000108",
+      "policyName": "다자녀가구 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003361&bnefType=all&svcId=446000000108",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "둘째아 이상 자녀"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 초등학교 입학 및 전학 자녀"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000115",
+      "policyName": "보훈대상자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004196&bnefType=all&svcId=446000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전유공자(본인) 전몰군경유족(선순위1인), 참전유공자 배우자(유공자 사망시), 독립유공자(유족포함), 공상군경(본인, 65세이상)"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "상세내역은 괴산군홈페이지-분야별정보-복지-일반복지-보훈 메뉴에서 확인할 수 있습니다."},
+        {"name": "보훈 대상 종류", "excerpt": "참전유공자(본인) 전몰군경유족(선순위1인), 참전유공자 배우자(유공자 사망시), 독립유공자(유족포함), 공상군경(본인, 65세이상)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000117",
+      "policyName": "산모·신생아 건강관리사 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005184&bnefType=all&svcId=446000000117",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 초과 : 출산(예정)일 기준 6개월 이상 괴산군에 주민등록을 두고 계속 거주하며 지침의 단축, 표준서비스를 신청한 경우"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 초과 : 출산(예정)일 기준 6개월 이상 괴산군에 주민등록을 두고 계속 거주하며 지침의 단축, 표준서비스를 신청한 경우"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 초과 : 출산(예정)일 기준 6개월 이상 괴산군에 주민등록을 두고 계속 거주하며 지침의 단축, 표준서비스를 신청한 경우"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 이하 : 신청일 기준 괴산군에 주민등록을 두는 경우"},
+        {"name": "임신·출산 여부", "excerpt": "출산(예정)일 기준 6개월 이상 괴산군에 주민등록을 두고 계속 거주"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000120",
+      "policyName": "출산장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005593&bnefType=all&svcId=446000000120",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026년 1월 1일 출생아부터 적용"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2026년 1월 1일 출생아부터 적용"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026년 1월 1일 출생아부터 적용"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "2026년 1월 1일 출생아부터 적용"},
+        {"name": "자녀 나이·거주 기간", "excerpt": "신생아의 출생일 기준 부모 모두가 12개월 전부터 주민등록상 괴산군에 거주하며, 아기를 괴산군에 출생신고한 경우"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000129",
+      "policyName": "출생아 기저귀 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110211&bnefType=all&svcId=446000000129",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2023. 01. 01. 이후 출생아"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2023. 01. 01. 이후 출생아"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2023. 01. 01. 이후 출생아"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "2023. 01. 01. 이후 출생아"},
+        {"name": "자녀 나이", "excerpt": "영아 나이 만 24개월까지 기저귀 구매비용(국민행복카드 바우처) 지원(저소득층 기저귀 지원사업 예외지원 '라' 유형)"},
+        {"name": "제외 대상", "excerpt": "(6개월 미충족 시, 출생일 전 전입신고한 경우에 한하여 6개월 경과 후부터 지원 가능하며 6개월 미충족 기간에 대한 소급 지원은 불가함)"},
+        {"name": "거주 기간", "excerpt": "출생일 기준 부모 모두 6개월 이상 괴산군 주민등록"},
+        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "저소득층 기저귀 지원사업 미수급 가구 중 아래 조건 모두 충족하는 경우 지원"},
+        {"name": "그 밖의 대상 조건", "excerpt": "저소득층 기저귀 지원사업 미수급 가구 중 아래 조건 모두 충족하는 경우 지원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000130",
+      "policyName": "출산가정 산후조리비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110129&bnefType=all&svcId=446000000130",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 12개월 이상 괴산군에 주민등록 및 군에 출생신고"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 12개월 이상 괴산군에 주민등록 및 군에 출생신고"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 12개월 이상 괴산군에 주민등록 및 군에 출생신고"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생일 기준 부 또는 모가 12개월 이상 괴산군에 주민등록 및 군에 출생신고"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "446000000375",
+      "policyName": "결식우려노인 식사배달사업 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117030&bnefType=all&svcId=446000000375",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": false, "excerpt": "결식우려가 있는 저소득 노인 120명"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "(저소득, 장애, 거동불편 독거노인 등)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준", "excerpt": "결식우려가 있는 저소득 노인 120명"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "결식우려가 있는 저소득 노인 120명"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(저소득, 장애, 거동불편 독거노인 등)"}
+      ],
+      "examples": [
+        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40, "disability": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210495",
+      "policyName": "괴산형 청년창업 지원사업",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210495",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "지원 상황", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210511",
+      "policyName": "청년부부 정착장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210511",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210514",
+      "policyName": "청년 배움 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210514",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "examples": [
+        {"profile": {"age": 25}, "expected": "LIKELY"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "YOUTH_CENTER",
+      "sourcePolicyId": "20250220005400210515",
+      "policyName": "청년 동아리 활동 지원",
+      "version": 1,
+      "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250220005400210515",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+      ]},
+      "unstructured": [
+        {"name": "단체 요건", "excerpt": "관내 청년(만 19세 이상 ~ 49세 미만) 5명 이상으로 구성된 청년동아리 1개소 당 2,000천원 내외의 활동에 필요한 재료비, 강사비 등 활동 경비 지원"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}

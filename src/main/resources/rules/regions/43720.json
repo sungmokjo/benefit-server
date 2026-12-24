@@ -1,0 +1,378 @@
+{
+  "area": "충청북도 보은군",
+  "policies": [
+    {
+      "source": "BOKJIRO_LOCAL",
+      "sourcePolicyId": "WLF00000355",
+      "policyName": "장수노인 수당지원",
+      "version": 1,
+      "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000355&wlfareInfoReldBztpCd=02",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "2021년 12월 31일 이전에 보은군에 주민등록을 두고 1년 이상 계속하여 거주하는 장수노인(1931년 12월 31일 이전 출생한 사람)"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·거주 기간", "excerpt": "2021년 12월 31일 이전에 보은군에 주민등록을 두고 1년 이상 계속하여 거주하는 장수노인(1931년 12월 31일 이전 출생한 사람)"},
+        {"name": "출생 연도·선정 기준·그 밖의 대상 조건", "excerpt": "1931년 12월 31일 이전에 출생하여, 보은군 관내 1년 이상 주민등록을 두고 거주, 월3만원"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000103",
+      "policyName": "장애인 전동이동장비 수리 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002437&bnefType=all&svcId=442000000103",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "보은군에 주민등록을 두고 실제 거주하는 등록 장애인"}
+      ]},
+      "examples": [
+        {"profile": {"disability": true}, "expected": "LIKELY"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000104",
+      "policyName": "저소득 중증장애인 교통비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002438&bnefType=all&svcId=442000000104",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여, 주거급여 및 차상위 장애인 중 장애 정도가 심한 장애인"},
+        {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "생계급여, 의료급여, 주거급여 및 차상위 장애인 중 장애 정도가 심한 장애인"}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·장애 정도·장애 유형", "excerpt": "생계급여, 의료급여, 주거급여 및 차상위 장애인 중 장애 정도가 심한 장애인"},
+        {"name": "제외 대상", "excerpt": "제외대상 : 시설입소자, 장기입원자(30일초과), 자동차소유자 제외"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000105",
+      "policyName": "저소득 재가노인 식사배달",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002439&bnefType=all&svcId=442000000105",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000109",
+      "policyName": "출산축하용품 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003328&bnefType=all&svcId=442000000109",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000110",
+      "policyName": "산모·신생아 건강관리 이용 본인부담금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003329&bnefType=all&svcId=442000000110",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원 대상자"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원 대상자"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 지원 대상자"}
+      ],
+      "examples": [
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000115",
+      "policyName": "출산축하금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003820&bnefType=all&svcId=442000000115",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "보은군 주민등록 6개월 이상 거주(부 또는 모, 보호자(조부모 등))"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000116",
+      "policyName": "지역사랑상품권(결초보은상품권)",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003917&bnefType=all&svcId=442000000116",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "만 19세 이상 상품권 구매 희망자"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "만 19세 이상 상품권 구매 희망자"}
+      ],
+      "examples": [
+        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000118",
+      "policyName": "장수노인수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004160&bnefType=all&svcId=442000000118",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "1931.12.31. 이전 출생자로 2021.12.31. 기준 1년 이상 보은군에 주소를 두고 계속하여 거주중인 어르신"}
+      ]},
+      "unstructured": [
+        {"name": "출생 연도·나이 기준·거주 기간", "excerpt": "1931.12.31. 이전 출생자로 2021.12.31. 기준 1년 이상 보은군에 주소를 두고 계속하여 거주중인 어르신"}
+      ],
+      "examples": [
+        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000126",
+      "policyName": "보은군 보훈수당",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005610&bnefType=all&svcId=442000000126",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "참전유공자, 참전유공자 미망인, 전몰군경유족, 독립유공자 및 유족, 공상군경(만65세이상), 순직군경유족, 보국수훈자(만65세이상)"}
+      ]},
+      "unstructured": [
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자, 참전유공자 미망인, 전몰군경유족, 독립유공자 및 유족, 공상군경(만65세이상), 순직군경유족, 보국수훈자(만65세이상)"}
+      ],
+      "examples": [
+        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": false}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000127",
+      "policyName": "경로식당 무료급식 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005714&bnefType=all&svcId=442000000127",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000128",
+      "policyName": "다문화가정 친정나들이",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005868&bnefType=all&svcId=442000000128",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정 중 결혼기간 3년이상으로 최근 2년내 친정방문 경험이 없는 부부동반 방문 가능한 가구"}
+      ]},
+      "unstructured": [
+        {"name": "그 밖의 대상 조건", "excerpt": "다문화가정 중 결혼기간 3년이상으로 최근 2년내 친정방문 경험이 없는 부부동반 방문 가능한 가구"}
+      ],
+      "examples": [
+        {"profile": {"multicultural": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"multicultural": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000135",
+      "policyName": "부모급여 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109401&bnefType=all&svcId=442000000135",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "0~23개월 영아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이", "excerpt": "지원금액 : 0~11개월 영아 월 100만원(보육료 지급시 차액지급), 12개월~23개월 영아 50만원"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000136",
+      "policyName": "영유아 양육 바우처 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109501&bnefType=all&svcId=442000000136",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보은군에 주민등록을 둔 부 또는 모의 자녀로 보은군에 주민등록이 되어있는 12개월 미만의 영아"}
+      ]},
+      "unstructured": [
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "보은군에 주민등록을 둔 부 또는 모의 자녀로 보은군에 주민등록이 되어있는 12개월 미만의 영아"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000653",
+      "policyName": "다자녀가구 전입세대 추가지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161830&bnefType=all&svcId=442000000653",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "지원대상: 전입장려금 지원요건(2인 이상 세대)을 충족하는 세대 중, 아래 요건 충족하는 세대"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·거주 기간·가구 구성·그 밖의 대상 조건", "excerpt": "전입장려금 지원요건(2인 이상 세대)을 충족하는 세대 중, 아래 요건 충족하는 세대"},
+        {"name": "다자녀 기준·제외 대상", "excerpt": "(세대, 다자녀기준) 주민등록등본(세대별 주민등록표) 기준/성인이 아닌 둘째아 이상 양육하는 다자녀 가구"},
+        {"name": "학교 조건·자녀 나이", "excerpt": "(재학기준) 미취학 또는 관내 학교 재학(예정) 중"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000655",
+      "policyName": "결혼장려금 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161834&bnefType=all&svcId=442000000655",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아래 기준 모두 충족하는 신혼부부 세대"}
+      ]},
+      "unstructured": [
+        {"name": "혼인 기간", "excerpt": "아래 기준 모두 충족하는 신혼부부 세대"},
+        {"name": "그 밖의 대상 조건", "excerpt": "(연령·세대) 신청일 기준 18세 이상∼50세 이하, 주민등록등본상 부부가 함께 세대 구성"},
+        {"name": "거주 기간", "excerpt": "혼인신고일로부터 부부 모두 보은군 6개월 이상 거주"}
+      ],
+      "examples": [
+        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000656",
+      "policyName": "청년 취업자, 농업인 주거비 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161835&bnefType=all&svcId=442000000656",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "가구 구성원 모두 무주택자이며, 임차보증금 3천만원 이하, 월세 50만원 이하 임대주택에 거주하는 기준중위소득 180% 이하의 청년 가구"},
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "가구 구성원 모두 무주택자이며, 임차보증금 3천만원 이하, 월세 50만원 이하 임대주택에 거주하는 기준중위소득 180% 이하의 청년 가구"},
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "가구 구성원 모두 무주택자이며, 임차보증금 3천만원 이하, 월세 50만원 이하 임대주택에 거주하는 기준중위소득 180% 이하의 청년 가구"}
+      ]},
+      "unstructured": [
+        {"name": "나이 기준·재산 기준·그 밖의 대상 조건", "excerpt": "가구 구성원 모두 무주택자이며, 임차보증금 3천만원 이하, 월세 50만원 이하 임대주택에 거주하는 기준중위소득 180% 이하의 청년 가구"}
+      ],
+      "examples": [
+        {"profile": {"homeless": true, "householdSize": 1, "householdMonthlyIncome": 500000, "age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000660",
+      "policyName": "새 생명 탄생 축하광고",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169536&bnefType=all&svcId=442000000660",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "출산 여부와 시기", "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"}
+      ],
+      "examples": [
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000661",
+      "policyName": "신혼부부 주택자금 대출이자 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169537&bnefType=all&svcId=442000000661",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 50], "core": true, "excerpt": "18세~50세 신혼부부로 혼인신고 후 2년이 경과하지 않은 부부"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "18세~50세 신혼부부로 혼인신고 후 2년이 경과하지 않은 부부"}
+      ]},
+      "unstructured": [
+        {"name": "제외 대상·혼인 기간·그 밖의 대상 조건", "excerpt": "18세~50세 신혼부부로 혼인신고 후 2년이 경과하지 않은 부부"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 51}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "442000000662",
+      "policyName": "청년 소상공인 점포 임차료 지원",
+      "version": 1,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169538&bnefType=all&svcId=442000000662",
+      "rules": {"logic": "AND", "conditions": [
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "2022. 7. 1. 이후 보은군에 전입하여 거주중인 청년(18~45세)으로 공고일 기준 관내 점포를 임차하여 영업중이며 사업자등록을 마친 뒤 5년이 경과하지 않은 청년 소상공인"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "SELF_EMPLOYED", "core": true, "excerpt": "2022. 7. 1. 이후 보은군에 전입하여 거주중인 청년(18~45세)으로 공고일 기준 관내 점포를 임차하여 영업중이며 사업자등록을 마친 뒤 5년이 경과하지 않은 청년 소상공인"}
+      ]},
+      "unstructured": [
+        {"name": "전입 여부·제외 대상·사업 요건·그 밖의 대상 조건", "excerpt": "2022. 7. 1. 이후 보은군에 전입하여 거주중인 청년(18~45세)으로 공고일 기준 관내 점포를 임차하여 영업중이며 사업자등록을 마친 뒤 5년이 경과하지 않은 청년 소상공인"}
+      ],
+      "examples": [
+        {"profile": {"age": 25, "employmentStatus": "SELF_EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+      ]
+    }
+  ]
+}
