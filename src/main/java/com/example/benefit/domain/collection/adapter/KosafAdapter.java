@@ -6,6 +6,7 @@ import static com.example.benefit.domain.collection.adapter.SourceTexts.text;
 
 import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
+import com.example.benefit.domain.collection.adapter.SourceTexts.ApplyPeriod;
 import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.RunMode;
 import com.example.benefit.domain.collection.service.PolicyDraft;
@@ -37,6 +38,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class KosafAdapter extends AbstractOdcloudAdapter {
 
     public static final String DEFAULT_DOCS_URL = "https://infuser.odcloud.kr/oas/docs?namespace=15028252/v1";
+    /** 모집 시작일과 종료일을 한 글로 이을 때 사이에 넣는 말 */
+    static final String PERIOD_SEPARATOR = " ~ ";
     public static final int DEFAULT_DAILY_LIMIT = 10_000;
 
     private static final Pattern FILE_DATE = Pattern.compile("(?<!\\d)(\\d{8})(?!\\d)");
@@ -121,9 +124,7 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
             return Optional.empty();
         }
         String kind = join(" > ", text(row, "상품구분"), text(row, "학자금유형구분"));
-        LocalDate start = SourceTexts.date(text(row, "모집시작일"));
-        LocalDate end = SourceTexts.date(text(row, "모집종료일"));
-        boolean dated = start != null && end != null && !end.isBefore(start);
+        ApplyPeriod period = period(text(row, "모집시작일"), text(row, "모집종료일"));
         String homepage = SourceTexts.url(text(row, "홈페이지 주소"));
         LocalDate modified = fileDate;
         return Optional.of(PolicyDraft.builder()
@@ -133,9 +134,9 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
                 .policyType(kind != null && kind.contains("대출") ? PolicyType.LOAN : PolicyType.SCHOLARSHIP)
                 .category(Category.SCHOLARSHIP_EDU)
                 .sourceCategory(kind)
-                .applyStartAt(dated ? start.atStartOfDay() : null)
-                .applyEndAt(dated ? SourceTexts.endOf(end) : null)
-                .applyPeriodText(dated ? null : join(" ~ ", text(row, "모집시작일"), text(row, "모집종료일")))
+                .applyStartAt(period.start())
+                .applyEndAt(period.end())
+                .applyPeriodText(period.text())
                 .applyUrl(homepage)
                 .sourceUrl(homepage)
                 .targetText(join("\n\n",
@@ -153,6 +154,15 @@ public class KosafAdapter extends AbstractOdcloudAdapter {
                 .documentsText(text(row, "제출서류 상세내용"))
                 .sourceModifiedAt(modified == null ? null : modified.atStartOfDay())
                 .build());
+    }
+
+    /** 모집 시작일과 종료일을 모두 읽을 수 있으면 날짜로, 아니면 두 글을 이어 원문으로 둔다. */
+    static ApplyPeriod period(String startText, String endText) {
+        LocalDate start = SourceTexts.date(startText);
+        LocalDate end = SourceTexts.date(endText);
+        return start != null && end != null && !end.isBefore(start)
+                ? new ApplyPeriod(start.atStartOfDay(), SourceTexts.endOf(end), false, null)
+                : ApplyPeriod.textOnly(join(PERIOD_SEPARATOR, startText, endText));
     }
 
     private static String line(String label, String value) {
