@@ -23,7 +23,6 @@ import com.example.benefit.domain.eligibility.repository.EligibilityRuleReposito
 import com.example.benefit.domain.eligibility.service.EligibilityEngine;
 import com.example.benefit.domain.eligibility.service.EligibilityEngine.Judgment;
 import com.example.benefit.domain.eligibility.service.MemberPolicyJudge;
-import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.domain.profile.dto.MemberProfile;
@@ -179,9 +178,7 @@ public class ApplicationGuideService {
     private String nextActionTitle(Policy policy, Long memberId, LocalDateTime now, List<Period> open, List<Period> periods,
                                    boolean alwaysOpen) {
         if (memberId != null) {
-            MemberContext context = judge.context(memberId);
-            Judgment judgment = engine.judge(policy, ruleRepository.findApproved(policy.getId()), context.profile(),
-                    context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
+            Judgment judgment = engine.judge(policy, ruleRepository.findApproved(policy.getId()), judge.context(memberId), now);
             if (judgment.judged()) {
                 return NextActionText.byStatus(judgment);
             }

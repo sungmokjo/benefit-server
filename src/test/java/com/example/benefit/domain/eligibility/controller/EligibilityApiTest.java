@@ -8,8 +8,6 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willReturn;
-import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,8 +21,7 @@ import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.referencevalue.entity.KosafBracket;
-import com.example.benefit.followup.dto.FollowUpQuestionsResponse;
-import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
+import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -257,7 +254,7 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
-    void OR_그룹은_하나만_충족해도_충족이고_나머지_빈_값은_보완_필드로_묻지_않는다() throws Exception {
+    void OR_그룹은_하나만_충족해도_충족이고_나머지_빈_값은_근거에_넣지도_묻지도_않는다() throws Exception {
         long policyId = openPolicy("청년 활동 지원");
         insertRule(policyId, 1, "OR", "재학 여부", "CORE", "enrollmentStatus", "EQ", "ENROLLED", null, "대학 재학생", "APPROVED", 1, false);
         insertRule(policyId, 1, "OR", "구직 여부", "CORE", "employmentStatus", "EQ", "SEEKING", null, "구직 중인 청년", "APPROVED", 1, false);
@@ -265,8 +262,8 @@ class EligibilityApiTest extends ApiTestSupport {
 
         eligibility(1L, policyId)
                 .andExpect(jsonPath("$.data.status").value("LIKELY"))
-                .andExpect(jsonPath("$.data.reasons[1].result").value("UNKNOWN"))
-                .andExpect(jsonPath("$.data.reasons[1].myValueSummary").value("입력 안 함"))
+                .andExpect(jsonPath("$.data.reasons[*].conditionName", contains("재학 여부", "신청 기간")))
+                .andExpect(jsonPath("$.data.reasons[*].result", contains("PASS", "PASS")))
                 .andExpect(jsonPath("$.data.missingFields", empty()));
     }
 
@@ -429,6 +426,62 @@ class EligibilityApiTest extends ApiTestSupport {
         changes(1L).andExpect(jsonPath("$.data.items", empty()));
     }
 
+    /** 답한 질문은 '모름'이어도 30일 동안 다시 묻지 않는다. 그동안 추가 정보를 청하면 '정보 더 입력하기'를 눌러도 빈 창이 열린다. */
+    @Test
+    void 모름으로_답해_지금_물을_것이_없으면_공고_확인_필요였다가_30일_뒤에_다시_묻는다() throws Exception {
+        long grant = openPolicy("국가장학금");
+        insertRule(grant, 1, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등", "APPROVED", 1, false);
+        long local = openPolicy("마포구 청년 지원");
+        jdbcClient.sql("UPDATE policies SET region_code = '11440' WHERE id = :id").param("id", local).update();
+        insertRule(local, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null,
+                Map.of("birthYearMonth", "2004-03", "kosafBracket", "UNKNOWN"))));
+        judgeAll(1L);
+        for (long policyId : List.of(grant, local)) {
+            assertThat(savedStatus(1L, policyId)).isEqualTo("NEEDS_INFO");
+        }
+        summary(1L).andExpect(jsonPath("$.data.followUpQuestions").value(2));
+
+        for (String question : List.of("flup_kosafBracket", "flup_sigunguCode")) {
+            jobRunner.run(followUpService.answer(1L, question, new FollowUpAnswerRequest("UNKNOWN")).jobId());
+        }
+
+        for (long policyId : List.of(grant, local)) {
+            assertThat(savedStatus(1L, policyId)).isEqualTo("NOTICE_CHECK");
+            eligibility(1L, policyId)
+                    .andExpect(jsonPath("$.data.status").value("NOTICE_CHECK"))
+                    .andExpect(jsonPath("$.data.missingFields", empty()));
+        }
+        summary(1L).andExpect(jsonPath("$.data.followUpQuestions").value(0));
+        changes(1L).andExpect(jsonPath("$.data.items", empty()));
+
+        jdbcClient.sql("UPDATE member_followup_answers SET answered_at = :at WHERE member_id = 1").param("at", NOW.minusDays(30)).update();
+        judgeAll(1L);
+        for (long policyId : List.of(grant, local)) {
+            assertThat(savedStatus(1L, policyId)).isEqualTo("NEEDS_INFO");
+        }
+        summary(1L).andExpect(jsonPath("$.data.followUpQuestions").value(2));
+    }
+
+    /** 이 기준을 배포하기 전에 '모름'으로 답해 둔 회원. 저장된 판정을 따로 옮기지 않으므로 매일 재판정이 고쳐야 한다. */
+    @Test
+    void 물을_것이_없는데_추가_정보를_청하던_예전_판정은_매일_재판정에서_공고_확인_필요가_된다() throws Exception {
+        long policyId = openPolicy("국가장학금");
+        insertRule(policyId, 1, "AND", "학자금 지원구간", "EXTRA", "kosafBracket", "LTE", "MA", null, "지원구간별 차등", "APPROVED", 1, false);
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile("11440", Map.of("birthYearMonth", "2004-03"))));
+        judgeAll(1L);
+        jdbcClient.sql("""
+                INSERT INTO member_followup_answers (member_id, field, resolution, answered_at)
+                VALUES (1, 'kosafBracket', 'UNKNOWN', :at)
+                """).param("at", NOW.minusDays(3)).update();
+        assertThat(savedStatus(1L, policyId)).isEqualTo("NEEDS_INFO");
+
+        jobRunner.run(jobService.start(1L, "DAILY_REFRESH").getJobId());
+
+        assertThat(savedStatus(1L, policyId)).isEqualTo("NOTICE_CHECK");
+        changes(1L).andExpect(jsonPath("$.data.items", empty()));
+    }
+
     @Test
     void 없는_정책이면_404다() throws Exception {
         eligibility(1L, 999_999L)
@@ -484,9 +537,6 @@ class EligibilityApiTest extends ApiTestSupport {
         openPolicy("규칙 없는 정책");
         student(1L);
         completeOnboarding(1L);
-        willReturn(new FollowUpQuestionsResponse(List.of(question("kosafBracket", needsInfo),
-                question("kosafBracket", likelySoon), question("householdSize", needsInfo))))
-                .given(followUpService).list(1L);
 
         EligibilityJob job = jobService.start(1L, "ONBOARDING_COMPLETED");
         jobRunner.run(job.getJobId());
@@ -501,7 +551,7 @@ class EligibilityApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.counts.NOT_ELIGIBLE").value(1))
                 .andExpect(jsonPath("$.data.counts.NOT_JUDGED").doesNotExist())
                 .andExpect(jsonPath("$.data.deadlineSoon").value(1))
-                .andExpect(jsonPath("$.data.followUpQuestions").value(2))
+                .andExpect(jsonPath("$.data.followUpQuestions").value(1))
                 .andExpect(jsonPath("$.data.judgedAt").value("2026-12-17T10:00:00+09:00"));
 
         assertThat(jdbcClient.sql("SELECT processed_count FROM eligibility_jobs WHERE job_id = :jobId")
@@ -672,14 +722,6 @@ class EligibilityApiTest extends ApiTestSupport {
     private void judgeAll(long memberId) {
         completeOnboarding(memberId);
         jobRunner.run(jobService.start(memberId, "ONBOARDING_COMPLETED").getJobId());
-    }
-
-    /** 요약은 questionId만 쓴다. 질문 응답에 항목이 늘어도 이 테스트는 그대로 돌게 생성자를 부르지 않는다. */
-    private static FollowUpQuestion question(String questionId, long policyId) {
-        FollowUpQuestion question = mock(FollowUpQuestion.class);
-        given(question.questionId()).willReturn(questionId);
-        given(question.policyId()).willReturn(policyId);
-        return question;
     }
 
     private String savedStatus(long memberId, long policyId) {

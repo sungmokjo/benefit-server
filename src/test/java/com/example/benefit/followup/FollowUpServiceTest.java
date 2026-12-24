@@ -59,6 +59,22 @@ class FollowUpServiceTest {
                 .extracting(FollowUpQuestion::conditionName).containsOnly("가구원 수");
     }
 
+    /** 판정 요약은 이 수를 "보완 질문 N개에 답하기"로 보여준 뒤 질문 목록을 연다. */
+    @Test
+    void 질문_수는_목록에_나오는_질문의_종류_수와_같다() {
+        saveMatch(100L, MatchStatus.NEEDS_INFO, List.of("householdSize", "householdMonthlyIncome"));
+        saveMatch(101L, MatchStatus.NEEDS_INFO, List.of("householdSize"));
+        saveMatch(102L, MatchStatus.NEEDS_INFO, List.of("kosafBracket", "householdSize"));
+        saveMatch(103L, MatchStatus.PARTIAL, List.of("maritalStatus"));       // NEEDS_INFO 아님
+        saveMatch(104L, MatchStatus.NEEDS_INFO, List.of("mysteryField"));     // 질문이 없는 항목
+        answerRepository.save(MemberFollowUpAnswer.of(MEMBER, "kosafBracket", FollowUpResolution.UNKNOWN, LocalDateTime.now(clock)));
+
+        assertThat(followUpService.count(MEMBER)).isEqualTo(2);
+        assertThat(followUpService.list(MEMBER).questions()).extracting(FollowUpQuestion::questionId)
+                .containsOnly("flup_householdSize", "flup_householdMonthlyIncome");
+        assertThat(followUpService.count(MEMBER + 1)).isZero();
+    }
+
     /** 성별은 상황 입력에서 건너뛸 수 있다. 성별 조건만 남은 정책도 답할 질문이 있어야 한다. */
     @Test
     void 건너뛴_성별도_보완_질문으로_묻고_기본_정보에_저장한다() {

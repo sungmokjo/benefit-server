@@ -157,8 +157,7 @@ public class ComparisonService {
 
     /** 열 머리: 정책 이름·기관과, 지금 프로필로 다시 판정한 상태(저장하지 않는다). */
     private PolicyRef policyRef(Policy policy, List<EligibilityRule> rules, MemberContext context, LocalDateTime now) {
-        Judgment judgment = engine.judge(policy, rules, context.profile(),
-                context.duplicateRestrictedPolicyIds().contains(policy.getId()), now);
+        Judgment judgment = engine.judge(policy, rules, context, now);
         return new PolicyRef(policy.getId(), policy.getName(), policy.getOrganization(), judgment.status(),
                 judgment.status().label());
     }

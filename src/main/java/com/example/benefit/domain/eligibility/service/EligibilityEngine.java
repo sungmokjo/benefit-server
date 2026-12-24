@@ -9,6 +9,7 @@ import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.entity.GroupLogic;
 import com.example.benefit.domain.eligibility.entity.RuleResult;
 import com.example.benefit.domain.eligibility.service.ConditionEvaluator.Evaluation;
+import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,7 +32,8 @@ import java.util.Set;
  *     <li>같은 그룹 규칙은 AND(FAIL이 있으면 FAIL, 없이 UNKNOWN이 있으면 UNKNOWN) 또는 OR(PASS가 있으면 PASS)로 합성하고,
  *     그룹끼리는 AND로 본다. 그룹에 핵심(CORE) 조건이 하나라도 있으면 그 그룹은 핵심 조건이다.</li>
  *     <li>상태는 ELG-02 순서대로 처음 해당하는 것: 대상 아님 → 모집 예정 → 신청 기간 종료 → 일부 조건 미충족
- *     → 추가 정보 확인 필요 → 중복 수혜 제한 확인 필요 → 신청 가능성 높음.</li>
+ *     → 추가 정보 확인 필요 → 공고 확인 필요 → 중복 수혜 제한 확인 필요 → 신청 가능성 높음.</li>
+ *     <li>추가 정보 확인 필요는 회원에게 물을 항목({@link EligibilityReason#missingField})이 근거에 남아 있을 때만이다.</li>
  *     <li>수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 근거에 '중복 수혜'(확인 필요)를 붙인다.
  *     상태가 중복 수혜 제한 확인 필요면 그 근거를 맨 앞에 둔다.</li>
  *     <li>신청 기간이 정형화되지 않았으면 기간 조건은 UNKNOWN, 상시면 PASS.</li>
@@ -48,63 +51,53 @@ public class EligibilityEngine {
     /**
      * 검수된 규칙이 없으면 판정하지 않는다. 다만 정책 대상 지역이 내 거주지와 다르면 규칙이 없어도 대상 아님이다
      * ({@link ResidenceCondition}).
-     *
-     * @param duplicateRestricted 수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 true
      */
-    public Judgment judge(Policy policy, List<EligibilityRule> rules, MemberProfile profile, boolean duplicateRestricted,
-                          LocalDateTime now) {
-        Optional<Evaluation> residence = ResidenceCondition.evaluate(policy, rules, profile);
+    public Judgment judge(Policy policy, List<EligibilityRule> rules, MemberContext context, LocalDateTime now) {
+        MemberProfile profile = context.profile();
+        Optional<Evaluation> residence = ResidenceCondition.evaluate(policy, rules, profile)
+                .map(evaluation -> evaluation.askingOnly(context.askableFields()));
         if (rules.isEmpty() && residence.filter(evaluation -> evaluation.result() == RuleResult.FAIL).isEmpty()) {
             return Judgment.NOT_JUDGED;
         }
         LocalDate today = now.toLocalDate();
         List<EligibilityReason> reasons = new ArrayList<>();
         List<GroupOutcome> outcomes = new ArrayList<>();
-        Set<String> missingFields = new LinkedHashSet<>();
         residence.ifPresent(evaluation -> {
             reasons.add(ResidenceCondition.reason(policy, evaluation));
             outcomes.add(new GroupOutcome(ConditionType.CORE, evaluation.result()));
-            if (evaluation.missingField() != null) {
-                missingFields.add(evaluation.missingField());
-            }
         });
         Map<Integer, List<Evaluated>> groups = new LinkedHashMap<>();
         for (EligibilityRule rule : rules) {
-            Evaluation evaluation = evaluator.evaluate(rule, profile, today);
+            Evaluation evaluation = evaluator.evaluate(rule, profile, today).askingOnly(context.askableFields());
             groups.computeIfAbsent(rule.getGroupNo(), key -> new ArrayList<>()).add(new Evaluated(rule, evaluation));
         }
         for (List<Evaluated> members : groups.values()) {
             GroupOutcome outcome = compose(members);
             outcomes.add(outcome);
-            members.stream().filter(member -> !passedByAnother(member, outcome))
-                    .forEach(member -> reasons.add(reason(member.rule(), member.evaluation())));
-            if (outcome.result() == RuleResult.UNKNOWN) {
-                members.stream().map(member -> member.evaluation().missingField())
-                        .filter(field -> field != null)
-                        .forEach(missingFields::add);
-            }
+            members.stream().filter(member -> !settledByAnother(member, outcome))
+                    .forEach(member -> reasons.add(reason(member.rule(), member.evaluation(), outcome)));
         }
         PeriodState period = PeriodState.of(policy, now);
         periodReason(policy, period, today).ifPresent(reasons::add);
-        MatchStatus status = classify(outcomes, period, duplicateRestricted, !missingFields.isEmpty());
+        boolean duplicateRestricted = context.duplicateRestrictedPolicyIds().contains(policy.getId());
+        boolean answerable = reasons.stream().anyMatch(reason -> reason.missingField() != null);
+        MatchStatus status = classify(outcomes, period, duplicateRestricted, answerable);
         if (duplicateRestricted) {
             reasons.add(status == MatchStatus.DUPLICATE_CHECK ? 0 : reasons.size(), duplicateReason(policy));
         }
         return new Judgment(
                 status,
                 List.copyOf(reasons),
-                List.copyOf(missingFields),
                 rules.stream().map(EligibilityRule::getRuleVersion).max(Integer::compare).orElse(null),
                 rules.stream().anyMatch(EligibilityRule::isRecheckRequired));
     }
 
     /**
-     * OR 그룹에서 이 조건은 못 맞췄지만 다른 조건으로 통과했거나 통과할 수 있는지. 이런 조건은 근거에서 뺀다:
-     * '미충족'으로 보이면 신청할 수 없는 것처럼 읽히고, 대상 아님이 된 이유로 잘못 뽑힐 수 있다.
+     * OR 그룹의 결과가 다른 조건으로 정해졌는지. 이런 조건은 근거에서 뺀다(충족했으면 충족한 조건만, 아직 모르면 확인할 조건만 남는다):
+     * '미충족'으로 보이면 신청할 수 없는 것처럼, '확인 필요'로 보이면 더 확인할 것이 있는 것처럼 읽히고 판정 이유로 잘못 뽑힌다.
      */
-    private static boolean passedByAnother(Evaluated member, GroupOutcome outcome) {
-        return member.rule().getGroupLogic() == GroupLogic.OR && member.evaluation().result() == RuleResult.FAIL
-                && outcome.result() != RuleResult.FAIL;
+    private static boolean settledByAnother(Evaluated member, GroupOutcome outcome) {
+        return member.rule().getGroupLogic() == GroupLogic.OR && member.evaluation().result() != outcome.result();
     }
 
     /** 규칙들을 그룹별로 합치고 그룹끼리는 AND로 본 결과(비교표의 소득 칸). 규칙이 없으면 null */
@@ -165,11 +158,13 @@ public class EligibilityEngine {
         return duplicateRestricted ? MatchStatus.DUPLICATE_CHECK : MatchStatus.LIKELY;
     }
 
-    private static EligibilityReason reason(EligibilityRule rule, Evaluation evaluation) {
+    /** 그룹이 이미 미충족이면 남은 조건에 답해도 판정이 달라지지 않으므로 묻지 않는다. */
+    private static EligibilityReason reason(EligibilityRule rule, Evaluation evaluation, GroupOutcome outcome) {
         return new EligibilityReason(rule.getConditionName(), rule.getConditionType(), evaluation.result(),
                 evaluation.unknownReason(), evaluation.myValueSummary(), rule.getCriterionText(),
                 sentence(rule.getConditionName(), rule.getCriterionText(), evaluation),
-                rule.getSourceExcerpt(), rule.getSourceUrl());
+                rule.getSourceExcerpt(), rule.getSourceUrl(),
+                outcome.result() == RuleResult.UNKNOWN ? evaluation.missingField() : null);
     }
 
     /** 근거 문장. '받을 수 있어요', '대상입니다' 같은 확정 표현은 쓰지 않는다. */
@@ -217,13 +212,13 @@ public class EligibilityEngine {
         return new EligibilityReason(DUPLICATE_CONDITION, ConditionType.EXTRA, RuleResult.UNKNOWN, null,
                 "받고 있거나 신청한 정책 있음", "중복 수혜 제한",
                 "[확인 필요] " + DUPLICATE_CONDITION + ": 받고 있거나 신청한 정책과 함께 받지 못할 수 있어요. 공식 공고에서 중복 수혜 기준을 확인해 주세요.",
-                null, policy.getSourceUrl());
+                null, policy.getSourceUrl(), null);
     }
 
     private static EligibilityReason periodReason(Policy policy, RuleResult result, UnknownReason unknownReason,
                                                   String myValue, String criterion, String sentence) {
         return new EligibilityReason(PERIOD_CONDITION, ConditionType.EXTRA, result, unknownReason, myValue, criterion,
-                sentence, policy.getApplyPeriodText(), policy.getSourceUrl());
+                sentence, policy.getApplyPeriodText(), policy.getSourceUrl(), null);
     }
 
     private static String periodText(Policy policy) {
@@ -267,14 +262,18 @@ public class EligibilityEngine {
      * @param ruleVersion 판정에 쓴 규칙 버전(승인된 규칙 중 가장 높은 값). 규칙이 없으면 null
      * @param ruleRecheck 원문이 바뀌어 재검수 전인 규칙으로 판정했으면 true
      */
-    public record Judgment(MatchStatus status, List<EligibilityReason> reasons, List<String> missingFields,
-                           Integer ruleVersion, boolean ruleRecheck) {
+    public record Judgment(MatchStatus status, List<EligibilityReason> reasons, Integer ruleVersion, boolean ruleRecheck) {
 
         /** 검수된 규칙이 없어 판정하지 않음 — "공식 공고 확인 필요". */
-        static final Judgment NOT_JUDGED = new Judgment(MatchStatus.NOT_JUDGED, List.of(), List.of(), null, false);
+        static final Judgment NOT_JUDGED = new Judgment(MatchStatus.NOT_JUDGED, List.of(), null, false);
 
         public boolean judged() {
             return status != MatchStatus.NOT_JUDGED;
+        }
+
+        /** 회원이 답하면 판정이 달라질 수 있는 프로필 항목(근거에 나온 순서, 같은 항목은 한 번). */
+        public List<String> missingFields() {
+            return reasons.stream().map(EligibilityReason::missingField).filter(Objects::nonNull).distinct().toList();
         }
     }
 }

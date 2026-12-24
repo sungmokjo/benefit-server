@@ -15,7 +15,6 @@ import com.example.benefit.domain.eligibility.repository.EligibilityJobRepositor
 import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.followup.FollowUpService;
-import com.example.benefit.followup.dto.FollowUpQuestionsResponse.FollowUpQuestion;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.privacy.ProcessingSuspension;
 import java.time.Clock;
@@ -88,7 +87,7 @@ public class EligibilitySummaryService {
         return new EligibilitySummaryResponse(Job.of(job), counts,
                 (int) matchRepository.countEndingBefore(memberId, DEADLINE_COUNTED, now, today,
                         today.plusDays(DEADLINE_SOON_DAYS + 1)),
-                followUpQuestions(memberId),
+                followUpService.count(memberId),
                 jobRepository.findLastFinishedAt(memberId).map(KoreanTime::toOffset).orElse(null),
                 staleSources, PolicyEligibilityResponse.DISCLAIMER, false);
     }
@@ -124,16 +123,5 @@ public class EligibilitySummaryService {
             return Optional.of(job.getTriggerReason());
         }
         return Optional.empty();
-    }
-
-    /**
-     * 지금 답할 수 있는 보완 질문 수. 화면이 "보완 질문 N개에 답하기"로 보여준 뒤 질문 목록(API-020)을 열므로 그 목록에서 센다.
-     * 한 질문이 여러 정책에 붙어 올 수 있어 질문 ID로 센다.
-     */
-    private int followUpQuestions(Long memberId) {
-        return (int) followUpService.list(memberId).questions().stream()
-                .map(FollowUpQuestion::questionId)
-                .distinct()
-                .count();
     }
 }

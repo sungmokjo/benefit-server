@@ -61,11 +61,11 @@ class MemberPolicyJudgeTest {
     }
 
     private static Judgment judgment(MatchStatus status, EligibilityReason... reasons) {
-        return new Judgment(status, List.of(reasons), List.of(), 1, false);
+        return new Judgment(status, List.of(reasons), 1, false);
     }
 
     private static EligibilityReason reason(String name, ConditionType type, RuleResult result, String sentence) {
         return new EligibilityReason(name, type, result, result == RuleResult.UNKNOWN ? UnknownReason.U1_NO_USER_VALUE : null,
-                null, null, sentence, null, null);
+                null, null, sentence, null, null, null);
     }
 }
