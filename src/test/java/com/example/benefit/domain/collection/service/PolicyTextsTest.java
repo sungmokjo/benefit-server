@@ -3,6 +3,8 @@ package com.example.benefit.domain.collection.service;
 import static com.example.benefit.domain.collection.service.PolicyTexts.tidy;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Random;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** 예시는 모두 원천이 실제로 보낸 글이다. */
@@ -55,5 +57,28 @@ class PolicyTextsTest {
         assertThat(tidy(null)).isNull();
         assertThat(tidy(" \n ")).isNull();
         assertThat(tidy("&nbsp;")).isNull();
+    }
+
+    @Test
+    void 다시_다듬어도_결과가_같다() {
+        // 달라지면 서버가 켜질 때 고친 글과 다음에 수집한 글이 어긋나 '내용 변경' 알림이 잘못 나간다
+        assertThat(tidy("연간 임차료의 30% \\\u3000")).isEqualTo("연간 임차료의 30%");
+        assertThat(tidy("시&\u0007middot;군")).isEqualTo("시·군");
+        assertThat(tidy("&amp;amp;amp;amp;amp;quot;가&amp;amp;amp;amp;amp;quot;")).isEqualTo("\"가\"");
+
+        String[] pieces = {"가", " ", "\n", "\r", "\\", "\u3000", "\u00A0", "\u2028", "&nbsp;", "&amp;", "&", "quot;", "amp;", "\u0007",
+                "\uF06D", "&#10;", "&#12288;", "&apos;", "&#55357;", "…"};
+        Random random = new Random(75);
+        for (int i = 0; i < 100_000; i++) {
+            String text = random.ints(1 + random.nextInt(7), 0, pieces.length).mapToObj(n -> pieces[n]).collect(Collectors.joining());
+            String tidied = tidy(text);
+            assertThat(tidy(tidied)).as(text).isEqualTo(tidied);
+        }
+    }
+
+    @Test
+    void 짝이_없는_이모지_반쪽은_지우고_온전한_이모지는_둔다() {
+        assertThat(tidy("축하 &#55357; 지원")).isEqualTo("축하  지원");
+        assertThat(tidy("축하 &#55357;&#56832; \uD83D\uDE00 &#128512;")).isEqualTo("축하 \uD83D\uDE00 \uD83D\uDE00 \uD83D\uDE00");
     }
 }
