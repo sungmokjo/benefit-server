@@ -114,6 +114,9 @@ public class AiExampleService {
             return responseOf(jsonMapper.readValue(cached.get().getContentJson(), ExampleContent.class), basedOn,
                     cached.get().getCachedUntil());
         }
+        if (aiProperties.mock()) {
+            return AiExampleResponse.mock(MockExplanations.examples(source, basedOn), basedOn);
+        }
         if (!aiClient.available()) {
             return AiExampleResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE, basedOn, List.of());
         }

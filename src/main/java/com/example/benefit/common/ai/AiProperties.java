@@ -25,4 +25,9 @@ public record AiProperties(
         @DefaultValue("20") int dailyExampleLimitPerMember,
         @DefaultValue("20") int dailyDocumentLimitPerMember
 ) {
+
+    /** AI가 만든 글 대신 예시를 보여주는지. */
+    public boolean mock() {
+        return enabled && provider == AiProvider.MOCK;
+    }
 }
