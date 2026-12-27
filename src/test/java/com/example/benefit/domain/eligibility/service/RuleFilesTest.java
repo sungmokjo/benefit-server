@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
+import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
 import com.example.benefit.domain.eligibility.service.RuleFile.Example;
 import com.example.benefit.domain.income.dto.PolicyIncomeComparisonResponse.Item;
 import com.example.benefit.domain.income.service.PolicyIncomeComparisonService;
@@ -15,6 +16,7 @@ import com.example.benefit.domain.profile.dto.AmountAnswer;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.domain.profile.service.ProfileAttributes;
 import com.example.benefit.domain.referencevalue.entity.KosafBracket;
+import com.example.benefit.followup.FollowUpQuestionCatalog;
 import com.example.benefit.support.ApiTestSupport;
 import java.io.IOException;
 import java.time.YearMonth;
@@ -23,6 +25,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -48,6 +51,12 @@ class RuleFilesTest extends ApiTestSupport {
     @Autowired
     PolicyIncomeComparisonService incomeComparisonService;
 
+    @Autowired
+    ConditionEvaluator evaluator;
+
+    @Autowired
+    FollowUpQuestionCatalog questionCatalog;
+
     @Test
     void 규칙_파일의_형식이_모두_맞다() throws IOException {
         assertThat(ruleFiles.load().broken()).as("위 로그에 파일마다 고칠 곳이 나온다").isEmpty();
@@ -70,7 +79,8 @@ class RuleFilesTest extends ApiTestSupport {
         for (RuleFile file : ruleFiles.load().files()) {
             List<EligibilityRule> rules = file.toRules(policyId, excerpt -> true, NOW);
             for (Example example : file.examples()) {
-                MatchStatus status = engine.judge(policy, rules, profile(example.profile()), false, NOW).status();
+                MatchStatus status = engine.judge(policy, rules,
+                        new MemberContext(1L, profile(example.profile()), Set.of(), questionCatalog.fields()), NOW).status();
                 // 규칙 파일은 회원이 답할 것이 남았는지 나누지 않고, 확인할 것이 남았으면 모두 NEEDS_INFO로 적는다
                 softly.assertThat(status == MatchStatus.NOTICE_CHECK ? MatchStatus.NEEDS_INFO : status)
                         .as("%s %s(%s) %s", file.source(), file.sourcePolicyId(), file.policyName(), example.profile())
@@ -78,6 +88,19 @@ class RuleFilesTest extends ApiTestSupport {
             }
         }
         softly.assertAll();
+    }
+
+    /** 질문이 없는 항목은 회원에게 물을 수 없다. 규칙에 쓰면 답하면 풀릴 정책이 '공고 확인 필요'로 남는다. */
+    @Test
+    void 규칙이_묻는_프로필_항목에는_모두_보완_질문이_있다() throws IOException {
+        Set<String> asked = ruleFiles.load().files().stream()
+                .flatMap(file -> file.toRules(0L, excerpt -> true, NOW).stream())
+                .map(rule -> evaluator.evaluate(rule, new MemberProfile(null, Map.of()), NOW.toLocalDate()).missingField())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        assertThat(asked).isNotEmpty();
+        assertThat(questionCatalog.fields()).containsAll(asked);
     }
 
     /**

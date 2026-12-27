@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 보완 입력 프로필 필드 → 보완 질문 생성 (ONB-04).
@@ -180,6 +181,11 @@ public class FollowUpQuestionCatalog {
                 .map(e -> new OnboardingField(e.getKey(), e.getValue().conditionName(), e.getValue().answerType(),
                         e.getValue().options(), e.getValue().sensitive(), SHOW_IF.get(e.getKey())))
                 .toList();
+    }
+
+    /** 보완 질문을 만들 수 있는(카탈로그에 정의된) 모든 필드. */
+    public Set<String> fields() {
+        return ENTRIES.keySet();
     }
 
     /** 보완 질문을 만들 수 있는(카탈로그에 정의된) 필드인지. */

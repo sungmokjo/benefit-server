@@ -73,7 +73,7 @@ final class ResidenceCondition {
         String criterion = area(policy.getTargetRegions()) + " 거주";
         return new EligibilityReason(CONDITION_NAME, ConditionType.CORE, evaluation.result(), evaluation.unknownReason(),
                 evaluation.myValueSummary(), criterion, EligibilityEngine.sentence(CONDITION_NAME, criterion, evaluation),
-                null, policy.getSourceUrl());
+                null, policy.getSourceUrl(), evaluation.missingField());
     }
 
     /** 정책 지역(target)에 내 거주지(mine)가 드는지. 둘 다 {@link PolicyRegions#normalize}로 맞춘 코드다. */

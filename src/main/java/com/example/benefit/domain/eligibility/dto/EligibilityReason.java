@@ -10,8 +10,9 @@ import com.example.benefit.domain.eligibility.entity.RuleResult;
  * @param unknownReason  result가 UNKNOWN일 때만
  * @param myValueSummary 내 값 요약(정확한 금액 대신 표시용 요약)
  * @param sentence       [충족] / [미충족] / [확인 필요] 템플릿 문장
+ * @param missingField   회원이 답하면 판정이 달라질 수 있는 프로필 항목(보완 질문 대상). 답해도 풀리지 않거나 지금 물을 수 없으면 null
  */
 public record EligibilityReason(String conditionName, ConditionType conditionType, RuleResult result,
                                 UnknownReason unknownReason, String myValueSummary, String criterionText,
-                                String sentence, String sourceExcerpt, String sourceUrl) {
+                                String sentence, String sourceExcerpt, String sourceUrl, String missingField) {
 }
