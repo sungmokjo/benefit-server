@@ -26,7 +26,7 @@ public record AiProperties(
         @DefaultValue("20") int dailyDocumentLimitPerMember
 ) {
 
-    /** AI가 만든 글 대신 예시를 보여주는지. */
+    /** AI를 부르지 않고 정책 원문으로 AI 칸을 채우는지. */
     public boolean mock() {
         return enabled && provider == AiProvider.MOCK;
     }

@@ -134,7 +134,7 @@ public class AiSummaryService {
                     KoreanTime.toOffset(summary.getGeneratedAt())));
         }
         if (aiProperties.mock()) { // 저장하지 않는다. 진짜 AI를 켜면 바로 새로 만든다
-            return Optional.of(AiSummaryResponse.mock(MockExplanations.summary(source),
+            return Optional.of(AiSummaryResponse.of(MockExplanations.summary(source),
                     KoreanTime.toOffset(LocalDateTime.now(clock))));
         }
         if (status == SummaryStatus.VALIDATION_FAILED) {

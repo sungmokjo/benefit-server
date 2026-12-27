@@ -111,16 +111,15 @@ class AiSummaryServiceTest {
     }
 
     @Test
-    void 예시를_보여_줄_때도_진짜_AI가_만들어_둔_설명이_있으면_그것을_준다() {
+    void 원문으로_칸을_채울_때도_진짜_AI가_만들어_둔_설명이_있으면_그것을_준다() {
         given(aiClient.available()).willReturn(false);
         AiSummaryService service = service(Runnable::run, AiProvider.MOCK);
-        assertThat(service.summary(1L).join().label()).isEqualTo("예시 설명");
+        assertThat(service.summary(1L).join().plainTarget()).isEqualTo("청년");
 
         PolicyAiSummary ready = ready();
         given(repository.findById(1L)).willReturn(Optional.of(ready));
 
         assertThat(service.summary(1L).join())
-                .returns("AI 설명", AiSummaryResponse::label)
                 .returns(List.of("하나", "둘", "셋"), AiSummaryResponse::summary3Lines);
         verify(repository, never()).claim(anyLong(), anyString(), any(), any());
     }

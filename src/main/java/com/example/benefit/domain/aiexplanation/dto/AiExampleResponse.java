@@ -24,12 +24,6 @@ public record AiExampleResponse(
                 cachedUntil, null, List.of());
     }
 
-    /** AI가 쓴 글이 아닌 예시(AI_PROVIDER=mock). 저장하지 않는다. */
-    public static AiExampleResponse mock(ExampleContent content, List<String> basedOn) {
-        return new AiExampleResponse(true, AiSummaryResponse.MOCK_LABEL, content.examples(), content.cautions(), basedOn,
-                null, null, List.of());
-    }
-
     public static AiExampleResponse unavailable(AiFallbackReason reason, List<String> basedOn, List<FollowUpQuestion> questions) {
         return new AiExampleResponse(false, AiSummaryResponse.LABEL, List.of(), List.of(), basedOn, null, reason, questions);
     }

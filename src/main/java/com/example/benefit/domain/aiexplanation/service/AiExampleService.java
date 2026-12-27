@@ -115,7 +115,7 @@ public class AiExampleService {
                     cached.get().getCachedUntil());
         }
         if (aiProperties.mock()) {
-            return AiExampleResponse.mock(MockExplanations.examples(source, basedOn), basedOn);
+            return AiExampleResponse.of(MockExplanations.examples(source, basedOn), basedOn, null);
         }
         if (!aiClient.available()) {
             return AiExampleResponse.unavailable(AiFallbackReason.LLM_UNAVAILABLE, basedOn, List.of());

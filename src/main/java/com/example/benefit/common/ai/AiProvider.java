@@ -6,6 +6,6 @@ public enum AiProvider {
     CLAUDE,
     /** Groq이 돌려 주는 공개 모델(무료 한도 있음). GROQ_API_KEY */
     GROQ,
-    /** AI를 부르지 않고 정책 원문으로 만든 예시를 보여준다. 키가 없을 때 화면을 확인하는 용도 */
+    /** AI를 부르지 않고 정책 원문에서 뽑은 글로 AI 칸을 채운다. 키가 없을 때 쓴다 */
     MOCK
 }
