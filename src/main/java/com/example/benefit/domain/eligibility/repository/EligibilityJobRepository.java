@@ -34,12 +34,15 @@ public interface EligibilityJobRepository extends Repository<EligibilityJob, Str
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<EligibilityJob> findByMemberIdAndStatusInOrderByRequestedAtAsc(Long memberId, Collection<JobStatus> statuses);
 
-    /** 대기 → 실행 중 → 끝난 작업 순. 요청 시각은 초 단위라, 같은 초면 더 새로운 입력으로 판정한 것을 앞에 둔다. */
+    /**
+     * 대기 → 실행 중 → 끝난 작업 순. 요청 시각은 초 단위라, 같은 초면 더 새로운 입력으로 판정한 것을 앞에 둔다. '모름'으로 답하면
+     * 입력은 그대로라, 그다음은 나중에 끝난 것이다(한 회원의 판정은 하나씩 차례로 돈다).
+     */
     @Query("""
             SELECT j FROM EligibilityJob j
              WHERE j.memberId = :memberId
              ORDER BY CASE WHEN j.status = :queued THEN 0 WHEN j.status = :running THEN 1 ELSE 2 END,
-                      j.requestedAt DESC, j.inputChangedAt DESC
+                      j.requestedAt DESC, j.inputChangedAt DESC, j.finishedAt DESC
             """)
     List<EligibilityJob> findActiveFirst(@Param("memberId") Long memberId, @Param("queued") JobStatus queued,
                                          @Param("running") JobStatus running, Pageable pageable);

@@ -133,6 +133,20 @@ class EligibilityJobTest extends ApiTestSupport {
         assertThat(queued()).as("입력이 그대로면 다시 판정하지 않는다").isEmpty();
     }
 
+    /**
+     * 보완 질문 여러 개에 이어서 '모름'으로 답하면 바뀐 입력 없이 같은 초에 작업이 둘 생긴다. 앞의 것을 최근으로 보면 맞춤 혜택 화면이
+     * 마지막 답의 판정을 60초 동안 기다리다 옛 목록을 그대로 둔다.
+     */
+    @ParameterizedTest
+    @CsvSource({"jdg_a, jdg_b", "jdg_b, jdg_a"})
+    void 같은_초에_요청되고_입력도_그대로면_나중에_끝난_작업이_최근이다(String first, String last) throws Exception {
+        completeOnboarding(MEMBER);
+        insertJob(first, "DONE", NOW, NOW.plusSeconds(2));
+        insertJob(last, "DONE", NOW, NOW.plusSeconds(5));
+
+        summary().andExpect(jsonPath("$.data.job.jobId").value(last));
+    }
+
     /** 두 조회가 다른 연결에서 겹쳐야 해서, 테스트 트랜잭션 없이 실제로 커밋한다. */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
