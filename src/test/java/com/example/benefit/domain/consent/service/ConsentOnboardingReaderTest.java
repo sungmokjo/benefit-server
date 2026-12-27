@@ -46,7 +46,7 @@ class ConsentOnboardingReaderTest extends ApiTestSupport {
         jdbcClient.sql("""
                 INSERT INTO consent_terms (consent_type, version, title, mandatory, summary, purpose, collected_items, retention, effective_from)
                 SELECT consent_type, DATE '2026-12-15', title, mandatory, summary, purpose, collected_items, retention, DATE '2026-12-15'
-                  FROM consent_terms WHERE consent_type = 'TERMS'
+                  FROM consent_terms WHERE consent_type = 'TERMS' AND version = DATE '2026-12-01'
                 """).update();
 
         assertThat(reader.onboardingStatus(1L)).isEqualTo(LoginOnboardingStatus.COMPLETED);
