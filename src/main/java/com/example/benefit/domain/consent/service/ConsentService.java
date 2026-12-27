@@ -16,6 +16,7 @@ import com.example.benefit.domain.consent.entity.ConsentTerm;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.repository.ConsentRepository;
 import com.example.benefit.domain.consent.repository.ConsentTermRepository;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,6 +45,7 @@ public class ConsentService {
     private final ConsentRepository consentRepository;
     private final List<ConsentWithdrawalHandler> withdrawalHandlers;
     private final ReJudgmentRequester reJudgmentRequester;
+    private final MemberRepository memberRepository;
     private final Clock clock;
 
     /** API-010 현재 버전의 동의 항목. */
@@ -79,6 +81,8 @@ public class ConsentService {
      */
     @Transactional
     public ConsentUpdateResponse update(Long memberId, ConsentUpdateRequest request) {
+        // 답을 저장하는 요청과 겹치면 차례로 처리한다. 겹치면 방금 저장한 답을 철회가 못 보고 남긴다
+        memberRepository.lock(memberId);
         Map<ConsentType, ConsentTerm> current = currentTerms();
         validateItems(request.consents(), current);
 

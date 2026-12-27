@@ -330,6 +330,42 @@ class EligibilityJobTest extends ApiTestSupport {
         }
     }
 
+    /** 지우기 전의 답으로 돌던 판정이 뒤늦게 이유 문장을 남기면 지울 기회가 없다. 다른 스레드에서 도는 상황이라 실제로 커밋한다. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 판정하는_동안_답을_지우면_지운_답으로_만든_이유를_남기지_않는다() {
+        long memberId = 9_003L;
+        long policyId = agePolicy("만 25세 이하 지원", "25");
+        completeOnboarding(memberId);
+        Optional<MemberProfile> young = Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "2004-03")));
+        Optional<MemberProfile> old = Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "1990-03")));
+        try {
+            given(memberProfileReader.read(memberId)).willReturn(young);
+            jobRunner.run(insertJob("jdg_before", memberId, "QUEUED", NOW.minusMinutes(1), null));
+            given(memberProfileReader.read(memberId)).willAnswer(call -> {
+                jobService.request(memberId, "SENSITIVE_CONSENT_WITHDRAWN");
+                return old;
+            }).willReturn(Optional.empty());
+
+            jobRunner.run(insertJob("jdg_running", memberId, "QUEUED", NOW, null));
+
+            await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(jdbcClient
+                    .sql("SELECT COUNT(*) FROM eligibility_jobs WHERE member_id = :id AND status IN ('QUEUED', 'RUNNING')")
+                    .param("id", memberId).query(Long.class).single()).isZero());
+            assertThat(jdbcClient.sql("SELECT to_status FROM eligibility_changes WHERE member_id = :id").param("id", memberId)
+                    .query(String.class).list()).as("지운 답으로 '대상 아님'이 됐다는 이력").doesNotContain("NOT_ELIGIBLE");
+            assertThat(jdbcClient.sql("SELECT status FROM user_policy_match WHERE member_id = :id AND policy_id = :policy")
+                    .param("id", memberId).param("policy", policyId).query(String.class).single())
+                    .as("지운 뒤의 답으로 다시 판정한 결과").isNotIn("LIKELY", "NOT_ELIGIBLE");
+        } finally {
+            for (String table : List.of("eligibility_changes", "user_policy_match", "eligibility_jobs", "member_onboardings")) {
+                jdbcClient.sql("DELETE FROM " + table + " WHERE member_id = :id").param("id", memberId).update();
+            }
+            jdbcClient.sql("DELETE FROM eligibility_rules WHERE policy_id = :id").param("id", policyId).update();
+            jdbcClient.sql("DELETE FROM policies WHERE id = :id").param("id", policyId).update();
+        }
+    }
+
     private ResultActions summary() throws Exception {
         return mockMvc.perform(get("/api/v1/me/eligibility/summary").with(member(MEMBER)));
     }

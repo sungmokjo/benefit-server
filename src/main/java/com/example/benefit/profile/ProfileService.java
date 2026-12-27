@@ -13,6 +13,7 @@ import com.example.benefit.profile.dto.ProfileResponse;
 import com.example.benefit.profile.dto.ProfileUpdateRequest;
 import com.example.benefit.profile.dto.ProfileUpdateResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -57,6 +58,7 @@ public class ProfileService {
     }
 
     /** API-019: 내 정보 수정. 전달된 단계만 통째로 교체 저장한다. */
+    @Transactional
     public ProfileUpdateResponse updateProfile(Long memberId, ProfileUpdateRequest request) {
         // 없는 단계나 맞지 않는 답이 있거나 민감 항목이 하나라도 동의 없이 들어오면 아무 단계도 저장하지 않는다
         Map<OnboardingStep, Map<String, Object>> steps = new EnumMap<>(OnboardingStep.class);

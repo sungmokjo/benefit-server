@@ -11,6 +11,7 @@ import com.example.benefit.onboarding.dto.OnboardingQuestionsResponse.StepQuesti
 import com.example.benefit.onboarding.dto.StepAnswersRequest;
 import com.example.benefit.onboarding.dto.StepSaveResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -74,6 +75,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     }
 
     @Override
+    @Transactional
     public StepSaveResponse saveStep(Long memberId, OnboardingStep step, StepAnswersRequest request) {
         answerChecker.checkStep(step, request.answers());
         sensitiveAnswerGuard.check(memberId, request.answers());

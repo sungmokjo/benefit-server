@@ -6,7 +6,8 @@ import java.util.List;
 public record ConsentUpdateResponse(List<ConsentState> consents, Effects effects) {
 
     /**
-     * @param purgedFields           파기한 항목(선택 동의 철회 시)
+     * @param purgedFields           파기한 항목(선택 동의 철회 시). 민감정보면 답을 지운 질문의 key(disability 등)와
+     *                               healthDocumentReviews(건강 정보 서류 검토), 서류 업로드면 documentReviews
      * @param cancelledNotifications 취소한 예약 알림 수
      * @param reJudgment             재판정 작업. 없으면 null
      */

@@ -2,6 +2,7 @@ package com.example.benefit.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
+import com.example.benefit.domain.auth.social.SocialClients;
 import com.example.benefit.domain.memberpolicy.service.MemberPolicyListReader;
 import com.example.benefit.domain.profile.service.MemberProfileReader;
 import com.example.benefit.common.ai.StructuredAiClient;
@@ -78,6 +79,10 @@ public abstract class ApiTestSupport {
     /** 실제 Claude API는 부르지 않는다(기본: available()=false). */
     @MockitoBean
     protected StructuredAiClient aiClient;
+
+    /** 카카오·네이버 서버는 부르지 않는다. */
+    @MockitoBean
+    protected SocialClients socialClients;
 
     /** 정책 설명은 요청한 스레드에서 만든다. 다른 스레드에서는 커밋하지 않은 테스트 데이터가 보이지 않는다. */
     @TestBean(name = "aiSummaryExecutor", methodName = "runInCallerThread")

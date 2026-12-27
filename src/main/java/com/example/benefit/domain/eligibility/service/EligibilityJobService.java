@@ -8,6 +8,7 @@ import com.example.benefit.domain.eligibility.entity.JobStatus;
 import com.example.benefit.domain.eligibility.repository.EligibilityChangeRepository;
 import com.example.benefit.domain.eligibility.repository.EligibilityJobRepository;
 import com.example.benefit.domain.eligibility.repository.EligibilityQueryRepository;
+import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.privacy.ProcessingSuspension;
 import java.time.Clock;
@@ -35,6 +36,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
     private final EligibilityJobRepository jobRepository;
     private final EligibilityChangeRepository changeRepository;
     private final EligibilityQueryRepository queryRepository;
+    private final PolicyMatchRepository matchRepository;
     private final OnboardingStore onboardingStore;
     private final ProcessingSuspension processingSuspension;
     private final ApplicationEventPublisher eventPublisher;
@@ -58,11 +60,18 @@ public class EligibilityJobService implements ReJudgmentRequester {
     /**
      * 민감정보 동의 철회·정보 항목 삭제로 다시 판정한다. 변경 이력의 이유 문장에는 방금 지운 값이 들어 있을 수 있어
      * 문장만 바로 지운다(어떤 정책이 어떻게 바뀌었는지는 남는다). 처리 정지 중이면 판정하지 않고 empty.
+     *
+     * <p>지우기 전의 답으로 돌고 있는 판정은 작업을 지워 멈춘다: 그대로 두면 지운 값이 든 문장을 뒤늦게 다시 남긴다.
+     * 첫 판정은 변경 이력을 남기지 않고 결과는 이번 판정이 덮어쓰므로 멈추지 않는다(모든 결과를 한 번에 커밋해 오래 기다리게 된다).
+     * 판정과 같은 순서(이력 → 작업)로 잠가 서로 기다리지 않게 한다.
      */
     @Override
     @Transactional
     public Optional<ReJudgment> request(Long memberId, String reason) {
         changeRepository.clearReasons(memberId);
+        if (matchRepository.existsByMemberId(memberId)) {
+            jobRepository.deleteRunning(memberId);
+        }
         if (processingSuspension.isActive(memberId)) {
             return Optional.empty();
         }

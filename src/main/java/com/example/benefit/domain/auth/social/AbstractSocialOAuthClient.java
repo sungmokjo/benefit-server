@@ -5,9 +5,12 @@ import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.domain.auth.config.AuthProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -18,10 +21,21 @@ abstract class AbstractSocialOAuthClient implements SocialOAuthClient {
             new ParameterizedTypeReference<>() {
             };
 
+    /** 소셜 서버가 답하지 않을 때 기다리는 한도. 로그인 한 번에 두 번(토큰, 회원 정보) 부른다. */
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
+
     protected final RestClient restClient;
 
     protected AbstractSocialOAuthClient() {
-        this.restClient = RestClient.create();
+        this(CONNECT_TIMEOUT, READ_TIMEOUT);
+    }
+
+    AbstractSocialOAuthClient(Duration connectTimeout, Duration readTimeout) {
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(connectTimeout).build());
+        requestFactory.setReadTimeout(readTimeout);
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
     protected AuthProperties.Client requireConfigured(AuthProperties.Client client) {

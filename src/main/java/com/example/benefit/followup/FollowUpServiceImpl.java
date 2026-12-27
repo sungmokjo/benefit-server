@@ -105,7 +105,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (resolution == FollowUpResolution.ANSWERED) {
             writeToProfile(memberId, field, request.value());
         } else if (catalog.isSensitive(field) && onboardingStore.removeAnswer(memberId, field)) {
-            // 동의를 철회해도 예전 답은 남아 있다. 그대로 두면 다시 동의했을 때 답하지 않겠다고 한 값이 되살아난다.
+            // 전에 저장한 답이 있으면 이번에 고른 '모름'·'응답 안 함'으로 바꾼다. 그대로 두면 다음 판정이 전에 한 답을 쓴다.
             onboardingStore.putAnswer(memberId, catalog.stepOf(field), field, resolution.name());
         }
 
