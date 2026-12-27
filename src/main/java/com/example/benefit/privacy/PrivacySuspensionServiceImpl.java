@@ -107,6 +107,9 @@ public class PrivacySuspensionServiceImpl implements PrivacySuspensionService {
             throw new ApiException(ErrorCode.INVALID_INPUT, ErrorCode.INVALID_INPUT.userMessage(),
                     List.of(new ApiException.FieldError("status", "FORMAT", "COMPLETED 또는 REJECTED로 보내 주세요")));
         }
+        // AI 예시처럼 이 회원 행을 잠그고 정지 여부를 본 뒤 저장하는 기능과 겹쳐, 지운 뒤에 다시 저장되지 않게 한다.
+        // 탈퇴와 같은 순서(회원 → 요청)로 잠가 서로 기다리지 않게 한다
+        repository.findMemberIdById(requestId).ifPresent(memberRepository::lock);
         PrivacySuspensionRequestEntity entity = repository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         if (entity.getStatus() != SuspensionRequestStatus.RECEIVED) {
@@ -114,8 +117,6 @@ public class PrivacySuspensionServiceImpl implements PrivacySuspensionService {
         }
         entity.process(request.status(), request.resultMessage().trim());
         if (request.status() == SuspensionRequestStatus.COMPLETED) {
-            // AI 예시처럼 이 회원 행을 잠그고 정지 여부를 본 뒤 저장하는 기능과 겹쳐, 지운 뒤에 다시 저장되지 않게 한다
-            memberRepository.lock(entity.getMemberId());
             purger.purge(entity.getMemberId());
         }
         auditLogger.log(operator, AuditAction.PRIVACY_SUSPENSION_PROCESSED, AUDIT_TARGET, requestId.toString(),

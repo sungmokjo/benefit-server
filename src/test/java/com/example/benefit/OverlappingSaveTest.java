@@ -9,12 +9,14 @@ import com.example.benefit.common.enums.OnboardingStatus;
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.auth.jwt.JwtProvider;
 import com.example.benefit.domain.consent.dto.ConsentUpdateRequest;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import com.example.benefit.domain.member.repository.MemberRepository;
+import com.example.benefit.domain.member.service.WithdrawalService;
 import com.example.benefit.favorite.FavoriteService;
 import com.example.benefit.followup.dto.FollowUpAnswerRequest;
 import com.example.benefit.notification.NotificationSettingService;
@@ -25,7 +27,9 @@ import com.example.benefit.onboarding.OnboardingService;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.onboarding.dto.StepAnswersRequest;
 import com.example.benefit.privacy.PrivacySuspensionService;
+import com.example.benefit.privacy.SuspensionRequestStatus;
 import com.example.benefit.privacy.dto.SuspensionRequestCreateRequest;
+import com.example.benefit.privacy.dto.SuspensionRequestProcessRequest;
 import com.example.benefit.privacy.export.ExportFormat;
 import com.example.benefit.privacy.export.PrivacyExportService;
 import com.example.benefit.privacy.export.dto.ExportCreateRequest;
@@ -80,6 +84,12 @@ class OverlappingSaveTest extends ApiTestSupport {
 
     @Autowired
     PrivacyExportService exportService;
+
+    @Autowired
+    WithdrawalService withdrawalService;
+
+    @Autowired
+    JwtProvider jwtProvider;
 
     private long memberId;
 
@@ -204,6 +214,28 @@ class OverlappingSaveTest extends ApiTestSupport {
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.SUSPENSION_REQUEST_IN_PROGRESS));
 
         assertThat(suspensionService.myRequests(memberId)).hasSize(1);
+    }
+
+    /** 둘이 회원과 요청을 서로 반대 순서로 잠그면 서로 기다리다 한쪽이 오류로 끝난다. */
+    @Test
+    void 탈퇴하는_동안_운영자가_처리_정지를_완료해도_탈퇴가_끝난다() throws Exception {
+        long requestId = suspensionService.create(memberId, new SuspensionRequestCreateRequest("맞춤 판정을 멈춰 주세요")).requestId();
+        CompletableFuture<Object> completing = new CompletableFuture<>();
+
+        transactionTemplate.executeWithoutResult(status -> {
+            memberRepository.lock(memberId);
+            completing.completeAsync(() -> suspensionService.process(requestId,
+                    new SuspensionRequestProcessRequest(SuspensionRequestStatus.COMPLETED, "정지했어요"), "operator-overlap"));
+            assertThatThrownBy(() -> completing.get(300, TimeUnit.MILLISECONDS))
+                    .as("탈퇴가 끝날 때까지 기다린다").isInstanceOf(TimeoutException.class);
+            withdrawalService.withdraw(memberId, jwtProvider.createReauthToken(memberId), null);
+        });
+
+        assertThat(memberRepository.existsById(memberId)).isFalse();
+        assertThat(count("privacy_suspension_requests")).isZero();
+        assertThatThrownBy(() -> completing.get(5, TimeUnit.SECONDS))
+                .cause().isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.NOT_FOUND));
     }
 
     @Test

@@ -27,6 +27,10 @@ public interface PrivacySuspensionRequestRepository extends JpaRepository<Privac
 
     List<PrivacySuspensionRequestEntity> findByMemberIdAndStatusAndResumedAtIsNull(Long memberId, SuspensionRequestStatus status);
 
+    /** 요청한 회원. 요청을 잠그기 전에 회원부터 잠글 때 쓴다. */
+    @Query("select r.memberId from PrivacySuspensionRequestEntity r where r.id = :id")
+    Optional<Long> findMemberIdById(@Param("id") Long id);
+
     /** 두 운영자가 같은 요청을 함께 처리하지 못하게 이 트랜잭션이 끝날 때까지 잠그고 읽는다. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from PrivacySuspensionRequestEntity r where r.id = :id")
