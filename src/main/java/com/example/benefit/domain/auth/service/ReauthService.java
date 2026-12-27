@@ -11,7 +11,6 @@ import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * API-009 재인증. 탈퇴(API-026) 같은 되돌릴 수 없는 작업 전에 가입한 소셜로 한 번 더 로그인받고 5분짜리 재인증 토큰을 준다.
@@ -27,7 +26,7 @@ public class ReauthService {
     private final SocialClients socialClients;
     private final JwtProvider jwtProvider;
 
-    @Transactional(readOnly = true)
+    /** 소셜 서버의 답을 기다리는 동안 DB 연결을 잡고 있지 않게, 트랜잭션으로 묶지 않는다({@link SocialAuthService#login}). */
     public ReauthResponse reauthenticate(Long memberId, ReauthRequest request) {
         Member member = memberRepository.findById(memberId)
                 .filter(Member::isActive)

@@ -18,6 +18,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.time.YearMonth;
@@ -36,15 +37,21 @@ public class SocialAuthService {
     private final JwtProvider jwtProvider;
     private final AuthTokenService tokenService;
     private final ObjectProvider<MemberOnboardingReader> onboardingReader;
+    private final TransactionTemplate transactionTemplate;
 
     /**
      * API-005 소셜 로그인. 가입한 회원이면 로그인, 처음 오는 계정이면 가입 토큰(10분)을 준다.
+     *
+     * <p>소셜 서버의 답은 트랜잭션 밖에서 기다린다. 안에서 기다리면 그동안 DB 연결을 잡고 있어서, 소셜 서버가 느려졌을 때
+     * 로그인 몇 건이 연결을 다 차지해 로그인과 상관없는 화면까지 멈춘다.
      */
-    @Transactional
     public AuthResult<SocialLoginResponse> login(SocialProvider provider, SocialLoginRequest request) {
         SocialUserInfo user = socialClients.fetchUser(
                 provider, request.authorizationCode(), request.redirectUri(), request.state());
+        return transactionTemplate.execute(status -> loginOrStartSignup(provider, user));
+    }
 
+    private AuthResult<SocialLoginResponse> loginOrStartSignup(SocialProvider provider, SocialUserInfo user) {
         Optional<Member> found = memberRepository.findByProviderAndProviderId(provider, user.providerId())
                 .filter(Member::isActive);
         if (found.isPresent()) {

@@ -47,6 +47,8 @@ public class WithdrawalService {
 
     @Transactional
     public void withdraw(Long memberId, String reauthToken, WithdrawalRequest request) {
+        // 저장하고 있는 요청이 끝난 다음에 지운다. 회원을 잠그는 저장과 서로 기다리다 탈퇴가 되돌려지지 않게 맨 먼저 잠근다
+        memberRepository.lock(memberId);
         reauthService.requireValidToken(reauthToken, memberId);
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));

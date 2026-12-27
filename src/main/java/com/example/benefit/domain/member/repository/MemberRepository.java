@@ -1,6 +1,7 @@
 package com.example.benefit.domain.member.repository;
 
 import com.example.benefit.domain.member.entity.Member;
+import com.example.benefit.domain.member.entity.MemberStatus;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     Optional<Member> findByProviderAndProviderId(SocialProvider provider, String providerId);
 
     boolean existsByProviderAndProviderId(SocialProvider provider, String providerId);
+
+    boolean existsByIdAndStatus(Long id, MemberStatus status);
 
     /**
      * 같은 회원의 저장 요청이 겹치면 차례로 처리하도록 회원 행을 트랜잭션이 끝날 때까지 잠근다.

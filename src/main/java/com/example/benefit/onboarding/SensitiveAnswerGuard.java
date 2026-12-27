@@ -4,6 +4,7 @@ import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
+import com.example.benefit.domain.member.repository.MemberRepository;
 import com.example.benefit.domain.profile.service.ProfileAttributes;
 import com.example.benefit.followup.FollowUpQuestionCatalog;
 import org.springframework.stereotype.Component;
@@ -24,13 +25,19 @@ public class SensitiveAnswerGuard {
 
     private final FollowUpQuestionCatalog catalog;
     private final ConsentService consentService;
+    private final MemberRepository memberRepository;
 
-    public SensitiveAnswerGuard(FollowUpQuestionCatalog catalog, ConsentService consentService) {
+    public SensitiveAnswerGuard(FollowUpQuestionCatalog catalog, ConsentService consentService,
+                                MemberRepository memberRepository) {
         this.catalog = catalog;
         this.consentService = consentService;
+        this.memberRepository = memberRepository;
     }
 
-    /** 실제로 답한 민감 항목이 있는데 동의가 없으면 403 SENSITIVE_CONSENT_REQUIRED. */
+    /**
+     * 실제로 답한 민감 항목이 있는데 동의가 없으면 403 SENSITIVE_CONSENT_REQUIRED.
+     * 답을 저장하는 트랜잭션에서 저장하기 전에 부른다. 확인하고 저장하는 사이에 동의를 철회하면 답이 남으므로 회원을 잠근다.
+     */
     public void check(Long memberId, Map<String, Object> answers) {
         if (answers == null) {
             return;
@@ -39,7 +46,11 @@ public class SensitiveAnswerGuard {
         List<String> sensitive = answers.keySet().stream()
                 .filter(key -> catalog.isSensitive(key) && attributes.value(key).isPresent())
                 .toList();
-        if (!sensitive.isEmpty() && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
+        if (sensitive.isEmpty()) {
+            return;
+        }
+        memberRepository.lock(memberId);
+        if (!consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
             throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED, MESSAGE,
                     sensitive.stream().map(key -> new ApiException.FieldError(key, "CONSENT", MESSAGE)).toList());
         }

@@ -3,6 +3,8 @@ package com.example.benefit.common.security;
 import com.example.benefit.domain.auth.config.AuthProperties;
 import com.example.benefit.domain.auth.jwt.JwtAuthenticationFilter;
 import com.example.benefit.domain.auth.jwt.JwtProvider;
+import com.example.benefit.domain.member.repository.MemberRepository;
+import com.example.benefit.domain.member.service.WithdrawnMemberSweeper;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -74,7 +76,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, SecurityErrorResponder errorResponder,
-                                           JwtProvider jwtProvider, AuthProperties authProperties) throws Exception {
+                                           JwtProvider jwtProvider, MemberRepository memberRepository,
+                                           WithdrawnMemberSweeper withdrawnMemberSweeper,
+                                           AuthProperties authProperties) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -103,7 +107,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/me/**").hasRole(MemberAuthentication.ROLE)
                         // 나머지(로그아웃·재인증, 위에 적지 않은 새 API, 없는 주소)
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider, memberRepository, withdrawnMemberSweeper),
+                        UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(errorResponder)
                         .accessDeniedHandler(errorResponder));

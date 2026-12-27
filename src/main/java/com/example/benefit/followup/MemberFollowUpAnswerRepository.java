@@ -2,6 +2,7 @@ package com.example.benefit.followup;
 
 import org.springframework.data.repository.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,4 +14,6 @@ public interface MemberFollowUpAnswerRepository extends Repository<MemberFollowU
     List<MemberFollowUpAnswer> findByMemberId(Long memberId);
 
     Optional<MemberFollowUpAnswer> findByMemberIdAndField(Long memberId, String field);
+
+    void deleteByMemberIdAndFieldIn(Long memberId, Collection<String> fields);
 }

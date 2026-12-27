@@ -9,6 +9,9 @@ import com.example.benefit.common.enums.OnboardingStatus;
 import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.consent.dto.ConsentUpdateRequest;
+import com.example.benefit.domain.consent.entity.ConsentType;
+import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.member.entity.Member;
 import com.example.benefit.domain.member.entity.SocialProvider;
 import com.example.benefit.domain.member.repository.MemberRepository;
@@ -18,7 +21,9 @@ import com.example.benefit.notification.NotificationSettingService;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest.Categories;
 import com.example.benefit.notification.dto.NotificationSettingsUpdateRequest.DeadlineAlerts;
+import com.example.benefit.onboarding.OnboardingService;
 import com.example.benefit.onboarding.OnboardingStore;
+import com.example.benefit.onboarding.dto.StepAnswersRequest;
 import com.example.benefit.privacy.PrivacySuspensionService;
 import com.example.benefit.privacy.dto.SuspensionRequestCreateRequest;
 import com.example.benefit.privacy.export.ExportFormat;
@@ -26,6 +31,7 @@ import com.example.benefit.privacy.export.PrivacyExportService;
 import com.example.benefit.privacy.export.dto.ExportCreateRequest;
 import com.example.benefit.support.ApiTestSupport;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +61,13 @@ class OverlappingSaveTest extends ApiTestSupport {
     MemberRepository memberRepository;
 
     @Autowired
+    OnboardingService onboardingService;
+
+    @Autowired
     OnboardingStore onboardingStore;
+
+    @Autowired
+    ConsentService consentService;
 
     @Autowired
     FavoriteService favoriteService;
@@ -85,7 +97,7 @@ class OverlappingSaveTest extends ApiTestSupport {
             assertThat(exportStatuses()).doesNotContain("PROCESSING");
         });
         for (String table : List.of("member_onboarding_answers", "member_onboardings", "member_followup_answers", "favorites",
-                "notification_settings", "privacy_suspension_requests", "privacy_exports")) {
+                "notification_settings", "privacy_suspension_requests", "privacy_exports", "consents")) {
             jdbcClient.sql("DELETE FROM " + table + " WHERE member_id = :id").param("id", memberId).update();
         }
         jdbcClient.sql("DELETE FROM members WHERE id = :id").param("id", memberId).update();
@@ -140,6 +152,26 @@ class OverlappingSaveTest extends ApiTestSupport {
         assertThat(count("member_followup_answers")).isOne();
         assertThat(onboardingStore.allAnswers(memberId))
                 .isEqualTo(Map.of(OnboardingStep.HOUSEHOLD, Map.of("householdSize", 3)));
+    }
+
+    @Test
+    void 민감_답을_저장하는_동안_동의를_철회해도_그_답까지_지운다() throws Exception {
+        agree(memberId, "TERMS", "PRIVACY_REQUIRED", "SENSITIVE");
+
+        overlap(this::saveDisability, this::withdrawSensitiveConsent);
+
+        assertThat(onboardingStore.allAnswers(memberId)).isEqualTo(Map.of(OnboardingStep.OTHER, Map.of()));
+    }
+
+    @Test
+    void 동의를_철회하는_동안_온_민감_답은_저장하지_않는다() {
+        agree(memberId, "TERMS", "PRIVACY_REQUIRED", "SENSITIVE");
+
+        assertThatThrownBy(() -> overlap(this::withdrawSensitiveConsent, this::saveDisability))
+                .cause().isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.SENSITIVE_CONSENT_REQUIRED));
+
+        assertThat(onboardingStore.allAnswers(memberId)).isEmpty();
     }
 
     @Test
@@ -200,6 +232,15 @@ class OverlappingSaveTest extends ApiTestSupport {
         });
         T secondResult = waiting.get(5, TimeUnit.SECONDS);
         return firstResult != null && firstResult.equals(secondResult);
+    }
+
+    private Object saveDisability() {
+        return onboardingService.saveStep(memberId, OnboardingStep.OTHER, new StepAnswersRequest(Map.of("disability", "true")));
+    }
+
+    private Object withdrawSensitiveConsent() {
+        return consentService.update(memberId, new ConsentUpdateRequest(List.of(
+                new ConsentUpdateRequest.Item(ConsentType.SENSITIVE, LocalDate.of(2026, 12, 1), false))));
     }
 
     private Void saveStep(OnboardingStep step, Map<String, Object> answers) {
