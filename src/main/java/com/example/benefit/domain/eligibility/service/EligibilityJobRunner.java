@@ -26,7 +26,7 @@ public class EligibilityJobRunner {
     /** 한 번에 읽고 저장할 정책 수. */
     static final int CHUNK_SIZE = 200;
     private static final int CLAIM_ATTEMPTS = 3;
-    private static final String JOB_GONE = "Eligibility job {} stopped: the job is gone (member withdrawn or processing suspended)";
+    private static final String JOB_GONE = "Eligibility job {} stopped: the job is gone (member withdrawn, processing suspended or answers erased)";
 
     private final EligibilityJobService jobService;
     private final EligibilityJobRepository jobRepository;

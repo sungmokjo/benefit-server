@@ -76,6 +76,16 @@ public interface EligibilityJobRepository extends Repository<EligibilityJob, Str
     void finish(@Param("jobId") String jobId, @Param("status") JobStatus status, @Param("processed") int processedCount,
                 @Param("finishedAt") LocalDateTime finishedAt);
 
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM EligibilityJob j WHERE j.memberId = :memberId AND j.status = :status")
+    int deleteByStatus(@Param("memberId") Long memberId, @Param("status") JobStatus status);
+
+    /** 실행 중인 작업을 지운다. 돌고 있는 판정은 저장하려던 결과를 되돌리고 멈춘다. */
+    default void deleteRunning(Long memberId) {
+        deleteByStatus(memberId, JobStatus.RUNNING);
+    }
+
     /** 최근 작업. 진행 중인 작업이 있으면 그것. */
     default Optional<EligibilityJob> findLatest(Long memberId) {
         return findActiveFirst(memberId, JobStatus.QUEUED, JobStatus.RUNNING, PageRequest.of(0, 1)).stream().findFirst();
