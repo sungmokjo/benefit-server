@@ -16,7 +16,7 @@ public record DuplicateAnalysisResponse(List<Target> targets, List<Pair> pairs, 
     public record PolicyRef(Long policyId, String name) {
     }
 
-    /** 등록된 관계가 없으면 relationType·relationStatus는 null이고 message가 확인 안내다. */
+    /** 등록된 관계가 없으면 relationType·relationStatus는 null이고 message가 확인 안내다. 공고에 중복 제한 문장이 있으면 evidenceExcerpt에 준다. */
     public record Pair(PolicyRef policyA, PolicyRef policyB, RelationType relationType, RelationStatus relationStatus,
                        String message, String condition, String evidenceExcerpt, String evidenceUrl, LocalDate evidenceDate) {
     }

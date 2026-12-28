@@ -27,7 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 중복 수혜 분석(DUP-01·02, API-058). 운영자가 근거와 함께 등록·검수한 관계만 보여주고, 없으면 '확인 필요'로 둔다.
+ * 중복 수혜 분석(DUP-01·02, API-058). 운영자가 근거와 함께 등록·검수한 관계를 보여주고, 없으면 '확인 필요'로 둔다.
+ * 관계가 없어도 공고에 중복 제한 문장이 있으면 그 문장을 근거로 준다. 두 정책에 해당하는지는 판단하지 않는다.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public class DuplicateAnalysisService {
 
     static final int MAX_TARGETS = 20;
     static final String NO_RELATION_MESSAGE = "등록된 제한 정보 없음 — 각 공고에서 확인 필요";
+    private static final String LIMIT_IN_SOURCE_MESSAGE = " 공고에 중복 제한 내용이 있어요. 함께 받을 수 있는지 확인해 주세요.";
     static final String NOT_ALLOWED_WARNING = "중복 불가 관계가 있어요. 비교해서 하나를 고르세요.";
 
     private final PolicyLoader policyLoader;
@@ -57,6 +59,8 @@ public class DuplicateAnalysisService {
                 .collect(Collectors.toMap(relation -> key(relation.getPolicyAId(), relation.getPolicyBId()), Function.identity()));
 
         List<Target> targets = policies.stream().map(policy -> new Target(policy.getId(), policy.getName(), origins.get(policy.getId()))).toList();
+        Map<Long, String> limits = policies.stream().collect(Collectors.toMap(Policy::getId,
+                policy -> String.join(" / ", DuplicateLimitSentences.find(policy))));
         List<Pair> pairs = new ArrayList<>();
         List<Warning> warnings = new ArrayList<>();
         for (int i = 0; i < policies.size(); i++) {
@@ -65,7 +69,7 @@ public class DuplicateAnalysisService {
                 PolicyRef b = ref(policies.get(j));
                 PolicyRelation relation = relations.get(key(a.policyId(), b.policyId()));
                 if (relation == null) {
-                    pairs.add(new Pair(a, b, null, null, NO_RELATION_MESSAGE, null, null, null, null));
+                    pairs.add(unregistered(policies.get(i), policies.get(j), limits));
                     continue;
                 }
                 pairs.add(new Pair(a, b, relation.getRelationType(), relation.getRelationStatus(),
@@ -78,6 +82,25 @@ public class DuplicateAnalysisService {
             }
         }
         return new DuplicateAnalysisResponse(targets, pairs, warnings);
+    }
+
+    /**
+     * 등록된 관계가 없는 쌍. 공고에 중복 제한 문장이 있으면 근거로 붙인다.
+     * 두 공고에 다 있으면 근거에 정책 이름을 붙이고, 원문이 둘이라 근거 주소는 비운다.
+     */
+    private static Pair unregistered(Policy a, Policy b, Map<Long, String> limits) {
+        String limitOfA = limits.get(a.getId());
+        String limitOfB = limits.get(b.getId());
+        if (limitOfA.isEmpty() && limitOfB.isEmpty()) {
+            return new Pair(ref(a), ref(b), null, null, NO_RELATION_MESSAGE, null, null, null, null);
+        }
+        if (!limitOfA.isEmpty() && !limitOfB.isEmpty()) {
+            return new Pair(ref(a), ref(b), null, null, "두 정책의" + LIMIT_IN_SOURCE_MESSAGE, null,
+                    a.getName() + ": " + limitOfA + " / " + b.getName() + ": " + limitOfB, null, null);
+        }
+        Policy limited = limitOfA.isEmpty() ? b : a;
+        return new Pair(ref(a), ref(b), null, null, limited.getName() + LIMIT_IN_SOURCE_MESSAGE, null,
+                limits.get(limited.getId()), limited.getSourceUrl(), null);
     }
 
     /** 같은 정책이 여럿에 걸리면 수령 중 > 신청 중 > 관심. 순서는 수령·신청 정책 먼저, 그다음 관심 정책. */
