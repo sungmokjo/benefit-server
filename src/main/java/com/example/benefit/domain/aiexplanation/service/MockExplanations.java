@@ -7,6 +7,7 @@ import com.example.benefit.domain.aiexplanation.dto.SummaryContent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -18,7 +19,7 @@ import java.util.stream.Stream;
  */
 final class MockExplanations {
 
-    /** 한 칸에 옮기는 글의 길이. */
+    /** 한 칸에 옮기는 글의 길이. 문장 중간에서는 자르지 않으므로 첫 문장이 길면 이보다 길 수 있다. */
     static final int MAX_LENGTH = 120;
     /** 요약의 대상 줄에 옮기는 글의 길이. 자세한 대상은 아래 칸에 따로 나온다. */
     private static final int SUMMARY_TARGET_LENGTH = 60;
@@ -28,6 +29,9 @@ final class MockExplanations {
     private static final String CAUTION = "여기에 없는 조건이 있을 수 있으니 신청 전에 원문을 확인해 주세요.";
     /** 줄 앞의 글머리 기호와 번호. */
     private static final Pattern BULLET = Pattern.compile("^[\\s\\p{So}\\p{Co}\\p{Cf}ㆍ·•∙‣․‧⦁∘･▷ㅇ＊*※\\-–→①-⑳]+|^\\(?\\d{1,2}\\)\\s*|^[가-하]\\.\\s+");
+    /** 한 줄에 이어 쓴 글을 잘라도 되는 곳: 문장이 끝난 뒤나 새 항목 앞. "읍.면.동"의 점은 문장 끝이 아니다. */
+    private static final Pattern SENTENCE_END = Pattern.compile(
+            "(?<=[가-힣][다요음함됨임]\\.)|(?=[※○●□■▶❍◦①-⑳])|(?<=\\s)(?=[-*ㆍ·]\\s?\\S|\\d{1,2}\\)|\\d{1,2}\\.\\s)");
     /** "지원대상", "제외대상:"처럼 내용 없이 제목만 있는 줄. */
     private static final Pattern HEADING = Pattern.compile(heading("대상자?|내용|자격|기준|방법|기간|목적|개요") + "|.*:");
     /** 칸마다 처음에 나오면 빼도 되는 제목. 화면의 제목과 같은 말이다. 다른 제목을 빼면 제외 대상이 지원 대상처럼 읽힌다. */
@@ -114,11 +118,11 @@ final class MockExplanations {
                     continue;
                 }
                 String piece = pieces.isEmpty() ? cut(text, maxLength) : text;
-                if (length + piece.length() > maxLength) {
+                if (!pieces.isEmpty() && length + piece.length() > maxLength) {
                     more = true;
                     break;
                 }
-                // 자격을 단정하는 글이나 자르다 뜻이 달라진 숫자("20 만원" → "20")는 쓰지 않는다. 건너뛰면 앞뒤 뜻이 달라질 수 있어 거기서 멈춘다
+                // 자격을 단정하는 글은 쓰지 않는다. 건너뛰면 앞뒤 뜻이 달라질 수 있어 거기서 멈춘다
                 if (!AiOutputGuard.against(List.of(original), List.of()).checkText(field, piece).passed()) {
                     more = true;
                     break;
@@ -136,13 +140,19 @@ final class MockExplanations {
             return new Excerpt(field, List.copyOf(pieces), more);
         }
 
-        /** 너무 길면 낱말 사이에서 자른다. */
+        /** 너무 길면 문장이 끝나는 곳에서 자른다. 문장 중간에서 자르면 "~는 제외" 같은 끝말이 빠져 뜻이 뒤집힐 수 있다. */
         private static String cut(String text, int maxLength) {
             if (text.length() <= maxLength) {
                 return text;
             }
-            int space = text.lastIndexOf(' ', maxLength);
-            return text.substring(0, space > 0 ? space : maxLength).strip();
+            int end = 0;
+            Matcher ends = SENTENCE_END.matcher(text);
+            while (ends.find() && (end == 0 || ends.start() <= maxLength)) {
+                if (ends.start() >= maxLength / 4) { // 너무 앞이면 "지원대상" 같은 제목만 남는다
+                    end = ends.start();
+                }
+            }
+            return end == 0 ? text : text.substring(0, end).strip();
         }
 
         boolean isEmpty() {

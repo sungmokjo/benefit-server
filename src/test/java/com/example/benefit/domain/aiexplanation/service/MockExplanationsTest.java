@@ -88,15 +88,26 @@ class MockExplanationsTest {
     }
 
     @Test
-    void 긴_원문은_낱말_사이에서_자르고_줄였다고_표시한다() {
-        PolicySource source = source("supportContent", "청년에게 창업 공간을 빌려주고 상담과 교육을 ".repeat(10));
+    void 긴_원문은_문장이_끝나는_곳에서_자르고_줄였다고_표시한다() {
+        String first = "청년에게 창업 공간을 빌려주고 상담과 교육을 제공합니다.";
+        String second = " 읍.면.동 주민센터에서 신청하면 사업 계획서 작성도 도와드립니다.";
+        PolicySource source = source("supportContent", first + second + " 창업한 뒤에는 세무와 노무 상담을 함께 받습니다.".repeat(5));
 
         SummaryContent content = MockExplanations.summary(source);
 
-        String line = content.summary3Lines().getFirst();
-        assertThat(line).endsWith("…").hasSizeLessThanOrEqualTo("지원 내용: ".length() + MockExplanations.MAX_LENGTH + 1);
+        assertThat(content.summary3Lines().getFirst()).startsWith("지원 내용: " + first + second).endsWith("상담을 함께 받습니다.…");
         assertThat(content.citedSpans()).singleElement()
                 .satisfies(span -> assertThat(source.fields().get("supportContent")).contains(span.text()));
+    }
+
+    @Test
+    void 문장_중간에서_잘라_제외한다는_말을_빠뜨리지_않는다() {
+        String target = "연제구에 사는 중학교 신입생. 단 부산광역시에 있는 중학교에 입학하는 신입생은 부산광역시 교육청에서 교복비를 지원하므로 연제구 지원 대상에서 제외";
+
+        SummaryContent content = MockExplanations.summary(source("target", target + " ※ 문의: 연제구청 교육과"));
+
+        assertThat(content.summary3Lines().get(1)).isEqualTo("대상: " + target + "…");
+        assertThat(content.plainTarget()).as("다 들어가면 자르지 않는다").isEqualTo(target + " ※ 문의: 연제구청 교육과");
     }
 
     @Test
