@@ -236,8 +236,199 @@ class ApplyTextDocumentsTest {
                 .containsExactly("그 밖의 서류 조건부 <효도수당 지급 신청서>");
     }
 
+    @Test
+    void 지참하라는_말_앞에_나누어_적은_서류를_모두_읽는다() {
+        for (String text : List.of("신분증/통장사본 지참하여 방문", "주민센터에 1. 신분증 2. 통장사본 지참", "○ 신분증\n○ 통장사본 지참", "방문 신청 - 신분증 - 통장사본 지참")) {
+            assertThat(parse(text)).as(text).containsExactly("신분증 사본 필수", "통장 사본 필수");
+        }
+        assertThat(parse("내국인:신분증과 주민등록초본 1부외국인:거소신고사실증명 또는 외국인사실증명(발급 1개월 이내), 외국인등록증를 지참하고 위탁의료기관을 방문하여 접종함"))
+                .contains("신분증 사본 조건부 <내국인>", "주민등록초본 조건부 <내국인>")
+                .anyMatch(document -> document.startsWith("그 밖의 서류 조건부 <외국인: 거소신고사실증명"));
+        assertThat(parse("○ 접수처 : 주민센터\n○ 신분증 지참")).as("서류가 아닌 앞말은 넣지 않는다").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 첨부_서식은_신청_방법_글에_같은_서류가_있을_때만_뺀다() {
+        assertThat(parse("효도수당 지급 신청서.hwp", "구비서류\n - 신청서류(주민센터 비치)\n - 신분증"))
+                .containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <효도수당 지급 신청서>");
+        assertThat(parse("개인정보 수집이용 동의서.hwp", "제출서류 : 신분증, 부모 동의서"))
+                .containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <개인정보 수집이용 동의서, 부모 동의서>");
+        assertThat(parse("효도수당 지급 신청서.hwp\n장수축하금 신청서.hwp", "제출서류 : 효도수당 신청서, 신분증")).as("같은 서류만 뺀다")
+                .containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <장수축하금 신청서, 효도수당 신청서>");
+        assertThat(parse("[별지서식] 국제결혼가정 자녀 입학 지원금 지원 신청서.hwp", "구비서류 : 부여군 국제결혼자녀입학 지원금 지원신청서 1부."))
+                .as("한 낱말만 다르게 적은 긴 이름은 같은 서식이다").containsExactly("그 밖의 서류 조건부 <부여군 국제결혼자녀입학 지원금 지원신청서>");
+    }
+
+    @Test
+    void 첨부_서식이_있어도_신청_방법_글에서_찾은_서류를_잃지_않는다() {
+        assertThat(parse("개인정보 수집이용 동의서.hwp", "제출서류 : 사업계획서 작성하여 온라인 제출"))
+                .containsExactly("그 밖의 서류 조건부 <개인정보 수집이용 동의서, 사업계획서>");
+        assertThat(parse("개인정보 수집이용 동의서.hwp", "구비서류 : 자동차등록증 또는 스티커"))
+                .containsExactly("그 밖의 서류 조건부 <개인정보 수집이용 동의서, 자동차등록증 또는 스티커>");
+    }
+
+    @Test
+    void 제목보다_바깥의_다음_항목은_서류로_읽지_않는다() {
+        assertThat(parse("구비서류 : 신분증\n○ 선정 후 재학증명서, 통장사본을 제출하면 지급")).containsExactly("신분증 사본 필수");
+        assertThat(parse("구비서류 : 신분증\n○ 사후관리 : 연 1회 재학증명서 제출")).containsExactly("신분증 사본 필수");
+        assertThat(parse("- 구비서류\n  · 신분증\n○ 선정 후 재학증명서를 제출하면 지급")).containsExactly("신분증 사본 필수");
+        assertThat(parse("  - 구비서류 : 신분증\n선정되면 통장사본을 따로 받습니다")).containsExactly("신분증 사본 필수");
+        assertThat(parse("구비서류 : 신분증\n- 통장사본 1부\n- 대리인 : 위임장")).as("이어지는 서류 줄은 읽는다")
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <대리인: 위임장>");
+    }
+
+    @Test
+    void 목록_중간의_서류가_아닌_줄은_건너뛰고_계속_읽는다() {
+        assertThat(parse("구비서류\n신청서\n입금 계좌번호\n주민등록등본\n통장사본"))
+                .containsExactly("주민등록등본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <신청서>");
+        assertThat(parse("- 구비서류\n- 신청서\n- 신청인 계좌번호\n- 신분증")).containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <신청서>");
+        assertThat(parse("○ 제출서류\n○ 신청서 1부\n○ 인적사항 및 연락처\n○ 가족관계증명서 1부")).containsExactly("가족관계증명서 필수", "그 밖의 서류 조건부 <신청서>");
+        assertThat(parse("○ 제출서류\n○ 신분증\n○ 심사하여 결정\n○ 선정 후 통장사본 제출")).as("다른 이야기로 넘어가면 끝낸다").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 제목_앞에_적은_조건은_그_서류에만_붙인다() {
+        assertThat(parse("- 구비서류 : 신분증\n- 미성년자의 경우 구비서류 : 가족관계증명서"))
+                .containsExactly("신분증 사본 필수", "가족관계증명서 조건부 <미성년자의 경우>");
+        assertThat(parse("외국인 제출서류 : 혼인관계증명서, 통장사본")).containsExactly("혼인관계증명서 조건부 <외국인>", "통장 사본 조건부 <외국인>");
+        assertThat(parse("- 구비서류 : 신분증\n- 사망위로금 신청 시 구비서류 : 가족관계증명서"))
+                .containsExactly("신분증 사본 필수", "가족관계증명서 조건부 <사망위로금 신청 시>");
+        assertThat(parse("- 신청 시 구비서류 : 신분증\n- 구비서류 : 통장사본")).as("누구나 하는 신청은 조건이 아니다")
+                .containsExactly("신분증 사본 필수", "통장 사본 필수");
+        assertThat(parse("본인 외 대리신청 시 구비서류 : 가족관계증명서")).containsExactly("가족관계증명서 조건부 <본인 외 대리신청 시>");
+        assertThat(parse("대리점 방문 구비서류 : 신분증")).as("'대리점'은 대리 신청이 아니다").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 윗줄_제목에_적은_조건도_서류에_붙인다() {
+        assertThat(parse("○ 본인 신청\n - 구비서류 : 신분증\n○ 법정대리인 신청\n - 구비서류 : 위임장, 가족관계증명서"))
+                .containsExactly("신분증 사본 필수", "가족관계증명서 조건부 <법정대리인 신청>", "그 밖의 서류 조건부 <법정대리인 신청: 위임장>");
+        for (String title : List.of("위임 신청", "미성년자", "대리 신청(본인 외)")) {
+            assertThat(parse("○ " + title + "\n - 구비서류 : 가족관계증명서")).as(title).containsExactly("가족관계증명서 조건부 <" + title + ">");
+        }
+        assertThat(parse("○ 본인 또는 대리인 신청\n - 구비서류 : 신분증")).as("누구나 하는 신청").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 지참하라는_말_앞에_적은_대상은_서류에_붙인다() {
+        assertThat(parse("○ 장애인 : 장애인증명서 지참\n○ 신혼부부 : 혼인관계증명서 지참"))
+                .containsExactly("장애인증명서 조건부 <장애인>", "혼인관계증명서 조건부 <신혼부부>");
+        assertThat(parse("대학생 : 재학증명서 지참 후 방문")).containsExactly("재학증명서 조건부 <대학생>");
+        assertThat(parse("외국인(혼인관계증명서 지참)")).containsExactly("혼인관계증명서 조건부 <외국인>");
+        assertThat(parse("장애인은 주민센터에 방문 신청(신분증 지참)")).as("신청 방법 전체는 조건이 아니다").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 내지_않아도_된다고_적은_서류는_넣지_않는다() {
+        assertThat(parse("온라인 신청(신분증 지참 불필요)")).isEmpty();
+        assertThat(parse("통장사본은 첨부하지 않아도 됩니다")).isEmpty();
+        assertThat(parse("신분증 지참 생략 가능, 통장사본 지참")).containsExactly("통장 사본 필수");
+        assertThat(DocumentTextParser.parse(null, "제출 불필요 서류 : 주민등록등본")).as("공무원이 확인하는 서류다")
+                .extracting(ParsedDocument::name, ParsedDocument::govCheck).containsExactly(tuple("주민등록등본", true));
+    }
+
+    @Test
+    void 제목_바로_뒤_괄호에_적은_서류도_읽는다() {
+        assertThat(parse("○ 방문 신청 구비서류(신분증, 통장사본)\n○ 접수처 : 주민센터")).containsExactly("신분증 사본 필수", "통장 사본 필수");
+        assertThat(parse("구비서류(신분증, 등본)\n - 통장사본")).containsExactly("신분증 사본 필수", "주민등록등본 필수", "통장 사본 필수");
+        assertThat(parse("제출서류(원본) : 신분증, 통장사본")).as("서류의 모양을 적은 괄호").containsExactly("신분증 사본 필수", "통장 사본 필수");
+    }
+
+    @Test
+    void 서류를_설명하는_괄호나_화살표에서_목록을_끊지_않는다() {
+        assertThat(parse("구비서류 : 신청서(접수처: 주민센터 비치), 신분증, 통장사본"))
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <신청서(접수처: 주민센터 비치)>");
+        assertThat(parse("제출서류 : 임대차계약서(계약기간: 1년 이상), 통장사본, 신분증"))
+                .containsExactly("임대차계약서 사본 필수", "통장 사본 필수", "신분증 사본 필수");
+        assertThat(parse("구비서류 : 신분증 → 주민등록증 또는 운전면허증, 통장사본")).contains("통장 사본 필수").anyMatch(document -> document.startsWith("신분증 사본"));
+        assertThat(parse("구비서류 : 신분증 → 접수 → 통장사본 확인 후 지급")).as("서류가 아닌 다음 단계").containsExactly("신분증 사본 필수");
+    }
+
+    @Test
+    void 제목_아래_서류가_있어도_지참하라고_적은_서류를_더한다() {
+        assertThat(parse("○ 제출서류 : 신청서\n○ 신분증, 통장사본 지참하여 방문 신청"))
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <신청서>");
+        assertThat(parse("2. 방문신청 (부모 또는 보호자 신청, 신분증 지참)\n  - 신청인 제출 서류(필요 시)\n   가. 취학유예 확인서"))
+                .contains("신분증 사본 필수");
+        assertThat(parse("○ 제출서류 : 지원신청서, 산모수첩\n○ 산모수첩, 신분증 지참하여 방문")).as("이미 있는 서류는 다시 적지 않는다")
+                .containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <지원신청서, 산모수첩>");
+    }
+
+    @Test
+    void 다른_곳을_보라는_정책은_신청_방법_글의_서류가_전부인_것처럼_보여주지_않는다() {
+        List<ParsedDocument> documents = DocumentTextParser.parse("☞ 자세한 내용은 붙임파일을 확인해주시기 바랍니다.", "○ 방문 신청\n※ 실물 신분증 지참 필요");
+
+        assertThat(documents).extracting(ParsedDocument::name, ParsedDocument::needsAgencyCheck, ParsedDocument::conditionText)
+                .containsExactly(tuple("신분증 사본", true, null), tuple("그 밖의 서류", true, "자세한 내용은 붙임파일을 확인해주시기 바랍니다."));
+        assertThat(DocumentTextParser.parse("해당 사업 공고 참조\n\n[담당 공무원이 확인하는 서류]\n해당 사업 공고 참조\n\n[본인 확인이 필요한 서류]\n해당없음", "구비서류 : 신분증"))
+                .as("같은 말은 한 번만, '해당없음'은 빼고").extracting(ParsedDocument::conditionText).containsExactly(null, "해당 사업 공고 참조");
+        assertThat(DocumentTextParser.parse("공고문 참조", "구비서류 : 신청서, 신분증")).extracting(ParsedDocument::name, ParsedDocument::needsAgencyCheck, ParsedDocument::conditionText)
+                .containsExactly(tuple("신분증 사본", true, null), tuple("그 밖의 서류", true, "신청서"));
+        assertThat(DocumentTextParser.parse("해당없음", "구비서류 : 신분증")).as("다른 곳을 가리키지 않으면 그대로").extracting(ParsedDocument::needsAgencyCheck).containsExactly(false);
+    }
+
+    @Test
+    void 줄바꿈_없이_이어진_대리신청_제목_앞의_서류를_잃지_않는다() {
+        assertThat(parse("구비서류 : 신분증, 통장사본 대리신청 시 제출서류 : 위임장, 가족관계증명서"))
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "가족관계증명서 조건부 <대리신청 시>", "그 밖의 서류 조건부 <대리신청 시: 위임장>");
+        assertThat(parse("참전명예수당 신청 시 제출서류 : 신분증, 통장사본 사망위로금 신청 시 제출서류 : 가족관계증명서"))
+                .containsExactly("신분증 사본 조건부 <참전명예수당 신청 시>", "통장 사본 조건부 <참전명예수당 신청 시>", "가족관계증명서 조건부 <사망위로금 신청 시>");
+    }
+
+    @Test
+    void 제출_후에_이어_적은_서류도_읽는다() {
+        assertThat(parse("구비서류 : 신청서 작성 제출 후 신분증 및 통장사본 제출"))
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <신청서>");
+        assertThat(parse("제출서류 : 신분증을 지참하여 통장사본과 함께 제출")).containsExactly("신분증 사본 필수", "통장 사본 필수");
+    }
+
+    @Test
+    void 기관이_내는_서류의_제목은_건너뛴다() {
+        assertThat(parse("○ 의료기관 제출서류 : 청구서, 진료기록부, 통장사본")).isEmpty();
+        assertThat(parse("○ 제출서류(의료기관) : 청구서, 통장사본\n○ 신청인 제출서류 : 신분증")).containsExactly("신분증 사본 필수");
+        assertThat(parse("○ 의료기관 방문 시 구비서류 : 신분증")).as("신청인이 가져가는 서류").anyMatch(document -> document.startsWith("신분증 사본"));
+    }
+
+    @Test
+    void 실제_글에서_앞뒤의_다른_말이_서류에_섞이지_않는다() {
+        assertThat(parse("제출서류 : 통장사본, 입학준비금 납부영수증 → 경우에 따라 추가서류 요구할 수 있음       ※ 통장 사본은 부 또는 모의 통장, 아동본인 통장"))
+                .as("화살표 뒤의 안내와 '※' 뒤의 서류는 다른 말이다").containsExactly("통장 사본 필수", "그 밖의 서류 조건부 <입학준비금 납부영수증>");
+        assertThat(parse("1. 행려사망자 장제비 지원: - 제출 서류: 사망진단서(시체검안서), 신원 확인 관련 서류 등2. 행려자 귀향구호 사업: - 신청 절차: 구청 방문 → 상담 및 확인 - 제출 서류: 귀향구호 신청서, 신분증(보유 시) 등"))
+                .as("목록 끝에 붙은 다음 제목은 뗀다").containsExactly("신분증 사본 조건부 <보유 시>", "그 밖의 서류 조건부 <사망진단서(시체검안서), 신원 확인 관련 서류, 귀향구호 신청서>");
+        assertThat(parse("- 신청서 제출(읍면사무소) / 신분증, 참전유공자확인증 및 통장사본 지참")).as("신청서를 내라는 말은 가져올 서류가 아니다")
+                .containsExactly("신분증 사본 필수", "통장 사본 필수", "그 밖의 서류 조건부 <참전유공자확인증>");
+        assertThat(parse("o 첨부서류 : 화장증명서\no 읍면 확인사항 : 신청서 확인\n     - 행정정보공동이용(초본)을 통한 거주기간 확인 및 서류 첨부")).as("공무원이 확인하는 일이다")
+                .containsExactly("그 밖의 서류 조건부 <화장증명서>");
+        assertThat(parse("방문신청 (보호자 신청, 신분증 지참)\n  - 신청인 제출 서류(필요 시)\n   가. 취학유예 증명서\n   나. 연장보육형 자격사유 및 제출서류\n     ‧ 고용(근로)확인서"))
+                .as("다음 제목의 앞말이 조건으로 남지 않는다").containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <취학유예 증명서, 고용(근로)확인서>");
+    }
+
+    @Test
+    void 모든_서류의_유효기간은_다른_제목_아래의_서류에도_걸린다() {
+        List<ParsedDocument> documents = DocumentTextParser.parse("", "- 구비서류 : 주민등록등본, 신분증\n- 대리 신청 시 구비서류 : 가족관계증명서\n※ 모든 서류는 1개월 이내 발급분");
+        assertThat(documents).extracting(ParsedDocument::name, ParsedDocument::validityText)
+                .containsExactly(tuple("주민등록등본", "1개월 이내 발급분"), tuple("신분증 사본", null), tuple("가족관계증명서", "1개월 이내 발급분"));
+    }
+
+    @Test
+    void 괄호로_적은_큰_제목마다_다른_서류는_그_제목의_서류다() {
+        assertThat(parse("""
+                <보훈 및 참전 명예수당>
+                ○ 방문 신청
+                 - 구비서류 : 국가유공자증, 통장사본
+
+                <사망위로금>
+                ○ 방문 신청
+                 - 구비서류 : 통장사본, 사망확인서"""))
+                .containsExactly("통장 사본 조건부 <보훈 및 참전 명예수당 / 사망위로금>",
+                        "그 밖의 서류 조건부 <보훈 및 참전 명예수당: 국가유공자증 / 사망위로금: 사망확인서>");
+        assertThat(parse("<신청방법>\n방문 신청\n - 구비서류 : 신분증\n<구비서류>\n - 통장사본")).as("안내 제목은 조건이 아니다")
+                .containsExactly("신분증 사본 필수", "통장 사본 필수");
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"구비서류 : ", "신분증 지참 ", "신분증, ", "제출서류", "신청방법 : ", "( ", "- ", "가", "지참", "서류(", "구비서류 1. ", "\n- 신분증", "\n대리 ", " - 신분증", "필요서류(※ ", "가. "})
+    @ValueSource(strings = {"구비서류 : ", "신분증 지참 ", "신분증, ", "제출서류", "신청방법 : ", "( ", "- ", "가", "지참", "서류(", "구비서류 1. ", "\n- 신분증", "\n대리 ", " - 신분증", "필요서류(※ ", "가. ",
+            "구비서류 : (문의: ) ", "신분증/지참 ", "신분증/", "장애인: 신분증\n지참 ", "제출 후 신분증 ", "<가나>\n구비서류 : 신분증\n", "→ 신분증 ", "구비서류 : 신분증 → "})
     void 이상하게_긴_글도_금방_끝난다(String repeated) {
         String text = repeated.repeat(16_000);
 

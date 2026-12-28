@@ -40,6 +40,35 @@ final class AttachedForms {
         return kind.find() ? kind.group() : name;
     }
 
+    /** 서류 이름들에 없는 서식. "신청서"라고만 적은 이름은 신청서 서식이 하나일 때만 그 서식으로 본다. */
+    static List<String> missingFrom(List<String> names, List<String> forms) {
+        return forms.stream().filter(form -> {
+            boolean onlyOne = forms.stream().filter(other -> kindOf(other).equals(kindOf(form))).count() == 1;
+            return names.stream().noneMatch(name -> isSame(form, name, onlyOne));
+        }).toList();
+    }
+
+    /** 종류가 같고, 한쪽에 적은 말이 다른 쪽에 다 있으면 같은 서식이다. 예: "효도수당 지급 신청서"와 "효도수당 신청서" */
+    private static boolean isSame(String form, String name, boolean onlyOne) {
+        String formName = Brackets.removeFrom(form).strip();
+        String other = Brackets.removeFrom(name).strip();
+        if (!squash(other).endsWith(squash(kindOf(form)))) {
+            return false;
+        }
+        return squash(other).equals(squash(kindOf(form))) ? onlyOne : hasWordsOf(formName, other) || hasWordsOf(other, formName);
+    }
+
+    /** 긴 이름은 다섯 낱말에 하나쯤 달라도 같은 말로 본다. 예: "국제결혼가정 자녀 입학 지원금 지원 신청서"와 "국제결혼자녀입학 지원금 지원신청서" */
+    private static boolean hasWordsOf(String text, String words) {
+        String squashed = squash(text);
+        List<String> each = List.of(words.split("\\s+"));
+        return each.stream().filter(word -> !squashed.contains(word)).count() <= each.size() / 5;
+    }
+
+    private static String squash(String text) {
+        return text.replaceAll("\\s+", "");
+    }
+
     /** 신청인이 쓰는 서식이면 서식 번호와 확장자를 뗀 이름. */
     static Optional<String> nameOf(String fileName) {
         String name = FILE_NAME.matcher(fileName).replaceFirst("");

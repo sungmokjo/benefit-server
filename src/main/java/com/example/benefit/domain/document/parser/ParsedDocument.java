@@ -11,4 +11,9 @@ import com.example.benefit.domain.document.entity.DocumentRequirement;
  */
 public record ParsedDocument(String name, DocumentRequirement requirement, String conditionText, boolean govCheck,
                              boolean needsAgencyCheck, String validityText, String sourceText) {
+
+    /** 내야 하는 서류가 더 있을 수 있어 기관에 확인해야 하는 서류로 바꾼 것. */
+    ParsedDocument askingAgency() {
+        return new ParsedDocument(name, requirement, conditionText, govCheck, true, validityText, sourceText);
+    }
 }
