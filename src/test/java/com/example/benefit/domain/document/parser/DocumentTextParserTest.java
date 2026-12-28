@@ -232,6 +232,12 @@ class DocumentTextParserTest {
     }
 
     @Test
+    void 확인증은_서류이고_본인인증은_서류가_아니다() {
+        assertThat(parse("신청서, 참전유공자 확인증, 신분증")).containsExactly("신분증 사본 필수", "그 밖의 서류 조건부 <신청서, 참전유공자 확인증> 기관확인");
+        assertThat(parse("신분증, 휴대폰 본인인증")).containsExactly("신분증 사본 필수");
+    }
+
+    @Test
     void 저장할_열보다_긴_원문은_잘라_담는다() {
         List<ParsedDocument> documents = DocumentTextParser.parse(
                 "주민등록등본(" + "세대주와의 관계가 모두 나오는 ".repeat(100) + "경우)\n" + "기관이 정한 신청서\n".repeat(200) + "위임장\n".repeat(3));
