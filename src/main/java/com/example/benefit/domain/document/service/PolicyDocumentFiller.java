@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 수집한 원문의 서류 문구를 나눠({@link DocumentTextParser}) 정책 서류 목록을 채운다(DOC-01).
+ * 수집한 원문의 서류 문구를 나눠({@link DocumentTextParser}) 정책 서류 목록을 채운다(DOC-01). 서류 문구에 서류가 없으면 신청 방법 글에서 찾는다.
  * 운영자가 저장한 목록은 건드리지 않고, 나눈 결과가 지금 목록과 같으면 아무것도 쓰지 않는다. 그래서 몇 번을 돌려도 결과가 같다.
  * 회원의 준비 체크는 정책·서류 기준으로 따로 저장돼 있어 목록을 다시 만들어도 남는다.
  */
@@ -35,10 +35,13 @@ public class PolicyDocumentFiller {
     private final PolicyDocumentListRepository listRepository;
     private final DocumentMasterRepository masterRepository;
 
-    /** 정책 하나의 목록을 채운다. 정책을 넣거나 고친 트랜잭션 안에서 부르면 정책과 함께 커밋된다. */
+    /** 정책 하나의 목록을 저장된 원문으로 채운다. 정책을 넣거나 고친 트랜잭션 안에서 부르면 정책과 함께 커밋된다. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void fill(long policyId, String documentsText) {
-        fill(List.of(new DocumentsText(policyId, documentsText)));
+    public void fill(long policyId) {
+        List<DocumentsText> texts = listRepository.findTexts(List.of(policyId));
+        if (!texts.isEmpty()) {
+            fill(texts);
+        }
     }
 
     /**
@@ -98,7 +101,7 @@ public class PolicyDocumentFiller {
     private static Optional<List<DocumentRow>> rowsOf(DocumentsText text, Map<String, Long> masterIds) {
         List<ParsedDocument> documents;
         try {
-            documents = DocumentTextParser.parse(text.text());
+            documents = DocumentTextParser.parse(text.documentsText(), text.applyMethodText());
         } catch (RuntimeException | StackOverflowError e) {
             log.warn("Could not split the document text of policy {}: {}", text.policyId(), e.toString());
             return Optional.empty();

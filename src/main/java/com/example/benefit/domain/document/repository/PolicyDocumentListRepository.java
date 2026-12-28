@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class PolicyDocumentListRepository {
 
-    private static final String TEXT_COLUMNS = "SELECT id AS policy_id, documents_text AS text FROM policies ";
+    private static final String TEXT_COLUMNS = "SELECT id AS policy_id, documents_text, apply_method_text FROM policies ";
 
     private final JdbcClient jdbcClient;
 
@@ -118,8 +118,13 @@ public class PolicyDocumentListRepository {
                 .update();
     }
 
-    /** @param text 원천이 준 서류 문구(policies.documents_text). 없으면 null */
-    public record DocumentsText(long policyId, String text) {
+    /**
+     * 서류를 찾을 원문.
+     *
+     * @param documentsText   원천이 준 서류 문구. 없으면 null
+     * @param applyMethodText 신청 방법 글. 서류 문구에 서류가 없으면 여기서 찾는다. 없으면 null
+     */
+    public record DocumentsText(long policyId, String documentsText, String applyMethodText) {
     }
 
     /** 자동으로 채우는 서류 한 줄. 자동 판정 규칙(condition_field 등)은 운영자만 넣으므로 없다. */

@@ -38,7 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>글을 다듬는 규칙(PolicyTexts)이 바뀌면 저장된 글을 따로 고치고(tidyAfter) updated_at은 그대로 둔다. 신청 기간 글은
  *       시작일·마감일도 다시 읽는다. 고치기 전에 수집이 먼저 닿아도 저장된 글을 다듬어 비교하므로 내용이 바뀐 것으로 보지 않는다.</li>
  *   <li>정부24 지원조건은 원천 값과 다를 때만 그 정책의 행을 통째로 바꾼다.</li>
- *   <li>서류 원문(documents_text)은 서류 목록(policy_documents)으로도 나눠 둔다(PolicyDocumentFiller). 운영자가 저장한 목록은 건드리지 않는다.
+ *   <li>서류 원문(documents_text, 거기에 서류가 없으면 apply_method_text)은 서류 목록(policy_documents)으로도 나눠 둔다(PolicyDocumentFiller).
+ *       운영자가 저장한 목록은 건드리지 않는다.
  *       원문이 그대로여도 맞춰 보므로, 나누는 규칙을 고치면 다음 수집 때 반영된다.</li>
  *   <li>다른 원천에 정책명·기관(병합 키, PolicyMergeKeys)이 같은 정책이 딱 하나 있으면 새 행을 만들지 않고 그 정책에 합친다
  *       (policy_merged_sources). 합친 원천은 정책 내용을 바꾸지 않고, 원문은 policy_raw에 남는다.
@@ -140,7 +141,7 @@ public class CollectedPolicyWriter {
         }
         if (stored.isPresent() || result == Result.CREATED) {
             // 다른 원천의 정책에 합친 것이면 그 정책의 원문이 따로 있어 채우지 않는다
-            documentFiller.fill(id, draft.documentsText());
+            documentFiller.fill(id);
         }
         return result;
     }
@@ -167,8 +168,8 @@ public class CollectedPolicyWriter {
             try {
                 if (!policy.tidied().isEmpty() && updateTexts(policy)) {
                     tidied++;
-                    if (policy.tidied().containsKey("documents_text")) {
-                        documentFiller.fill(policy.id(), (String) policy.tidied().get("documents_text"));
+                    if (policy.tidied().containsKey("documents_text") || policy.tidied().containsKey("apply_method_text")) {
+                        documentFiller.fill(policy.id());
                     }
                 }
             } catch (RuntimeException e) {

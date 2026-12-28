@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * 수집한 구비서류 원문(policies.documents_text)을 서류 항목으로 나눈다(DOC-01 처리 로직 1~3).
+ * 수집한 구비서류 원문(policies.documents_text)을 서류 항목으로 나눈다(DOC-01 처리 로직 1~3). 거기에 서류가 없으면 신청 방법 글에서 찾는다({@link ApplyTextDocuments}).
  * <ul>
  *   <li>서류 마스터에 있는 이름을 찾아 연결하고({@link DocumentNames}), 같은 서류가 여러 번 나오면 하나로 합친다.</li>
  *   <li>'해당자에 한함', '대리 신청 시' 같은 말이 붙은 서류는 조건부로 두고 조건 문구는 원문 그대로 둔다. '(선택)'은 선택.</li>
@@ -63,6 +63,25 @@ public final class DocumentTextParser {
         }
         List<ParsedDocument> documents = parse(text, false);
         return documents.isEmpty() && !DocumentPhrases.saysNothingToSubmit(text) ? parse(text, true) : documents;
+    }
+
+    /**
+     * 구비서류 원문에 서류가 없으면 신청 방법 글에 적힌 서류({@link ApplyTextDocuments})로 채운다.
+     * 첨부 서식만 있는 원문(복지로)은 그 서식 뒤에 신청 방법 글의 서류를 잇는다(앞뒤를 바꾸면 '대리 신청 시' 같은 마지막 조건이 서식에도 걸린다). 원문이 낼 서류가 없다고 적었으면 그대로 빈 목록이다.
+     */
+    public static List<ParsedDocument> parse(String documentsText, String applyText) {
+        List<ParsedDocument> documents = parse(documentsText);
+        List<String> forms = AttachedForms.namesIn(documentsText);
+        if ((!documents.isEmpty() && forms.isEmpty()) || (documentsText != null && DocumentPhrases.saysNothingToSubmit(documentsText))) {
+            return documents;
+        }
+        String applied = ApplyTextDocuments.in(applyText);
+        List<ParsedDocument> found = parse(applied);
+        if (found.isEmpty()) {
+            return documents;
+        }
+        String others = forms.stream().filter(form -> !applied.contains(AttachedForms.kindOf(form))).collect(Collectors.joining("\n"));
+        return others.isEmpty() ? found : parse(others + "\n" + applied);
     }
 
     private static List<ParsedDocument> parse(String text, boolean lenient) {
