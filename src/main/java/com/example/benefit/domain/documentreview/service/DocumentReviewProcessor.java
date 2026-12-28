@@ -84,8 +84,17 @@ public class DocumentReviewProcessor {
         List<Candidate> candidates = candidates();
         Optional<Classification> classification = review.getDocumentIdHint() != null
                 ? Optional.of(new Classification(review.getDocumentIdHint(), HINT_CONFIDENCE))
-                : classifier.classify(review.getMemberId(), ocr.title(), masked.text(), candidates);
-        if (classification.isEmpty() && policyDocumentRepository.existsByPolicyId(review.getPolicyId())) {
+                : DocumentTypeClassifier.byTitle(ocr.title(), masked.text(), candidates);
+        Long othersId = documentMasterRepository.findByName(DocumentNames.OTHER).map(DocumentMaster::getId).orElse(null);
+        String listedName = classification.isEmpty() || classification.get().documentId().equals(othersId)
+                ? listedName(review, othersId, ocr.title(), masked.text()) : null;
+        if (classification.isEmpty() && listedName == null) {
+            classification = classifier.classify(review.getMemberId(), ocr.title(), masked.text(), candidates);
+        } else if (classification.isEmpty() && ListedDocuments.aboutHealth(listedName)) {
+            // '그 밖의 서류'로 남겨 민감정보 동의를 철회하면 함께 지워지게 한다. 건강 서류가 아니면 종류 없이 이름만 알려 준다
+            classification = Optional.of(new Classification(othersId, DocumentTypeClassifier.TITLE_CONFIDENCE));
+        }
+        if (classification.isEmpty() && listedName == null && policyDocumentRepository.existsByPolicyId(review.getPolicyId())) {
             saveIfPresent(reviewId, null, current -> current.requireTypeSelection(now()));
             return;
         }
@@ -101,9 +110,21 @@ public class DocumentReviewProcessor {
         String storedText = documentId == null ? null : storedTextOf(masked);
         LocalDateTime now = now();
         List<DocumentReviewFinding> findings = checker.check(new DocumentReviewChecker.Subject(reviewId, review.getMemberId(),
-                review.getPolicyId(), documentId, documentName, masked.text(), masked.identifierCount(), householdSize, now));
+                review.getPolicyId(), documentId, documentName, listedName, masked.text(), masked.identifierCount(), householdSize, now));
         saveIfPresent(reviewId, documentId,
                 current -> current.complete(documentId, confidence, storedText, findings, now));
+    }
+
+    /** 이 정책의 '그 밖의 서류'에 적힌 서류면 그 이름. 건강에 관한 서류는 민감정보 동의가 있을 때만 찾는다. 없으면 null. */
+    private String listedName(DocumentReview review, Long othersId, String title, String text) {
+        List<String> heads = DocumentTypeClassifier.heads(title, text);
+        return policyDocumentRepository.findByPolicyIdOrderBySortOrderAsc(review.getPolicyId()).stream()
+                .filter(document -> document.getDocumentId().equals(othersId))
+                .findFirst()
+                .flatMap(document -> ListedDocuments.find(heads, document.getSourceText()))
+                .filter(name -> !ListedDocuments.aboutHealth(name)
+                        || consentService.hasAgreed(review.getMemberId(), ConsentType.SENSITIVE))
+                .orElse(null);
     }
 
     private static String storedTextOf(Masked masked) {

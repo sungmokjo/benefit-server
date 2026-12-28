@@ -53,11 +53,7 @@ class DocumentTypeClassifier {
      * @param text  서류의 글
      */
     Optional<Classification> classify(Long memberId, String title, String text, List<Candidate> candidates) {
-        List<String> heads = List.of(head(title, HEAD_LENGTH), head(text, HEAD_LENGTH));
-        Optional<Classification> byTitle = DocumentTitles.exact(heads, candidates)
-                .map(candidate -> new Classification(candidate.documentId(), TITLE_CONFIDENCE))
-                .or(() -> DocumentTitles.similar(heads, candidates)
-                        .map(candidate -> new Classification(candidate.documentId(), SIMILAR_TITLE_CONFIDENCE)));
+        Optional<Classification> byTitle = byTitle(title, text, candidates);
         if (byTitle.isPresent() || !aiClient.available()) {
             return byTitle;
         }
@@ -69,6 +65,20 @@ class DocumentTypeClassifier {
             return Optional.empty();
         }
         return byAi(words, candidates);
+    }
+
+    /** 제목만으로 찾는다. AI에 묻지 않는다. */
+    static Optional<Classification> byTitle(String title, String text, List<Candidate> candidates) {
+        List<String> heads = heads(title, text);
+        return DocumentTitles.exact(heads, candidates)
+                .map(candidate -> new Classification(candidate.documentId(), TITLE_CONFIDENCE))
+                .or(() -> DocumentTitles.similar(heads, candidates)
+                        .map(candidate -> new Classification(candidate.documentId(), SIMILAR_TITLE_CONFIDENCE)));
+    }
+
+    /** 제목이 있을 만한 앞부분 글 */
+    static List<String> heads(String title, String text) {
+        return List.of(head(title, HEAD_LENGTH), head(text, HEAD_LENGTH));
     }
 
     private static String head(String text, int length) {

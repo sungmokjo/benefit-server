@@ -468,6 +468,122 @@ class DocumentReviewApiTest extends ApiTestSupport {
         assertThat(jdbcClient.sql("SELECT COUNT(*) FROM document_reviews WHERE member_id = 1").query(Long.class).single()).isZero();
     }
 
+    // ---- 공고에 유효기간이 없거나 정해 둔 서류가 아닐 때 ----
+
+    @Test
+    void 공고에_유효기간이_없어도_발급일을_보여주고_3개월이_넘었으면_확인하라고_한다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        insertPolicyDocument(policyId, documentId("주민등록초본"), "REQUIRED", null, 1);
+
+        review(policyId, "주민등록표 (초본)\n성명 홍길동\n2026년 12월 10일\n마포구청장")
+                .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"))
+                .andExpect(jsonPath("$.data.findings", hasSize(1)))
+                .andExpect(jsonPath("$.data.findings[0].check").value("ISSUE_DATE"))
+                .andExpect(jsonPath("$.data.note").value("발급일 2026.12.10 · 이 서류의 유효기간은 공고에서 찾지 못했어요"));
+        review(policyId, "주민등록표 (초본)\n성명 홍길동\n2026년 9월 16일\n마포구청장")
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.note").value(
+                        "발급한 지 3개월이 넘었어요(2026.9.16). 유효기간을 공고에서 찾지 못했으니 담당 기관에 확인해 주세요."));
+        review(policyId, "주민등록표 (초본)\n성명 홍길동\n2026년 9월 17일\n마포구청장")
+                .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"));
+        review(policyId, "주민등록표 (초본)\n발급일 2026.12.18")
+                .andExpect(jsonPath("$.data.note").value("발급일이 오늘보다 뒤예요(2026.12.18). 다시 확인해 주세요."));
+    }
+
+    @Test
+    void 공고의_기준이_기간이_아니면_발급일과_그_기준을_함께_보여준다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        insertPolicyDocument(policyId, documentId("주민등록초본"), "REQUIRED", "공고일 이후 발급분", 1);
+
+        review(policyId, "주민등록표 (초본)\n발급일 2026.12.10")
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.note").value("발급일 2026.12.10. 공고의 기준(공고일 이후 발급분)에 맞는지 확인해 주세요."));
+    }
+
+    @Test
+    void 유효기간이_없으면_다른_글과_함께_적힌_날짜를_발급일로_보지_않는다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+
+        review(policyId, "가족관계증명서\n본인 홍길동 1990년 1월 1일")
+                .andExpect(jsonPath("$.data.findings", hasSize(0)));
+        review(policyId, "주택임대차표준계약서\n2024년 1월 1일")
+                .andExpect(jsonPath("$.data.findings", hasSize(0)));
+    }
+
+    @Test
+    void 종류만_알아낸_서류는_이상_없음이라고_하지_않는다() throws Exception {
+        long policyId = insertPolicy("청년 월세 지원");
+        insertPolicyDocument(policyId, documentId("통장 사본"), "REQUIRED", null, 1);
+
+        review(policyId, "통장 사본\n예금주 홍길동")
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.documentType.name").value("통장 사본"))
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.findings", hasSize(0)))
+                .andExpect(jsonPath("$.data.note").value("서류 종류만 확인했어요. 내용이 맞는지는 공고를 보고 직접 확인해 주세요."));
+    }
+
+    @Test
+    void 공고의_그_밖의_서류에_적힌_이름이면_민감정보_동의_없이도_알아보고_글은_남기지_않는다() throws Exception {
+        long policyId = insertPolicy("소상공인 지원");
+        insertOthers(policyId, "지원신청서, 사업계획서, 사업자등록증, 재직증명서");
+
+        review(policyId, "사업자등록증\n(일반과세자)\n성명 홍길동")
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.documentType").value(nullValue()))
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.findings", hasSize(1)))
+                .andExpect(jsonPath("$.data.note").value("공고에 적힌 서류예요: 사업자등록증. 내용이 맞는지는 직접 확인해 주세요."));
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM document_reviews WHERE masked_text IS NOT NULL").query(Long.class).single()).isZero();
+        review(policyId, "재직증명서\n성명 홍길동\n2026년 12월 10일\n길동상회")
+                .andExpect(jsonPath("$.data.findings[0].message").value("발급일 2026.12.10 · 이 서류의 유효기간은 공고에서 찾지 못했어요"))
+                .andExpect(jsonPath("$.data.findings[1].message").value("공고에 적힌 서류예요: 재직증명서. 내용이 맞는지는 직접 확인해 주세요."));
+    }
+
+    @Test
+    void 공고에_적힌_건강_서류는_민감정보_동의가_있을_때만_이름을_남긴다() throws Exception {
+        long policyId = insertPolicy("임산부 교통비 지원");
+        insertOthers(policyId, "임신확인서 또는 산모수첩 (임산부 등록 시)");
+
+        review(policyId, "임신확인서\n성명 홍길동")
+                .andExpect(jsonPath("$.data.status").value("TYPE_SELECTION_REQUIRED"))
+                .andExpect(jsonPath("$.data.findings", hasSize(0)));
+        agree(1L, "SENSITIVE");
+        review(policyId, "임신확인서\n성명 홍길동")
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.documentType.name").value("그 밖의 서류"))
+                .andExpect(jsonPath("$.data.findings[0].message").value("공고에 적힌 서류예요: 임신확인서. 내용이 맞는지는 직접 확인해 주세요."));
+    }
+
+    @Test
+    void 대신_낸_서류면_받아_주는지_확인하라고_하고_공고가_받는다고_적었으면_말하지_않는다() throws Exception {
+        long graduatesOnly = insertPolicy("졸업생 지원");
+        insertPolicyDocument(graduatesOnly, documentId("졸업증명서"), "REQUIRED", null, 1);
+        long both = insertPolicy("졸업(예정)자 지원");
+        insertPolicyDocument(both, documentId("졸업증명서"), "REQUIRED", null, 1);
+        jdbcClient.sql("UPDATE policy_documents SET source_text = '졸업(예정)증명서 1부' WHERE policy_id = :id").param("id", both).update();
+        String document = "졸업예정증명서\n성명 홍길동\n발급일 2026.12.10";
+
+        review(graduatesOnly, document)
+                .andExpect(jsonPath("$.data.result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.note").value("졸업예정증명서예요. 졸업증명서 대신 받아 주는지 공고나 담당 기관에서 확인해 주세요."));
+        review(both, document)
+                .andExpect(jsonPath("$.data.result").value("NO_ISSUE_FOUND"));
+    }
+
+    private ResultActions review(long policyId, String text) throws Exception {
+        given(ocrEngine.read(any(), any())).willReturn(new OcrResult(text, 0.95));
+        long reviewId = pendingReview(1L, policyId, null);
+        processor.process(reviewId, PNG, DocumentFileType.PNG);
+        return mockMvc.perform(get("/api/v1/me/document-reviews/{id}", reviewId).with(member(1L)));
+    }
+
+    private void insertOthers(long policyId, String sourceText) {
+        insertPolicyDocument(policyId, documentId("그 밖의 서류"), "REQUIRED", null, 1);
+        jdbcClient.sql("UPDATE policy_documents SET source_text = :text WHERE policy_id = :id")
+                .param("text", sourceText).param("id", policyId).update();
+    }
+
     // ---- 내 검토 목록 ----
 
     @Test
@@ -515,8 +631,8 @@ class DocumentReviewApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.policyName").value("청년 월세 지원"))
                 .andExpect(jsonPath("$.data.items", hasSize(1)))
                 .andExpect(jsonPath("$.data.items[0].reviewId").value(older))
-                .andExpect(jsonPath("$.data.items[0].result").value("NO_ISSUE_FOUND"))
-                .andExpect(jsonPath("$.data.items[0].note").value("점검할 수 있는 항목에서 이상을 찾지 못했어요."));
+                .andExpect(jsonPath("$.data.items[0].result").value("NEEDS_CHECK"))
+                .andExpect(jsonPath("$.data.items[0].note").value("서류 종류만 확인했어요. 내용이 맞는지는 공고를 보고 직접 확인해 주세요."));
         list(1L, 999_999L).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/me/document-reviews")).andExpect(status().isUnauthorized());
     }

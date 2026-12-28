@@ -10,6 +10,8 @@ public interface DocumentMasterRepository extends Repository<DocumentMaster, Lon
 
     Optional<DocumentMaster> findById(Long id);
 
+    Optional<DocumentMaster> findByName(String name);
+
     List<DocumentMaster> findByIdIn(Collection<Long> ids);
 
     List<DocumentMaster> findAllByOrderByIdAsc();

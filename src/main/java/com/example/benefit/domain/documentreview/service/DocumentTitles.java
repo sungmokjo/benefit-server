@@ -5,6 +5,7 @@ import com.example.benefit.domain.documentreview.service.DocumentTypeClassifier.
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -27,7 +28,15 @@ final class DocumentTitles {
             "건강보험 자격득실 확인서", List.of("자격득실확인서"),
             "월세 이체 내역", List.of("이체내역", "이체확인증", "이체확인서", "이체결과확인서", "송금확인증"),
             "통장 사본", List.of("예금통장"),
-            "신분증 사본", List.of("운전면허증"));
+            "신분증 사본", List.of("운전면허증", "여권PASSPORT", "대한민국여권", "PASSPORT대한민국"),
+            "졸업증명서", List.of("졸업증명서", "졸업예정증명서"),
+            "장애인증명서", List.of("장애인증명서", "장애인등록증", "장애인복지카드"));
+
+    /** 이름이 달라도 그 서류로 알아보지만, 대신 받아 주는지는 공고마다 다른 서류 */
+    private static final Map<String, List<Substitute>> SUBSTITUTES = Map.of(
+            "졸업증명서", List.of(new Substitute("졸업예정증명서", List.of("졸업예정"))),
+            "장애인증명서", List.of(new Substitute("장애인등록증", List.of("장애인등록증", "복지카드")),
+                    new Substitute("장애인복지카드", List.of("장애인등록증", "복지카드"))));
 
     private DocumentTitles() {
     }
@@ -98,8 +107,40 @@ final class DocumentTitles {
         return (x / 588 == y / 588 ? 0 : 1) + (x % 588 / 28 == y % 588 / 28 ? 0 : 1) + (x % 28 == y % 28 ? 0 : 1);
     }
 
+    /**
+     * 올린 서류가 name 대신 낸 다른 서류면 그 서류의 이름. 공고가 그 서류도 받는다고 적었으면 빈 값.
+     *
+     * @param sourceText 공고에 적힌 그 서류의 원문. 없으면 null
+     */
+    static Optional<String> substituteFor(String name, String head, String sourceText) {
+        String text = squash(head);
+        String source = squash(sourceText == null ? "" : sourceText);
+        return SUBSTITUTES.getOrDefault(name, List.of()).stream()
+                .filter(substitute -> text.contains(substitute.title()) && !text.contains(name))
+                .filter(substitute -> substitute.acceptedWords().stream().noneMatch(source::contains))
+                .map(Substitute::title)
+                .findFirst();
+    }
+
+    /**
+     * 끝이 name과 자모 하나까지만 다른지(사진에서 글자를 비슷하게 잘못 읽은 것). 공고에는 '재산세 납세증명서'와 '지방세 납세증명서'처럼
+     * 비슷한 이름이 많아 {@link #similar}보다 좁게 본다. 짧은 이름은 다른 말과 헷갈려 보지 않는다.
+     */
+    static boolean nearlyEndsWith(String text, String name) {
+        int start = text.length() - name.length();
+        return name.length() >= MIN_SIMILAR_LENGTH && start >= 0
+                && IntStream.range(0, name.length()).map(i -> differingJamo(text.charAt(start + i), name.charAt(i))).sum() <= 1;
+    }
+
     /** 공백·괄호를 뺀다. 예: "주민등록표 (등본)" → "주민등록표등본" */
     static String squash(String text) {
         return text.replaceAll("[\\s()\\[\\]（）]+", "");
+    }
+
+    /**
+     * @param title         서류에 적힌 제목(공백·괄호를 뺀 모양)
+     * @param acceptedWords 공고에 이 말이 있으면 이 서류도 받는 것
+     */
+    private record Substitute(String title, List<String> acceptedWords) {
     }
 }
