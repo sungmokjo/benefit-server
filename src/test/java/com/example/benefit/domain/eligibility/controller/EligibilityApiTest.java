@@ -350,6 +350,76 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 관계가_등록되지_않아도_공고가_받고_있는_지원을_제한하면_중복_확인_필요와_그_문장을_준다() throws Exception {
+        long policyId = scholarship("희망장학금", "○ 재학생\n○ 타 장학금 중복수혜 불가", "https://example.com/hope");
+        long unrelated = scholarship("청년 교통비 지원", "○ 타 기관 교통비 지원과 중복 불가", "https://example.com/bus");
+        long receiving = openPolicy("푸른장학금");
+        student(1L);
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("DUPLICATE_CHECK"))
+                .andExpect(jsonPath("$.data.reasons[0].conditionName").value("중복 수혜"))
+                .andExpect(jsonPath("$.data.reasons[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("받고 있거나 신청한 정책: 푸른장학금"))
+                .andExpect(jsonPath("$.data.reasons[0].sentence")
+                        .value("[확인 필요] 중복 수혜: 받고 있거나 신청한 푸른장학금과 함께 받지 못할 수 있어요. 이 정책 공고에서 중복 수혜 기준을 확인해 주세요."))
+                .andExpect(jsonPath("$.data.reasons[0].sourceExcerpt").value("타 장학금 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.reasons[0].sourceUrl").value("https://example.com/hope"));
+        eligibility(1L, unrelated)
+                .andExpect(jsonPath("$.data.status").value("LIKELY"))
+                .andExpect(jsonPath("$.data.reasons", hasSize(2)));
+    }
+
+    @Test
+    void 받고_있는_정책의_공고가_제한해도_중복_확인_필요이고_함께_받을_수_있다고_등록했으면_아니다() throws Exception {
+        long policyId = scholarship("희망장학금", "○ 재학생", "https://example.com/hope");
+        long receiving = scholarship("푸른장학금", "○ 타 장학금 수혜자 제외", "https://example.com/blue");
+        student(1L);
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.APPLYING)));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("DUPLICATE_CHECK"))
+                .andExpect(jsonPath("$.data.reasons[0].sentence")
+                        .value("[확인 필요] 중복 수혜: 받고 있거나 신청한 푸른장학금과 함께 받지 못할 수 있어요. 푸른장학금 공고에서 중복 수혜 기준을 확인해 주세요."))
+                .andExpect(jsonPath("$.data.reasons[0].sourceExcerpt").value("타 장학금 수혜자 제외"))
+                .andExpect(jsonPath("$.data.reasons[0].sourceUrl").value("https://example.com/blue"));
+
+        jdbcClient.sql("""
+                        INSERT INTO policy_relations (policy_a_id, policy_b_id, relation_type, relation_status, message)
+                        VALUES (:a, :b, 'ALLOWED', 'ACTIVE', '함께 받을 수 있음')
+                        """)
+                .param("a", Math.min(policyId, receiving))
+                .param("b", Math.max(policyId, receiving))
+                .update();
+
+        eligibility(1L, policyId).andExpect(jsonPath("$.data.status").value("LIKELY"));
+    }
+
+    @Test
+    void 대상이_아닌_정책에는_중복_수혜를_확인하라고_하지_않는다() throws Exception {
+        long policyId = scholarship("희망장학금", "○ 타 장학금 중복수혜 불가", "https://example.com/hope");
+        jdbcClient.sql("UPDATE eligibility_rules SET rule_value = '19', criterion_text = '만 19세 이하' WHERE policy_id = :id")
+                .param("id", policyId).update();
+        long receiving = openPolicy("푸른장학금");
+        student(1L);
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("NOT_ELIGIBLE"))
+                .andExpect(jsonPath("$.data.reasons[*].conditionName", contains("나이", "신청 기간")));
+    }
+
+    /** 만 34세 이하면 되는 모집 중인 정책 */
+    private long scholarship(String name, String target, String sourceUrl) {
+        long policyId = openPolicy(name);
+        jdbcClient.sql("UPDATE policies SET target_text = :target, source_url = :url WHERE id = :id")
+                .param("target", target).param("url", sourceUrl).param("id", policyId).update();
+        insertRule(policyId, 1, "AND", "나이", "CORE", "age", "LTE", "34", null, "만 34세 이하", "APPROVED", 1, false);
+        return policyId;
+    }
+
+    @Test
     void 신청_기간이_날짜로_정리되지_않았으면_공고_확인_필요이고_상시면_충족이다() throws Exception {
         long unstructured = insertPolicy("예산 소진형 정책");
         jdbcClient.sql("UPDATE policies SET apply_period_text = '예산 소진 시까지' WHERE id = :id").param("id", unstructured).update();

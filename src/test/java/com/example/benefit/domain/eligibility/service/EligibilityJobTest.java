@@ -14,6 +14,8 @@ import com.example.benefit.common.enums.OnboardingStep;
 import com.example.benefit.domain.eligibility.entity.EligibilityJob;
 import com.example.benefit.domain.eligibility.entity.JobStatus;
 import com.example.benefit.domain.member.event.MemberWithdrawnEvent;
+import com.example.benefit.domain.memberpolicy.service.PolicyOrigin;
+import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.support.ApiTestSupport;
@@ -24,6 +26,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -364,6 +367,69 @@ class EligibilityJobTest extends ApiTestSupport {
             jdbcClient.sql("DELETE FROM eligibility_rules WHERE policy_id = :id").param("id", policyId).update();
             jdbcClient.sql("DELETE FROM policies WHERE id = :id").param("id", policyId).update();
         }
+    }
+
+    /** 서버에서는 회원 정보를 트랜잭션 밖에서 모은다. 테스트 트랜잭션 안에서는 DB 연결이 열려 있어 문제가 드러나지 않는다. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 받고_있거나_신청한_정책이_있어도_끝까지_판정한다() {
+        long memberId = 9_004L;
+        long policyId = agePolicy("희망장학금", "34");
+        long receiving = insertPolicy("푸른장학금");
+        jdbcClient.sql("UPDATE policies SET target_text = '타 장학금 중복수혜 불가' WHERE id = :id").param("id", policyId).update();
+        jdbcClient.sql("""
+                        INSERT INTO policy_relations (policy_a_id, policy_b_id, relation_type, relation_status, message)
+                        VALUES (:a, :b, 'ALLOWED', 'ACTIVE', '함께 받을 수 있음')
+                        """).param("a", policyId).param("b", receiving).update();
+        completeOnboarding(memberId);
+        given(memberProfileReader.read(memberId))
+                .willReturn(Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "2004-03"))));
+        given(memberPolicyListReader.trackedPolicies(memberId))
+                .willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
+        try {
+            jobRunner.run(insertJob("jdg_tracked", memberId, "QUEUED", NOW, null));
+
+            assertThat(jdbcClient.sql("SELECT status FROM eligibility_jobs WHERE member_id = :id").param("id", memberId)
+                    .query(String.class).single()).isEqualTo("DONE");
+            assertThat(jdbcClient.sql("SELECT status FROM user_policy_match WHERE member_id = :id AND policy_id = :policy")
+                    .param("id", memberId).param("policy", policyId).query(String.class).single()).isEqualTo("LIKELY");
+        } finally {
+            for (String table : List.of("eligibility_changes", "user_policy_match", "eligibility_jobs", "member_onboardings")) {
+                jdbcClient.sql("DELETE FROM " + table + " WHERE member_id = :id").param("id", memberId).update();
+            }
+            jdbcClient.sql("DELETE FROM policy_relations WHERE policy_a_id = :id").param("id", policyId).update();
+            jdbcClient.sql("DELETE FROM eligibility_rules WHERE policy_id = :id").param("id", policyId).update();
+            jdbcClient.sql("DELETE FROM policies WHERE id IN (:ids)").param("ids", List.of(policyId, receiving)).update();
+        }
+    }
+
+    @Test
+    void 받고_있는_정책이_생겨_볼_것이_공고의_중복_수혜로_바뀐_것은_변경으로_남기지_않고_신청_가능성_높음이_바뀌면_남긴다() {
+        long undecided = agePolicy("희망장학금", "34");
+        jdbcClient.sql("""
+                        INSERT INTO eligibility_rules (policy_id, group_no, condition_name, condition_type, profile_field, rule_operator,
+                            criterion_text, rule_status)
+                        VALUES (:policyId, 2, '성적', 'EXTRA', 'unstructured', 'UNSTRUCTURED', '성적 우수자', 'APPROVED')
+                        """).param("policyId", undecided).update();
+        long likely = agePolicy("나래장학금", "34");
+        jdbcClient.sql("UPDATE policies SET target_text = '타 장학금 중복수혜 불가'").update();
+        long receiving = insertPolicy("푸른장학금");
+        born("2004-03");
+        judge();
+        assertThat(statuses()).containsEntry(undecided, "NOTICE_CHECK").containsEntry(likely, "LIKELY");
+
+        given(memberPolicyListReader.trackedPolicies(MEMBER))
+                .willReturn(List.of(new TrackedPolicy(receiving, PolicyOrigin.RECEIVING)));
+        judge();
+
+        assertThat(statuses()).containsEntry(undecided, "DUPLICATE_CHECK").containsEntry(likely, "DUPLICATE_CHECK");
+        assertThat(jdbcClient.sql("SELECT policy_id FROM eligibility_changes").query(Long.class).list()).containsExactly(likely);
+    }
+
+    private Map<Long, String> statuses() {
+        return jdbcClient.sql("SELECT policy_id, status FROM user_policy_match WHERE member_id = :id").param("id", MEMBER)
+                .query((row, index) -> Map.entry(row.getLong(1), row.getString(2))).list().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private ResultActions summary() throws Exception {

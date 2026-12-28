@@ -21,6 +21,11 @@ public interface MemberApplicationStatusReader extends Repository<ApplicationEnt
     /** 수령 중(RECEIVING)으로 보는 신청 상태. */
     Set<ApplicationStatus> RECEIVING = EnumSet.of(ApplicationStatus.SELECTED, ApplicationStatus.PAID);
 
+    /** 이 상태의 신청을 받고 있거나 신청한 정책으로 보는지. 미선정·취소 등은 아니다. */
+    static boolean isTracked(ApplicationStatus status) {
+        return APPLYING.contains(status) || RECEIVING.contains(status);
+    }
+
     interface PolicyStatus {
         Long getPolicyId();
 

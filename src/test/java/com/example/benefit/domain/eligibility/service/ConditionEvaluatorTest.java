@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.domain.comparison.service.DuplicateLimits;
 import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.ConditionType;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
@@ -179,7 +180,7 @@ class ConditionEvaluatorTest {
     }
 
     private Judgment judge(Policy policy, List<EligibilityRule> rules, Map<String, Object> attributes, Set<String> askableFields) {
-        return engine.judge(policy, rules, new MemberContext(1L, new MemberProfile(null, attributes), Set.of(), askableFields),
+        return engine.judge(policy, rules, new MemberContext(1L, new MemberProfile(null, attributes), DuplicateLimits.NONE, askableFields),
                 LocalDateTime.of(2026, 12, 17, 10, 0));
     }
 

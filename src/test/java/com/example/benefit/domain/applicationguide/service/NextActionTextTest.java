@@ -31,8 +31,10 @@ class NextActionTextTest {
                 .isEqualTo("신청 기간은 공고에서 확인해 주세요");
         assertThat(NextActionText.byStatus(needsInfo("소득", EligibilityEngine.DUPLICATE_CONDITION)))
                 .isEqualTo("소득 등 2개 조건을 확인하면 신청할 수 있어요");
-        assertThat(NextActionText.byStatus(judgment(MatchStatus.DUPLICATE_CHECK)))
+        assertThat(NextActionText.byStatus(unknown(MatchStatus.DUPLICATE_CHECK, EligibilityEngine.DUPLICATE_CONDITION)))
                 .isEqualTo("중복 수혜 여부만 확인되면 신청할 수 있어요");
+        assertThat(NextActionText.byStatus(unknown(MatchStatus.DUPLICATE_CHECK, EligibilityEngine.DUPLICATE_CONDITION, "성적 기준")))
+                .isEqualTo("중복 수혜 여부 등 2개 조건을 확인하면 신청할 수 있어요");
         assertThat(NextActionText.byStatus(needsInfo("나이", "소득", "나이")))
                 .isEqualTo("나이 등 2개 조건을 확인하면 신청할 수 있어요");
     }
@@ -47,11 +49,15 @@ class NextActionTextTest {
     }
 
     private static Judgment needsInfo(String... unknownConditions) {
+        return unknown(MatchStatus.NEEDS_INFO, unknownConditions);
+    }
+
+    private static Judgment unknown(MatchStatus status, String... unknownConditions) {
         List<EligibilityReason> reasons = Arrays.stream(unknownConditions)
                 .map(name -> new EligibilityReason(name, ConditionType.CORE, RuleResult.UNKNOWN, null, null, null, null,
                         null, null, null))
                 .toList();
-        return new Judgment(MatchStatus.NEEDS_INFO, reasons, 1, false);
+        return new Judgment(status, reasons, 1, false);
     }
 
     private static Judgment judgment(MatchStatus status) {

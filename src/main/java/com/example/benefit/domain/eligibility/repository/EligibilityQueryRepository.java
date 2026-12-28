@@ -5,6 +5,7 @@ import com.example.benefit.domain.collection.entity.CollectionSource;
 import com.example.benefit.domain.collection.entity.SourceStatus;
 import com.example.benefit.domain.comparison.entity.RelationStatus;
 import com.example.benefit.domain.comparison.entity.RelationType;
+import com.example.benefit.domain.comparison.service.DuplicateLimits;
 import com.example.benefit.domain.consent.entity.ConsentType;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
@@ -75,6 +76,24 @@ public class EligibilityQueryRepository {
                     }
                 });
         return partners;
+    }
+
+    /** 주어진 정책이 들어 있는, 함께 받을 수 있다고 등록된 관계. 사용자에게 보여도 되는 관계만 본다. */
+    public Set<DuplicateLimits.Pair> findAllowedPairs(Collection<Long> policyIds) {
+        if (policyIds.isEmpty()) {
+            return Set.of();
+        }
+        return entityManager.createQuery("""
+                        SELECT r.policyAId, r.policyBId FROM PolicyRelation r
+                         WHERE (r.policyAId IN :ids OR r.policyBId IN :ids)
+                           AND r.relationType = :allowed AND r.relationStatus IN :visible
+                        """, Object[].class)
+                .setParameter("ids", policyIds)
+                .setParameter("allowed", RelationType.ALLOWED)
+                .setParameter("visible", VISIBLE_STATUSES)
+                .getResultList().stream()
+                .map(pair -> new DuplicateLimits.Pair((Long) pair[0], (Long) pair[1]))
+                .collect(Collectors.toSet());
     }
 
     /** 수집 실패(STALE)·중단(STOPPED)으로 정보가 최신이 아닐 수 있는 원천. */

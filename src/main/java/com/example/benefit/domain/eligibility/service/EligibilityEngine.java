@@ -2,7 +2,9 @@ package com.example.benefit.domain.eligibility.service;
 
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.common.enums.UnknownReason;
+import com.example.benefit.common.text.Josa;
 import com.example.benefit.common.time.ApplyEnd;
+import com.example.benefit.domain.comparison.service.DuplicateLimits;
 import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.ConditionType;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
@@ -32,9 +34,10 @@ import java.util.Set;
  *     <li>같은 그룹 규칙은 AND(FAIL이 있으면 FAIL, 없이 UNKNOWN이 있으면 UNKNOWN) 또는 OR(PASS가 있으면 PASS)로 합성하고,
  *     그룹끼리는 AND로 본다. 그룹에 핵심(CORE) 조건이 하나라도 있으면 그 그룹은 핵심 조건이다.</li>
  *     <li>상태는 ELG-02 순서대로 처음 해당하는 것: 대상 아님 → 모집 예정 → 신청 기간 종료 → 일부 조건 미충족
- *     → 추가 정보 확인 필요 → 공고 확인 필요 → 중복 수혜 제한 확인 필요 → 신청 가능성 높음.</li>
+ *     → 추가 정보 확인 필요 → 중복 수혜 제한 확인 필요 → 공고 확인 필요 → 신청 가능성 높음. 공고에 글로만 있는 조건은 거의
+ *     모든 정책에 있어, 중복 수혜 제한을 공고 확인보다 뒤에 두면 알릴 일이 없다.</li>
  *     <li>추가 정보 확인 필요는 회원에게 물을 항목({@link EligibilityReason#missingField})이 근거에 남아 있을 때만이다.</li>
- *     <li>수령·신청 중인 정책과 중복 수혜 제한 관계가 있으면 근거에 '중복 수혜'(확인 필요)를 붙인다.
+ *     <li>대상 아님이 아닌데 수령·신청 중인 정책과 함께 받지 못할 수 있으면({@link DuplicateLimits}) 근거에 '중복 수혜'(확인 필요)를 붙인다.
  *     상태가 중복 수혜 제한 확인 필요면 그 근거를 맨 앞에 둔다.</li>
  *     <li>신청 기간이 정형화되지 않았으면 기간 조건은 UNKNOWN, 상시면 PASS.</li>
  * </ul>
@@ -79,12 +82,12 @@ public class EligibilityEngine {
         }
         PeriodState period = PeriodState.of(policy, now);
         periodReason(policy, period, today).ifPresent(reasons::add);
-        boolean duplicateRestricted = context.duplicateRestrictedPolicyIds().contains(policy.getId());
+        // 대상이 아니면 함께 받을 수 있는지도 볼 것이 없다. 판정하는 정책의 대부분이라 공고 문장을 찾지 않는 만큼 빨라진다
+        Optional<DuplicateLimits.Found> duplicate = failsCore(outcomes) ? Optional.empty() : context.duplicateLimits().of(policy);
         boolean answerable = reasons.stream().anyMatch(reason -> reason.missingField() != null);
-        MatchStatus status = classify(outcomes, period, duplicateRestricted, answerable);
-        if (duplicateRestricted) {
-            reasons.add(status == MatchStatus.DUPLICATE_CHECK ? 0 : reasons.size(), duplicateReason(policy));
-        }
+        MatchStatus status = classify(outcomes, period, duplicate.isPresent(), answerable);
+        duplicate.ifPresent(found ->
+                reasons.add(status == MatchStatus.DUPLICATE_CHECK ? 0 : reasons.size(), duplicateReason(found)));
         return new Judgment(
                 status,
                 List.copyOf(reasons),
@@ -134,11 +137,10 @@ public class EligibilityEngine {
      */
     static MatchStatus classify(List<GroupOutcome> outcomes, PeriodState period, boolean duplicateRestricted,
                                 boolean answerable) {
-        boolean coreFail = outcomes.stream().anyMatch(outcome -> outcome.type() == ConditionType.CORE && outcome.result() == RuleResult.FAIL);
         boolean anyFail = outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.FAIL);
         boolean anyUnknown = period == PeriodState.UNSTRUCTURED
                 || outcomes.stream().anyMatch(outcome -> outcome.result() == RuleResult.UNKNOWN);
-        if (coreFail) {
+        if (failsCore(outcomes)) {
             return MatchStatus.NOT_ELIGIBLE;
         }
         if (period == PeriodState.UPCOMING) {
@@ -151,11 +153,18 @@ public class EligibilityEngine {
             // 여기까지 왔으면 핵심 조건에는 FAIL이 없다 → 부가 조건 FAIL
             return MatchStatus.PARTIAL;
         }
-        if (anyUnknown) {
-            // 공고에 글로만 있는 조건·신청 기간은 무엇을 입력해도 풀리지 않는다. 더 물어볼 것이 있을 때만 추가 정보를 청한다
-            return answerable ? MatchStatus.NEEDS_INFO : MatchStatus.NOTICE_CHECK;
+        // 공고에 글로만 있는 조건·신청 기간은 무엇을 입력해도 풀리지 않는다. 더 물어볼 것이 있을 때만 추가 정보를 청한다
+        if (anyUnknown && answerable) {
+            return MatchStatus.NEEDS_INFO;
         }
-        return duplicateRestricted ? MatchStatus.DUPLICATE_CHECK : MatchStatus.LIKELY;
+        if (duplicateRestricted) {
+            return MatchStatus.DUPLICATE_CHECK;
+        }
+        return anyUnknown ? MatchStatus.NOTICE_CHECK : MatchStatus.LIKELY;
+    }
+
+    private static boolean failsCore(List<GroupOutcome> outcomes) {
+        return outcomes.stream().anyMatch(outcome -> outcome.type() == ConditionType.CORE && outcome.result() == RuleResult.FAIL);
     }
 
     /** 그룹이 이미 미충족이면 남은 조건에 답해도 판정이 달라지지 않으므로 묻지 않는다. */
@@ -207,12 +216,15 @@ public class EligibilityEngine {
         };
     }
 
-    /** 중복 수혜 제한: 함께 받을 수 있는지는 기관이 정하므로 확인 필요로 둔다. */
-    private static EligibilityReason duplicateReason(Policy policy) {
+    /** 중복 수혜 제한: 함께 받을 수 있는지는 기관이 정하므로 확인 필요로 두고, 공고에서 찾은 문장이 있으면 근거로 준다. */
+    private static EligibilityReason duplicateReason(DuplicateLimits.Found found) {
+        String name = found.trackedName();
+        String notice = name == null ? "공식" : found.inTrackedNotice() ? name : "이 정책";
         return new EligibilityReason(DUPLICATE_CONDITION, ConditionType.EXTRA, RuleResult.UNKNOWN, null,
-                "받고 있거나 신청한 정책 있음", "중복 수혜 제한",
-                "[확인 필요] " + DUPLICATE_CONDITION + ": 받고 있거나 신청한 정책과 함께 받지 못할 수 있어요. 공식 공고에서 중복 수혜 기준을 확인해 주세요.",
-                null, policy.getSourceUrl(), null);
+                name == null ? "받고 있거나 신청한 정책 있음" : "받고 있거나 신청한 정책: " + name, "중복 수혜 제한",
+                "[확인 필요] " + DUPLICATE_CONDITION + ": 받고 있거나 신청한 " + Josa.gwaWa(name == null ? "정책" : name)
+                        + " 함께 받지 못할 수 있어요. " + notice + " 공고에서 중복 수혜 기준을 확인해 주세요.",
+                found.sentence(), found.sourceUrl(), null);
     }
 
     private static EligibilityReason periodReason(Policy policy, RuleResult result, UnknownReason unknownReason,

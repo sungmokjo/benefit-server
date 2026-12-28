@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 회원 한 명의 전체 정책 판정 작업을 만들고 나눠 준다(ELG-01 트리거: 상황 입력 완료, 프로필·동의 변경, 매일 갱신).
+ * 회원 한 명의 전체 정책 판정 작업을 만들고 나눠 준다(ELG-01 트리거: 상황 입력 완료, 프로필·동의 변경, 신청·수령 정책 변경, 매일 갱신).
  * 아직 시작하지 않은 작업이 있으면 새로 만들지 않고 합친다. 이미 판정 중이면 그 뒤에 바뀐 입력을 놓치지 않게 하나를 더
  * 줄 세우고, 한 회원의 작업은 한 번에 하나만 돌린다(먼저 시작한 판정이 나중 결과를 덮어쓰지 않게).
  */
@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class EligibilityJobService implements ReJudgmentRequester {
 
     private static final DateTimeFormatter JOB_DATE = DateTimeFormatter.BASIC_ISO_DATE;
+    static final String TRACKED_POLICY_CHANGED = "TRACKED_POLICY_CHANGED";
 
     private final EligibilityJobRepository jobRepository;
     private final EligibilityChangeRepository changeRepository;
@@ -51,6 +52,12 @@ public class EligibilityJobService implements ReJudgmentRequester {
                 .orElseGet(() -> jobRepository.save(EligibilityJob.queued(newJobId(now), memberId, triggerReason, now)));
         eventPublisher.publishEvent(new EligibilityJobRequestedEvent(job.getJobId()));
         return job;
+    }
+
+    /** 받고 있거나 신청한 정책이 늘거나 줄었을 때: 다른 정책과의 중복 수혜 판정이 달라진다. */
+    @Transactional
+    public void trackedPoliciesChanged(Long memberId) {
+        start(memberId, TRACKED_POLICY_CHANGED);
     }
 
     private static String newJobId(LocalDateTime now) {
