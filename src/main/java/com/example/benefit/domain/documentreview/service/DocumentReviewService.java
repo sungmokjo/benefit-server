@@ -74,7 +74,7 @@ public class DocumentReviewService {
     /** 글자 인식 프로그램이 없는 서버. 다시 찍어도 읽을 수 없으므로 읽을 수 있는 방법을 알려 준다. */
     static final String PDF_ONLY_NOTE = "지금은 사진 속 글자를 읽을 수 없어요. 발급받은 PDF 파일로 올려 주세요.";
     static final String TYPE_SELECTION_NOTE = "어떤 서류인지 알아보지 못했어요. 서류 종류를 골라 다시 올려 주세요.";
-    static final String NO_FINDING_NOTE = "점검할 수 있는 항목에서 이상을 찾지 못했어요.";
+    static final String TYPE_ONLY_NOTE = "서류 종류만 확인했어요. 내용이 맞는지는 공고를 보고 직접 확인해 주세요.";
     /** 발급처 칸이 '본인 보관'처럼 끝나면 발급처가 아니라서 '발급'을 붙이지 않는다. */
     private static final String SELF_KEPT_SUFFIX = "보관";
 
@@ -254,9 +254,9 @@ public class DocumentReviewService {
         return finding.checkType() == ReviewCheck.MISSING_FROM_CHECKLIST && finding.reviewResult() != DocumentReviewResult.NEEDS_CHECK;
     }
 
-    /** 화면의 결과 세 가지. 처리 중·다시 찍기·유형 선택이 필요하면 확인 필요. */
+    /** 화면의 결과 세 가지. 처리 중·다시 찍기·유형 선택이 필요하거나, 종류만 알아내고 검사한 것이 없으면 확인 필요. */
     static DocumentReviewResult resultOf(ReviewStatus status, List<DocumentReviewFinding> findings) {
-        return status == ReviewStatus.DONE
+        return status == ReviewStatus.DONE && !findings.isEmpty()
                 ? DocumentReviewResult.worst(findings.stream().map(DocumentReviewFinding::reviewResult).toList())
                 : DocumentReviewResult.NEEDS_CHECK;
     }
@@ -270,7 +270,7 @@ public class DocumentReviewService {
             case DONE -> {
                 String joined = findings.stream().filter(finding -> finding.reviewResult() == result)
                         .map(DocumentReviewFinding::message).collect(Collectors.joining(" · ")).replace(". · ", " · ");
-                yield joined.isEmpty() ? NO_FINDING_NOTE : joined;
+                yield joined.isEmpty() ? TYPE_ONLY_NOTE : joined;
             }
         };
     }

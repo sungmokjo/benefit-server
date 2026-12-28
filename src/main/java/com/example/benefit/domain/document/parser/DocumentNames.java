@@ -167,7 +167,7 @@ public final class DocumentNames {
     }
 
     /** 기관이 떼어 주는 증명서인지. "모든 서류는 1개월 이내 발급분"이나 행정정보 공동이용은 증명서에만 걸린다. */
-    static boolean isCertificate(String name) {
+    public static boolean isCertificate(String name) {
         return !List.of(LEASE, RENT_TRANSFER, BANKBOOK, IDENTIFICATION, DIAGNOSIS).contains(name);
     }
 

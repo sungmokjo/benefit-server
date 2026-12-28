@@ -29,7 +29,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * 서버 규칙 검사(DOC-02 처리 로직 4). 결과는 '누락' / '확인 필요' / '형식상 이상 없음'으로만 낸다.
- * 근거가 없으면(유효기간 문구 없음, 가구원 수 미입력 등) 그 검사는 하지 않는다(추정 금지).
+ * 근거가 없으면(가구원 수 미입력 등) 그 검사는 하지 않는다(추정 금지). 유효기간 문구가 없으면 증명서의 발급일만 보여주고,
+ * 오래됐으면 기관에 확인하라고 한다.
  */
 @Component
 @RequiredArgsConstructor
@@ -43,6 +44,13 @@ class DocumentReviewChecker {
     private static final Pattern LABELED_ISSUE_DATE = Pattern.compile(
             "발\\s*[급행]\\s*일\\s*[자시]?\\s*[:：]?\\s*(\\d{4})\\s*[.,\\-/년]\\s*(\\d{1,2})\\s*[.,\\-/월]\\s*(\\d{1,2})");
     private static final Pattern KOREAN_DATE = Pattern.compile("(\\d{4})\\s*년\\s*(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일");
+    /** 날짜로 시작하고 그 뒤에 다른 숫자가 없는 줄. "2026년 12월 10일", "2026년 12월 10일 마포구청장" */
+    private static final Pattern DATE_LINE = Pattern.compile(
+            "(?m)^\\s*\\d{4}\\s*년\\s*\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일(?!\\s*(?:생|출생|부터|까지|입학|졸업))[^\\d\\n]*$");
+    /** 공고에 유효기간이 없을 때 오래됐다고 알리는 기간. 기관에서 흔히 요구하는 기간이고, 못 쓴다고 판단하지는 않는다. */
+    private static final int OLD_MONTHS = 3;
+    private static final String DIAGNOSIS = "진단서";
+    private static final Pattern ISSUED_NAME = Pattern.compile(".*(?:증명서|증명원|증명|확인서|확인원)$");
     private static final int TRAILER_LENGTH = 300;
     /** '성명' 뒤에 적힌 이름. "성 명 : 홍길동", "성명(한자) 홍 길 동(洪吉童)" */
     private static final Pattern LABELED_NAME = Pattern.compile("성\\s*명\\s*(?:\\([^()]{1,10}\\)\\s*)?[:：]?\\s*"
@@ -61,11 +69,13 @@ class DocumentReviewChecker {
         List<OtherReview> others = otherReviews(subject);
         List<DocumentReviewFinding> findings = new ArrayList<>();
 
-        policyDocuments.stream()
+        Optional<PolicyDocumentLine> listed = policyDocuments.stream()
                 .filter(line -> line.documentId().equals(subject.documentId()))
-                .findFirst()
-                .flatMap(line -> issueDate(subject, line.validityText()))
+                .findFirst();
+        String validityText = listed.map(PolicyDocumentLine::validityText).orElse(null);
+        (ValidityPeriods.periodOf(validityText).isPresent() ? issueDate(subject, validityText) : unlimitedIssueDate(subject, validityText))
                 .ifPresent(findings::add);
+        substitute(subject, listed.map(PolicyDocumentLine::sourceText).orElse(null)).ifPresent(findings::add);
         householdSize(subject).ifPresent(findings::add);
         nameMatch(subject, others).ifPresent(findings::add);
         findings.addAll(checklist(subject, policyDocuments));
@@ -73,10 +83,7 @@ class DocumentReviewChecker {
     }
 
     private static Optional<DocumentReviewFinding> issueDate(Subject subject, String validityText) {
-        Optional<String> period = ValidityPeriods.periodOf(validityText);
-        if (period.isEmpty()) {
-            return Optional.empty();
-        }
+        String period = ValidityPeriods.periodOf(validityText).orElseThrow();
         Optional<LocalDate> found = issueDateOf(subject.maskedText());
         if (found.isEmpty()) {
             return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK,
@@ -85,19 +92,89 @@ class DocumentReviewChecker {
         LocalDate issuedOn = found.get();
         String date = DATE.format(issuedOn);
         if (issuedOn.isAfter(subject.today())) {
-            return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK,
-                    "발급일이 오늘보다 뒤예요(" + date + "). 다시 확인해 주세요."));
+            return Optional.of(issuedInFuture(date));
         }
         if (ValidityPeriods.validUntil(validityText, issuedOn).filter(until -> until.isBefore(subject.today())).isPresent()) {
             return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK,
-                    "발급일이 " + withObjectParticle(period.get()) + " 넘었어요(" + date + "). 공고의 유효기간을 확인하세요."));
+                    "발급일이 " + withObjectParticle(period) + " 넘었어요(" + date + "). 공고의 유효기간을 확인하세요."));
         }
         return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NO_ISSUE_FOUND, "발급일 " + date));
     }
 
+    private static DocumentReviewFinding issuedInFuture(String date) {
+        return finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK,
+                "발급일이 오늘보다 뒤예요(" + date + "). 다시 확인해 주세요.");
+    }
+
+    /**
+     * 공고에 유효기간이 없거나 기간이 아닌 기준(공고일 이후 발급분)만 있을 때. 쓸 수 있는 기간을 정해 두지 않고 발급일을 보여주며,
+     * 오래됐으면 확인하라고만 한다. 발급일이 정해진 증명서만 보고, 발급일을 찾지 못하면 아무 말도 하지 않는다.
+     */
+    private static Optional<DocumentReviewFinding> unlimitedIssueDate(Subject subject, String validityText) {
+        Optional<LocalDate> found = isIssued(subject) ? clearIssueDateOf(subject.maskedText()) : Optional.empty();
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        LocalDate issuedOn = found.get();
+        String date = DATE.format(issuedOn);
+        if (issuedOn.isAfter(subject.today())) {
+            return Optional.of(issuedInFuture(date));
+        }
+        if (validityText != null && !validityText.isBlank()) {
+            return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK,
+                    "발급일 " + date + ". 공고의 기준(" + validityText.strip() + ")에 맞는지 확인해 주세요."));
+        }
+        if (issuedOn.plusMonths(OLD_MONTHS).isBefore(subject.today())) {
+            return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NEEDS_CHECK, "발급한 지 " + OLD_MONTHS
+                    + "개월이 넘었어요(" + date + "). 유효기간을 공고에서 찾지 못했으니 담당 기관에 확인해 주세요."));
+        }
+        return Optional.of(finding(ReviewCheck.ISSUE_DATE, DocumentReviewResult.NO_ISSUE_FOUND,
+                "발급일 " + date + " · 이 서류의 유효기간은 공고에서 찾지 못했어요"));
+    }
+
+    /** 기관이 날짜를 적어 떼어 주는 서류인지. 계약서·통장·신분증에 적힌 날짜는 발급일이 아니거나 오래돼도 된다. */
+    private static boolean isIssued(Subject subject) {
+        if (subject.listedName() != null) {
+            return ISSUED_NAME.matcher(DocumentTitles.squash(subject.listedName())).matches();
+        }
+        return subject.documentName() != null
+                && (DIAGNOSIS.equals(subject.documentName()) || DocumentNames.isCertificate(subject.documentName()));
+    }
+
+    /** '발급일' 표시가 있는 날짜, 없으면 한 줄에 날짜부터 적힌 마지막 날짜(생년월일 같은 다른 날짜와 헷갈리지 않게). */
+    private static Optional<LocalDate> clearIssueDateOf(String text) {
+        Matcher labeled = LABELED_ISSUE_DATE.matcher(text);
+        if (labeled.find()) {
+            return toDate(labeled);
+        }
+        return DATE_LINE.matcher(text).results()
+                .map(line -> KOREAN_DATE.matcher(line.group()))
+                .filter(Matcher::find)
+                .map(DocumentReviewChecker::toDate)
+                .flatMap(Optional::stream)
+                .reduce((first, last) -> last);
+    }
+
+    /** 다른 이름의 서류를 대신 냈는데 공고에 그 서류도 받는다는 말이 없을 때. */
+    private static Optional<DocumentReviewFinding> substitute(Subject subject, String sourceText) {
+        String text = subject.maskedText();
+        String head = text.substring(0, Math.min(text.length(), DocumentTypeClassifier.HEAD_LENGTH));
+        if (subject.documentName() == null) {
+            return Optional.empty();
+        }
+        return DocumentTitles.substituteFor(subject.documentName(), head, sourceText)
+                .map(title -> finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK,
+                        title + (endsWithVowel(title) ? "예요. " : "이에요. ")
+                                + subject.documentName() + " 대신 받아 주는지 공고나 담당 기관에서 확인해 주세요."));
+    }
+
     /** "3개월을", "2주를" */
     private static String withObjectParticle(String period) {
-        return period + ((period.charAt(period.length() - 1) - '가') % 28 == 0 ? "를" : "을");
+        return period + (endsWithVowel(period) ? "를" : "을");
+    }
+
+    private static boolean endsWithVowel(String korean) {
+        return (korean.charAt(korean.length() - 1) - '가') % 28 == 0;
     }
 
     /** '발급일' 표시가 있으면 그 날짜, 없으면 서류 끝부분의 마지막 'YYYY년 M월 D일'. */
@@ -192,6 +269,10 @@ class DocumentReviewChecker {
      * 검토 목록에서 '누락' 행으로 따로 보여준다(DocumentReviewService.list).
      */
     private static List<DocumentReviewFinding> checklist(Subject subject, List<PolicyDocumentLine> policyDocuments) {
+        if (subject.listedName() != null) {
+            return List.of(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK,
+                    "공고에 적힌 서류예요: " + subject.listedName() + ". 내용이 맞는지는 직접 확인해 주세요."));
+        }
         if (subject.documentId() == null) {
             return List.of(finding(ReviewCheck.MISSING_FROM_CHECKLIST, DocumentReviewResult.NEEDS_CHECK, UNKNOWN_TYPE));
         }
@@ -209,7 +290,7 @@ class DocumentReviewChecker {
                 .collect(Collectors.toMap(DocumentMaster::getId, DocumentMaster::getName));
         return documents.stream()
                 .map(document -> new PolicyDocumentLine(document.getDocumentId(), names.get(document.getDocumentId()),
-                        document.getRequirement(), document.getValidityText()))
+                        document.getRequirement(), document.getValidityText(), document.getSourceText()))
                 .toList();
     }
 
@@ -224,16 +305,20 @@ class DocumentReviewChecker {
         return new DocumentReviewFinding(check, result, message);
     }
 
-    /** @param documentId 알아낸 서류 종류. 모르면 null */
-    record Subject(Long reviewId, Long memberId, Long policyId, Long documentId, String documentName, String maskedText,
-                   int identifierCount, Integer profileHouseholdSize, LocalDateTime now) {
+    /**
+     * @param documentId 알아낸 서류 종류. 모르면 null
+     * @param listedName 정해 둔 종류가 아니지만 공고의 '그 밖의 서류'에 적힌 이름과 맞은 서류의 이름. 아니면 null
+     */
+    record Subject(Long reviewId, Long memberId, Long policyId, Long documentId, String documentName, String listedName,
+                   String maskedText, int identifierCount, Integer profileHouseholdSize, LocalDateTime now) {
 
         LocalDate today() {
             return now.toLocalDate();
         }
     }
 
-    record PolicyDocumentLine(Long documentId, String name, DocumentRequirement requirement, String validityText) {
+    record PolicyDocumentLine(Long documentId, String name, DocumentRequirement requirement, String validityText,
+                              String sourceText) {
     }
 
     record OtherReview(Long documentId, String maskedText) {
