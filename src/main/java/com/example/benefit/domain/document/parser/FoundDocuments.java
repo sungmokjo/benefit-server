@@ -67,6 +67,26 @@ final class FoundDocuments {
         return found.size();
     }
 
+    boolean isEmpty() {
+        return merge().isEmpty();
+    }
+
+    /** 마스터에 없는 서류들의 이름. */
+    List<String> unmatchedNames() {
+        return unmatched.stream().map(Unmatched::text).toList();
+    }
+
+    /** 다른 글에서 찾은 서류를 뒤에 잇는다. 한쪽의 조건은 다른 쪽에 걸리지 않지만, "모든 서류는 1개월 이내 발급분"은 양쪽에 다 걸린다. */
+    FoundDocuments with(FoundDocuments others) {
+        FoundDocuments all = new FoundDocuments();
+        all.found.addAll(found);
+        all.found.addAll(others.found);
+        all.unmatched.addAll(unmatched);
+        all.unmatched.addAll(others.unmatched);
+        all.commonValidity = others.commonValidity != null ? others.commonValidity : commonValidity;
+        return all;
+    }
+
     /** from번째부터 더한 서류. */
     List<Found> since(int from) {
         return List.copyOf(found.subList(from, found.size()));

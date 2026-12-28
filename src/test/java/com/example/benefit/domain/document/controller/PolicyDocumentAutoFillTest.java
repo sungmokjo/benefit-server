@@ -78,6 +78,32 @@ class PolicyDocumentAutoFillTest extends ApiTestSupport {
     }
 
     @Test
+    void 구비서류_자리에_서류가_없으면_신청_방법_글에_적힌_서류로_채운다() throws Exception {
+        long policyId = collectDraft("A100", draft("A100", "해당없음").toBuilder().applyMethodText("○ 방문 신청\n - 구비서류 : 신분증, 통장사본").build());
+
+        checklist(policyId)
+                .andExpect(jsonPath("$.data.items[*].name", contains("신분증 사본", "통장 사본")))
+                .andExpect(jsonPath("$.data.items[*].requirement", contains("REQUIRED", "REQUIRED")));
+
+        collectDraft("A100", draft("A100", "해당없음").toBuilder().applyMethodText("○ 방문 신청\n - 구비서류 : 재학증명서").build());
+        checklist(policyId).andExpect(jsonPath("$.data.items[*].name", contains("재학증명서")));
+
+        collectDraft("A100", draft("A100", "졸업증명서").toBuilder().applyMethodText("○ 방문 신청\n - 구비서류 : 재학증명서").build());
+        checklist(policyId).andExpect(jsonPath("$.data.items[*].name", contains("졸업증명서")));
+    }
+
+    @Test
+    void 이미_수집한_정책도_신청_방법_글에_적힌_서류로_한꺼번에_채운다() throws Exception {
+        long policyId = storedPolicy("보훈예우수당", null);
+        jdbcClient.sql("UPDATE policies SET apply_method_text = '신분증 및 통장사본 지참하여 읍면동 방문' WHERE id = :id").param("id", policyId).update();
+
+        fillAll().andExpect(jsonPath("$.data.filled").value(1));
+
+        checklist(policyId).andExpect(jsonPath("$.data.items[*].name", contains("신분증 사본", "통장 사본")));
+        fillAll().andExpect(jsonPath("$.data.filled").value(0));
+    }
+
+    @Test
     void 같은_내용을_다시_수집하면_목록을_다시_쓰지_않는다() {
         long policyId = collect("A100", "통장사본, 재학증명서");
         List<Long> rows = rowIds(policyId);
@@ -160,7 +186,11 @@ class PolicyDocumentAutoFillTest extends ApiTestSupport {
     }
 
     private long collect(String sourcePolicyId, String documentsText) {
-        writer.upsert(CollectionSource.GOV24, sourcePolicyId, draft(sourcePolicyId, documentsText));
+        return collectDraft(sourcePolicyId, draft(sourcePolicyId, documentsText));
+    }
+
+    private long collectDraft(String sourcePolicyId, PolicyDraft draft) {
+        writer.upsert(CollectionSource.GOV24, sourcePolicyId, draft);
         return jdbcClient.sql("SELECT id FROM policies WHERE source = 'GOV24' AND source_policy_id = :id")
                 .param("id", sourcePolicyId)
                 .query(Long.class).single();

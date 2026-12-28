@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.parser;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,6 +26,47 @@ final class AttachedForms {
     static boolean isFileName(String text) {
         Matcher extension = FILE_NAME.matcher(text);
         return extension.find() && (new Brackets(text).isOutside(extension.start()) || !DocumentPhrases.looksLikeDocument(text));
+    }
+
+    /** 첨부파일 이름만 있는 원문에서 신청인이 쓰는 서식들의 이름. 다른 말도 있는 원문이면 빈 목록. */
+    static List<String> namesIn(String text) {
+        List<String> rows = text == null ? List.of() : text.lines().map(String::strip).filter(row -> !row.isEmpty()).toList();
+        return rows.stream().allMatch(AttachedForms::isFileName) ? rows.stream().map(AttachedForms::nameOf).flatMap(Optional::stream).distinct().toList() : List.of();
+    }
+
+    /** 서식의 종류. 예: "효도수당 지급 신청서" → "신청서" */
+    static String kindOf(String name) {
+        Matcher kind = FILLED_BY_APPLICANT.matcher(Brackets.removeFrom(name).strip());
+        return kind.find() ? kind.group() : name;
+    }
+
+    /** 서류 이름들에 없는 서식. "신청서"라고만 적은 이름은 신청서 서식이 하나일 때만 그 서식으로 본다. */
+    static List<String> missingFrom(List<String> names, List<String> forms) {
+        return forms.stream().filter(form -> {
+            boolean onlyOne = forms.stream().filter(other -> kindOf(other).equals(kindOf(form))).count() == 1;
+            return names.stream().noneMatch(name -> isSame(form, name, onlyOne));
+        }).toList();
+    }
+
+    /** 종류가 같고, 한쪽에 적은 말이 다른 쪽에 다 있으면 같은 서식이다. 예: "효도수당 지급 신청서"와 "효도수당 신청서" */
+    private static boolean isSame(String form, String name, boolean onlyOne) {
+        String formName = Brackets.removeFrom(form).strip();
+        String other = Brackets.removeFrom(name).strip();
+        if (!squash(other).endsWith(squash(kindOf(form)))) {
+            return false;
+        }
+        return squash(other).equals(squash(kindOf(form))) ? onlyOne : hasWordsOf(formName, other) || hasWordsOf(other, formName);
+    }
+
+    /** 긴 이름은 다섯 낱말에 하나쯤 달라도 같은 말로 본다. 예: "국제결혼가정 자녀 입학 지원금 지원 신청서"와 "국제결혼자녀입학 지원금 지원신청서" */
+    private static boolean hasWordsOf(String text, String words) {
+        String squashed = squash(text);
+        List<String> each = List.of(words.split("\\s+"));
+        return each.stream().filter(word -> !squashed.contains(word)).count() <= each.size() / 5;
+    }
+
+    private static String squash(String text) {
+        return text.replaceAll("\\s+", "");
     }
 
     /** 신청인이 쓰는 서식이면 서식 번호와 확장자를 뗀 이름. */

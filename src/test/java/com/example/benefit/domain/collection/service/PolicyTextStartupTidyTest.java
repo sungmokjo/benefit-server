@@ -2,7 +2,6 @@ package com.example.benefit.domain.collection.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -66,6 +65,16 @@ class PolicyTextStartupTidyTest extends ApiTestSupport {
                         """)
                 .query(String.class).list();
         assertThat(sources).isNotEmpty().allSatisfy(source -> assertThat(source).doesNotContain("&", "\uF081", "\uF082"));
+    }
+
+    @Test
+    void 신청_방법_글을_고치면_거기서_찾은_서류도_고친_글로_다시_채운다() {
+        collectBeforeRule("A1", clean().toBuilder().documentsText(null).applyMethodText("구비서류 : &lsquo;장흥사랑&rsquo; 재학증명서").build());
+
+        new PolicyTextStartupTidy(writer).onStartup();
+
+        assertThat(jdbcClient.sql("SELECT d.source_text FROM policy_documents d JOIN policies p ON p.id = d.policy_id WHERE p.source_policy_id = 'A1'")
+                .query(String.class).list()).containsExactly("‘장흥사랑’ 재학증명서");
     }
 
     @Test
@@ -166,7 +175,7 @@ class PolicyTextStartupTidyTest extends ApiTestSupport {
         collectBeforeRule("A1", broken());
         collectBeforeRule("A2", broken());
         PolicyDocumentFiller failingOnce = mock(PolicyDocumentFiller.class);
-        doThrow(new CannotAcquireLockException("deadlock")).doNothing().when(failingOnce).fill(anyLong(), any());
+        doThrow(new CannotAcquireLockException("deadlock")).doNothing().when(failingOnce).fill(anyLong());
 
         new PolicyTextStartupTidy(new CollectedPolicyWriter(jdbcClient, failingOnce, Clock.systemDefaultZone())).onStartup();
 

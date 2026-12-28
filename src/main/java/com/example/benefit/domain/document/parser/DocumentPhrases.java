@@ -3,6 +3,7 @@ package com.example.benefit.domain.document.parser;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** 구비서류 원문에 자주 나오는 말(조건, 선택, 택1, 공무원 확인, 유효기간)과 서류 이름처럼 보이는 말을 알아본다. */
 final class DocumentPhrases {
@@ -66,11 +67,13 @@ final class DocumentPhrases {
     private static final Pattern TRAILING = Pattern.compile("(?:\\s|[.,:;·]|중|각각?|총|\\d+\\s*(?:부|통|매|장|건|종|개|권|식)(?:씩|이상)?|등|일체|(?:추가\\s*)?제출|첨부|지참|필수|필요|작성|제시|소지|구비|택\\s*1|1식)+$");
     /** 서류 이름 뒤에 이어진 제출 방법. 예: "학업계획서 작성하여 온라인 제출", "필수서류(학업계획서)를 지정된 형식으로 제출", "사업신청서 등 필요서류" */
     private static final Pattern INSTRUCTION = Pattern.compile("(?:(?<=[)\\]])(?:을|를)\\s|(?<=[서증본류장원료])\\s*작성\\s*(?:하여|해서?|후)\\s)[^,]{0,25}제출$|\\s등\\s*(?:필요|구비|제출|관련)\\s*서류(?:\\s*제출)?$|\\s중\\s*1\\s*택$");
+    private static final Pattern ELSEWHERE = Pattern.compile("공고|참조|참고|문의|붙임|첨부\\s*파일|홈페이지|누리집|확인\\s*(?:하|바|해|요)|상이");
+    private static final Pattern LINE_START = Pattern.compile("^[\\s☞※*○●ㅇ•·\\-]+");
     private static final Pattern NOTHING_TO_SUBMIT = Pattern.compile("별도의?\\s*(?:구비|제출)?\\s*서류(?:는|가)?\\s*없");
     private static final Pattern DOCUMENT_NOUN = Pattern.compile("[가-힣A-Za-z)\\s](?:서|증|증명|등본|초본|사본|원본|서류|자료|증빙|대장|통장|추천장|위임장|상장|표창장|임명장|청첩장|졸업장|소명장|장부|명부|학적부|생활기록부|건강기록부"
             + "|등록부|원부|기록부|일지|(?<![대발목투별])표|재무제표|처방전|영수증|내역|명세|수첩|카드|명단|도면|양식|서식|포트폴리오|인감|도장|여권|사진|사진첩|통지문|고지|설계도|위치도|지적도|배치도|명함|이력|전표|약관|정관|규약|규정|회칙|회의록|협약"
             + "|소견|에세이|기록지|증권|확인원|증명원|신청원|재직원|공문|실적|논문|필증|결과지|봉투|계획도|결의안|결정문|판결문|수료장|선언문|각서|체크리스트)$");
-    private static final Pattern NOT_DOCUMENT = Pattern.compile("(?:에서|해서|하여서|부서|순서|면서|따라서|로서|독서|도서|인증|검증|보증|입증|실증|이내|이상|통장이|추후\\s*제출"
+    private static final Pattern NOT_DOCUMENT = Pattern.compile("(?:에서|해서|하여서|부서|순서|면서|따라서|로서|독서|도서|(?<!확)인증|검증|보증|입증|실증|이내|이상|통장이|추후\\s*제출"
             + "|(?:구비|제출|필요|다음|아래|각종|시\\s*필요한|으로|에서|에|를|후)\\s*서류|^(?:(?:그|해당|아래|다음|위|상기|각종|각|제출|구비|필요한?|공통|신청|선택|필수|기본|대상별|유형별|에|에서|의)\\s*)+서류)$");
     /** 무엇을 내야 하는지 정하지 않은 말이지만, 조건과 함께 적었으면 알려 준다. 예: "추가서류(필요시)", "기타 해당 서류" */
     private static final Pattern FURTHER_DOCUMENT = Pattern.compile("^(?:기타|그\\s*외|그\\s*밖|추가|별도).*(?:서류|자료)$");
@@ -205,6 +208,14 @@ final class DocumentPhrases {
     /** 따로 낼 서류가 없다고 적은 원문인지. 예: "별도의 구비서류는 없으며, …" */
     static boolean saysNothingToSubmit(String text) {
         return NOTHING_TO_SUBMIT.matcher(text).find();
+    }
+
+    /** 서류를 다른 곳에서 확인하라고 적은 줄들. 첨부파일 이름은 아니다. 예: "해당 사업 공고 참조", "자세한 내용은 붙임파일을 확인해주시기 바랍니다." */
+    static Optional<String> elsewhere(String text) {
+        String places = text == null ? "" : text.lines().map(line -> LINE_START.matcher(line).replaceFirst("").strip())
+                .filter(line -> ELSEWHERE.matcher(line).find() && !AttachedForms.isFileName(line) && !line.startsWith("["))
+                .distinct().collect(Collectors.joining(" / "));
+        return places.isEmpty() ? Optional.empty() : Optional.of(cut(places, FoundDocuments.MAX_CONDITION_LENGTH));
     }
 
     /** 이름 뒤의 "각 1부"와 구두점을 뗀 나머지. */

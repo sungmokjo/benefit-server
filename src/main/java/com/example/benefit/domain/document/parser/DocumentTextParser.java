@@ -1,5 +1,6 @@
 package com.example.benefit.domain.document.parser;
 
+import com.example.benefit.domain.document.entity.DocumentRequirement;
 import com.example.benefit.domain.document.parser.Brackets.Span;
 import com.example.benefit.domain.document.parser.DocumentLabels.Labeled;
 import com.example.benefit.domain.document.parser.DocumentLines.Line;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * 수집한 구비서류 원문(policies.documents_text)을 서류 항목으로 나눈다(DOC-01 처리 로직 1~3).
+ * 수집한 구비서류 원문(policies.documents_text)을 서류 항목으로 나눈다(DOC-01 처리 로직 1~3). 거기에 서류가 없으면 신청 방법 글에서 찾는다({@link ApplyTextDocuments}).
  * <ul>
  *   <li>서류 마스터에 있는 이름을 찾아 연결하고({@link DocumentNames}), 같은 서류가 여러 번 나오면 하나로 합친다.</li>
  *   <li>'해당자에 한함', '대리 신청 시' 같은 말이 붙은 서류는 조건부로 두고 조건 문구는 원문 그대로 둔다. '(선택)'은 선택.</li>
@@ -61,11 +62,49 @@ public final class DocumentTextParser {
         if (text == null || text.isBlank()) {
             return List.of();
         }
-        List<ParsedDocument> documents = parse(text, false);
-        return documents.isEmpty() && !DocumentPhrases.saysNothingToSubmit(text) ? parse(text, true) : documents;
+        return read(List.of(text)).merge();
     }
 
-    private static List<ParsedDocument> parse(String text, boolean lenient) {
+    /** 글마다 따로 읽어 찾은 서류를 잇는다. 어느 글에서도 찾지 못하면 한 번 더 너그럽게 읽는다. */
+    static FoundDocuments read(List<String> texts) {
+        FoundDocuments documents = read(texts, false);
+        return documents.isEmpty() && texts.stream().noneMatch(DocumentPhrases::saysNothingToSubmit) ? read(texts, true) : documents;
+    }
+
+    private static FoundDocuments read(List<String> texts, boolean lenient) {
+        return texts.stream().map(text -> read(text, lenient)).reduce(new FoundDocuments(), FoundDocuments::with);
+    }
+
+    /**
+     * 구비서류 원문에 서류가 없으면 신청 방법 글에 적힌 서류({@link ApplyTextDocuments})로 채운다.
+     * 첨부 서식만 있는 원문(복지로)은 그 서식 뒤에 신청 방법 글의 서류를 잇는다. 원문이 낼 서류가 없다고 적었으면 그대로 빈 목록이다.
+     * 원문이 공고문이나 붙임파일을 보라고 했으면 신청 방법 글의 서류가 전부가 아닐 수 있어, 그 말을 '그 밖의 서류'로 함께 보여주고 기관 확인 필요로 둔다.
+     */
+    public static List<ParsedDocument> parse(String documentsText, String applyText) {
+        List<ParsedDocument> documents = parse(documentsText);
+        List<String> forms = AttachedForms.namesIn(documentsText);
+        if ((!documents.isEmpty() && forms.isEmpty()) || (documentsText != null && DocumentPhrases.saysNothingToSubmit(documentsText))) {
+            return documents;
+        }
+        FoundDocuments applied = read(ApplyTextDocuments.in(applyText));
+        if (applied.isEmpty()) {
+            return documents;
+        }
+        List<String> others = AttachedForms.missingFrom(applied.unmatchedNames(), forms);
+        List<ParsedDocument> found = (others.isEmpty() ? applied : read(List.of(String.join("\n", others))).with(applied)).merge();
+        return DocumentPhrases.elsewhere(documentsText).map(place -> withPlace(found, place)).orElse(found);
+    }
+
+    /** @param place 서류를 확인하라고 한 곳. 예: "해당 사업 공고 참조" */
+    private static List<ParsedDocument> withPlace(List<ParsedDocument> documents, String place) {
+        Stream<ParsedDocument> found = documents.stream().map(ParsedDocument::askingAgency);
+        if (documents.stream().anyMatch(document -> document.name().equals(DocumentNames.OTHER))) {
+            return found.toList();
+        }
+        return Stream.concat(found, Stream.of(new ParsedDocument(DocumentNames.OTHER, DocumentRequirement.CONDITIONAL, place, false, true, null, place))).toList();
+    }
+
+    private static FoundDocuments read(String text, boolean lenient) {
         DocumentTextParser parser = new DocumentTextParser(lenient);
         List<Line> lines = DocumentLines.split(text, lenient);
         for (int i = 0; i < lines.size(); i++) {
@@ -75,7 +114,7 @@ public final class DocumentTextParser {
             parser.explained = i + 1 < lines.size() && lines.get(i + 1).note() && DocumentLabels.namesDocument(lines.get(i + 1).body());
             parser.read(line, next);
         }
-        return parser.documents.merge();
+        return parser.documents;
     }
 
     // ---------- 줄과 머리말 ----------
