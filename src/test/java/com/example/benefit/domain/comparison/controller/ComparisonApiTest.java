@@ -289,6 +289,56 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 등록된_관계가_없으면_공고에_적힌_중복_제한을_확인_필요로_보여준다() throws Exception {
+        long voucher = insertPolicy("평생교육이용권");
+        long plain = insertPolicy("제한이 안 적힌 지원");
+        long related = insertPolicy("관계를 등록한 지원");
+        setSelectionCriteria(voucher, "○ 만 19세 이상\n○ 타 이용권 중복수혜 불가");
+        setSelectionCriteria(related, "○ 타 장학금 중복수혜 불가");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(voucher, plain, related));
+        insertRelation(plain, related, "ALLOWED", "ACTIVE");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", voucher + "," + related))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[6].item").value("DUPLICATE"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("공고에 적힌 중복 제한: 타 이용권 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].highlight").value(false));
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", plain + "," + related))
+                .andExpect(jsonPath("$.data.rows[6].values[1].text").value("제한이 안 적힌 지원과 함께 받을 수 있음"))
+                .andExpect(jsonPath("$.data.rows[6].values[1].result").value(nullValue()));
+    }
+
+    @Test
+    void 중복_분석은_등록된_관계가_없으면_공고에_적힌_중복_제한을_근거로_준다() throws Exception {
+        long voucher = insertPolicy("평생교육이용권");
+        long scholarship = insertPolicy("지역 장학금");
+        long plain = insertPolicy("제한이 안 적힌 지원");
+        setSelectionCriteria(voucher, "○ 타 이용권 중복수혜 불가");
+        setSelectionCriteria(scholarship, "○ 타 장학금 중복수혜 불가");
+        jdbcClient.sql("UPDATE policies SET source_url = 'https://www.gov.kr/voucher' WHERE id = :id").param("id", voucher).update();
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(voucher, scholarship, plain));
+
+        mockMvc.perform(get("/api/v1/me/duplicate-analysis").with(member(1L))
+                        .param("policyIds", voucher + "," + scholarship + "," + plain))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pairs", hasSize(3)))
+                .andExpect(jsonPath("$.data.pairs[0].message")
+                        .value("두 정책의 공고에 중복 제한 내용이 있어요. 함께 받을 수 있는지 확인해 주세요."))
+                .andExpect(jsonPath("$.data.pairs[0].evidenceExcerpt")
+                        .value("평생교육이용권: 타 이용권 중복수혜 불가 / 지역 장학금: 타 장학금 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.pairs[0].evidenceUrl").value(nullValue()))
+                .andExpect(jsonPath("$.data.pairs[0].relationType").value(nullValue()))
+                .andExpect(jsonPath("$.data.pairs[1].message")
+                        .value("평생교육이용권 공고에 중복 제한 내용이 있어요. 함께 받을 수 있는지 확인해 주세요."))
+                .andExpect(jsonPath("$.data.pairs[1].evidenceExcerpt").value("타 이용권 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.pairs[1].evidenceUrl").value("https://www.gov.kr/voucher"))
+                .andExpect(jsonPath("$.data.pairs[1].evidenceDate").value(nullValue()))
+                .andExpect(jsonPath("$.data.pairs[2].evidenceExcerpt").value("타 장학금 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.warnings", empty()));
+    }
+
+    @Test
     void 주기가_다르거나_최대_금액이면_금액을_비교하지_않고_주의를_준다() throws Exception {
         long monthly = cashPolicy("월 지원", 200_000L, "MONTHLY", true, null);
         long yearly = cashPolicy("연 지원", 1_000_000L, "YEARLY", false, null);
@@ -458,6 +508,11 @@ class ComparisonApiTest extends ApiTestSupport {
                 .param("requirement", requirement)
                 .param("order", order)
                 .update();
+    }
+
+    private void setSelectionCriteria(long policyId, String text) {
+        jdbcClient.sql("UPDATE policies SET selection_criteria = :text WHERE id = :id")
+                .param("text", text).param("id", policyId).update();
     }
 
     private void insertRelation(long first, long second, String type, String status) {
