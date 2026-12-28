@@ -133,6 +133,44 @@ class ConsentApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 바뀐_필수_약관에_동의하기_전에도_선택_동의는_철회할_수_있다() throws Exception {
+        agreedToOldTerms(5L);
+
+        update(5L, """
+                {"consents": [{"type": "SENSITIVE", "version": "2026-12-01", "agreed": false}]}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.consents[0].agreed").value(false));
+        mockMvc.perform(get("/api/v1/me/consents").with(member(5L)))
+                .andExpect(jsonPath("$.data.reconsentRequired").value(true));
+    }
+
+    @Test
+    void 바뀐_필수_약관에_동의하기_전에는_선택_동의를_새로_할_수_없다() throws Exception {
+        agreedToOldTerms(6L);
+
+        update(6L, """
+                {"consents": [
+                  {"type": "SENSITIVE", "version": "2026-12-01", "agreed": false},
+                  {"type": "NOTIFICATION", "version": "2026-12-01", "agreed": true}
+                ]}
+                """)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("CONSENT_REQUIRED"));
+        assertThat(consentRows(6L)).as("하나도 저장하지 않는다").isEqualTo(3);
+    }
+
+    @Test
+    void 필수_약관에_동의한_적이_없으면_철회만_보내도_403이다() throws Exception {
+        update(7L, """
+                {"consents": [{"type": "SENSITIVE", "version": "2026-12-01", "agreed": false}]}
+                """)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("CONSENT_REQUIRED"));
+        assertThat(consentRows(7L)).isZero();
+    }
+
+    @Test
     void 로그인하지_않으면_401이다() throws Exception {
         mockMvc.perform(get("/api/v1/me/consents")).andExpect(status().isUnauthorized());
     }
@@ -154,6 +192,16 @@ class ConsentApiTest extends ApiTestSupport {
                 {"consents": [{"type": "NOTIFICATION", "version": "2026-12-01", "agreed": false}]}
                 """).andExpect(status().isOk());
         notificationSettings(4L).andExpect(jsonPath("$.data.notificationConsent").value(false));
+    }
+
+    /** 이용약관은 예전 버전에, 나머지는 현재 버전에 동의한 회원. */
+    private void agreedToOldTerms(long memberId) {
+        jdbcClient.sql("""
+                INSERT INTO consents (member_id, consent_type, version, agreed, created_at)
+                VALUES (:memberId, 'TERMS', DATE '2026-06-01', TRUE, TIMESTAMP '2026-06-01 09:00:00'),
+                       (:memberId, 'PRIVACY_REQUIRED', DATE '2026-12-01', TRUE, TIMESTAMP '2026-12-01 09:00:00'),
+                       (:memberId, 'SENSITIVE', DATE '2026-12-01', TRUE, TIMESTAMP '2026-12-01 09:00:00')
+                """).param("memberId", memberId).update();
     }
 
     private ResultActions update(long memberId, String body) throws Exception {

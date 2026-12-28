@@ -78,6 +78,7 @@ public class ConsentService {
     /**
      * API-012 동의 변경. 이력은 바뀐 항목만 행을 추가한다.
      * 저장 뒤에도 필수 항목이 현재 버전으로 동의돼 있지 않으면 403 CONSENT_REQUIRED.
+     * 선택 동의를 철회하기만 할 때는 예전 버전에 동의한 것으로 충분하다. 새 약관에 동의하지 않아도 철회는 언제든 할 수 있어야 한다.
      */
     @Transactional
     public ConsentUpdateResponse update(Long memberId, ConsentUpdateRequest request) {
@@ -162,6 +163,7 @@ public class ConsentService {
 
     private static void requireMandatoryAgreed(List<ConsentUpdateRequest.Item> items, Map<ConsentType, ConsentTerm> current,
                                                Map<ConsentType, Consent> latest) {
+        boolean onlyWithdraws = items.stream().noneMatch(ConsentUpdateRequest.Item::agreed);
         for (ConsentTerm term : current.values()) {
             if (!term.isMandatory()) {
                 continue;
@@ -172,7 +174,8 @@ public class ConsentService {
                     .map(ConsentUpdateRequest.Item::agreed)
                     .orElseGet(() -> {
                         Consent consent = latest.get(term.getConsentType());
-                        return consent != null && consent.isAgreed() && consent.getVersion().equals(term.getVersion());
+                        return consent != null && consent.isAgreed()
+                                && (onlyWithdraws || consent.getVersion().equals(term.getVersion()));
                     });
             if (!agreedAfter) {
                 throw new ApiException(ErrorCode.CONSENT_REQUIRED);
