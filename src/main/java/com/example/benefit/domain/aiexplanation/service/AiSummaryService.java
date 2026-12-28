@@ -1,6 +1,7 @@
 package com.example.benefit.domain.aiexplanation.service;
 
 import com.example.benefit.common.ai.AiFallbackReason;
+import com.example.benefit.common.ai.AiProperties;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.common.time.KoreanTime;
 import com.example.benefit.domain.aiexplanation.dto.AiSummaryResponse;
@@ -42,6 +43,7 @@ public class AiSummaryService {
     private final PolicyAiSummaryRepository summaryRepository;
     private final AiSummaryGenerator generator;
     private final StructuredAiClient aiClient;
+    private final AiProperties aiProperties;
     private final Executor executor;
     private final JsonMapper jsonMapper;
     private final Clock clock;
@@ -49,12 +51,13 @@ public class AiSummaryService {
     private final Map<Long, CompletableFuture<AiSummaryResponse>> pending = new ConcurrentHashMap<>();
 
     AiSummaryService(PolicySourceReader sourceReader, PolicyAiSummaryRepository summaryRepository,
-                     AiSummaryGenerator generator, StructuredAiClient aiClient,
+                     AiSummaryGenerator generator, StructuredAiClient aiClient, AiProperties aiProperties,
                      @Qualifier("aiSummaryExecutor") Executor executor, JsonMapper jsonMapper, Clock clock) {
         this.sourceReader = sourceReader;
         this.summaryRepository = summaryRepository;
         this.generator = generator;
         this.aiClient = aiClient;
+        this.aiProperties = aiProperties;
         this.executor = executor;
         this.jsonMapper = jsonMapper;
         this.clock = clock;
@@ -129,6 +132,10 @@ public class AiSummaryService {
         if (status == SummaryStatus.READY) {
             return Optional.of(AiSummaryResponse.of(jsonMapper.readValue(summary.getContentJson(), SummaryContent.class),
                     KoreanTime.toOffset(summary.getGeneratedAt())));
+        }
+        if (aiProperties.mock()) { // 저장하지 않는다. 진짜 AI를 켜면 바로 새로 만든다
+            return Optional.of(AiSummaryResponse.of(MockExplanations.summary(source),
+                    KoreanTime.toOffset(LocalDateTime.now(clock))));
         }
         if (status == SummaryStatus.VALIDATION_FAILED) {
             return Optional.of(AiSummaryResponse.unavailable(AiFallbackReason.VALIDATION_FAILED));

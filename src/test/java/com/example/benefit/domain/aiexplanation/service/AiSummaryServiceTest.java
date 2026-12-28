@@ -13,12 +13,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.example.benefit.common.ai.AiFallbackReason;
+import com.example.benefit.common.ai.AiProperties;
+import com.example.benefit.common.ai.AiProvider;
 import com.example.benefit.common.ai.StructuredAiClient;
 import com.example.benefit.domain.aiexplanation.dto.AiSummaryResponse;
 import com.example.benefit.domain.aiexplanation.entity.PolicyAiSummary;
 import com.example.benefit.domain.aiexplanation.entity.SummaryStatus;
 import com.example.benefit.domain.aiexplanation.repository.PolicyAiSummaryRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -107,8 +110,27 @@ class AiSummaryServiceTest {
         verify(generator, times(2)).generate(anyLong(), any(), anyString());
     }
 
+    @Test
+    void 원문으로_칸을_채울_때도_진짜_AI가_만들어_둔_설명이_있으면_그것을_준다() {
+        given(aiClient.available()).willReturn(false);
+        AiSummaryService service = service(Runnable::run, AiProvider.MOCK);
+        assertThat(service.summary(1L).join().plainTarget()).isEqualTo("청년");
+
+        PolicyAiSummary ready = ready();
+        given(repository.findById(1L)).willReturn(Optional.of(ready));
+
+        assertThat(service.summary(1L).join())
+                .returns(List.of("하나", "둘", "셋"), AiSummaryResponse::summary3Lines);
+        verify(repository, never()).claim(anyLong(), anyString(), any(), any());
+    }
+
     private AiSummaryService service(Executor executor) {
-        return new AiSummaryService(sourceReader, repository, generator, aiClient, executor, JsonMapper.builder().build(),
+        return service(executor, AiProvider.CLAUDE);
+    }
+
+    private AiSummaryService service(Executor executor, AiProvider provider) {
+        AiProperties properties = new AiProperties(true, provider, "claude", Duration.ofSeconds(1), 100, 20, 20, 20);
+        return new AiSummaryService(sourceReader, repository, generator, aiClient, properties, executor, JsonMapper.builder().build(),
                 Clock.fixed(Instant.parse("2026-12-17T01:00:00Z"), ZoneId.of("Asia/Seoul")));
     }
 

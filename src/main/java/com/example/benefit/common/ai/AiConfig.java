@@ -25,6 +25,10 @@ class AiConfig {
         return switch (properties.provider()) {
             case CLAUDE -> claude(properties);
             case GROQ -> groq(properties, groq, jsonMapper);
+            case MOCK -> {
+                log.warn("AI_PROVIDER is mock: AI blocks are filled with excerpts of the policy text, not AI output");
+                yield new DisabledStructuredAiClient();
+            }
         };
     }
 

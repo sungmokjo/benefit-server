@@ -5,5 +5,7 @@ public enum AiProvider {
     /** Anthropic Claude(유료). ANTHROPIC_API_KEY */
     CLAUDE,
     /** Groq이 돌려 주는 공개 모델(무료 한도 있음). GROQ_API_KEY */
-    GROQ
+    GROQ,
+    /** AI를 부르지 않고 정책 원문에서 뽑은 글로 AI 칸을 채운다. 키가 없을 때 쓴다 */
+    MOCK
 }

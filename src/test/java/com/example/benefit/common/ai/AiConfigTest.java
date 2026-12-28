@@ -32,6 +32,20 @@ class AiConfigTest {
     }
 
     @Test
+    void 예시를_고르면_바깥의_AI를_부르지_않는다() {
+        runner.withPropertyValues("benefit.ai.enabled=true", "benefit.ai.provider=mock", "benefit.ai.groq.api-key=k")
+                .run(context -> assertThat(context.getBean(StructuredAiClient.class).available()).isFalse());
+    }
+
+    @Test
+    void mock을_골라도_꺼져_있으면_AI_칸을_채우지_않는다() {
+        runner.withPropertyValues("benefit.ai.provider=mock")
+                .run(context -> assertThat(context.getBean(AiProperties.class).mock()).isFalse());
+        runner.withPropertyValues("benefit.ai.enabled=true", "benefit.ai.provider=mock")
+                .run(context -> assertThat(context.getBean(AiProperties.class).mock()).isTrue());
+    }
+
+    @Test
     void 끄면_아무것도_부르지_않는다() {
         runner.withPropertyValues("benefit.ai.provider=groq", "benefit.ai.groq.api-key=k")
                 .run(context -> assertThat(context.getBean(StructuredAiClient.class).available()).isFalse());
