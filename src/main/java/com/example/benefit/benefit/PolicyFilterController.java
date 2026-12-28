@@ -2,6 +2,7 @@ package com.example.benefit.benefit;
 
 import com.example.benefit.benefit.dto.PolicyFiltersResponse;
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +22,7 @@ public class PolicyFilterController {
     }
 
     /** API-117: 정책 필터 코드. */
+    @BrowserCache(seconds = 300)
     @GetMapping
     public ApiResponse<PolicyFiltersResponse> filters() {
         return ApiResponse.of(policyFilterService.getFilters());

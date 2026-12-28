@@ -2,6 +2,7 @@ package com.example.benefit.benefit;
 
 import com.example.benefit.benefit.dto.HomeResponse;
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +22,7 @@ public class HomeController {
     }
 
     /** API-115: 비로그인 홈 큐레이션. */
+    @BrowserCache(seconds = 300)
     @GetMapping
     public ApiResponse<HomeResponse> home() {
         return ApiResponse.of(homeService.getHome());

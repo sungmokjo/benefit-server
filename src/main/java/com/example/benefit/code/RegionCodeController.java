@@ -2,6 +2,7 @@ package com.example.benefit.code;
 
 import com.example.benefit.code.dto.RegionCode;
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ public class RegionCodeController {
         this.regionCodeService = regionCodeService;
     }
 
+    @BrowserCache(seconds = 300)
     @GetMapping("/regions")
     public ApiResponse<List<RegionCode>> getRegions() {
         return ApiResponse.of(regionCodeService.getRegions());
