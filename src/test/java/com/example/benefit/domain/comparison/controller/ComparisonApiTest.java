@@ -310,6 +310,26 @@ class ComparisonApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 비교하지_않는_정책과_함께_받을_수_있어도_비교하는_정책과_관계가_없으면_공고의_제한을_붙인다() throws Exception {
+        long scholarship = insertPolicy("지역 장학금");
+        long compared = insertPolicy("국가장학금");
+        long allowed = insertPolicy("청년 월세 지원");
+        setSelectionCriteria(scholarship, "○ 타 장학금 중복수혜 불가");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(scholarship, compared, allowed));
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(allowed, PolicyOrigin.FAVORITE)));
+        insertRelation(scholarship, allowed, "ALLOWED", "ACTIVE");
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", scholarship + "," + compared))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[6].values[0].text")
+                        .value("청년 월세 지원과 함께 받을 수 있음 / 공고에 적힌 중복 제한: 타 장학금 중복수혜 불가"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"));
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", scholarship + "," + allowed))
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("청년 월세 지원과 함께 받을 수 있음"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value(nullValue()));
+    }
+
+    @Test
     void 중복_분석은_등록된_관계가_없으면_공고에_적힌_중복_제한을_근거로_준다() throws Exception {
         long voucher = insertPolicy("평생교육이용권");
         long scholarship = insertPolicy("지역 장학금");

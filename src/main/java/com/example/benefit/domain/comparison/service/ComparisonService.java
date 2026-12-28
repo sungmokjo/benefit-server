@@ -329,7 +329,8 @@ public class ComparisonService {
      * 중복 수혜: 등록된 관계를 상대 정책 이름으로 쓴다("국가장학금과 함께 받을 수 있음", "지자체 교통비 지원과 중복 확인 필요").
      * 비교하는 정책·내 목록(관심·신청·수령)의 정책과는 모든 관계를, 그 밖의 정책과는 제한(불가·차감·조건부·확인 필요)만
      * 비교하는 정책, 내 목록, 그 밖의 정책 순으로 쓴다. '함께 받을 수 있음' 말고 다른 관계가 있으면 확인 필요(화면의 '?'와 경고).
-     * 쓸 관계가 없으면 공고에 적힌 중복 제한 문장을 그대로 옮기고 확인 필요로 둔다. 그런 문장도 없으면 결과 없음.
+     * 비교하는 정책 가운데 관계가 등록되지 않은 정책이 있으면 공고에 적힌 중복 제한 문장을 그대로 붙이고 확인 필요로 둔다.
+     * 관계도 문장도 없으면 결과 없음.
      *
      * @param compared 비교하는 정책(비교 순서)
      * @param mine     내 목록의 정책(목록 순서)
@@ -343,18 +344,23 @@ public class ComparisonService {
                         || compared.contains(partnerOf(relation, policyId)) || mine.contains(partnerOf(relation, policyId)))
                 .sorted(Comparator.comparingInt(relation -> partnerOrder(partnerOf(relation, policyId), compared, mine)))
                 .toList();
-        if (shown.isEmpty()) {
-            List<String> limits = DuplicateLimitSentences.find(policy);
-            return limits.isEmpty() ? new Value(policyId, NO_RESTRICTION, null, false, null)
-                    : new Value(policyId, LIMIT_IN_SOURCE + String.join(" / ", limits), null, false, RuleResult.UNKNOWN);
+        List<Long> partners = shown.stream().map(relation -> partnerOf(relation, policyId)).toList();
+        boolean allRegistered = !shown.isEmpty()
+                && compared.stream().allMatch(id -> id.equals(policyId) || partners.contains(id));
+        List<String> limits = allRegistered ? List.of() : DuplicateLimitSentences.find(policy);
+        if (shown.isEmpty() && limits.isEmpty()) {
+            return new Value(policyId, NO_RESTRICTION, null, false, null);
         }
         List<String> parts = new ArrayList<>();
-        boolean needsCheck = false;
+        boolean needsCheck = !limits.isEmpty();
         boolean notAllowed = false;
         for (PolicyRelation relation : shown) {
             parts.add(Josa.gwaWa(names.get(partnerOf(relation, policyId))) + " " + relationPhrase(relation.getRelationType()));
             needsCheck |= relation.getRelationType() != RelationType.ALLOWED;
             notAllowed |= relation.getRelationType() == RelationType.NOT_ALLOWED;
+        }
+        if (!limits.isEmpty()) {
+            parts.add(LIMIT_IN_SOURCE + String.join(" / ", limits));
         }
         return new Value(policyId, String.join(" / ", parts), null, notAllowed, needsCheck ? RuleResult.UNKNOWN : null);
     }
