@@ -9,6 +9,7 @@ import com.example.benefit.common.enums.Segment;
 import com.example.benefit.common.response.ApiResponse;
 import com.example.benefit.common.response.PageMeta;
 import com.example.benefit.common.security.CurrentMember;
+import com.example.benefit.common.web.BrowserCache;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,12 +34,14 @@ public class PolicyController {
     }
 
     /** API-035: 정책 상세. */
+    @BrowserCache(seconds = 300, variesByMember = true)
     @GetMapping("/api/v1/policies/{policyId}")
     public ApiResponse<PolicyDetailResponse> detail(@PathVariable Long policyId) {
         return ApiResponse.of(policyService.getDetail(policyId, CurrentMember.idOrNull()));
     }
 
     /** API-036: 전체 정책 검색(공개). 모든 필터는 선택. 정렬 기본값은 최신 등록순. */
+    @BrowserCache(seconds = 300, variesByMember = true)
     @GetMapping("/api/v1/policies")
     public ApiResponse<List<PolicyCard>> search(
             @RequestParam(required = false) String keyword,
@@ -57,6 +60,7 @@ public class PolicyController {
     }
 
     /** API-116: 대상(세그먼트)별 정책 모아보기. */
+    @BrowserCache(seconds = 300, variesByMember = true)
     @GetMapping("/api/v1/segments/{segment}/policies")
     public ApiResponse<List<PolicyCard>> bySegment(
             @PathVariable Segment segment,

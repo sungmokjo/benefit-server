@@ -1,6 +1,7 @@
 package com.example.benefit.faq;
 
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import com.example.benefit.faq.dto.Faq;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +25,7 @@ public class FaqController {
     }
 
     /** API-123: FAQ 목록. category를 빼면 전체(분류·순서대로). */
+    @BrowserCache(seconds = 60)
     @GetMapping
     public ApiResponse<List<Faq>> list(@RequestParam(required = false) String category) {
         FaqCategory parsed = (category == null || category.isBlank()) ? null : FaqCategory.from(category);

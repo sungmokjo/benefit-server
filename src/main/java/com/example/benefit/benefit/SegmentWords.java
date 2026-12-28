@@ -1,10 +1,11 @@
 package com.example.benefit.benefit;
 
 import com.example.benefit.common.enums.Segment;
-import com.example.benefit.domain.policy.entity.Policy;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 대상별 목록에서 그 대상을 직접 말하는 정책을 앞에 두기 위한 낱말(API-116, API-036 대상 필터).
@@ -24,9 +25,12 @@ final class SegmentWords {
     private SegmentWords() {
     }
 
-    /** 이름이나 지원 대상에 그 대상을 가리키는 낱말이 있는지(띄어쓰기 무시). */
-    static boolean mentionedIn(Policy policy, Segment segment) {
-        String text = (policy.getName() + " " + policy.getTargetText()).replaceAll("\\s+", "");
-        return WORDS.getOrDefault(segment, List.of()).stream().anyMatch(text::contains);
+    /** 정책의 이름이나 지원 대상에 가리키는 낱말이 있는 대상(띄어쓰기 무시). */
+    static Set<Segment> mentionedIn(String name, String targetText) {
+        String text = (name + " " + targetText).replaceAll("\\s+", "");
+        return WORDS.entrySet().stream()
+                .filter(words -> words.getValue().stream().anyMatch(text::contains))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toUnmodifiableSet());
     }
 }

@@ -1,6 +1,7 @@
 package com.example.benefit.notice;
 
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import com.example.benefit.notice.dto.NoticeDetail;
 import com.example.benefit.notice.dto.NoticeSummary;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,7 @@ public class NoticeController {
     }
 
     /** API-120: 공지사항 목록. page는 0부터, size 기본 20·최대 50. */
+    @BrowserCache(seconds = 60)
     @GetMapping
     public ApiResponse<List<NoticeSummary>> list(@RequestParam(defaultValue = "0") int page,
                                                  @RequestParam(defaultValue = "20") int size) {
@@ -34,6 +36,7 @@ public class NoticeController {
     }
 
     /** API-121: 공지사항 상세. */
+    @BrowserCache(seconds = 60)
     @GetMapping("/{noticeId}")
     public ApiResponse<NoticeDetail> get(@PathVariable Long noticeId) {
         return ApiResponse.of(noticeService.get(noticeId));

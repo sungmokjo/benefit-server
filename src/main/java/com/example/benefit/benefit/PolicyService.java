@@ -25,18 +25,18 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * 정책 조회 서비스 (BEN-02, 혜택 탐색).
- * <p>정책은 수집(DAT-01)이 채우는 읽기 전용 데이터라 리포지토리에서 읽기만 한다.
- * 한 번 검색한 결과를 메모리에서 정렬·페이지로 나눈다(관심 목록과 같은 방식).
+ * <p>정책은 수집(DAT-01)이 채우는 읽기 전용 데이터라 읽기만 한다. 목록은 메모리의 검색용 정책({@link PolicySearchIndex})에서
+ * 고르고 줄 세운 뒤, 보여줄 쪽의 정책만 DB에서 읽어 카드로 만든다.
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,12 +47,14 @@ public class PolicyService {
     static final int DEADLINE_SOON_DAYS = 7;
 
     private final PolicyRepository policyRepository;
+    private final PolicySearchIndex searchIndex;
     private final FavoriteService favoriteService;
     private final MatchSummaries matchSummaries;
     private final SegmentCategoryRepository segmentCategoryRepository;
 
-    public PolicyService(PolicyRepository policyRepository, FavoriteService favoriteService,
+    public PolicyService(PolicyRepository policyRepository, PolicySearchIndex searchIndex, FavoriteService favoriteService,
                          MatchSummaries matchSummaries, SegmentCategoryRepository segmentCategoryRepository) {
+        this.searchIndex = searchIndex;
         this.segmentCategoryRepository = segmentCategoryRepository;
         this.policyRepository = policyRepository;
         this.matchSummaries = matchSummaries;
@@ -112,11 +114,11 @@ public class PolicyService {
     public List<PolicyCard> bySegment(Segment segment, Long memberId, int page, int size) {
         LocalDateTime now = KstTime.now().toLocalDateTime();
         List<Category> priority = categories(null, segment);
-        Comparator<Policy> order = mentionedFirst(segment)
+        Comparator<SearchablePolicy> order = mentionedFirst(segment)
                 .thenComparing(p -> deadlineGroup(p, now) == 2)
-                .thenComparingInt(p -> priority.indexOf(p.getCategory()))
-                .thenComparing(order(PolicySort.LATEST, now));
-        return cards(find(ofSegment(segment)), order, memberId, now.toLocalDate(), page, size);
+                .thenComparingInt(p -> priority.indexOf(p.category()))
+                .thenComparing(PolicySearchIndex.LATEST);
+        return cards(matching(ofSegment(segment)), order, memberId, now.toLocalDate(), page, size);
     }
 
     public long countBySegment(Segment segment) {
@@ -125,25 +127,20 @@ public class PolicyService {
 
     /**
      * API-036: 전체 정책 검색(공개). keyword는 이름·기관·지원 내용·대상에서 공백 무시하고 찾는다.
-     * category·policyType·regionCode·segment 필터는 리포지토리에서 건다.
      * 정책에는 대상 정보가 없어 segment는 대상별 분야(SEG-01)로 거르고, 그 대상을 직접 말하는 정책을 앞에 둔다.
      * 로그인하면 내 판정과 관심 여부를 함께 준다.
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
         LocalDateTime now = KstTime.now().toLocalDateTime();
-        Comparator<Policy> order = order(sort, now);
+        Comparator<SearchablePolicy> order = order(sort, now);
         if (query.segment() != null) {
             order = mentionedFirst(query.segment()).thenComparing(order);
         }
-        return cards(find(query), order, memberId, now.toLocalDate(), page, size);
+        return cards(matching(query), order, memberId, now.toLocalDate(), page, size);
     }
 
     public long countSearch(PolicySearchQuery query) {
-        List<Category> categories = categories(query.category(), query.segment());
-        String region = normalizeRegion(query.regionCode());
-        return policyRepository.countSearch(
-                normalizeKeyword(query.keyword()), query.policyType(), categories == null, orEmpty(categories),
-                regionCity(region), regionLike(region), regionParent(region));
+        return matching(query).count();
     }
 
     /** 신청을 받고 있고 7일 안에 마감하는 정책(홈). 마감 빠른 순. */
@@ -156,26 +153,49 @@ public class PolicyService {
                 .toList();
     }
 
-    private List<Policy> find(PolicySearchQuery query) {
+    /** 조건에 맞는 정책(최신 등록순). 고르지 않은 조건은 보지 않는다. */
+    private Stream<SearchablePolicy> matching(PolicySearchQuery query) {
+        Stream<SearchablePolicy> policies = searchIndex.policies().stream();
+        if (query.policyType() != null) {
+            policies = policies.filter(p -> p.policyType() == query.policyType());
+        }
         List<Category> categories = categories(query.category(), query.segment());
+        if (categories != null) {
+            policies = policies.filter(p -> p.category() != null && categories.contains(p.category()));
+        }
         String region = normalizeRegion(query.regionCode());
-        return policyRepository.search(
-                normalizeKeyword(query.keyword()), query.policyType(), categories == null, orEmpty(categories),
-                regionCity(region), regionLike(region), regionParent(region));
+        if (region != null) {
+            String city = PolicyRegions.cityOf(region);
+            String prefix = PolicyRegions.prefixOf(region);
+            String sido = region.length() > 2 ? region.substring(0, 2) : region;
+            policies = policies.filter(p -> p.covers(city, prefix, sido));
+        }
+        String keyword = query.keyword() == null ? "" : SearchablePolicy.normalize(query.keyword());
+        if (!keyword.isEmpty()) {
+            policies = policies.filter(p -> p.text().contains(keyword));
+        }
+        return policies;
     }
 
-    /** 정렬한 뒤 보여줄 쪽만 카드로 만든다. 판정과 관심 여부도 그 쪽의 정책만 조회한다(비로그인이면 빈 값). */
-    private List<PolicyCard> cards(List<Policy> matched, Comparator<Policy> order, Long memberId, LocalDate today,
-                                   int page, int size) {
-        List<Policy> paged = matched.stream()
+    /** 정렬한 뒤 보여줄 쪽만 카드로 만든다. 정책 내용과 판정·관심 여부도 그 쪽의 정책만 조회한다(비로그인이면 판정·관심은 빈 값). */
+    private List<PolicyCard> cards(Stream<SearchablePolicy> matched, Comparator<SearchablePolicy> order, Long memberId,
+                                   LocalDate today, int page, int size) {
+        List<Long> ids = matched
                 .sorted(order)
                 .skip((long) Math.max(page, 0) * size)
                 .limit(size)
+                .map(SearchablePolicy::id)
                 .toList();
-        List<Long> ids = paged.stream().map(Policy::getId).toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Policy> policies = policyRepository.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(Policy::getId, Function.identity()));
         Set<Long> favorites = favoriteService.favoritePolicyIds(memberId, ids);
         Map<Long, MatchSummaries.Summary> matches = memberId == null ? Map.of() : matchSummaries.of(memberId, ids);
-        return paged.stream()
+        return ids.stream()
+                .map(policies::get)
+                .filter(Objects::nonNull) // 목록을 읽은 뒤 지워진 정책
                 .map(p -> toCard(p, today, favorites.contains(p.getId()), matches.get(p.getId())))
                 .toList();
     }
@@ -196,16 +216,9 @@ public class PolicyService {
         return category == null ? ofSegment : ofSegment.stream().filter(c -> c == category).toList();
     }
 
-    private static List<Category> orEmpty(List<Category> categories) {
-        return categories == null ? List.of() : categories;
-    }
-
-    /** 그 대상을 직접 말하는 정책이 앞. 정렬 중에 원문을 거듭 훑지 않게 정책마다 한 번만 본다. */
-    private static Comparator<Policy> mentionedFirst(Segment segment) {
-        Map<Long, Boolean> mentioned = new HashMap<>();
-        return Comparator.comparing(
-                p -> mentioned.computeIfAbsent(p.getId(), id -> SegmentWords.mentionedIn(p, segment)),
-                Comparator.reverseOrder());
+    /** 그 대상을 직접 말하는 정책이 앞. */
+    private static Comparator<SearchablePolicy> mentionedFirst(Segment segment) {
+        return Comparator.comparing(p -> p.mentioned().contains(segment), Comparator.reverseOrder());
     }
 
     /** 공백 제거 후 비면 null(미적용). 옛 코드(광주 29·전남 46 등)는 지금 코드로 바꾼다. 모르는 코드는 그대로 둔다(전국 정책만 나온다). */
@@ -221,66 +234,32 @@ public class PolicyService {
         return current == null ? trimmed : current;
     }
 
-    /** 구면 그 구가 있는 시(장안구 '41111' → 수원시 '41110'), 아니면 자기 자신. 수원시 전체 정책이 장안구에서도 나오게 한다. */
-    private static String regionCity(String region) {
-        return region == null ? null : PolicyRegions.cityOf(region);
-    }
-
-    /** 하위 지역 포함용: {@code 코드%}. 시·도 '11'이면 '11%'(그 시도·그 안 시군구), 구가 있는 시는 그 구까지, 나머지 시군구면 자기 자신만. */
-    private static String regionLike(String region) {
-        return region == null ? null : PolicyRegions.prefixOf(region) + "%";
-    }
-
-    /** 상위 시·도(앞 2자리). 시·도 코드면 자기 자신. 시군구 '11680'이면 '11'(상위 시도 전역 정책 포함). */
-    private static String regionParent(String region) {
-        return region == null ? null : (region.length() > 2 ? region.substring(0, 2) : region);
-    }
-
-    /** 공백 제거·소문자화 후 LIKE 와일드카드를 escape(!)하고 {@code %...%}로 감싼다. 비면 null(미적용). */
-    private static String normalizeKeyword(String keyword) {
-        if (keyword == null) {
-            return null;
-        }
-        String stripped = keyword.replaceAll("\\s+", "").toLowerCase();
-        if (stripped.isEmpty()) {
-            return null;
-        }
-        String escaped = stripped
-                .replace("!", "!!")
-                .replace("%", "!%")
-                .replace("_", "!_");
-        return "%" + escaped + "%";
-    }
-
-    private static Comparator<Policy> order(PolicySort sort, LocalDateTime now) {
+    private static Comparator<SearchablePolicy> order(PolicySort sort, LocalDateTime now) {
         if (sort == PolicySort.DEADLINE) {
-            return Comparator.<Policy>comparingInt(p -> deadlineGroup(p, now))
+            return Comparator.<SearchablePolicy>comparingInt(p -> deadlineGroup(p, now))
                     .thenComparingLong(p -> deadlineKey(p, now))
-                    .thenComparing(Policy::getId, Comparator.reverseOrder());
+                    .thenComparing(SearchablePolicy::id, Comparator.reverseOrder());
         }
-        // LATEST(기본): 적재 늦은 순, createdAt 없으면 뒤로, 그다음 id 큰 순.
-        return Comparator
-                .comparing(Policy::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
-                .thenComparing(Policy::getId, Comparator.reverseOrder());
+        return PolicySearchIndex.LATEST;
     }
 
     /** 0: 마감 전(마감일 있음), 1: 상시·마감일 없음, 2: 마감 지남. */
-    private static int deadlineGroup(Policy policy, LocalDateTime now) {
-        LocalDateTime end = policy.getApplyEndAt();
-        if (policy.isApplyAlwaysOpen() || end == null) {
+    private static int deadlineGroup(SearchablePolicy policy, LocalDateTime now) {
+        LocalDateTime end = policy.applyEndAt();
+        if (policy.applyAlwaysOpen() || end == null) {
             return 1;
         }
         return end.isBefore(now) ? 2 : 0;
     }
 
     /** 같은 묶음 안 순서: 마감 전은 마감 빠른 순, 마감 지남은 최근 마감 순. */
-    private static long deadlineKey(Policy policy, LocalDateTime now) {
+    private static long deadlineKey(SearchablePolicy policy, LocalDateTime now) {
         int group = deadlineGroup(policy, now);
         if (group == 0) {
-            return ChronoUnit.MINUTES.between(now, policy.getApplyEndAt());
+            return ChronoUnit.MINUTES.between(now, policy.applyEndAt());
         }
         if (group == 2) {
-            return ChronoUnit.MINUTES.between(policy.getApplyEndAt(), now);
+            return ChronoUnit.MINUTES.between(policy.applyEndAt(), now);
         }
         return 0;
     }

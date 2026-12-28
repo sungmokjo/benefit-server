@@ -1,6 +1,7 @@
 package com.example.benefit.legal;
 
 import com.example.benefit.common.response.ApiResponse;
+import com.example.benefit.common.web.BrowserCache;
 import com.example.benefit.legal.dto.LegalDocument;
 import com.example.benefit.legal.dto.LegalDocumentVersion;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,7 @@ public class LegalDocumentController {
     }
 
     /** API-126: 약관·정책 문서. version을 주면 그 버전(이전 버전 보기), 없으면 현재 시행 버전. */
+    @BrowserCache(seconds = 60)
     @GetMapping("/{type}")
     public ApiResponse<LegalDocument> get(@PathVariable String type,
                                           @RequestParam(required = false) String version) {

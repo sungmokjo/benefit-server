@@ -24,61 +24,14 @@ public interface PolicyRepository extends Repository<Policy, Long> {
 
     List<Policy> findAll();
 
-    /**
-     * API-036 키워드·유형·분야·지역 검색. keyword는 공백을 지우고 소문자로 바꾼 뒤 {@code %...%}로 감싸 넘긴다.
-     * 컬럼 쪽도 공백·줄바꿈·탭을 지우고 소문자화해 비교하므로 "청년 월세"로 "청년월세"·"청년\n월세"가 잡힌다
-     * (수집이 원문 줄바꿈을 남기기 때문).
-     * anyCategory가 true면 categories를 보지 않는다.
-     * 지역은 서비스에서 세 값으로 풀어 넘긴다: region(null이면 미적용. 구면 그 구가 있는 시), regionLike(하위 포함 {@code 코드%}),
-     * regionParent(상위 시·도 2자리). 대상 지역 전체(region_codes)가 있으면 그것을, 없으면 region_code를 본다.
-     * 전국(둘 다 NULL)은 항상 포함한다.
-     * 정렬·페이지는 서비스에서 처리하므로 여기서는 조건에 맞는 전체를 반환한다.
-     */
+    /** 모든 정책의 검색용 값(API-036, API-116). 검색에 쓰지 않는 원문은 길어서 읽지 않는다. */
     @Query("""
-            select p from Policy p
-            where (:policyType is null or p.policyType = :policyType)
-              and (:anyCategory = true or p.category in :categories)
-              and (:keyword is null
-                   or replace(replace(replace(replace(lower(p.name), ' ', ''), '\n', ''), '\r', ''), '\t', '')           like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.organization), ' ', ''), '\n', ''), '\r', ''), '\t', '')   like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.supportContent), ' ', ''), '\n', ''), '\r', ''), '\t', '') like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.targetText), ' ', ''), '\n', ''), '\r', ''), '\t', '')     like :keyword escape '!')
-              and (:region is null
-                   or (p.regionCodes is null and (p.regionCode is null
-                        or p.regionCode like :regionLike
-                        or p.regionCode in (:region, :regionParent)))
-                   or concat(',', p.regionCodes) like concat('%,', :regionLike)
-                   or concat(',', p.regionCodes, ',') like concat('%,', :region, ',%')
-                   or concat(',', p.regionCodes, ',') like concat('%,', :regionParent, ',%'))
+            select new com.example.benefit.domain.policy.repository.PolicyRepository$SearchRow(
+                       p.id, p.name, p.organization, p.policyType, p.category, p.regionCode, p.regionCodes,
+                       p.applyEndAt, p.applyAlwaysOpen, p.createdAt, p.supportContent, p.targetText)
+              from Policy p
             """)
-    List<Policy> search(@Param("keyword") String keyword, @Param("policyType") PolicyType policyType,
-                        @Param("anyCategory") boolean anyCategory,
-                        @Param("categories") Collection<Category> categories,
-                        @Param("region") String region, @Param("regionLike") String regionLike,
-                        @Param("regionParent") String regionParent);
-
-    @Query("""
-            select count(p) from Policy p
-            where (:policyType is null or p.policyType = :policyType)
-              and (:anyCategory = true or p.category in :categories)
-              and (:keyword is null
-                   or replace(replace(replace(replace(lower(p.name), ' ', ''), '\n', ''), '\r', ''), '\t', '')           like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.organization), ' ', ''), '\n', ''), '\r', ''), '\t', '')   like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.supportContent), ' ', ''), '\n', ''), '\r', ''), '\t', '') like :keyword escape '!'
-                   or replace(replace(replace(replace(lower(p.targetText), ' ', ''), '\n', ''), '\r', ''), '\t', '')     like :keyword escape '!')
-              and (:region is null
-                   or (p.regionCodes is null and (p.regionCode is null
-                        or p.regionCode like :regionLike
-                        or p.regionCode in (:region, :regionParent)))
-                   or concat(',', p.regionCodes) like concat('%,', :regionLike)
-                   or concat(',', p.regionCodes, ',') like concat('%,', :region, ',%')
-                   or concat(',', p.regionCodes, ',') like concat('%,', :regionParent, ',%'))
-            """)
-    long countSearch(@Param("keyword") String keyword, @Param("policyType") PolicyType policyType,
-                     @Param("anyCategory") boolean anyCategory,
-                        @Param("categories") Collection<Category> categories,
-                     @Param("region") String region, @Param("regionLike") String regionLike,
-                     @Param("regionParent") String regionParent);
+    List<SearchRow> findSearchRows();
 
     /** 신청을 받고 있고 마감이 until보다 앞인 정책. 오늘 자정으로 저장된 마감은 오늘 끝까지다({@code ApplyEnd}). 마감 빠른 순, 전국 정책 먼저. */
     @Query("""
@@ -98,5 +51,10 @@ public interface PolicyRepository extends Repository<Policy, Long> {
         if (!existsById(id)) {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
+    }
+
+    record SearchRow(Long id, String name, String organization, PolicyType policyType, Category category,
+                     String regionCode, String regionCodes, LocalDateTime applyEndAt, boolean applyAlwaysOpen,
+                     LocalDateTime createdAt, String supportContent, String targetText) {
     }
 }
