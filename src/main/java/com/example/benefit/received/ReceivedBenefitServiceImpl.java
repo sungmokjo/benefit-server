@@ -68,7 +68,11 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
         // 멱등: 소유한 건이 있으면 삭제, 없으면 조용히 통과.
         repository.findByIdAndMemberId(receivedId, memberId).ifPresent(entity -> {
             repository.delete(entity);
-            rejudgeIfKnown(entity);
+            if (entity.getPolicyId() == null && entity.getPolicyName() != null) {
+                eligibilityJobService.receivedNameRemoved(memberId, entity.getPolicyName().strip());
+            } else {
+                rejudgeIfKnown(entity);
+            }
         });
     }
 

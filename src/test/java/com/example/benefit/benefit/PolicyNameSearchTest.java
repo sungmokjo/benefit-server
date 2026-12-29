@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.benefit.support.ApiTestSupport;
 import com.jayway.jsonpath.JsonPath;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** 받은 지원을 고를 때처럼 정책 이름으로 찾는 검색(API-036, nameOnly). */
@@ -72,6 +74,51 @@ class PolicyNameSearchTest extends ApiTestSupport {
 
         assertThat(names("실업급여")).containsExactly("구직급여", "자영업자 실업급여");
         assertThat(names("실업 급여")).containsExactly("구직급여", "자영업자 실업급여");
+    }
+
+    @Test
+    void 흔히_부르는_이름에_다른_말을_붙여도_정식_이름을_찾는다() throws Exception {
+        // 기관 이름 "한국장학재단"에도 "국장"이 들어 있다
+        insertPolicy("중소기업 취업연계 장학금(희망사다리 Ⅰ유형)", "(재)한국장학재단", null, null);
+        insertPolicy("국가장학금 I유형(학생직접지원형)", "(재)한국장학재단", null, null);
+        insertPolicy("구직급여 지원", "대구광역시", null, null);
+
+        assertThat(names("국장 1유형")).containsExactly("국가장학금 I유형(학생직접지원형)");
+        assertThat(names("국장1유형")).containsExactly("국가장학금 I유형(학생직접지원형)");
+        assertThat(names("대구 실업급여")).containsExactly("구직급여 지원");
+    }
+
+    @Test
+    void 시도_이름을_줄여_적어도_그_지역_정책을_찾는다() throws Exception {
+        insertPolicy("구미형 청년월세 지원", "경상북도 구미시", null, null);
+        long center = insertPolicy("청년월세 지원", "구미시청년센터", null, null);
+        jdbcClient.sql("UPDATE policies SET region_code = '47190' WHERE id = ?").param(center).update();
+        insertPolicy("청년월세 지원사업", "경상남도", null, null);
+        insertPolicy("청년월세 특별지원");
+        insertPolicy("부산 청년 통장", "경상북도", null, null);
+
+        assertThat(names("경북 청년월세")).containsExactlyInAnyOrder("구미형 청년월세 지원", "청년월세 지원");
+        assertThat(names("경상북도 청년월세")).containsExactlyInAnyOrder("구미형 청년월세 지원", "청년월세 지원");
+        assertThat(names("부산시 청년월세")).isEmpty();
+        assertThat(names("경북")).isEmpty(); // 지역만으로는 찾지 않는다
+    }
+
+    @Test
+    void 붙여_넣은_공백으로_띄어_써도_찾는다() throws Exception {
+        insertPolicy("청년내일저축계좌", "대구광역시", null, null);
+
+        assertThat(names("대구\u00a0청년내일저축계좌")).hasSize(1);
+        assertThat(names("대구\u3000청년내일저축계좌")).hasSize(1);
+    }
+
+    @Test
+    void 띄어_쓴_말이_아주_많으면_앞의_몇_개만_본다() throws Exception {
+        insertPolicy("청년 월세 지원");
+
+        assertThat(PolicyNameKeyword.of("월세 ".repeat(4000)).orElseThrow().words()).hasSize(1);
+        assertThat(PolicyNameKeyword.of(IntStream.range(0, 4000).mapToObj(i -> "말" + i).collect(Collectors.joining(" "))).orElseThrow().words())
+                .hasSize(10);
+        assertThat(names("월세 ".repeat(200))).containsExactly("청년 월세 지원");
     }
 
     @Test

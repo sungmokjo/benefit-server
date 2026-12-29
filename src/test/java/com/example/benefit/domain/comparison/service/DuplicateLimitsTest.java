@@ -235,6 +235,18 @@ class DuplicateLimitsTest {
         assertThat(foundByName("성적장학금", notice(1, "성적장학금", text))).isPresent();
     }
 
+    @Test
+    void 흔히_부르는_이름만_적어도_정식_이름의_지원으로_견준다() {
+        assertThat(foundByName("국장", notice(1, "희망장학금", "○ 국가장학금 수혜자 제외"))).get()
+                .extracting(Found::trackedName).isEqualTo("국장");
+        assertThat(foundByName("국장 1유형", notice(1, "희망장학금", "○ 국가장학금 수혜자 제외"))).isPresent();
+        assertThat(foundByName("국취제", notice(1, "청년 구직 지원", "○ 국민취업지원제도와 중복 참여 불가"))).isPresent();
+        assertThat(foundByName("산후도우미", notice(1, "산후조리비 지원", "○ 산모·신생아 건강관리 지원과 중복 지원 불가"))).isPresent();
+        assertThat(foundByName("케이패스", notice(1, "청년 교통비 지원", "○ K-패스와 중복 지원 불가"))).isPresent();
+        // 정식 이름의 정책이 곧 그 지원이다
+        assertThat(foundByName("국장", notice(1, "국가장학금 Ⅰ유형", "○ 타 장학금 중복수혜 불가"))).isEmpty();
+    }
+
     private static Optional<Found> foundByName(String name, Notice policy) {
         return new DuplicateLimits(List.of(Notice.named(name)), Set.of(), Set.of(new DuplicateLimits.Pair(1L, 2L))).of(policy);
     }

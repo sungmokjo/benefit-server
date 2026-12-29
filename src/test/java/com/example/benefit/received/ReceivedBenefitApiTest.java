@@ -27,6 +27,11 @@ class ReceivedBenefitApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.policyId").value(policyId))
                 .andExpect(jsonPath("$.data.policyName").value("구직급여"))
                 .andExpect(jsonPath("$.data.amount").doesNotExist());
+
+        // 정책 이름은 300자까지 있을 수 있다
+        create("{\"policyId\": %d}".formatted(insertPolicy("가".repeat(300))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.policyName").value("가".repeat(300)));
     }
 
     @Test
@@ -51,7 +56,7 @@ class ReceivedBenefitApiTest extends ApiTestSupport {
     void 무엇을_받았는지_알_수_없거나_잘못된_값은_받지_않는다() throws Exception {
         create("{}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
         create("{\"policyName\": \"  \"}").andExpect(status().isBadRequest());
-        create("{\"policyName\": \"%s\"}".formatted("가".repeat(256))).andExpect(status().isBadRequest());
+        create("{\"policyName\": \"%s\"}".formatted("가".repeat(301))).andExpect(status().isBadRequest());
         create("{\"policyName\": \"동네 장학금\", \"amount\": -1}").andExpect(status().isBadRequest());
         create("{\"policyId\": 999999}").andExpect(status().isNotFound()).andExpect(jsonPath("$.error.code").value("POLICY_NOT_FOUND"));
 

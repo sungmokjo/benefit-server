@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willReturn;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -19,9 +21,11 @@ import com.example.benefit.domain.memberpolicy.service.TrackedPolicy;
 import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.onboarding.OnboardingStore;
 import com.example.benefit.support.ApiTestSupport;
+import com.jayway.jsonpath.JsonPath;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -424,6 +428,43 @@ class EligibilityJobTest extends ApiTestSupport {
 
         assertThat(statuses()).containsEntry(undecided, "DUPLICATE_CHECK").containsEntry(likely, "DUPLICATE_CHECK");
         assertThat(jdbcClient.sql("SELECT policy_id FROM eligibility_changes").query(Long.class).list()).containsExactly(likely);
+    }
+
+    @Test
+    void 이름만_적은_받은_지원을_지우면_변경_이력에서_그_이름이_든_이유_문장도_지운다() throws Exception {
+        agePolicy("희망장학금", "34");
+        long rent = agePolicy("청년 월세 지원", "34");
+        jdbcClient.sql("UPDATE policies SET target_text = '타 장학금 중복수혜 불가'").update();
+        jdbcClient.sql("UPDATE policies SET target_text = '주거급여 수급자 제외' WHERE id = :id").param("id", rent).update();
+        born("2004-03");
+        judge();
+        int scholarship = receive("교내 성적장학금");
+        receive("주거급여");
+        given(memberPolicyListReader.receivedNames(MEMBER)).willReturn(List.of("주거급여", "교내 성적장학금"));
+        judge();
+        assertThat(changeReasons()).hasSize(2).allMatch(Objects::nonNull);
+        insertJob("jdg_running", "RUNNING", NOW, null);
+
+        mockMvc.perform(delete("/api/v1/me/received-benefits/" + scholarship).with(member(MEMBER))).andExpect(status().isNoContent());
+
+        assertThat(changeReasons()).containsExactlyInAnyOrder(null,
+                "[확인 필요] 중복 수혜: 받고 있거나 신청한 주거급여와 함께 받지 못할 수 있어요. 이 정책 공고에서 중복 수혜 기준을 확인해 주세요.");
+        // 지우기 전의 이름으로 돌고 있던 판정이 문장을 다시 남기지 않게 멈춘다
+        assertThat(jdbcClient.sql("SELECT COUNT(*) FROM eligibility_jobs WHERE job_id = 'jdg_running'").query(Long.class).single()).isZero();
+        assertThat(queued()).hasSize(1);
+    }
+
+    private int receive(String name) throws Exception {
+        return JsonPath.read(mockMvc.perform(post("/api/v1/me/received-benefits").with(member(MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"policyName\": \"%s\"}".formatted(name)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.data.receivedId");
+    }
+
+    private List<String> changeReasons() throws Exception {
+        flushAndClear();
+        List<Map<String, Object>> items = JsonPath.read(mockMvc.perform(get("/api/v1/me/eligibility/changes").with(member(MEMBER)))
+                .andReturn().getResponse().getContentAsString(), "$.data.items");
+        return items.stream().map(item -> (String) item.get("reason")).toList();
     }
 
     private Map<Long, String> statuses() {

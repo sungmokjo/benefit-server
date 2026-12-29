@@ -12,7 +12,7 @@ import java.time.LocalDate;
  */
 public record ReceivedBenefitCreateRequest(
         Long policyId,
-        @Size(max = 255) String policyName,
+        @Size(max = 300) String policyName,
         @PositiveOrZero Long amount,
         LocalDate receivedAt,
         String memo
