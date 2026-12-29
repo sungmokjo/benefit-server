@@ -37,6 +37,18 @@ class EligibilityEngineTest {
     }
 
     @Test
+    void 공고에서_확인할_것이_더_남아도_중복_수혜_제한이_있으면_그것부터_알린다() {
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, true, false))
+                .isEqualTo(MatchStatus.DUPLICATE_CHECK);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS), PeriodState.UNSTRUCTURED, true, false))
+                .isEqualTo(MatchStatus.DUPLICATE_CHECK);
+        // 회원이 답할 것이 있으면 먼저 묻고, 맞지 않는 조건이 있으면 그것이 먼저다
+        assertThat(EligibilityEngine.classify(List.of(CORE_UNKNOWN), PeriodState.OPEN, true, true)).isEqualTo(MatchStatus.NEEDS_INFO);
+        assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_FAIL, EXTRA_UNKNOWN), PeriodState.OPEN, true, false))
+                .isEqualTo(MatchStatus.PARTIAL);
+    }
+
+    @Test
     void 회원이_더_답할_것이_없으면_추가_정보_대신_공고_확인이_필요하다() {
         // 조건이 공고에 글로만 있음
         assertThat(EligibilityEngine.classify(List.of(CORE_PASS, EXTRA_UNKNOWN), PeriodState.OPEN, false, false))

@@ -6,6 +6,8 @@ import com.example.benefit.application.dto.ApplicationUpdateRequest;
 import com.example.benefit.common.enums.ApplicationStatus;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.eligibility.service.EligibilityJobService;
+import com.example.benefit.domain.memberpolicy.service.MemberApplicationStatusReader;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
 import org.springframework.data.domain.PageRequest;
@@ -27,10 +29,13 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     private final ApplicationRepository repository;
     private final PolicyRepository policyRepository;
+    private final EligibilityJobService eligibilityJobService;
 
-    public ApplicationServiceImpl(ApplicationRepository repository, PolicyRepository policyRepository) {
+    public ApplicationServiceImpl(ApplicationRepository repository, PolicyRepository policyRepository,
+                                  EligibilityJobService eligibilityJobService) {
         this.policyRepository = policyRepository;
         this.repository = repository;
+        this.eligibilityJobService = eligibilityJobService;
     }
 
     @Override
@@ -56,6 +61,9 @@ public class ApplicationServiceImpl implements ApplicationService {
         ApplicationStatus status = request.status() != null ? request.status() : ApplicationStatus.PREPARING;
         ApplicationEntity saved = repository.save(ApplicationEntity.create(
                 memberId, request.policyId(), status, request.appliedAt(), request.memo()));
+        if (MemberApplicationStatusReader.isTracked(status)) {
+            eligibilityJobService.trackedPoliciesChanged(memberId);
+        }
         return toResponse(saved, policyNames(List.of(saved.getPolicyId())));
     }
 
@@ -63,14 +71,23 @@ public class ApplicationServiceImpl implements ApplicationService {
     public ApplicationResponse update(Long memberId, Long applicationId, ApplicationUpdateRequest request) {
         ApplicationEntity entity = repository.findByIdAndMemberId(applicationId, memberId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        boolean wasTracked = MemberApplicationStatusReader.isTracked(entity.getStatus());
         entity.applyPatch(request.status(), request.appliedAt(), request.memo());
+        if (wasTracked != MemberApplicationStatusReader.isTracked(entity.getStatus())) {
+            eligibilityJobService.trackedPoliciesChanged(memberId);
+        }
         return toResponse(entity, policyNames(List.of(entity.getPolicyId())));
     }
 
     @Override
     public void delete(Long memberId, Long applicationId) {
         // 멱등: 소유한 건이 있으면 삭제, 없으면 조용히 통과.
-        repository.findByIdAndMemberId(applicationId, memberId).ifPresent(repository::delete);
+        repository.findByIdAndMemberId(applicationId, memberId).ifPresent(entity -> {
+            repository.delete(entity);
+            if (MemberApplicationStatusReader.isTracked(entity.getStatus())) {
+                eligibilityJobService.trackedPoliciesChanged(memberId);
+            }
+        });
     }
 
     private Map<Long, String> policyNames(List<Long> policyIds) {

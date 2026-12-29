@@ -1,6 +1,7 @@
 package com.example.benefit.domain.eligibility.service;
 
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.domain.comparison.service.DuplicateLimits;
 import com.example.benefit.domain.consent.service.ConsentedProfileReader;
 import com.example.benefit.domain.eligibility.dto.EligibilityReason;
 import com.example.benefit.domain.eligibility.entity.ConditionType;
@@ -21,6 +22,7 @@ import com.example.benefit.domain.profile.dto.MemberProfile;
 import com.example.benefit.followup.AskableFields;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -45,7 +47,7 @@ public class MemberPolicyJudge {
 
     private static final MemberProfile EMPTY_PROFILE = new MemberProfile(null, Map.of());
     /** 확인할 조건이 남아 맞는지 아직 모르는 상태. */
-    private static final Set<MatchStatus> UNDECIDED = Set.of(MatchStatus.NEEDS_INFO, MatchStatus.NOTICE_CHECK);
+    private static final Set<MatchStatus> UNDECIDED = Set.of(MatchStatus.NEEDS_INFO, MatchStatus.NOTICE_CHECK, MatchStatus.DUPLICATE_CHECK);
     /** 변경 이력에 남기는 이유 문장의 최대 길이. */
     static final int REASON_MAX_LENGTH = 500;
 
@@ -64,10 +66,19 @@ public class MemberPolicyJudge {
     /** 판정에 쓸 회원 정보를 지금 값으로 모은다. DB를 여러 번 읽으므로, 정책이 여럿이면 한 번 모아 정책들에 함께 쓴다. */
     public MemberContext context(Long memberId) {
         MemberProfile profile = profileReader.read(memberId).orElse(EMPTY_PROFILE);
-        Set<Long> tracked = memberPolicyListReader.trackedPolicies(memberId).stream()
-                .map(TrackedPolicy::policyId)
-                .collect(Collectors.toSet());
-        return new MemberContext(memberId, profile, queryRepository.findRestrictedPartners(tracked), askableFields.of(memberId));
+        return new MemberContext(memberId, profile, duplicateLimits(memberId), askableFields.of(memberId));
+    }
+
+    /** 수령·신청 중인 정책과의 중복 수혜 제한. 등록된 관계와 공고 문장을 본다. */
+    private DuplicateLimits duplicateLimits(Long memberId) {
+        List<Long> tracked = memberPolicyListReader.trackedPolicies(memberId).stream().map(TrackedPolicy::policyId).distinct().toList();
+        if (tracked.isEmpty()) {
+            return DuplicateLimits.NONE;
+        }
+        List<Policy> policies = policyRepository.findByIdIn(tracked).stream()
+                .sorted(Comparator.comparingInt(policy -> tracked.indexOf(policy.getId())))
+                .toList();
+        return DuplicateLimits.of(policies, queryRepository.findRestrictedPartners(tracked), queryRepository.findAllowedPairs(tracked));
     }
 
     /**
@@ -150,7 +161,8 @@ public class MemberPolicyJudge {
         // 아니고, 규칙을 한꺼번에 넣으면 수백 건이라 진짜 변화가 최근 목록에서 밀려난다
         boolean stillElsewhere = RuleRejudger.RULES_UPDATED.equals(trigger) && previous == MatchStatus.NOT_ELIGIBLE
                 && match.getRuleVersion() == null && judgment.status() == MatchStatus.PARTIAL;
-        // 남은 조건을 회원에게 물을지 공고에서 볼지만 달라진 것이다. 질문 하나에 답할 때마다 수십 건씩 생겨 역시 진짜 변화를 밀어낸다
+        // 남은 조건을 회원에게 물을지 공고에서 볼지(중복 수혜 포함)만 달라진 것이다. 질문 하나에 답하거나 신청 하나를 적을 때마다
+        // 수십 건씩 생겨 역시 진짜 변화를 밀어낸다
         boolean stillUndecided = UNDECIDED.contains(previous) && UNDECIDED.contains(judgment.status());
         match.rejudge(judgment.status(), jsonMapper.writeValueAsString(judgment.reasons()), judgment.missingFields(),
                 judgment.ruleVersion(), judgment.ruleRecheck(), now);
@@ -188,10 +200,9 @@ public class MemberPolicyJudge {
     /**
      * 판정에 쓰는 회원 정보.
      *
-     * @param duplicateRestrictedPolicyIds 수령·신청 중인 정책과 중복 수혜 제한 관계로 묶인 정책
-     * @param askableFields                지금 회원에게 물을 수 있는 프로필 항목({@link AskableFields})
+     * @param duplicateLimits 수령·신청 중인 정책과 함께 받지 못할 수 있는 정책을 찾는 것
+     * @param askableFields   지금 회원에게 물을 수 있는 프로필 항목({@link AskableFields})
      */
-    public record MemberContext(Long memberId, MemberProfile profile, Set<Long> duplicateRestrictedPolicyIds,
-                                Set<String> askableFields) {
+    public record MemberContext(Long memberId, MemberProfile profile, DuplicateLimits duplicateLimits, Set<String> askableFields) {
     }
 }

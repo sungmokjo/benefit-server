@@ -46,7 +46,7 @@ final class NextActionText {
     static String byStatus(Judgment judgment) {
         return switch (judgment.status()) {
             case LIKELY -> "조건을 모두 충족해요. 마감 전에 신청하세요";
-            case NEEDS_INFO, NOTICE_CHECK -> {
+            case NEEDS_INFO, NOTICE_CHECK, DUPLICATE_CHECK -> {
                 List<String> unknown = judgment.reasons().stream()
                         .filter(reason -> reason.result() == RuleResult.UNKNOWN)
                         .map(EligibilityReason::conditionName)
@@ -60,7 +60,6 @@ final class NextActionText {
                 yield unknown.size() == 1 ? unknown.getFirst() + "만 확인되면 신청할 수 있어요"
                         : unknown.getFirst() + " 등 " + unknown.size() + "개 조건을 확인하면 신청할 수 있어요";
             }
-            case DUPLICATE_CHECK -> DUPLICATE_SUBJECT + "만 확인되면 신청할 수 있어요";
             case PARTIAL -> "맞지 않는 조건이 있어요. 공고에서 예외가 있는지 확인해 주세요";
             case UPCOMING -> "모집이 시작되면 신청할 수 있어요";
             case CLOSED -> "이번 신청 기간은 끝났어요";

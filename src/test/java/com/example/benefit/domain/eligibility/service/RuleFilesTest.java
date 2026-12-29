@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import com.example.benefit.common.enums.MatchStatus;
+import com.example.benefit.domain.comparison.service.DuplicateLimits;
 import com.example.benefit.domain.eligibility.entity.EligibilityRule;
 import com.example.benefit.domain.eligibility.repository.EligibilityRuleRepository;
 import com.example.benefit.domain.eligibility.service.MemberPolicyJudge.MemberContext;
@@ -80,7 +81,7 @@ class RuleFilesTest extends ApiTestSupport {
             List<EligibilityRule> rules = file.toRules(policyId, excerpt -> true, NOW);
             for (Example example : file.examples()) {
                 MatchStatus status = engine.judge(policy, rules,
-                        new MemberContext(1L, profile(example.profile()), Set.of(), questionCatalog.fields()), NOW).status();
+                        new MemberContext(1L, profile(example.profile()), DuplicateLimits.NONE, questionCatalog.fields()), NOW).status();
                 // 규칙 파일은 회원이 답할 것이 남았는지 나누지 않고, 확인할 것이 남았으면 모두 NEEDS_INFO로 적는다
                 softly.assertThat(status == MatchStatus.NOTICE_CHECK ? MatchStatus.NEEDS_INFO : status)
                         .as("%s %s(%s) %s", file.source(), file.sourcePolicyId(), file.policyName(), example.profile())

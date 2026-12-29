@@ -99,6 +99,20 @@ class DuplicateLimitSentencesTest {
     }
 
     @Test
+    void 한_문장이_다른_문장에_들어_있으면_긴_것만_준다() {
+        String longer = "(제외대상자) 주거급여 수급자, 정부의 주거지원사업 참여자 제외";
+
+        assertThat(DuplicateLimitSentences.find("○ 정부의 주거지원사업 참여자 제외\n○ " + longer)).containsExactly(longer);
+        assertThat(DuplicateLimitSentences.find("○ " + longer + "\n○ 정부의 주거지원사업 참여자 제외")).containsExactly(longer);
+    }
+
+    @Test
+    void 중복을_직접_말한_문장을_등록금_전액_이야기보다_먼저_준다() {
+        assertThat(DuplicateLimitSentences.find("○ 등록금 전액을 면제받는 학교의 재학생은 선발하지 않음\n○ 장학금 이중수혜는 금지되어 있음"))
+                .containsExactly("장학금 이중수혜는 금지되어 있음", "등록금 전액을 면제받는 학교의 재학생은 선발하지 않음");
+    }
+
+    @Test
     void 긴_문단은_제한을_적은_부분만_잘라_준다() {
         String before = "지원 대상은 관내에 주민등록을 두고 실제 거주하는 청년이며 ".repeat(6);
         String after = " 자세한 서류와 신청 방법은 공고문을 확인해 주시기 바랍니다".repeat(6);
@@ -185,6 +199,8 @@ class DuplicateLimitSentencesTest {
         assertThat(DuplicateLimitSentences.findFor(own, "○ 울진군장학재단으로부터 장학금을 받은 자는 지원 불가")).isEmpty();
         assertThat(DuplicateLimitSentences.findFor(List.of("동행장학금", "재단법인 우양"), "[자격 제한]\n○ 현재 우양재단 장학금 수혜자")).isEmpty();
         assertThat(DuplicateLimitSentences.findFor(own, "○ 기존 장학금 수혜자는 선발 시 제외")).isEmpty();
+        assertThat(DuplicateLimitSentences.findFor(List.of("곡성군 청년 월세 지원사업"), "[참여 제한 대상]\n○ 곡성군 청년 월세 지원사업 기수혜자")).isEmpty();
+        assertThat(DuplicateLimitSentences.findFor(own, "[자격 제한]\n○ 휴학 전 울진군 대학생장학금을 지급받은 복학생")).isEmpty();
         assertThat(DuplicateLimitSentences.findFor(own, "○ 국가장학금을 받은 자는 지원 불가"))
                 .containsExactly("국가장학금을 받은 자는 지원 불가");
     }
@@ -266,7 +282,7 @@ class DuplicateLimitSentencesTest {
         assertThat(DuplicateLimitSentences.find("※ 지원 제외\n\n - 관외 거주자\n\n - " + sentence)).containsExactly(sentence);
         assertThat(DuplicateLimitSentences.find("(제외대상)\n관외 거주자\n" + sentence)).containsExactly(sentence);
         assertThat(DuplicateLimitSentences.find("만 19세 이상\n\n지원제외대상\n- 주택 지원사업 수혜자\n: 청년월세 지원사업 등\n- " + sentence))
-                .containsExactly(sentence);
+                .containsExactly(sentence, "주택 지원사업 수혜자");
         assertThat(DuplicateLimitSentences.find("(제외대상)\n- 관외 거주자\n(우대대상)\n- " + sentence)).isEmpty();
         assertThat(DuplicateLimitSentences.find("○ 제외대상\n - 관외 거주자\n○ 우대 대상\n - " + sentence)).isEmpty();
         assertThat(DuplicateLimitSentences.find("- 제외대상\n- " + sentence)).isEmpty();
@@ -332,6 +348,130 @@ class DuplicateLimitSentencesTest {
     @ValueSource(strings = {"-", "1. ", "○", "· "})
     void 기호가_아주_길게_이어진_줄도_읽는다(String mark) {
         assertThat(DuplicateLimitSentences.find(mark.repeat(30_000) + "\n○ 타 장학금 중복수혜 불가")).containsExactly("타 장학금 중복수혜 불가");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "타 장학금 비수혜자",
+            "공고일 현재 국가장학금과 교내장학금을 제외한 타 장학금 비 수혜자",
+            "경로식당 이용이 어려운 저소득 어르신으로 유사서비스 미수혜자",
+            "2025년 2학기 타 장학금을 받지 아니한 자",
+            "국가 또는 지자체의 유사 사업에 참여하여 수당을 지원받은 지 6개월이 지나지 아니한 자",
+            "다른 법령이나 조례에 따라 지원을 받고 있지 아니할 경우 감면한다",
+            "신청 당시 장기요양·일상돌봄 등 다른 공적 돌봄서비스를 이용하고 있지 않은 경우",
+            "85세 이상 어르신 (기초연금 미수급자)",
+            "장애인 활동지원급여, 장기요양급여, 노인맞춤돌봄서비스 미수급자",
+            "저소득층 기저귀 지원사업 미수급 가구"})
+    void 다른_지원을_받지_않는_사람만_받는다는_문장도_찾는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).containsExactly(sentence);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "다른법령에 의해 지원금을 지급받는 사람에 대하여 그 차액을 지급",
+            "타 법률에 의해 장례비 지원받은 경우 차액 지원",
+            "등록금의 범위 내(타 장학금 수령시 차액지원)",
+            "국가, 지자체, 공공기관 등에서 지원하는 타 장학금 수혜자는 차액만 범위 내 지원",
+            "보건복지부 여성장애인 출산비와 중복 시 그 차액만 지급",
+            "해당 학기 등록금에서 타 장학금 수혜금액을 차감하고 부족한 금액을 지급",
+            "타 장학금 수령액을 공제하고 지급",
+            "타 지자체 유사사업(근속 유도사업, 청년(재직자)내일채움공제, 일자리 채움 지원금 등)에 참여 중인 자 제외",
+            "타 장학금의 총액이 등록금액을 초과하지 않아야함",
+            "타 장학금과 이중수혜 대상인 경우 총액이 등록금을 초과하지 않는 경우 중복 수혜 가능",
+            "학자금대출과 타 장학금이 해당 학기 등록금을 초과시 제외"})
+    void 다른_지원을_받으면_줄여서_준다는_문장도_찾는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).containsExactly(sentence);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "재단 내 장학금 신청 2개 이상 동시 지원 불가",
+            "진흥원 장학금 동시 지원 불가",
+            "정부지원사업 대상자 중복 제외",
+            "체육복 및 교복은 교육청사업과 중복으로 다자녀학생 교육비 지원 항목에서 제외",
+            "기초연금수급자로서 유사중복사업 자격에 해당되지 않는 자",
+            "중복할인의 경우 유리한 하나만 적용",
+            "제1항 및 제2항의 규정에 중복으로 해당될 경우 유리한 한 가지 항목만 적용한다."})
+    void 동시나_중복을_다르게_쓴_제한도_찾는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).containsExactly(sentence);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "타 장학금 수여자 제외",
+            "장애인 보호자(시설입소 장애인 및 유사사업 선정자 제외)",
+            "본 사업과 유사한 장학사업 신청한 자 지원 불가",
+            "다른법령에 의해 동일한 지원(월동비)이 되는 자는 제외",
+            "최근 2년 이내 타 기관(서울시, 한국정보화진흥원 등)에서 수혜이력이 있는 경우 보급대상에서 제외",
+            "동일학기에 한국장학재단에서 운영 중인 타 장학금 장학생 자격 유지자 제외",
+            "국가·자치단체·학교 등으로부터 등록금 전액을 지원받는 경우 선발 제외",
+            "국가 또는 지방자치단체, 학교, 민간단체로부터 장학금을 받지 않는 학생",
+            "직전학기 등록금 전액을 지원받은 대학생 제외",
+            "등록금을 전액 면제·지원받고 있지 않은 학생"})
+    void 다른_곳에서_지원받는_사람을_빼는_여러_표현을_찾는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).containsExactly(sentence);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "다만 참전명예수당을 지급받는 사람 제외",
+            "단, 관련법령에 의한 소년소녀가정 지원금, 가정위탁아동양육비를 지원받는 세대는 제외",
+            "임산부생활건강지원서비스, 성인심리지원서비스 제공받는 중이면 신청불가",
+            "저소득층 방과후학교 자유수강권 수혜학생 지원 제외",
+            "박사과정생연구장려금지원사업 기 수혜자는 신청불가"})
+    void 수당과_서비스와_사업의_이름을_바로_적은_문장도_찾는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).containsExactly(sentence);
+    }
+
+    @Test
+    void 지원_이름에_담당_기관의_이름과_같은_낱말이_있어도_다른_지원이면_찾는다() {
+        List<String> own = List.of("장애아동수당", "보건복지부 장애인자립기반과");
+
+        assertThat(DuplicateLimitSentences.findFor(own, "○ 재학 중인 자는 포함(단, 장애인연금을 받는 경우 제외)"))
+                .containsExactly("재학 중인 자는 포함(단, 장애인연금을 받는 경우 제외)");
+        assertThat(DuplicateLimitSentences.findFor(List.of("인천시 청년월세 지원사업", "인천광역시"), "○ 전국 지자체 월세사업 또는 국토부 시행 월세지원사업 수혜 중인 자 제외"))
+                .containsExactly("전국 지자체 월세사업 또는 국토부 시행 월세지원사업 수혜 중인 자 제외");
+        assertThat(DuplicateLimitSentences.findFor(List.of("청년농업인 영농정착 지원사업"), "○ 과거 영농정착지원금을 받은 사실이 있는 자 제외")).isEmpty();
+    }
+
+    @Test
+    void 제외_대상_말머리_뒤에_쌍점이_없어도_제한_대상으로_본다() {
+        assertThat(DuplicateLimitSentences.find("○ (제외대상) 미용 목적 및 유사 사업(재정투입 안경지원) 기 지원자"))
+                .containsExactly("(제외대상) 미용 목적 및 유사 사업(재정투입 안경지원) 기 지원자");
+        assertThat(DuplicateLimitSentences.find("○ 지급 제외 대상자 : 타 기관(부서) 난방비 수급자"))
+                .containsExactly("지급 제외 대상자 : 타 기관(부서) 난방비 수급자");
+        assertThat(DuplicateLimitSentences.find("[참여 제한 대상]\n○ 국가로부터 통합돌봄서비스와 유사한 낮시간 지원서비스를 받는 자"))
+                .containsExactly("국가로부터 통합돌봄서비스와 유사한 낮시간 지원서비스를 받는 자");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "생활비 명목으로 타 장학금과 등록금 범위 초과하여 지급 가능",
+            "동 순위일 경우 군인연금 미수령자, 전역일이 빠른 사람 순으로 한다",
+            "지방세 체납자(다만, 어업인수당 지급대상자 확정 전까지 납부한 경우는 제외)",
+            "타 기관 장학금 미수혜자 우선선발 예정",
+            "본인부담금과의 차액은 국고에서 지원",
+            "형제나 자매 동시 신청 시 중복지급 불가",
+            "취업활동 병행이 가능한 방송통신대학 재학생은 참여 가능",
+            "본 사업 참여자는 제외",
+            "인터넷으로 서비스를 이용하지 않는 경우 방문 신청",
+            "장애인활동지원서비스를 받지 못하는 경우에도 신청 가능",
+            "사업 참여를 포기한 경우 지원금 지급 제외",
+            "대중교통 이용 중 상해 사망한 경우(만15세 미만자 제외)",
+            "초과학기 등록금은 지원하지 않음",
+            "유사사업 지원 등의 사유로 지원 취소되어 잔액이 생기면 차상위초과자 지원 가능",
+            "월 120시간(법정급여 미수급자) / 월 60시간(법정급여 수급자)",
+            "특수교육 관련서비스 미 이용자: 월 최대 20만원 지원",
+            "반환·철회 등으로 실제 국가나 자치단체로부터 지원금을 수령하지 않은 경우 지원 가능",
+            "정부로부터 인건비를 지원받지 못하는 민간어린이집의 보육료 지원",
+            "참여수당 지급받은 이력이 없으면 횟수에서 제외",
+            "부부 중 1인이라도 장려금을 지원 받은 이력이 있으면 지원 불가",
+            "타 장학금을 받고 있지 아니한 자 우선권",
+            "유사사업(청년내일채움공제 등) 가입자도 신청할 수 있음",
+            "유사사업(내일채움공제 등) 참여자 우대",
+            "타 장학금 수혜 금액은 소득공제 대상이 아님"})
+    void 비슷한_낱말이_있어도_다른_지원과의_제한이_아니면_찾지_않는다(String sentence) {
+        assertThat(DuplicateLimitSentences.find("○ " + sentence)).isEmpty();
     }
 
     @Test

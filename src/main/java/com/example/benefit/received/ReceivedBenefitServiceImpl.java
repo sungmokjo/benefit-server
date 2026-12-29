@@ -2,6 +2,7 @@ package com.example.benefit.received;
 
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.domain.eligibility.service.EligibilityJobService;
 import com.example.benefit.received.dto.ReceivedBenefit;
 import com.example.benefit.received.dto.ReceivedBenefitCreateRequest;
 import com.example.benefit.received.dto.ReceivedBenefitUpdateRequest;
@@ -19,9 +20,11 @@ import java.util.List;
 public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
 
     private final ReceivedBenefitRepository repository;
+    private final EligibilityJobService eligibilityJobService;
 
-    public ReceivedBenefitServiceImpl(ReceivedBenefitRepository repository) {
+    public ReceivedBenefitServiceImpl(ReceivedBenefitRepository repository, EligibilityJobService eligibilityJobService) {
         this.repository = repository;
+        this.eligibilityJobService = eligibilityJobService;
     }
 
     @Override
@@ -39,6 +42,7 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
         ReceivedBenefitEntity saved = repository.save(ReceivedBenefitEntity.create(
                 memberId, request.policyId(), request.policyName(),
                 request.amount(), request.receivedAt(), request.memo()));
+        rejudgeIfLinked(saved);
         return toDto(saved);
     }
 
@@ -53,7 +57,17 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
     @Override
     public void delete(Long memberId, Long receivedId) {
         // 멱등: 소유한 건이 있으면 삭제, 없으면 조용히 통과.
-        repository.findByIdAndMemberId(receivedId, memberId).ifPresent(repository::delete);
+        repository.findByIdAndMemberId(receivedId, memberId).ifPresent(entity -> {
+            repository.delete(entity);
+            rejudgeIfLinked(entity);
+        });
+    }
+
+    /** 정책과 연결한 혜택만 중복 수혜 판정에 쓰인다. */
+    private void rejudgeIfLinked(ReceivedBenefitEntity entity) {
+        if (entity.getPolicyId() != null) {
+            eligibilityJobService.trackedPoliciesChanged(entity.getMemberId());
+        }
     }
 
     private static ReceivedBenefit toDto(ReceivedBenefitEntity e) {

@@ -24,7 +24,7 @@ record NoticePiece(String text, int mark, boolean afterBlank, String field) {
             "선발 인원", "참여 제한 대상");
     private static final Pattern BRACKETED = Pattern.compile("\\s*+\\[([^\\[\\]]{2,80})]\\s*+");
 
-    private static final String BOXES = "□■▣▢◆◇◈▶▷▸►▹☞★☆ㅁ";
+    private static final String BOXES = "∎□■▣▢◆◇◈▶▷▸►▹☞★☆ㅁ";
     private static final String CIRCLES = "○●❍◎〇◯◉ㅇ";
     private static final String NUMBERS = "①-⑳➊-➓❶-❿";
     private static final String DASHES = "\\-–‐‑－";
@@ -40,7 +40,7 @@ record NoticePiece(String text, int mark, boolean afterBlank, String field) {
      * 줄 안에서 문장을 나누는 곳: 글머리 기호 앞, "~다." 뒤. 줄표와 가운뎃점은 "국가장학금 · 교내장학금"처럼 이름을 잇기도 해서
      * 빈칸이 둘 이상이거나 앞에서 말이 끝났을 때만 나눈다.
      */
-    private static final Pattern BREAK = Pattern.compile("(?=[□■▣◆◇◈▶▷▸►▹☞★☆○●❍◎◉①-⑳◦•▪▫‣✓✔※])"
+    private static final Pattern BREAK = Pattern.compile("(?=[∎□■▣◆◇◈▶▷▸►▹☞★☆○●❍◎◉①-⑳◦•▪▫‣✓✔※])"
             + "|(?<=[\\s.)])(?=[" + STARS + "] ?[가-힣(「])"
             + "|(?<=\\s\\s|[.:]|[.:]\\s)(?=[" + DASHES + DOTS + "] ?[가-힣(「])"
             + "|(?<=\\)|\\)\\s|(?:이상|이하|미만|경우|사람|지급|지원|가구|자)\\s)(?=[" + DASHES + "] ?[가-힣(「])"
