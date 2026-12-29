@@ -111,6 +111,9 @@ public class Policy {
     /** 대상 지역 전체(쉼표로 이은 2·5자리 코드). regionCode가 실제보다 넓을 때만 있고, 자격 판정은 이것을 먼저 본다. 수집(DAT-01)이 채운다. */
     private String regionCodes;
 
+    /** 같은 정책이 여러 개일 때 대표 정책의 ID. null이면 대표이거나 겹치는 정책이 없다. 목록에는 null인 정책만 넣는다. */
+    private Long duplicateOf;
+
     /** 원천이 밝힌 마지막 수정 시각(화면의 '원천 수정'). 원천에 없으면 null */
     private LocalDateTime sourceModifiedAt;
 
@@ -134,8 +137,12 @@ public class Policy {
 
     /** 마감일은 모르지만 신청이 끝난 정책인지. 날짜가 있거나 상시 신청이면 그것으로 본다. */
     public boolean isClosedWithoutDate() {
-        return !applyAlwaysOpen && applyStartAt == null && applyEndAt == null && applyPeriodText != null
-                && CLOSED_PERIOD_TEXTS.contains(applyPeriodText.replaceAll("\\s", ""));
+        return !applyAlwaysOpen && applyStartAt == null && applyEndAt == null && saysClosed(applyPeriodText);
+    }
+
+    /** 날짜 없이 신청이 끝났다고만 적힌 신청 기간 글인지 */
+    public static boolean saysClosed(String applyPeriodText) {
+        return applyPeriodText != null && CLOSED_PERIOD_TEXTS.contains(applyPeriodText.replaceAll("\\s", ""));
     }
 
     /** 대상 지역 코드(여럿이면 쉼표로 이음). null이면 전국. 회원 거주지와 비교할 때는 regionCode 대신 이것을 쓴다. */

@@ -1,7 +1,9 @@
 package com.example.benefit.benefit;
 
 import com.example.benefit.domain.collection.service.PoliciesCollectedEvent;
+import com.example.benefit.domain.collection.service.PolicyDuplicatesChangedEvent;
 import com.example.benefit.domain.policy.repository.PolicyRepository;
+import com.example.benefit.domain.policy.repository.PolicyRepository.SearchRow;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -15,7 +17,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
 /**
  * 정책 검색용 목록을 메모리에 들고 있는다(API-036, API-116). 정책 2만 건을 원문까지 부를 때마다 읽으면 한 번에 0.3~1초가 걸리고,
@@ -51,7 +55,7 @@ class PolicySearchIndex implements SmartInitializingSingleton {
         this.maxAge = maxAge;
     }
 
-    /** 모든 정책(최신 등록순). 고치지 않는다. */
+    /** 목록에 보일 정책(최신 등록순). 같은 정책은 대표만 있다. 고치지 않는다. */
     List<SearchablePolicy> policies() {
         if (maxAge.isZero()) {
             return read();
@@ -78,6 +82,13 @@ class PolicySearchIndex implements SmartInitializingSingleton {
 
     @EventListener
     void onCollected(PoliciesCollectedEvent event) {
+        if (!maxAge.isZero()) {
+            refresh();
+        }
+    }
+
+    @EventListener
+    void onDuplicatesChanged(PolicyDuplicatesChangedEvent event) {
         if (!maxAge.isZero()) {
             refresh();
         }
@@ -111,7 +122,12 @@ class PolicySearchIndex implements SmartInitializingSingleton {
     }
 
     private List<SearchablePolicy> read() {
-        return policyRepository.findSearchRows().stream().map(SearchablePolicy::of).sorted(LATEST).toList();
+        List<SearchRow> rows = policyRepository.findSearchRows();
+        Map<Long, List<String>> hiddenNames = rows.stream().filter(row -> row.duplicateOf() != null)
+                .collect(Collectors.groupingBy(SearchRow::duplicateOf, Collectors.mapping(SearchRow::name, Collectors.toList())));
+        return rows.stream().filter(row -> row.duplicateOf() == null)
+                .map(row -> SearchablePolicy.of(row, hiddenNames.getOrDefault(row.id(), List.of())))
+                .sorted(LATEST).toList();
     }
 
     private record Loaded(List<SearchablePolicy> policies, Instant at) {

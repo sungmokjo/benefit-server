@@ -128,6 +128,6 @@ class PolicySearchIndexTest {
 
     private static SearchRow row(long id) {
         return new SearchRow(id, "정책 " + id, null, null, null, null, null, null, true,
-                LocalDateTime.of(2026, 1, 1, 0, 0), null, null);
+                LocalDateTime.of(2026, 1, 1, 0, 0), null, null, null);
     }
 }
