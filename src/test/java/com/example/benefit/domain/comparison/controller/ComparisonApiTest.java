@@ -309,6 +309,49 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.rows[6].values[1].result").value(nullValue()));
     }
 
+    /** 열 머리의 상태는 신청한 정책의 공고 문장으로도 정해진다. 중복 칸이 '제한 정보 없음'이면 한 열에서 말이 다르다. */
+    @Test
+    void 신청한_정책의_공고가_제한하면_중복_칸에도_그_문장을_보여준다() throws Exception {
+        long applied = insertPolicy("푸른장학금");
+        long scholarship = insertPolicy("희망장학금");
+        long rent = insertPolicy("청년 월세 지원");
+        setSelectionCriteria(applied, "○ 타 기관 장학금 수혜자 제외");
+        insertApprovedRule(scholarship, "나이", "age", "GTE", "19", "만 19세 이상");
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "2004-03"))));
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(scholarship, rent));
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(applied, PolicyOrigin.APPLYING)));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", scholarship + "," + rent))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policies[0].status").value("DUPLICATE_CHECK"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].text")
+                        .value("받고 있거나 신청한 푸른장학금 공고에 적힌 중복 제한: 타 기관 장학금 수혜자 제외"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.rows[6].values[0].highlight").value(false))
+                .andExpect(jsonPath("$.data.rows[6].values[1].text").value("등록된 제한 정보 없음"));
+    }
+
+    @Test
+    void 중복_칸에는_신청한_정책을_가리키는_문장을_빠뜨리지_않는다() throws Exception {
+        long applied = insertPolicy("국가장학금");
+        long living = insertPolicy("대학생 생활비 지원");
+        long related = insertPolicy("대학생 식권 지원");
+        String limits = "○ 타 지자체 지원사업과 중복 불가\n○ 유사사업 참여자는 중복지원 불가\n○ 국가장학금 수혜자는 지원 제외";
+        setSelectionCriteria(living, limits);
+        setSelectionCriteria(related, limits);
+        insertRelation(applied, related, "NOT_ALLOWED", "ACTIVE");
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(living, related));
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(applied, PolicyOrigin.RECEIVING)));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", living + "," + related))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[6].values[0].text").value("공고에 적힌 중복 제한: "
+                        + "국가장학금 수혜자는 지원 제외 / 타 지자체 지원사업과 중복 불가 / 유사사업 참여자는 중복지원 불가"))
+                // 등록된 관계로 이미 말한 정책은 문장을 더하지 않는다
+                .andExpect(jsonPath("$.data.rows[6].values[1].text").value("국가장학금과 중복 불가 / 공고에 적힌 중복 제한: "
+                        + "타 지자체 지원사업과 중복 불가 / 유사사업 참여자는 중복지원 불가"));
+    }
+
     @Test
     void 비교하지_않는_정책과_함께_받을_수_있어도_비교하는_정책과_관계가_없으면_공고의_제한을_붙인다() throws Exception {
         long scholarship = insertPolicy("지역 장학금");

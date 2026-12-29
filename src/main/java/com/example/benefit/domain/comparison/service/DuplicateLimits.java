@@ -32,13 +32,17 @@ public final class DuplicateLimits {
     private static final Pattern NAMES_ONE = Pattern.compile("[가-힣)](?:과|와|의) ?(?:중복|이중|동시|병행)");
     /** 넓게 가리키는 말. 이 말이 없으면 문장에 이름을 적은 지원만 제한한다. */
     private static final Pattern WIDE = Pattern.compile("(?<![가-힣])타 ?[가-힣]|다른|유사|기타|동일한? ?(?:목적|성격|내용|사유)|외부|교외"
-            + "|정부|지자체|자치단체|(?:국가|공공|민간|학교|기관|단체)[^\\n]{0,20}로부터|(?<![가-힣])등[과은의을 ]|금 등|등록금 ?(?:전액|성)");
-    private static final Pattern OTHERS = Pattern.compile("(?<![가-힣])타 ?[가-힣]|다른|유사|기타|정부|지자체");
-    /** 한 기관이 주는 지원끼리의 이야기. "본 장학재단 내 중복 신청 불가" */
-    private static final Pattern WITHIN = Pattern.compile("(?:재단|장학회|진흥원|기관|기금) ?내|간 ?중복|(?:분야|유형|항목)별|(?:분야|유형|항목) ?간|진흥원 장학금");
+            + "|정부|지자체|자치단체|(?:국가|공공|민간|학교|기관|단체)[^\\n]{0,20}로부터|(?<![가-힣])등[과은의을 ]|금 등|(?:등록금|수업료)[을를의]? ?전액|등록금 ?성");
+    private static final Pattern OTHERS = Pattern.compile("(?<!(?:재단|장학회|진흥원|기관|기금)의 ?)(?:(?<![가-힣])타 ?[가-힣]|다른)|유사|기타|정부|지자체");
+    /** 한 기관이 주는 지원끼리의 이야기. "본 장학재단 내 중복 신청 불가", "진흥원의 타 장학금과 중복 불가" */
+    private static final Pattern WITHIN = Pattern.compile("(?:재단|장학회|진흥원|기관|기금)(?: ?내|의 ?(?:타 ?[가-힣]|다른))|(?<!기)간 ?중복|(?:분야|유형|항목)별|(?:분야|유형|항목) ?간|진흥원 장학금");
 
-    /** 제한 뒤에 적은 예외. 예외로 둔 지원은 제한하는 지원이 아니다. ", 단 청년내일채움공제 사업과는 중복 허용" */
-    private static final Pattern EXCEPTION = Pattern.compile("(?:단|다만)[, ][^\\n.()]{0,80}?(?<!불 ?)(?:가능|허용|무관)");
+    /**
+     * 제한 뒤에 적은 예외. 예외로 둔 지원은 제한하는 지원이 아니다. ", 단 청년내일채움공제 사업과는 중복 허용", 목록 안의 "(예외자금) …"
+     * "재단 국가장학금과 …"의 '단'이나, 안 된다는 말이 함께 있는 "단, 국가장학금과 중복 불가, 교내장학금은 가능"은 예외로 보지 않는다.
+     */
+    private static final Pattern EXCEPTION = Pattern.compile("(?<![가-힣])(?:단|다만)[, ](?:(?!불가|금지|제외(?!한|하고)|제한(?! ?없))[^\\n.()]){0,80}?"
+            + "(?<!불 ?)(?:가능|허용|무관)|(?m:^)(?:예외(?!적| ?없)|\\([^()\\n]{0,15}예외(?!적| ?없)[^()\\n]{0,15}\\))[^\\n]*");
 
     /** 정책 이름에서 떼는 말: 괄호 안, 연도, "Ⅰ유형", 끝의 "지원사업" */
     private static final Pattern BRACKETS = Pattern.compile("\\([^()]*\\)|\\[[^\\[\\]]*]|20\\d\\d년?도?");
@@ -46,6 +50,13 @@ public final class DuplicateLimits {
     /** 여러 정책이 함께 쓰는 이름. 문장에 나와도 그 정책을 가리킨다고 볼 수 없다. */
     private static final Pattern COMMON_NAME = Pattern.compile("(?:대학생|청년|청소년|성적|우수|희망|특기|일반|다자녀|저소득|신입생|재학생|복지|장애인|어르신|노인|아동"
             + "|여성|특별|미래|인재|꿈|지역|주민|자녀|농업인|소상공인|교육|문화|주거|생활|안정|정착|주택)*(?:장학금|장학생|장학|학자금|생활비|의료비|교육비|수당|서비스|바우처|이용권|급여)?");
+    /**
+     * 사람의 처지나 곳, 그런 사람을 돕는 법의 이름. "저소득층", "국가유공자", "한부모가족"은 정책 이름이어도 문장에서는 대상을 설명하는 말이다.
+     * 생계급여·의료급여·교육급여는 지원의 이름이기도 해서 이름으로 본다.
+     */
+    private static final Pattern SITUATION = Pattern.compile("(?!(?:생계|의료|교육)급여$)(?:국민|국가|독립|참전|보훈|저소득|한부모|조손|다문화|다자녀|기초|생활|보장|차상위|의료|생계|교육|맞춤형"
+            + "|북한이탈|장애인|노인|가장|학교밖|청소년|출산|전입|유공자|유족|주민|계층|층|가족|가정|가구|세대|대상자|수급자|급여|등|및"
+            + "|어린이집|유치원|지역아동센터)+");
     private static final int MIN_NAME_LENGTH = 4;
 
     private final List<Tracked> tracked;
@@ -102,26 +113,30 @@ public final class DuplicateLimits {
         if (sentences.isEmpty() || self.allows(other)) {
             return Optional.empty();
         }
-        return sentences.stream()
-                .filter(sentence -> concerns(sentence, self, other))
-                .map(LimitSentence::text)
-                .findFirst();
+        // 자른 글에는 이름이 빠져 있을 수 있어 자르기 전의 글에서 찾고, 보여줄 글에도 이름이 나오는 문장을 먼저 준다
+        List<LimitSentence> found = sentences.stream().filter(limit -> concerns(limit, limit.source(), self, other)).toList();
+        return found.stream().filter(limit -> concerns(limit, limit.text(), self, other)).findFirst()
+                .or(() -> found.stream().findFirst())
+                .map(LimitSentence::text);
     }
 
-    private static boolean concerns(LimitSentence limit, Target self, Target other) {
-        String sentence = EXCEPTION.matcher(limit.text()).replaceAll("");
-        if (WITHIN.matcher(sentence).find() && !OTHERS.matcher(sentence).find()) {
-            return self.sharesKind(other) && self.sameOrganization(other);
-        }
-        if (other.namedIn(sentence)) {
+    private static boolean concerns(LimitSentence limit, String text, Target self, Target other) {
+        String sentence = EXCEPTION.matcher(text).replaceAll("");
+        // 이름을 바로 적었으면 "국가장학금과 본 장학금 간 중복 불가"처럼 써도 그 지원을 말한다
+        if (other.namedIn(sentence) || other.kinds().stream().anyMatch(kind -> kind.isOneProgramme() && kind.limitedBy(sentence))) {
             return true;
         }
-        if (other.kinds().stream().anyMatch(kind -> kind.limitedBy(sentence))) {
+        if (WITHIN.matcher(sentence).find() && !OTHERS.matcher(sentence).find()) {
+            return self.sameOrganization(other)
+                    && (self.sharesKind(other) || other.kinds().stream().anyMatch(kind -> kind.limitedBy(sentence)));
+        }
+        boolean wide = WIDE.matcher(sentence).find();
+        if (other.kinds().stream().anyMatch(kind -> kind.limitedBy(sentence) && (wide || !kind.isForOthers(sentence, other.notice().name())))) {
             return true;
         }
         // 무엇과의 중복인지 적지 않았거나 "유사사업"처럼만 적었으면 같은 종류의 지원을 말한다
         return !limit.named() && self.sharesKind(other)
-                && (WIDE.matcher(sentence).find() || limit.unclear() && !NAMES_ONE.matcher(sentence).find());
+                && (wide || limit.unclear() && !NAMES_ONE.matcher(sentence).find());
     }
 
     /** 번호 순서와 관계없이 같은 두 정책 */
@@ -177,8 +192,15 @@ public final class DuplicateLimits {
      */
     private record Target(Notice notice, Set<AidKind> kinds, List<Pattern> names, List<Pattern> allowed) {
 
-        private static final String IS_ALLOWED = "(?:(?:(?!불|않|없|제외)[^\\n.]){0,20}(?<!불 ?)(?:가능|허용|무관|상관 ?없)"
-                + "|(?:(?!자|생|수급|수혜|받)[^\\n()]){0,14}(?:제외\\)|제외한|제외하고|외 |이외))";
+        private static final String NEAR = "(?!불|않|없|제외|종료|만료|끝| 후)[^\\n.]";
+        /** "수혜가 가능한 대학", "등록금이 가능한 자"는 함께 받을 수 있다는 말이 아니다. */
+        private static final String POSSIBLE = "(?<!불 ?)가능(?!한 ?(?:대학|학교|기관|지역|곳|자|학생|사람|분|경우))";
+        /** "신청 가능"은 자격이나 시기를 말할 때도 쓰여서, 앞에 중복이나 받는 사람 이야기가 있을 때만 함께 받을 수 있다는 말로 본다. */
+        private static final String IS_ALLOWED = "(?:(?:" + NEAR + "){0,20}(?:허용|무관|상관 ?없|관계 ?없)"
+                + "|(?:(?!신청|접수|지원|이용|참여|가입|발급)" + NEAR + "){0,20}" + POSSIBLE
+                + "|(?:" + NEAR + "){0,16}?(?:중복|이중|동시|함께|같이|병행|수[혜헤]|수급|수령|받|대상자)(?:" + NEAR + "){0,14}" + POSSIBLE
+                // "교내외 장학금"의 '외'는 뺀다는 말이 아니다
+                + "|(?:(?!자|생|수급|수혜|받)[^\\n()]){0,14}(?:제외\\)|제외한|제외하고|(?<![내교해국관])외 |이외))";
 
         static Target of(Notice notice) {
             Set<AidKind> kinds = AidKind.of(notice.name(), notice.organization());
@@ -194,7 +216,8 @@ public final class DuplicateLimits {
         private static Optional<String> title(String name) {
             String title = name == null ? "" : BRACKETS.matcher(name).replaceAll(" ").replaceAll("[^가-힣A-Za-z0-9]", "");
             title = NAME_TAIL.matcher(title).replaceFirst("");
-            return title.length() < MIN_NAME_LENGTH || COMMON_NAME.matcher(title).matches() ? Optional.empty() : Optional.of(title);
+            return title.length() < MIN_NAME_LENGTH || COMMON_NAME.matcher(title).matches() || SITUATION.matcher(title).matches()
+                    ? Optional.empty() : Optional.of(title);
         }
 
         /** 띄어쓰기가 달라도 찾는다. 그 지원을 받는 사람이어야 한다는 조건("기초연금 수급자로서")은 뺀다. */

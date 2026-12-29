@@ -1,9 +1,14 @@
 package com.example.benefit.domain.comparison.service;
 
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * 지원의 종류. 정책 이름과 공고의 제한 문장이 같은 종류를 말하는지 본다("타 장학금 중복 불가"와 '국가장학금').
@@ -12,7 +17,7 @@ import java.util.regex.Pattern;
 enum AidKind {
 
     /** 종류 안에 서로 다른 지원이 많아서({@code broad}) "다른", "유사"처럼 넓게 가리킬 때만 그 종류 전체로 본다. */
-    SCHOLARSHIP(true, "(?<!국가 ?)장학(?!관|재단|회)|학자금(?! ?(?:대출|이자))|(?<!초과 ?)등록금(?! ?대출)|(?<!대|유아 ?)학비", "등록금 ?(?:전액|성)"),
+    SCHOLARSHIP(true, "(?<!국가 ?)장학(?!관|재단|회)|학자금(?! ?(?:대출|이자))|(?<!초과 ?)등록금(?! ?대출)|(?<!대|유아 ?)학비", "(?:등록금|수업료)[을를의]? ?전액|등록금 ?성"),
     STUDENT_LOAN(false, "학자금 ?(?:대출|이자)"),
     NATIONAL_SCHOLARSHIP(false, "국가 ?장학금"),
 
@@ -29,7 +34,7 @@ enum AidKind {
     PUBLIC_JOB(false, "(?:공공|직접|노인|재정 ?지원) ?일자리|공공 ?근로|일자리 ?사업"),
     STARTUP(true, "창업(?!농)"),
     BUSINESS_LOAN(false, "경영 ?안정 ?자금|이차 ?보전|특례 ?보증"),
-    EXPORT(false, "수출"),
+    EXPORT(false, "수출(?! ?실적)"),
     FARM(true, "영농 ?정착|청년 ?(?:창업)?농|창업농|후계농|귀농|귀어|귀촌"),
     FARMER_ALLOWANCE(false, "농(?:어)?민 ?수당|농어업인 ?수당|어업인 ?수당|기본 ?소득"),
 
@@ -77,12 +82,24 @@ enum AidKind {
     DENTURE(false, "틀니|임플란트"),
     VETERAN_ALLOWANCE(true, "(?:보훈|유공자|보국 ?수훈|참전)[가-힣 ]{0,8}수당"),
     FUNERAL(false, "장제 ?(?:비|급여)|장례|화장 ?(?:장려|비|지원)|봉안"),
-    INSURANCE_FEE(false, "보험료");
+    /** 재해·상해·고용보험료 지원은 정책마다 다른 보험이라 종류로 묶지 않는다. */
+    HEALTH_INSURANCE_FEE(false, "(?:건강|요양) ?보험료");
 
-    /** 뒤에 "수급자로서", "수급자 중", "수급자 (단, …)"가 오면 그 지원을 받는 사람이어야 한다는 조건이라 제한하는 지원이 아니다. */
-    static final String NOT_REQUIRED = "(?![^\\n,./]{0,12}(?:자|가구|학생|세대)(?:로서|로(?= )| ?중(?! ?인)| ?\\((?:단|다만)))";
+    /**
+     * 뒤에 "수급자로서", "수급자 중", "수급자 (단, …)"가 오면 그 지원을 받는 사람이어야 한다는 조건이라 제한하는 지원이 아니다.
+     * "수급자 중복 지원 불가", "수급자로 확인된 자 제외"는 제한이다.
+     */
+    static final String NOT_REQUIRED = "(?![^\\n,./]{0,12}(?:자|가구|학생|세대)(?:로서"
+            + "|로(?= )(?! (?:확인|선정|판정|결정|등록|밝혀)[^\\n]{0,15}(?:제외|불가))| ?중(?!복| ?인)| ?\\((?:단|다만)))";
     /** 넓은 종류 앞에 있어야 하는 말 */
-    private static final String WIDE_BEFORE = "(?:(?<![가-힣])타 ?[가-힣]|다른|유사|기타|외부|교외|정부|지자체|자치단체|로부터)[^\\n,]{0,20}?";
+    private static final String WIDE_BEFORE = "(?:(?<![가-힣])타(?= ?[가-힣])|다른|유사|기타|외부|교외|정부|지자체|자치단체|로부터)[^\\n,]{0,20}?";
+
+    /** 문장의 "「주거비 장학금」 장학생"은 월세 지원이 아니라 이름이 그런 장학금 하나를 말한다. */
+    private static final String NOT_A_SCHOLARSHIP = "(?! ?(?:지원 ?)?장학)";
+    /** 지원받는 사람을 적은 말. 문장은 대학생 교통비를 말하는데 임신부 교통비 지원이면 다른 지원이다. */
+    private static final List<Pattern> PEOPLE = Stream.of("대학|재학생|청년", "임[신산]부|산모", "난임", "노인|어르신|경로", "장애인",
+            "청소년|학교 ?밖", "한부모", "신혼", "유공자|보훈|참전", "농(?:어)?업인|농민", "아동|어린이|영유아|신생아").map(Pattern::compile).toList();
+    private static final int PEOPLE_BEFORE = 14;
 
     private final Pattern name;
     private final Pattern mention;
@@ -97,7 +114,7 @@ enum AidKind {
         String more = limitOnly == null ? "" : "|" + limitOnly;
         this.name = Pattern.compile(name);
         this.mention = Pattern.compile("(?:" + name + more + ")" + NOT_REQUIRED);
-        this.limit = Pattern.compile("(?:" + (broad ? WIDE_BEFORE : "") + "(?:" + name + ")" + more + ")" + NOT_REQUIRED);
+        this.limit = Pattern.compile("(?:" + (broad ? WIDE_BEFORE : "") + "(?:" + name + ")" + more + ")" + NOT_A_SCHOLARSHIP + NOT_REQUIRED);
     }
 
     /** 이 이름의 정책이 주는 지원의 종류. 이름만으로 모르면 기관 이름이 장학재단·장학회인지 본다. */
@@ -129,6 +146,29 @@ enum AidKind {
     /** 이 종류의 지원을 제한하는 말인지. 넓은 종류는 "타 장학금", "다른 출산 지원"처럼 넓게 가리켜야 한다. */
     boolean limitedBy(String sentence) {
         return limit.matcher(sentence).find();
+    }
+
+    /** 문장이 이 종류를 적으면서 이 이름의 정책과는 다른 사람이 받는 지원을 말하는지. "관외 대학생 교통비 지원"과 '임신부 교통비 지원' */
+    boolean isForOthers(String sentence, String policyName) {
+        Set<Integer> receivers = people(policyName);
+        return !receivers.isEmpty() && limit.matcher(sentence).results().allMatch(found -> {
+            String before = sentence.substring(Math.max(0, found.start() - PEOPLE_BEFORE), found.start()).replaceFirst(".*[,/()\\n]", "");
+            Set<Integer> named = people(before + found.group());
+            return !named.isEmpty() && Collections.disjoint(named, receivers);
+        });
+    }
+
+    private static Set<Integer> people(String text) {
+        return IntStream.range(0, PEOPLE.size()).filter(i -> PEOPLE.get(i).matcher(text).find()).boxed().collect(Collectors.toSet());
+    }
+
+    /** 특정한 지원 하나를 부르는 종류인지. "월세"는 여러 지원이 함께 쓰는 말이고 "구직급여"는 한 지원의 이름이다. */
+    boolean isOneProgramme() {
+        return switch (this) {
+            case NATIONAL_SCHOLARSHIP, HOUSING_BENEFIT, UNEMPLOYMENT, NATIONAL_EMPLOYMENT, BASIC_PENSION, DISABILITY_PENSION, ENERGY_VOUCHER,
+                 FIRST_MEETING, CHILDBIRTH_BENEFIT, HOME_RAISING, PARENT_BENEFIT, CHILD_SITTER, ACTIVITY_SUPPORT, LONG_TERM_CARE -> true;
+            default -> false;
+        };
     }
 
     boolean mentionedIn(String text) {

@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -96,7 +97,7 @@ final class DuplicateLimitSentences {
             + "|" + ANOTHER + "(?:[가-힣]{0,6} ?){0,2}(?:" + KIND + "|지원(?!자))"
             + "|유사(?:한|하거나|\\(중복\\))? ?(?:[가-힣·]{0,12} ?){0,2}" + KIND + "(?:" + NEAR + "{0,45}?(?:지원|장학금|급여|수당))??|유사한? ?[가-힣]{0,6}지원(?=[을금]))";
     /** 다른 지원을 받는 사람. "타 기관 장학금 수혜자", "다른 법령에 따라 지원을 받은 경우", "유사사업 참여자" */
-    private static final String RECEIVING_OTHER = "(?:" + OTHER_AID + NEAR + "{0,30}?(?:받|수[혜헤여]|수급|수령|참여|이용|선정|신청(?=한 ?자|자)|기 ?지원(?=자|받)|대상(?=자(?!로))"
+    private static final String RECEIVING_OTHER = "(?:" + OTHER_AID + "(?:\\((?:[^()\\n]|\\([^()\\n]{0,30}\\)){1,150}\\))?" + NEAR + "{0,30}?(?:받|수[혜헤여]|수급|수령|참여|이용|선정|신청(?=한 ?자|자)|기 ?지원(?=자|받)|대상(?=자(?!로))"
             + "|(?<=지원|\\))이? ?되|장학생(?= ?자격)|지원 ?시(?![가-힣]))"
             + "|" + OTHER_GIVER + "(?:\\([^()\\n]{1,30}\\))?에서 ?(?:수[혜헤]|수급|지원 ?받))";
     private static final Pattern EXCLUDED = Pattern.compile(RECEIVING_OTHER + NEAR + "{0,30}?" + DENIED);
@@ -105,8 +106,8 @@ final class DuplicateLimitSentences {
     private static final String TUITION = "(?:등록금|수업료|학비)";
     /** "타 장학금 비수혜자", "유사서비스 미수혜자" */
     private static final Pattern WITHOUT_OTHER = Pattern.compile(OTHER_AID + NEAR + "{0,15}?" + NOT_RECEIVED);
-    /** 받은 만큼 빼고 준다는 말. "타 장학금 수혜자는 차액만 지원", "타 장학금 총액이 등록금을 초과하지 않아야 함" */
-    private static final Pattern REDUCED = Pattern.compile(OTHER_AID + "[^\\n]{0,45}(?:차액|차감|공제|(?:" + TUITION + "|금액|총액)[^\\n]{0,10}초과(?![^\\n]{0,8}가능))"
+    /** 받은 만큼 빼고 준다는 말. "타 장학금 수혜자는 차액만 지원", "타 장학금 총액이 등록금을 초과하지 않아야 함". '내일채움공제'와 '소득공제'는 다른 말이다. */
+    private static final Pattern REDUCED = Pattern.compile(OTHER_AID + "[^\\n]{0,45}(?:차액|차감|(?<!채움 ?|우산 ?|소득 ?|세액 ?)공제(?!회|조합|부금)|(?:" + TUITION + "|금액|총액)[^\\n]{0,10}초과(?![^\\n]{0,8}가능))"
             + "|(?:중복|이중)[^\\n]{0,12}차액");
     private static final String RECEIVED_AND_DENIED = NEAR + "{0,15}?(?:받|수[혜헤]|수령)" + NEAR + "{0,20}?" + DENIED + "(?![^\\n]{0,20}(?<!불 ?)가능)";
     /** "국가·학교 등으로부터 등록금 전액을 지원받는 경우 제외" */
@@ -185,9 +186,9 @@ final class DuplicateLimitSentences {
 
     /** {@link #findFor}와 같은 순서로, 개수를 줄이지 않은 목록 */
     static List<LimitSentence> all(List<String> own, String... texts) {
-        List<String> specific = new ArrayList<>();
-        List<String> named = new ArrayList<>();
-        List<String> unclear = new ArrayList<>();
+        List<Excerpt> specific = new ArrayList<>();
+        List<Excerpt> named = new ArrayList<>();
+        List<Excerpt> unclear = new ArrayList<>();
         for (String text : texts) {
             List<NoticePiece> pieces = NoticePiece.split(text);
             int exclusionEnd = 0;
@@ -215,22 +216,23 @@ final class DuplicateLimitSentences {
                 if (limit == null) {
                     continue;
                 }
-                String found = cut(sentence, limit);
+                Excerpt found = new Excerpt(cut(sentence, limit), sentence);
                 if (i + 1 < pieces.size() && EXCEPTION.matcher(pieces.get(i + 1).text()).find()) {
                     i++;
-                    found += " " + shorten(pieces.get(i).text(), MAX_LENGTH);
+                    String exception = pieces.get(i).text();
+                    found = new Excerpt(found.text() + " " + shorten(exception, MAX_LENGTH), found.source() + "\n" + exception);
                 }
                 addNew(limit.kind() == Kind.OTHER ? specific : limit.kind() == Kind.NAMED ? named : unclear, found);
             }
         }
         Stream<LimitSentence> first = specific.isEmpty()
-                ? unclear.stream().limit(1).map(text -> new LimitSentence(text, false, true))
-                : specific.stream().map(text -> new LimitSentence(text, false, false));
-        return Stream.concat(first, named.stream().map(text -> new LimitSentence(text, true, false))).toList();
+                ? unclear.stream().limit(1).map(found -> new LimitSentence(found.text(), found.source(), false, true))
+                : specific.stream().map(found -> new LimitSentence(found.text(), found.source(), false, false));
+        return Stream.concat(first, named.stream().map(found -> new LimitSentence(found.text(), found.source(), true, false))).toList();
     }
 
     /** 제목 뒤에 아래 항목을 이어 넣고, 넣은 마지막 항목의 자리를 준다. */
-    private static int addWithItems(List<String> sentences, List<NoticePiece> pieces, int title, int end) {
+    private static int addWithItems(List<Excerpt> sentences, List<NoticePiece> pieces, int title, int end) {
         StringBuilder joined = new StringBuilder(pieces.get(title).text().replaceFirst("\\s*[::]$", "")).append(": ");
         int last = title + 1;
         joined.append(shorten(pieces.get(last).text(), MAX_ITEMS_LENGTH - joined.length()));
@@ -241,7 +243,8 @@ final class DuplicateLimitSentences {
         if (last + 1 < end && joined.charAt(joined.length() - 1) != '…') {
             joined.append(" …");
         }
-        addNew(sentences, joined.toString());
+        addNew(sentences, new Excerpt(joined.toString(),
+                pieces.subList(title, end).stream().map(NoticePiece::text).collect(Collectors.joining("\n"))));
         return last;
     }
 
@@ -352,10 +355,10 @@ final class DuplicateLimitSentences {
     }
 
     /** 띄어쓰기와 기호만 다른 문장은 하나로 보고, 한 문장이 다른 문장에 들어 있으면 긴 것을 남긴다. */
-    private static void addNew(List<String> sentences, String sentence) {
-        String added = letters(sentence);
+    private static void addNew(List<Excerpt> sentences, Excerpt sentence) {
+        String added = letters(sentence.text());
         for (int i = 0; i < sentences.size(); i++) {
-            String found = letters(sentences.get(i));
+            String found = letters(sentences.get(i).text());
             if (found.contains(added)) {
                 return;
             }
@@ -384,10 +387,16 @@ final class DuplicateLimitSentences {
     /**
      * 찾은 문장.
      *
+     * @param text    화면에 보여줄 글. 길면 제한을 적은 자리 앞뒤만 남긴다.
+     * @param source  자르기 전의 글. 제목 아래 항목과 예외는 줄을 나눠 잇는다.
      * @param named   "실업급여 수급자 제외"처럼 지원 이름만 적은 문장
      * @param unclear "중복지원 불가"처럼 무엇과의 중복인지 적지 않은 문장
      */
-    record LimitSentence(String text, boolean named, boolean unclear) {
+    record LimitSentence(String text, String source, boolean named, boolean unclear) {
+    }
+
+    /** 보여줄 글과 자르기 전의 글 */
+    private record Excerpt(String text, String source) {
     }
 
     private enum Kind {

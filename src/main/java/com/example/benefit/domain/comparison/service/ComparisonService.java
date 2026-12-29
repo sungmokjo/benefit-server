@@ -147,7 +147,7 @@ public class ComparisonService {
                 row("DOCUMENTS", "필요 서류", policies,
                         policy -> documentsValue(policy.getId(), documents.getOrDefault(policy.getId(), List.of()))),
                 row("DUPLICATE", "중복 수혜", policies,
-                        policy -> duplicateValue(policy, relations, names, policyIds, mine)),
+                        policy -> duplicateValue(policy, relations, names, policyIds, mine, context.duplicateLimits().of(policy))),
                 row("APPLY_METHOD", "신청 방법", policies,
                         policy -> applyMethodValue(policy, guides.get(policy.getId()))));
 
@@ -330,13 +330,15 @@ public class ComparisonService {
      * 비교하는 정책·내 목록(관심·신청·수령)의 정책과는 모든 관계를, 그 밖의 정책과는 제한(불가·차감·조건부·확인 필요)만
      * 비교하는 정책, 내 목록, 그 밖의 정책 순으로 쓴다. '함께 받을 수 있음' 말고 다른 관계가 있으면 확인 필요(화면의 '?'와 경고).
      * 비교하는 정책 가운데 관계가 등록되지 않은 정책이 있으면 공고에 적힌 중복 제한 문장을 그대로 붙이고 확인 필요로 둔다.
+     * 받고 있거나 신청한 정책과의 제한을 공고에서 찾았으면({@code found}, 열 머리의 상태와 같은 근거) 그 문장을 빠뜨리지 않는다.
      * 관계도 문장도 없으면 결과 없음.
      *
      * @param compared 비교하는 정책(비교 순서)
      * @param mine     내 목록의 정책(목록 순서)
+     * @param found    받고 있거나 신청한 정책과의 중복 제한
      */
     private static Value duplicateValue(Policy policy, List<PolicyRelation> relations, Map<Long, String> names,
-                                        List<Long> compared, List<Long> mine) {
+                                        List<Long> compared, List<Long> mine, Optional<DuplicateLimits.Found> found) {
         Long policyId = policy.getId();
         List<PolicyRelation> shown = relations.stream()
                 .filter(relation -> partnerOf(relation, policyId) != null)
@@ -347,12 +349,18 @@ public class ComparisonService {
         List<Long> partners = shown.stream().map(relation -> partnerOf(relation, policyId)).toList();
         boolean allRegistered = !shown.isEmpty()
                 && compared.stream().allMatch(id -> id.equals(policyId) || partners.contains(id));
-        List<String> limits = allRegistered ? List.of() : DuplicateLimitSentences.find(policy);
-        if (shown.isEmpty() && limits.isEmpty()) {
+        List<String> limits = new ArrayList<>(allRegistered ? List.of() : DuplicateLimitSentences.find(policy));
+        // 관계가 등록된 정책과의 이야기는 상대 이름으로 이미 쓴다
+        Optional<DuplicateLimits.Found> tracked = found.filter(limit -> limit.sentence() != null
+                && partners.stream().noneMatch(partner -> limit.trackedName().equals(names.get(partner))));
+        tracked.filter(limit -> !limit.inTrackedNotice() && !limits.contains(limit.sentence()))
+                .ifPresent(limit -> limits.addFirst(limit.sentence()));
+        Optional<DuplicateLimits.Found> inTrackedNotice = tracked.filter(DuplicateLimits.Found::inTrackedNotice);
+        if (shown.isEmpty() && limits.isEmpty() && inTrackedNotice.isEmpty()) {
             return new Value(policyId, NO_RESTRICTION, null, false, null);
         }
         List<String> parts = new ArrayList<>();
-        boolean needsCheck = !limits.isEmpty();
+        boolean needsCheck = !limits.isEmpty() || inTrackedNotice.isPresent();
         boolean notAllowed = false;
         for (PolicyRelation relation : shown) {
             parts.add(Josa.gwaWa(names.get(partnerOf(relation, policyId))) + " " + relationPhrase(relation.getRelationType()));
@@ -362,6 +370,7 @@ public class ComparisonService {
         if (!limits.isEmpty()) {
             parts.add(LIMIT_IN_SOURCE + String.join(" / ", limits));
         }
+        inTrackedNotice.ifPresent(limit -> parts.add("받고 있거나 신청한 " + limit.trackedName() + " " + LIMIT_IN_SOURCE + limit.sentence()));
         return new Value(policyId, String.join(" / ", parts), null, notAllowed, needsCheck ? RuleResult.UNKNOWN : null);
     }
 
