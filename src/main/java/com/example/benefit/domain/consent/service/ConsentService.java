@@ -21,7 +21,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +40,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ConsentService {
 
-    /** 민감정보 동의가 없으면 비활성화하는 입력 필드(ONB-03 질문 key). */
-    static final List<String> SENSITIVE_FIELDS = List.of("disability", "veteran", "multicultural", "northKoreanDefector");
+    /**
+     * 민감정보 동의가 없으면 비활성화하는 입력 필드(ONB-03 질문 key)와, 그 항목이 처음 적힌 동의 문구의 버전.
+     * 그보다 예전 문구에 동의한 회원은 그 항목에 동의한 것이 아니다. 항목을 더하려면 동의 문구의 새 버전부터 등록한다.
+     */
+    static final Map<String, LocalDate> SENSITIVE_FIELDS = sensitiveFields();
 
     private final ConsentTermRepository consentTermRepository;
     private final ConsentRepository consentRepository;
@@ -123,6 +128,11 @@ public class ConsentService {
         return new ConsentUpdateResponse(states, new Effects(List.copyOf(purgedFields), cancelledNotifications, reJudgment));
     }
 
+    /** 민감정보 처리에 동의하지 않아 받거나 쓸 수 없는 입력 필드. 동의했어도 그때의 문구에 없던 항목은 들어간다. */
+    public List<String> disabledFields(Long memberId) {
+        return disabledFields(consentRepository.findLatest(memberId, ConsentType.SENSITIVE).orElse(null));
+    }
+
     /** 다른 기능이 쓰는 동의 확인. 가장 최근 이력이 동의면 true(버전 무관). */
     public boolean hasAgreed(Long memberId, ConsentType type) {
         return consentRepository.findLatest(memberId, type).map(Consent::isAgreed).orElse(false);
@@ -192,7 +202,19 @@ public class ConsentService {
     }
 
     private static List<String> disabledFields(Consent sensitive) {
-        return sensitive != null && sensitive.isAgreed() ? List.of() : SENSITIVE_FIELDS;
+        return SENSITIVE_FIELDS.entrySet().stream()
+                .filter(field -> sensitive == null || !sensitive.isAgreed() || sensitive.getVersion().isBefore(field.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
+    private static Map<String, LocalDate> sensitiveFields() {
+        Map<String, LocalDate> fields = new LinkedHashMap<>();
+        for (String field : List.of("disability", "veteran", "multicultural", "northKoreanDefector")) {
+            fields.put(field, LocalDate.of(2026, 12, 1));
+        }
+        fields.put("pregnancyStatus", LocalDate.of(2026, 12, 29));
+        return Collections.unmodifiableMap(fields);
     }
 
     private Map<ConsentType, ConsentTerm> currentTerms() {

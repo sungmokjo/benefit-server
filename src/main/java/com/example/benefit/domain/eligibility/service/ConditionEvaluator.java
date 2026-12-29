@@ -48,6 +48,16 @@ public class ConditionEvaluator {
     public static final String HOUSEHOLD_SIZE = "householdSize";
     static final String HOUSEHOLD_TYPE = "householdType";
     static final String CHILD_COUNT = "childCount";
+    /** 막내 자녀의 만 나이. 회원에게는 태어난 연월({@link #YOUNGEST_CHILD_BIRTH})로 묻는다. */
+    static final String YOUNGEST_CHILD_AGE = "youngestChildAge";
+    static final String YOUNGEST_CHILD_BIRTH = "youngestChildBirthYearMonth";
+    static final String EMPLOYMENT_STATUS = "employmentStatus";
+    /** 하는 일이나 준비하는 일(농어업·창업·예술 활동) */
+    static final String WORK_FIELD = "workField";
+    /** 기초생활수급·차상위 여부 */
+    static final String WELFARE_STATUS = "welfareStatus";
+    /** 본인이나 배우자의 임신·출산 상황(건강 정보) */
+    static final String PREGNANCY_STATUS = "pregnancyStatus";
     public static final String MONTHLY_INCOME = "householdMonthlyIncome";
     public static final String RECOGNIZED_INCOME = "recognizedIncome";
     public static final String KOSAF_BRACKET = "kosafBracket";
@@ -60,7 +70,12 @@ public class ConditionEvaluator {
     static final String KOSAF_UNKNOWN_SENTENCE =
             "학자금 지원구간은 한국장학재단이 소득인정액으로 산정해요. 통지받은 구간이 없다면 신청 후 확인할 수 있어요.";
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    /** 수급자와 차상위계층의 소득인정액 상한(기준중위소득 대비 %). */
+    private static final BigDecimal WELFARE_INCOME_PERCENT = BigDecimal.valueOf(50);
+    /** 수급 여부, 하는 일, 임신·출산 질문의 '해당 없음' */
+    private static final String NONE = "NONE";
     private static final Pattern MEDIAN_UNIT = Pattern.compile(MEDIAN_PERCENT + "(?:_(\\d{4}))?");
+    private static final Set<String> PREGNANT_OR_AFTER_BIRTH = Set.of("PREGNANT", "AFTER_BIRTH");
     /** 학교 종류를 붙이는 재학 상태(재학·휴학·졸업 예정·졸업). */
     private static final Set<String> WITH_SCHOOL = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED");
     /** 한 가구가 함께 해당할 수 있는 가구 형태(자녀가 둘인 한부모 등). 회원은 하나만 고를 수 있다. */
@@ -116,9 +131,14 @@ public class ConditionEvaluator {
             case CHILD_COUNT -> numeric(rule, attributes.number(CHILD_COUNT),
                     count -> count.signum() == 0 ? "자녀 없음" : "자녀 " + count.toPlainString() + "명",
                     CHILD_COUNT, attributes.unansweredLabel(CHILD_COUNT));
+            case YOUNGEST_CHILD_AGE -> youngestChildAge(rule, attributes, today);
             case MONTHLY_INCOME -> income(rule, profile, false);
-            case RECOGNIZED_INCOME -> income(rule, profile, true);
+            case RECOGNIZED_INCOME -> medianLimit(rule).flatMap(limit -> welfareWithin(limit.percent(), profile))
+                    .map(welfare -> Evaluation.of(true, welfare)).orElseGet(() -> income(rule, profile, true));
+            case WELFARE_STATUS -> welfareStatus(rule, profile, attributes);
             case KOSAF_BRACKET -> kosaf(rule, profile.kosafBracket(), attributes.unansweredLabel(KOSAF_BRACKET));
+            case WORK_FIELD -> workField(rule, attributes);
+            case PREGNANCY_STATUS -> pregnancyStatus(rule, attributes);
             default -> generic(rule, attributes);
         };
     }
@@ -132,6 +152,99 @@ public class ConditionEvaluator {
         return compare(rule, List.of(actual.get().toPlainString()), ConditionEvaluator::sameNumber, true)
                 .map(matched -> Evaluation.of(matched, myValue))
                 .orElseGet(() -> Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue, null, null));
+    }
+
+    /**
+     * 자녀 나이. 회원은 막내가 태어난 연월만 알려 준다. 막내가 기준보다 나이가 많으면 다른 자녀도 모두 많지만,
+     * 막내가 기준보다 어리면 위 자녀가 기준에 드는지 알 수 없다.
+     */
+    private static Evaluation youngestChildAge(EligibilityRule rule, ProfileAttributes attributes, LocalDate today) {
+        Optional<BigDecimal> children = attributes.number(CHILD_COUNT);
+        if (children.filter(count -> count.signum() == 0).isPresent()) {
+            return Evaluation.of(false, "자녀 없음");
+        }
+        Optional<BigDecimal> age = attributes.ageOf(YOUNGEST_CHILD_BIRTH, today).map(BigDecimal::valueOf);
+        if (age.isEmpty()) {
+            // 자녀가 없는 회원에게 자녀의 생일부터 묻지 않는다
+            String field = children.isEmpty() ? CHILD_COUNT : YOUNGEST_CHILD_BIRTH;
+            return Evaluation.unknown(UnknownReason.U1_NO_USER_VALUE, attributes.unansweredLabel(field), null, field);
+        }
+        String myValue = "막내 만 " + age.get().toPlainString() + "세";
+        List<BigDecimal> bounds = values(rule).stream().flatMap(value -> ProfileAttributes.toNumber(value).stream()).toList();
+        boolean between = rule.getRuleOperator() == RuleOperator.BETWEEN && bounds.size() == 2;
+        if (!between && !(rule.getRuleOperator() == RuleOperator.LTE && bounds.size() == 1)) {
+            return unstructured(myValue);
+        }
+        boolean onlyChild = children.filter(count -> count.compareTo(BigDecimal.ONE) == 0).isPresent();
+        if (between && age.get().compareTo(bounds.getFirst()) < 0 && !onlyChild) {
+            return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue,
+                    "막내는 기준보다 어려요. 다른 자녀가 이 나이에 해당하는지 공식 공고에서 확인해 주세요.", null);
+        }
+        return Evaluation.of(age.get().compareTo(bounds.getLast()) <= 0
+                && (!between || age.get().compareTo(bounds.getFirst()) >= 0), myValue);
+    }
+
+    /**
+     * 기초생활수급·차상위 여부. 답하지 않았어도 소득인정액이 기준중위소득 50%를 넘으면 수급자도 차상위계층도 아니므로 묻지 않는다.
+     */
+    private Evaluation welfareStatus(EligibilityRule rule, MemberProfile profile, ProfileAttributes attributes) {
+        Evaluation evaluation = generic(rule, attributes);
+        if (evaluation.missingField() == null) {
+            return evaluation;
+        }
+        Integer householdSize = profile.householdSize();
+        return IncomeAmount.fromProfile(profile.recognizedIncome())
+                .filter(income -> householdSize != null && householdSize >= 1 && householdSize <= 10)
+                .flatMap(income -> medianIncomeService.findCurrent(householdSize)
+                        .filter(median -> BigDecimal.valueOf(income.min()).multiply(HUNDRED)
+                                .compareTo(BigDecimal.valueOf(median.amount()).multiply(WELFARE_INCOME_PERCENT)) > 0)
+                        .map(median -> Evaluation.of(false, "소득인정액 기준중위소득 약 " + percentOf(income, median.amount()))))
+                .orElse(evaluation);
+    }
+
+    /**
+     * 하는 일이나 준비하는 일. 자영업이라고 답했으면 사업을 하는 것은 이미 안다.
+     * 하나만 고르는 질문이라 다른 일을 골랐으면 이 일도 같이 하는지 알 수 없다.
+     */
+    private static Evaluation workField(EligibilityRule rule, ProfileAttributes attributes) {
+        if (values(rule).contains("BUSINESS")
+                && attributes.text(EMPLOYMENT_STATUS).filter("SELF_EMPLOYED"::equals).isPresent()) {
+            return Evaluation.of(true, ValueLabels.summary(List.of("SELF_EMPLOYED")));
+        }
+        Evaluation evaluation = generic(rule, attributes);
+        if (evaluation.result() == RuleResult.FAIL && attributes.text(WORK_FIELD).filter(NONE::equals).isEmpty()) {
+            return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, evaluation.myValueSummary(),
+                    "고른 일 말고 이 일도 함께 하고 있다면 공식 공고에서 확인해 주세요.", null);
+        }
+        return evaluation;
+    }
+
+    /**
+     * 임신·출산 상황. 임신부는 곧 출산하고, 임신했을 때 쓴 돈을 출산한 뒤에 청구하는 정책도 있다.
+     * 그래서 임신했거나 출산한 회원은 시기가 달라도 미충족으로 단정하지 않는다.
+     */
+    private static Evaluation pregnancyStatus(EligibilityRule rule, ProfileAttributes attributes) {
+        Evaluation evaluation = generic(rule, attributes);
+        if (evaluation.result() == RuleResult.FAIL
+                && attributes.text(PREGNANCY_STATUS).filter(PREGNANT_OR_AFTER_BIRTH::contains).isPresent()) {
+            return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, evaluation.myValueSummary(),
+                    "임신·출산 시기에 따라 신청할 수 있는지가 달라요. 공식 공고에서 신청 기간을 확인해 주세요.", null);
+        }
+        return evaluation;
+    }
+
+    /**
+     * 소득인정액을 모르는 수급자·차상위계층은 기준중위소득 50% 이하로 본다. 소득 비교(API-033)도 같은 답을 내야 해서 함께 쓴다.
+     *
+     * @param maxPercent 조건이 정한 상한(기준중위소득 대비 %)
+     * @return 조건에 드는 수급 자격 이름. 소득인정액을 입력했거나 이걸로 가를 수 없는 조건이면 empty
+     */
+    public static Optional<String> welfareWithin(BigDecimal maxPercent, MemberProfile profile) {
+        if (IncomeAmount.fromProfile(profile.recognizedIncome()).isPresent() || maxPercent.compareTo(WELFARE_INCOME_PERCENT) < 0) {
+            return Optional.empty();
+        }
+        return new ProfileAttributes(profile.attributes()).text(WELFARE_STATUS).filter(status -> !NONE.equals(status))
+                .map(status -> ValueLabels.summary(List.of(status)));
     }
 
     /**
@@ -454,6 +567,15 @@ public class ConditionEvaluator {
                 Map.entry("MULTI_CHILD", "다자녀 가구"),
                 Map.entry("GRANDPARENT", "조손 가구"),
                 Map.entry("GENERAL", "일반 가구"),
+                Map.entry("FARMING", "농업·어업·임업"),
+                Map.entry("BUSINESS", "사업·창업"),
+                Map.entry("ART", "예술 활동"),
+                Map.entry("LIVELIHOOD_OR_MEDICAL", "생계·의료급여 수급자"),
+                Map.entry("HOUSING_OR_EDUCATION", "주거·교육급여 수급자"),
+                Map.entry("NEAR_POOR", "차상위계층"),
+                Map.entry("PREGNANT", "임신 중"),
+                Map.entry("AFTER_BIRTH", "출산한 지 1년 이내"),
+                Map.entry("PREPARING", "임신 준비 중"),
                 Map.entry("SINGLE", "미혼"),
                 Map.entry("MARRIED", "기혼"),
                 Map.entry("MONTHLY_RENT", "월세"),

@@ -128,7 +128,9 @@ class RuleFilesTest extends ApiTestSupport {
                 Map.of("age", 45, "householdSize", 1, "householdMonthlyIncome", 9_000_000),
                 Map.of("householdSize", 1, "householdMonthlyIncome", 9_000_000),
                 Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 3_200_000, "recognizedIncome", 1_000_000),
-                Map.of("age", 30, "householdMonthlyIncome", 3_200_000, "kosafBracket", "DA"))) {
+                Map.of("age", 30, "householdMonthlyIncome", 3_200_000, "kosafBracket", "DA"),
+                Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 3_200_000, "welfareStatus", "NEAR_POOR"),
+                Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 9_000_000, "welfareStatus", "NONE"))) {
             MemberProfile profile = profile(answers);
             given(memberProfileReader.read(1L)).willReturn(Optional.of(profile));
             for (int from = 0; from < policyIds.size(); from += 20) {
@@ -169,17 +171,22 @@ class RuleFilesTest extends ApiTestSupport {
         return results.contains("FAIL") ? "FAIL" : results.contains("UNKNOWN") ? "UNKNOWN" : "PASS";
     }
 
-    /** 기대 판정표의 회원 정보. 나이는 오늘 그 나이인 생년월로, 소득은 정확한 금액으로 바꾼다. */
+    /** 기대 판정표의 회원 정보. 나이와 막내 나이는 오늘 그 나이인 생년월로, 소득은 정확한 금액으로 바꾼다. */
     private static MemberProfile profile(Map<String, Object> answers) {
         Map<String, Object> attributes = new HashMap<>(answers);
-        Integer age = (Integer) attributes.remove(ConditionEvaluator.AGE);
-        if (age != null) {
-            attributes.put(ProfileAttributes.BIRTH_YEAR_MONTH, YearMonth.from(NOW).minusYears(age).toString());
-        }
+        toBirthYearMonth(attributes, ConditionEvaluator.AGE, ProfileAttributes.BIRTH_YEAR_MONTH);
+        toBirthYearMonth(attributes, ConditionEvaluator.YOUNGEST_CHILD_AGE, ConditionEvaluator.YOUNGEST_CHILD_BIRTH);
         String bracket = (String) answers.get(ConditionEvaluator.KOSAF_BRACKET);
         return new MemberProfile((String) answers.get(ConditionEvaluator.SIGUNGU_CODE), attributes,
                 (Integer) answers.get(ConditionEvaluator.HOUSEHOLD_SIZE), amount(answers.get(ConditionEvaluator.MONTHLY_INCOME)),
                 amount(answers.get(ConditionEvaluator.RECOGNIZED_INCOME)), bracket == null ? null : KosafBracket.valueOf(bracket));
+    }
+
+    private static void toBirthYearMonth(Map<String, Object> attributes, String ageField, String birthField) {
+        Integer age = (Integer) attributes.remove(ageField);
+        if (age != null) {
+            attributes.put(birthField, YearMonth.from(NOW).minusYears(age).toString());
+        }
     }
 
     private static AmountAnswer amount(Object won) {

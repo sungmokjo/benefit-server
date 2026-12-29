@@ -25,15 +25,20 @@ enum RuleField {
     SEPARATE_HOUSEHOLD("separateHousehold", "세대 분리 여부", Kind.YES_NO, 0, 0),
     MONTHLY_INCOME(ConditionEvaluator.MONTHLY_INCOME, "가구 소득", Kind.MEDIAN_PERCENT, 1, 1000),
     RECOGNIZED_INCOME(ConditionEvaluator.RECOGNIZED_INCOME, "소득인정액", Kind.MEDIAN_PERCENT, 1, 1000),
+    WELFARE_STATUS(ConditionEvaluator.WELFARE_STATUS, "수급 자격",
+            "LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR", "NONE"),
     KOSAF_BRACKET(ConditionEvaluator.KOSAF_BRACKET, "학자금 지원구간", Kind.ORDERED_CODE, "GA", "NA", "DA", "RA", "MA"),
     ENROLLMENT_STATUS(ConditionEvaluator.ENROLLMENT_STATUS, "재학 상태",
             "ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED", "NOT_ENROLLED"),
     SCHOOL_TYPE(ConditionEvaluator.SCHOOL_TYPE, "학교 종류",
             "HIGH_SCHOOL", "JUNIOR_COLLEGE", "UNIVERSITY", "GRADUATE_SCHOOL", "CYBER_UNIVERSITY"),
     GRADE(ConditionEvaluator.GRADE, "학년", Kind.NUMBER, 1, 6),
-    EMPLOYMENT_STATUS("employmentStatus", "취업 상태", "EMPLOYED", "SEEKING", "NOT_SEEKING", "SELF_EMPLOYED"),
+    EMPLOYMENT_STATUS(ConditionEvaluator.EMPLOYMENT_STATUS, "취업 상태", "EMPLOYED", "SEEKING", "NOT_SEEKING", "SELF_EMPLOYED"),
+    WORK_FIELD(ConditionEvaluator.WORK_FIELD, "하는 일", "FARMING", "BUSINESS", "ART", "NONE"),
     MARITAL_STATUS("maritalStatus", "혼인 상태", "SINGLE", "MARRIED"),
     CHILD_COUNT(ConditionEvaluator.CHILD_COUNT, "자녀 수", Kind.NUMBER, 0, 20),
+    YOUNGEST_CHILD_AGE(ConditionEvaluator.YOUNGEST_CHILD_AGE, "자녀 나이", Kind.CHILD_AGE, 0, 40),
+    PREGNANCY_STATUS(ConditionEvaluator.PREGNANCY_STATUS, "임신·출산", "PREGNANT", "AFTER_BIRTH", "PREPARING", "NONE"),
     HOUSING_TYPE("housingType", "주거 형태", "MONTHLY_RENT", "JEONSE", "OWNED", "WITH_PARENTS", "DORMITORY", "RENT_FREE"),
     HOMELESS("homeless", "무주택 여부", Kind.YES_NO, 0, 0),
     DISABILITY("disability", "장애 여부", Kind.YES_NO, 0, 0),
@@ -44,6 +49,8 @@ enum RuleField {
     enum Kind {
         /** 정수 */
         NUMBER(EQ, IN, BETWEEN, GTE, LTE),
+        /** 자녀 나이. 회원이 막내의 나이만 알려 주므로 '이상' 기준은 비교할 수 없다 */
+        CHILD_AGE(BETWEEN, LTE),
         /** 순서가 있는 코드(낮은 구간부터) */
         ORDERED_CODE(EQ, IN, BETWEEN, GTE, LTE),
         CODE(EQ, IN),
@@ -95,7 +102,7 @@ enum RuleField {
     /** 이 정보에 쓸 수 있는 값인지. 값은 JSON에 적힌 자바 값(정수, 문자열, 참·거짓)이다. */
     boolean accepts(Object value) {
         return switch (kind) {
-            case NUMBER, MEDIAN_PERCENT -> value instanceof Integer number && number >= min && number <= max;
+            case NUMBER, CHILD_AGE, MEDIAN_PERCENT -> value instanceof Integer number && number >= min && number <= max;
             case CODE, ORDERED_CODE -> value instanceof String && codes.contains(value);
             case REGION -> value instanceof String code && code.matches("\\d{2}|\\d{5}") && code.equals(PolicyRegions.normalize(code));
             case YES_NO -> value instanceof Boolean;
@@ -109,7 +116,7 @@ enum RuleField {
 
     String allowed() {
         return switch (kind) {
-            case NUMBER, MEDIAN_PERCENT -> min + "~" + max + " 사이 정수";
+            case NUMBER, CHILD_AGE, MEDIAN_PERCENT -> min + "~" + max + " 사이 정수";
             case CODE, ORDERED_CODE -> String.join(", ", codes);
             case REGION -> "시·도 두 자리나 시·군·구 다섯 자리 코드(문자열)";
             case YES_NO -> "true, false";

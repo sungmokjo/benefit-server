@@ -190,6 +190,30 @@ class FollowUpServiceTest {
         assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.OTHER)).containsEntry("disability", "true");
     }
 
+    /** 임신·출산 항목이 없던 동의 문구에 동의한 회원에게는 새 문구에 동의해야 묻는다. 전에 동의한 항목은 그대로 답할 수 있다. */
+    @Test
+    void sensitive_question_added_later_needs_consent_to_the_version_that_lists_it() {
+        saveMatch(132L, MatchStatus.NEEDS_INFO, List.of("disability", "pregnancyStatus"));
+        consentRepository.append(MEMBER, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 1), true, LocalDateTime.now(clock));
+
+        assertThat(needsConsent("flup_disability")).isNull();
+        assertThat(needsConsent("flup_pregnancyStatus")).isTrue();
+        assertThatThrownBy(() -> followUpService.answer(MEMBER, "flup_pregnancyStatus", new FollowUpAnswerRequest("PREGNANT")))
+                .isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).errorCode())
+                .isEqualTo(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
+
+        consentRepository.append(MEMBER, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 29), true, LocalDateTime.now(clock));
+        assertThat(needsConsent("flup_pregnancyStatus")).isNull();
+        followUpService.answer(MEMBER, "flup_pregnancyStatus", new FollowUpAnswerRequest("PREGNANT"));
+        assertThat(onboardingStore.allAnswers(MEMBER).get(OnboardingStep.OTHER)).containsEntry("pregnancyStatus", "PREGNANT");
+    }
+
+    private Boolean needsConsent(String questionId) {
+        return followUpService.list(MEMBER).questions().stream()
+                .filter(q -> q.questionId().equals(questionId)).findFirst().orElseThrow().requiresSensitiveConsent();
+    }
+
     @Test
     void list_excludes_fields_not_in_catalog() {
         saveMatch(140L, MatchStatus.NEEDS_INFO, List.of("householdSize", "mysteryField"));

@@ -74,6 +74,7 @@ class RuleFileReaderTest {
     @CsvSource(delimiter = '|', textBlock = """
             "excerpt": "만 19~39세"                | "excerpt": " "                        | rules.conditions[0].excerpt
             "field": "age"                         | "field": "assetRange"                 | rules.conditions[0].field
+            "field": "age", "operator": "BETWEEN", "value": [19, 39] | "field": "youngestChildAge", "operator": "GTE", "value": 19 | rules.conditions[0].operator
             "operator": "BETWEEN"                  | "operator": "NE"                      | rules.conditions[0].operator
             "value": [19, 39]                      | "value": [39, 19]                     | rules.conditions[0].value
             "value": [19, 39]                      | "value": ["19", "39"]                 | rules.conditions[0].value

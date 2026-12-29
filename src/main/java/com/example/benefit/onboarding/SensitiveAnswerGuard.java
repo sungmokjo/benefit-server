@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 민감정보(장애·국가보훈·다문화·북한이탈) 응답은 민감정보 처리 동의(SENSITIVE)가 있어야 저장한다.
+ * 민감정보(장애·국가보훈·다문화·북한이탈·임신과 출산) 응답은 민감정보 처리 동의(SENSITIVE)가 있어야 저장한다.
  * 상황 입력(API-016)·내 정보 수정(API-019)이 저장 전에 부른다. 보완 질문(ONB-04)과 같은 규칙이다.
  * '모름'·'응답 안 함'에는 민감정보가 없으므로 동의 없이도 저장한다.
  */
@@ -22,6 +22,9 @@ public class SensitiveAnswerGuard {
 
     static final String MESSAGE =
             "민감정보 처리에 동의해야 이 항목을 저장할 수 있어요. 동의하지 않으려면 '응답 안 함'을 골라 주세요";
+    /** 예전 문구에 동의한 회원은 이미 동의했다고 알고 있다 */
+    static final String AGREE_AGAIN_MESSAGE =
+            "민감정보 처리 동의에 이 항목이 새로 들어가서 다시 동의해야 저장할 수 있어요. 동의하지 않으려면 '응답 안 함'을 골라 주세요";
 
     private final FollowUpQuestionCatalog catalog;
     private final ConsentService consentService;
@@ -50,9 +53,12 @@ public class SensitiveAnswerGuard {
             return;
         }
         memberRepository.lock(memberId);
-        if (!consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
-            throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED, MESSAGE,
-                    sensitive.stream().map(key -> new ApiException.FieldError(key, "CONSENT", MESSAGE)).toList());
+        List<String> disabled = consentService.disabledFields(memberId);
+        List<String> refused = sensitive.stream().filter(disabled::contains).toList();
+        if (!refused.isEmpty()) {
+            String message = consentService.hasAgreed(memberId, ConsentType.SENSITIVE) ? AGREE_AGAIN_MESSAGE : MESSAGE;
+            throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED, message,
+                    refused.stream().map(key -> new ApiException.FieldError(key, "CONSENT", message)).toList());
         }
     }
 }

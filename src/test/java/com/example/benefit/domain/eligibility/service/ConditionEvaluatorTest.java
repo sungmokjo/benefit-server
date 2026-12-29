@@ -24,8 +24,10 @@ import com.example.benefit.domain.referencevalue.service.MedianIncomeService;
 import com.example.benefit.followup.FollowUpQuestionCatalog;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -86,6 +88,141 @@ class ConditionEvaluatorTest {
 
         assertThat(evaluation.result()).isEqualTo(expected);
         assertThat(evaluation.myValueSummary()).isEqualTo(summary);
+    }
+
+    /** 막내가 기준보다 어리면 위 자녀가 기준에 드는지는 알 수 없다. 자녀가 하나면 그 아이가 막내다. */
+    @ParameterizedTest
+    @CsvSource({
+            "LTE, 12, 2, 2020-03, PASS, 막내 만 6세", "LTE, 12, 2, 2010-03, FAIL, 막내 만 16세",
+            "LTE, 0, 1, 2026-12, PASS, 막내 만 0세",
+            "BETWEEN, '13,18', 2, 2010-03, PASS, 막내 만 16세", "BETWEEN, '13,18', 2, 2000-03, FAIL, 막내 만 26세",
+            "BETWEEN, '13,18', 1, 2020-03, FAIL, 막내 만 6세", "BETWEEN, '13,18', 2, 2020-03, UNKNOWN, 막내 만 6세",
+            "BETWEEN, '13,18', , 2020-03, UNKNOWN, 막내 만 6세"})
+    void 막내_자녀_나이를_비교한다(RuleOperator operator, String value, Integer children, String birth, RuleResult expected,
+                       String summary) {
+        Map<String, Object> answers = new HashMap<>(Map.of("youngestChildBirthYearMonth", birth));
+        if (children != null) {
+            answers.put("childCount", children);
+        }
+        Evaluation evaluation = youngest(operator, value, answers);
+
+        assertThat(evaluation.result()).isEqualTo(expected);
+        assertThat(evaluation.myValueSummary()).isEqualTo(summary);
+        assertThat(evaluation.missingField()).isNull(); // 막내의 생일을 다시 물어도 풀리지 않는다
+    }
+
+    /** 자녀가 없다고 답한 회원에게 자녀의 생일을 묻지 않는다. */
+    @Test
+    void 자녀가_없으면_막내_나이_조건은_미충족이고_자녀_수부터_묻는다() {
+        Evaluation none = youngest(RuleOperator.LTE, "12", Map.of("childCount", 0));
+        assertThat(none.result()).isEqualTo(RuleResult.FAIL);
+        assertThat(none.myValueSummary()).isEqualTo("자녀 없음");
+
+        assertThat(youngest(RuleOperator.LTE, "12", Map.of()).missingField()).isEqualTo("childCount");
+        assertThat(youngest(RuleOperator.LTE, "12", Map.of("childCount", 2)).missingField())
+                .isEqualTo("youngestChildBirthYearMonth");
+        assertThat(youngest(RuleOperator.LTE, "12", Map.of("childCount", 2, "youngestChildBirthYearMonth", "DECLINED")))
+                .isEqualTo(new Evaluation(RuleResult.UNKNOWN, UnknownReason.U1_NO_USER_VALUE, "응답 안 함", null, null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"'LIVELIHOOD_OR_MEDICAL,HOUSING_OR_EDUCATION', HOUSING_OR_EDUCATION, PASS, 주거·교육급여 수급자",
+            "'LIVELIHOOD_OR_MEDICAL,HOUSING_OR_EDUCATION', NEAR_POOR, FAIL, 차상위계층", "NEAR_POOR, NONE, FAIL, 해당 없음",
+            "NEAR_POOR, , UNKNOWN, 입력 안 함"})
+    void 수급_여부를_비교한다(String target, String mine, RuleResult expected, String summary) {
+        Evaluation evaluation = welfare(target,
+                new MemberProfile(null, mine == null ? Map.of() : Map.of("welfareStatus", mine)));
+
+        assertThat(evaluation.result()).isEqualTo(expected);
+        assertThat(evaluation.myValueSummary()).isEqualTo(summary);
+        assertThat(evaluation.missingField()).isEqualTo(mine == null ? "welfareStatus" : null);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"FARMING, FARMING, , PASS, 농업·어업·임업", "FARMING, NONE, , FAIL, 해당 없음", "FARMING, NONE, SELF_EMPLOYED, FAIL, 해당 없음",
+            // 자영업이라고 답했으면 사업을 하는지 다시 묻지 않는다
+            "BUSINESS, , SELF_EMPLOYED, PASS, 자영업", "BUSINESS, NONE, SELF_EMPLOYED, PASS, 자영업", "'ART,BUSINESS', ART, , PASS, 예술 활동"})
+    void 하는_일을_비교한다(String target, String mine, String employment, RuleResult expected, String summary) {
+        Evaluation evaluation = workField(target, mine, employment);
+
+        assertThat(evaluation.result()).isEqualTo(expected);
+        assertThat(evaluation.myValueSummary()).isEqualTo(summary);
+        assertThat(evaluation.missingField()).isNull();
+    }
+
+    /** 하나만 고르는 질문이라, 다른 일을 골랐으면 이 일도 같이 하는지는 알 수 없다. */
+    @Test
+    void 다른_일을_골랐으면_미충족으로_단정하지_않는다() {
+        Evaluation evaluation = workField("FARMING", "BUSINESS", null);
+
+        assertThat(evaluation.result()).isEqualTo(RuleResult.UNKNOWN);
+        assertThat(evaluation.unknownReason()).isEqualTo(UnknownReason.U3_UNSTRUCTURED_RULE);
+        assertThat(evaluation.missingField()).isNull();
+        assertThat(workField("FARMING", null, "SELF_EMPLOYED").missingField()).isEqualTo("workField");
+        assertThat(workField("BUSINESS", null, "EMPLOYED").missingField()).isEqualTo("workField");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PREGNANT, PREGNANT, PASS, 임신 중",
+            "'PREGNANT,AFTER_BIRTH', AFTER_BIRTH, PASS, 출산한 지 1년 이내",
+            "PREPARING, PREPARING, PASS, 임신 준비 중",
+            "PREGNANT, NONE, FAIL, 해당 없음",
+            "PREPARING, NONE, FAIL, 해당 없음",
+            "'PREGNANT,AFTER_BIRTH', PREPARING, FAIL, 임신 준비 중"})
+    void 임신과_출산_상황을_비교한다(String target, String mine, RuleResult expected, String summary) {
+        Evaluation evaluation = pregnancy(target, mine);
+
+        assertThat(evaluation.result()).isEqualTo(expected);
+        assertThat(evaluation.myValueSummary()).isEqualTo(summary);
+        assertThat(evaluation.missingField()).isNull();
+    }
+
+    /** 임신부도 곧 출산하고, 임신했을 때 쓴 돈을 출산한 뒤에 청구하는 정책도 있어 시기가 다르다고 떨어뜨리지 않는다. */
+    @ParameterizedTest
+    @CsvSource({"AFTER_BIRTH, PREGNANT", "PREGNANT, AFTER_BIRTH", "PREPARING, PREGNANT", "PREPARING, AFTER_BIRTH"})
+    void 임신했거나_출산한_회원은_시기가_달라도_미충족으로_단정하지_않는다(String target, String mine) {
+        Evaluation evaluation = pregnancy(target, mine);
+
+        assertThat(evaluation.result()).isEqualTo(RuleResult.UNKNOWN);
+        assertThat(evaluation.unknownReason()).isEqualTo(UnknownReason.U3_UNSTRUCTURED_RULE);
+        assertThat(evaluation.missingField()).isNull();
+    }
+
+    @Test
+    void 임신과_출산_상황을_답하지_않았으면_묻는다() {
+        assertThat(pregnancy("PREGNANT", null).missingField()).isEqualTo("pregnancyStatus");
+    }
+
+    /** 수급자와 차상위계층은 소득인정액이 기준중위소득 50% 이하다. 이미 적은 소득인정액으로 알 수 있으면 다시 묻지 않는다. */
+    @Test
+    void 소득인정액이_중위소득_절반을_넘으면_수급_여부를_묻지_않고_미충족으로_본다() {
+        given(medianIncomeService.findCurrent(1)).willReturn(Optional.of(median(2026, 2_000_000)));
+
+        Evaluation over = welfare("NEAR_POOR", recognized(Map.of(), 1_000_001));
+        assertThat(over.result()).isEqualTo(RuleResult.FAIL);
+        assertThat(over.myValueSummary()).isEqualTo("소득인정액 기준중위소득 약 50%");
+
+        assertThat(welfare("NEAR_POOR", recognized(Map.of(), 1_000_000)).missingField()).isEqualTo("welfareStatus");
+        // 소득인정액보다 수급 여부를 직접 고른 답이 정확하다
+        assertThat(welfare("NEAR_POOR", recognized(Map.of("welfareStatus", "NEAR_POOR"), 9_000_000)).result())
+                .isEqualTo(RuleResult.PASS);
+    }
+
+    /** 소득인정액은 대부분 모른다. 수급자나 차상위계층이라고 답했으면 50% 이하인 것은 알 수 있다. */
+    @Test
+    void 수급자나_차상위계층이면_소득인정액을_몰라도_중위소득_절반_이하로_본다() {
+        MemberProfile poor = new MemberProfile(null, Map.of("welfareStatus", "NEAR_POOR", "recognizedIncome", "UNKNOWN"));
+        Evaluation half = evaluator.evaluate(
+                rule(1, GroupLogic.AND, "recognizedIncome", RuleOperator.LTE, "50", "MEDIAN_PERCENT"), poor, TODAY);
+        assertThat(half.result()).isEqualTo(RuleResult.PASS);
+        assertThat(half.myValueSummary()).isEqualTo("차상위계층");
+
+        // 50%보다 낮은 기준에 드는지, 수급자가 아닌 회원이 50% 이하인지는 알 수 없다
+        assertThat(evaluator.evaluate(rule(1, GroupLogic.AND, "recognizedIncome", RuleOperator.LTE, "32", "MEDIAN_PERCENT"),
+                poor, TODAY).missingField()).isEqualTo("recognizedIncome");
+        assertThat(evaluator.evaluate(rule(1, GroupLogic.AND, "recognizedIncome", RuleOperator.LTE, "50", "MEDIAN_PERCENT"),
+                new MemberProfile(null, Map.of("welfareStatus", "NONE")), TODAY).missingField()).isEqualTo("recognizedIncome");
     }
 
     @Test
@@ -197,6 +334,33 @@ class ConditionEvaluatorTest {
                 .filter(reason -> !reason.conditionName().equals(EligibilityEngine.PERIOD_CONDITION))
                 .map((EligibilityReason reason) -> reason.conditionName() + " " + reason.result())
                 .toList();
+    }
+
+    private Evaluation youngest(RuleOperator operator, String value, Map<String, Object> answers) {
+        return evaluator.evaluate(rule(1, GroupLogic.AND, "youngestChildAge", operator, value, null),
+                new MemberProfile(null, answers), TODAY);
+    }
+
+    private Evaluation welfare(String target, MemberProfile profile) {
+        return evaluator.evaluate(rule(1, GroupLogic.AND, "welfareStatus", RuleOperator.IN, target, null), profile, TODAY);
+    }
+
+    private Evaluation workField(String target, String mine, String employment) {
+        Map<String, Object> answers = new HashMap<>();
+        answers.put("workField", mine);
+        answers.put("employmentStatus", employment);
+        answers.values().removeIf(Objects::isNull);
+        return evaluator.evaluate(rule(1, GroupLogic.AND, "workField", RuleOperator.IN, target, null),
+                new MemberProfile(null, answers), TODAY);
+    }
+
+    private Evaluation pregnancy(String target, String mine) {
+        return evaluator.evaluate(rule(1, GroupLogic.AND, "pregnancyStatus", RuleOperator.IN, target, null),
+                new MemberProfile(null, mine == null ? Map.of() : Map.of("pregnancyStatus", mine)), TODAY);
+    }
+
+    private static MemberProfile recognized(Map<String, Object> answers, long won) {
+        return new MemberProfile(null, answers, 1, null, AmountAnswer.exact(won), null);
     }
 
     private Evaluation income(String unit, MemberProfile profile) {

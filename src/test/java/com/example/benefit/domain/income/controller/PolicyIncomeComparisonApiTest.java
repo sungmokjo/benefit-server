@@ -115,6 +115,31 @@ class PolicyIncomeComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.items[2].unknownReason").value("U4_BASIS_MISMATCH"));
     }
 
+    /** 수급자와 차상위계층은 소득인정액이 기준중위소득 50% 이하인 사람이다. 판정과 같은 답을 내야 한다 */
+    @Test
+    void 소득인정액을_몰라도_수급자나_차상위계층이면_50퍼센트_이상인_기준에_든다() throws Exception {
+        long within = insertPolicy("소득인정액 60% 정책 (예시)");
+        insertJudgementRule(within, 1, "AND", "소득인정액", "recognizedIncome", "LTE", "60", "MEDIAN_PERCENT", "소득인정액이 기준 중위소득 60% 이하");
+        long lower = insertPolicy("소득인정액 32% 정책 (예시)");
+        insertJudgementRule(lower, 1, "AND", "소득인정액", "recognizedIncome", "LTE", "32", "MEDIAN_PERCENT", "소득인정액이 기준 중위소득 32% 이하");
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(
+                new MemberProfile(null, Map.of("welfareStatus", "NEAR_POOR"), 4, AmountAnswer.exact(3_200_000))));
+
+        mockMvc.perform(get("/api/v1/me/income/policy-comparison").with(member(1L)).param("policyIds", within + "," + lower))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].result").value("PASS"))
+                .andExpect(jsonPath("$.data.items[0].myValue.display").value("차상위계층"))
+                .andExpect(jsonPath("$.data.items[0].sentence")
+                        .value("답하신 수급 여부로 보면 소득인정액이 이 정책 기준(기준중위소득 60% 이하) 안에 있어요."))
+                .andExpect(jsonPath("$.data.items[1].result").value("UNKNOWN"))
+                .andExpect(jsonPath("$.data.items[1].unknownReason").value("U4_BASIS_MISMATCH"));
+
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(
+                new MemberProfile(null, Map.of("welfareStatus", "NONE"), 4, AmountAnswer.exact(3_200_000))));
+        mockMvc.perform(get("/api/v1/me/income/policy-comparison").with(member(1L)).param("policyIds", within + ""))
+                .andExpect(jsonPath("$.data.items[0].unknownReason").value("U4_BASIS_MISMATCH"));
+    }
+
     @Test
     void 검수된_조건에_소득_기준이_없으면_소득_기준_없음이고_검수_전_규칙은_쓰지_않는다() throws Exception {
         long noLimit = insertPolicy("나이만 보는 정책 (예시)");
