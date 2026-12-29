@@ -38,7 +38,7 @@ enum RuleField {
     MARITAL_STATUS("maritalStatus", "혼인 상태", "SINGLE", "MARRIED"),
     CHILD_COUNT(ConditionEvaluator.CHILD_COUNT, "자녀 수", Kind.NUMBER, 0, 20),
     YOUNGEST_CHILD_AGE(ConditionEvaluator.YOUNGEST_CHILD_AGE, "자녀 나이", Kind.CHILD_AGE, 0, 40),
-    PREGNANCY_STATUS(ConditionEvaluator.PREGNANCY_STATUS, "임신·출산", "PREGNANT", "AFTER_BIRTH", "PREPARING", "NONE"),
+    PREGNANCY_STATUS(ConditionEvaluator.PREGNANCY_STATUS, "임신·출산", "PREGNANT", "AFTER_BIRTH", "AFTER_LOSS", "PREPARING", "NONE"),
     HOUSING_TYPE("housingType", "주거 형태", "MONTHLY_RENT", "JEONSE", "OWNED", "WITH_PARENTS", "DORMITORY", "RENT_FREE"),
     HOMELESS("homeless", "무주택 여부", Kind.YES_NO, 0, 0),
     DISABILITY("disability", "장애 여부", Kind.YES_NO, 0, 0),

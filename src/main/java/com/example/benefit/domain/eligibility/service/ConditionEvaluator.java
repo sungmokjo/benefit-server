@@ -74,12 +74,18 @@ public class ConditionEvaluator {
     private static final BigDecimal WELFARE_INCOME_PERCENT = BigDecimal.valueOf(50);
     /** 수급 여부, 하는 일, 임신·출산 질문의 '해당 없음' */
     private static final String NONE = "NONE";
+    private static final String GRANDPARENT = "GRANDPARENT";
+    private static final String LIVELIHOOD_OR_MEDICAL = "LIVELIHOOD_OR_MEDICAL";
+    public static final String MEDICAL_AID_SENTENCE =
+            "소득은 이 기준보다 높지만, 의료급여는 소득과 관계없이 받는 경우도 있어요. 공식 공고에서 대상을 확인해 주세요.";
+    /** 만 나이가 이 이상이면 조손가구가 키우는 손주로 보지 않는다 */
+    private static final BigDecimal ADULT_AGE = BigDecimal.valueOf(19);
     private static final Pattern MEDIAN_UNIT = Pattern.compile(MEDIAN_PERCENT + "(?:_(\\d{4}))?");
-    private static final Set<String> PREGNANT_OR_AFTER_BIRTH = Set.of("PREGNANT", "AFTER_BIRTH");
+    private static final Set<String> PREGNANT_OR_AFTER = Set.of("PREGNANT", "AFTER_BIRTH", "AFTER_LOSS");
     /** 학교 종류를 붙이는 재학 상태(재학·휴학·졸업 예정·졸업). */
     private static final Set<String> WITH_SCHOOL = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING", "GRADUATED");
     /** 한 가구가 함께 해당할 수 있는 가구 형태(자녀가 둘인 한부모 등). 회원은 하나만 고를 수 있다. */
-    private static final Set<String> OVERLAPPING_HOUSEHOLDS = Set.of("SINGLE_PARENT", "MULTI_CHILD", "GRANDPARENT");
+    private static final Set<String> OVERLAPPING_HOUSEHOLDS = Set.of("SINGLE_PARENT", "MULTI_CHILD", GRANDPARENT);
     /** 학년도 붙이는 재학 상태(아직 다니는 중). */
     private static final Set<String> WITH_GRADE = Set.of("ENROLLED", "ON_LEAVE", "GRADUATING");
 
@@ -156,7 +162,7 @@ public class ConditionEvaluator {
 
     /**
      * 자녀 나이. 회원은 막내가 태어난 연월만 알려 준다. 막내가 기준보다 나이가 많으면 다른 자녀도 모두 많지만,
-     * 막내가 기준보다 어리면 위 자녀가 기준에 드는지 알 수 없다.
+     * 막내가 기준보다 어리면 위 자녀가 기준에 드는지 알 수 없다. 조손가구에는 키우는 손주의 나이로 본다.
      */
     private static Evaluation youngestChildAge(EligibilityRule rule, ProfileAttributes attributes, LocalDate today) {
         Optional<BigDecimal> children = attributes.number(CHILD_COUNT);
@@ -175,6 +181,12 @@ public class ConditionEvaluator {
         if (!between && !(rule.getRuleOperator() == RuleOperator.LTE && bounds.size() == 1)) {
             return unstructured(myValue);
         }
+        // 조손가구가 답한 어른은 손주가 아니라 자기 자녀다. 키우는 손주의 나이로 다시 답할 수 있게 묻는다
+        if (age.get().compareTo(ADULT_AGE) >= 0 && age.get().compareTo(bounds.getLast()) > 0
+                && attributes.text(HOUSEHOLD_TYPE).filter(GRANDPARENT::equals).isPresent()) {
+            return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue,
+                    "손주를 키우고 있다면 막내 손주가 태어난 연월로 답해 주세요. 손주의 나이로 다시 확인해요.", YOUNGEST_CHILD_BIRTH);
+        }
         boolean onlyChild = children.filter(count -> count.compareTo(BigDecimal.ONE) == 0).isPresent();
         if (between && age.get().compareTo(bounds.getFirst()) < 0 && !onlyChild) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue,
@@ -185,11 +197,12 @@ public class ConditionEvaluator {
     }
 
     /**
-     * 기초생활수급·차상위 여부. 답하지 않았어도 소득인정액이 기준중위소득 50%를 넘으면 수급자도 차상위계층도 아니므로 묻지 않는다.
+     * 기초생활수급·차상위 여부. 답하지 않았어도 소득인정액이 기준중위소득 50%를 넘으면 주거·교육급여 수급자도 차상위계층도 아니므로 묻지 않는다.
+     * 의료급여는 의사상자·이재민·입양 아동처럼 소득을 보지 않고도 받으므로, 의료급여를 받는 사람도 되는 조건은 소득으로 정하지 않는다.
      */
     private Evaluation welfareStatus(EligibilityRule rule, MemberProfile profile, ProfileAttributes attributes) {
         Evaluation evaluation = generic(rule, attributes);
-        if (evaluation.missingField() == null) {
+        if (evaluation.missingField() == null || values(rule).contains(LIVELIHOOD_OR_MEDICAL)) {
             return evaluation;
         }
         Integer householdSize = profile.householdSize();
@@ -220,15 +233,15 @@ public class ConditionEvaluator {
     }
 
     /**
-     * 임신·출산 상황. 임신부는 곧 출산하고, 임신했을 때 쓴 돈을 출산한 뒤에 청구하는 정책도 있다.
-     * 그래서 임신했거나 출산한 회원은 시기가 달라도 미충족으로 단정하지 않는다.
+     * 임신·출산 상황. 임신부는 곧 출산하고, 임신했을 때 쓴 돈을 출산한 뒤에 청구하는 정책도 있다. 출산을 돕는 정책에는 유산·사산도 함께
+     * 지원하는 것이 많다. 그래서 임신했거나 출산·유산·사산한 회원은 규칙에 적은 값과 달라도 미충족으로 단정하지 않는다.
      */
     private static Evaluation pregnancyStatus(EligibilityRule rule, ProfileAttributes attributes) {
         Evaluation evaluation = generic(rule, attributes);
         if (evaluation.result() == RuleResult.FAIL
-                && attributes.text(PREGNANCY_STATUS).filter(PREGNANT_OR_AFTER_BIRTH::contains).isPresent()) {
+                && attributes.text(PREGNANCY_STATUS).filter(PREGNANT_OR_AFTER::contains).isPresent()) {
             return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, evaluation.myValueSummary(),
-                    "임신·출산 시기에 따라 신청할 수 있는지가 달라요. 공식 공고에서 신청 기간을 확인해 주세요.", null);
+                    "임신·출산·유산·사산과 그 시기에 따라 신청할 수 있는지가 달라요. 공식 공고에서 확인해 주세요.", null);
         }
         return evaluation;
     }
@@ -245,6 +258,15 @@ public class ConditionEvaluator {
         }
         return new ProfileAttributes(profile.attributes()).text(WELFARE_STATUS).filter(status -> !NONE.equals(status))
                 .map(status -> ValueLabels.summary(List.of(status)));
+    }
+
+    /**
+     * 소득이 조건을 넘어도 미충족이라고 할 수 없는지. 기준중위소득 50% 이하 조건은 '기초생활수급자'를 옮긴 것인데, 의료급여는 소득을 보지 않고도
+     * 받는다. 그래서 생계·의료급여를 받는다고 답한 회원은 소득으로 빼지 않는다. 소득 비교(API-033)도 함께 쓴다.
+     */
+    public static boolean medicalAidRegardlessOfIncome(BigDecimal maxPercent, MemberProfile profile) {
+        return maxPercent.compareTo(WELFARE_INCOME_PERCENT) <= 0
+                && new ProfileAttributes(profile.attributes()).text(WELFARE_STATUS).filter(LIVELIHOOD_OR_MEDICAL::equals).isPresent();
     }
 
     /**
@@ -311,6 +333,9 @@ public class ConditionEvaluator {
             return Evaluation.of(true, myValue);
         }
         if (BigDecimal.valueOf(income.get().min()).multiply(HUNDRED).compareTo(limit) > 0) {
+            if (recognized && medicalAidRegardlessOfIncome(medianLimit.get().percent(), profile)) {
+                return Evaluation.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue, MEDICAL_AID_SENTENCE, null);
+            }
             return Evaluation.of(false, myValue);
         }
         return Evaluation.unknown(UnknownReason.U2_RANGE_BOUNDARY, myValue, null, field);
@@ -575,6 +600,7 @@ public class ConditionEvaluator {
                 Map.entry("NEAR_POOR", "차상위계층"),
                 Map.entry("PREGNANT", "임신 중"),
                 Map.entry("AFTER_BIRTH", "출산한 지 1년 이내"),
+                Map.entry("AFTER_LOSS", "유산·사산한 지 1년 이내"),
                 Map.entry("PREPARING", "임신 준비 중"),
                 Map.entry("SINGLE", "미혼"),
                 Map.entry("MARRIED", "기혼"),

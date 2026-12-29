@@ -72,6 +72,8 @@ class OnboardingQuestionsTest {
         assertThat(question(OnboardingStep.ECONOMY, "welfareStatus").options()).extracting(Option::value)
                 .containsExactly("LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR", "NONE");
         assertThat(question(OnboardingStep.OTHER, "youngestChildBirthYearMonth").inputType()).isEqualTo(InputType.YEAR_MONTH);
+        // 조손가구가 다 큰 자녀의 나이를 적으면 손주에게 맞는 정책을 찾지 못한다
+        assertThat(question(OnboardingStep.OTHER, "youngestChildBirthYearMonth").label()).contains("손주");
         assertThat(question(OnboardingStep.HOUSING, "homeless").options()).extracting(Option::value)
                 .containsExactly("true", "false");
         assertThat(question(OnboardingStep.OTHER, "maritalStatus").sensitive()).isFalse();
@@ -79,7 +81,7 @@ class OnboardingQuestionsTest {
         // 임신·출산은 건강 정보다. 코드는 규칙 파일(RuleField)에 적는 값과 같아야 한다
         assertThat(question(OnboardingStep.OTHER, "pregnancyStatus").sensitive()).isTrue();
         assertThat(question(OnboardingStep.OTHER, "pregnancyStatus").options()).extracting(Option::value)
-                .containsExactly("PREGNANT", "AFTER_BIRTH", "PREPARING", "NONE", "DECLINED");
+                .containsExactly("PREGNANT", "AFTER_BIRTH", "AFTER_LOSS", "PREPARING", "NONE", "DECLINED");
 
         for (OnboardingStep step : OnboardingStep.values()) {
             if (step != OnboardingStep.BASIC) {

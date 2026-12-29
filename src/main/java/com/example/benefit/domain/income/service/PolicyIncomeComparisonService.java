@@ -273,6 +273,10 @@ public class PolicyIncomeComparisonService {
             return new Outcome(IncomeCheckResult.PASS, null, myValue,
                     "입력하신 " + noun + "이 이 정책 기준(" + criterion + ") 안에 있어요.", CHECK_OTHERS_GUIDE);
         }
+        if (!minWithin && recognized && ConditionEvaluator.medicalAidRegardlessOfIncome(rule.maxRatioPercent(), mine.profile())) {
+            return Outcome.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue, ConditionEvaluator.MEDICAL_AID_SENTENCE,
+                    "공고 원문에서 의료급여 수급자도 대상인지 확인해 주세요");
+        }
         if (!minWithin) {
             return new Outcome(IncomeCheckResult.FAIL, null, myValue,
                     "입력하신 " + noun + "이 이 정책 기준(" + criterion + ")보다 높아요.", "소득 계산 방식이 다를 수 있으니 원문을 확인해 주세요");

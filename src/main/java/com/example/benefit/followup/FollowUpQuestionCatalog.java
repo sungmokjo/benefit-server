@@ -158,8 +158,10 @@ public class FollowUpQuestionCatalog {
                     "혼인 상태를 선택하면 혼인 조건을 다시 확인해 드려요.")),
             Map.entry("childCount", structured(OnboardingStep.OTHER, "자녀 수", AnswerType.NUMBER,
                     "자녀 수를 입력하면 자녀 조건을 다시 확인해 드려요.")),
-            Map.entry("youngestChildBirthYearMonth", structured(OnboardingStep.OTHER, "막내 자녀가 태어난 연월",
-                    AnswerType.YEAR_MONTH, "막내 자녀가 태어난 연월을 알려주시면 자녀 나이 조건을 다시 확인해 드려요.")),
+            // 상황 입력은 이름만 보여 준다. 조손가구가 다 큰 자녀로 답하면 손주에게 맞는 정책을 찾지 못해 이름에 적는다
+            Map.entry("youngestChildBirthYearMonth", structured(OnboardingStep.OTHER,
+                    "막내 자녀가 태어난 연월 (손주를 키우면 막내 손주)", AnswerType.YEAR_MONTH,
+                    "막내 자녀가 태어난 연월을 알려주시면 자녀 나이 조건을 다시 확인해 드려요. 손주를 키우고 있으면 막내 손주로 답해 주세요.")),
             Map.entry("housingType", select(OnboardingStep.HOUSING, "주거 형태",
                     List.of(new Option("MONTHLY_RENT", "월세"), new Option("JEONSE", "전세"),
                             new Option("OWNED", "자가"), new Option("WITH_PARENTS", "부모님과 함께 거주")),
@@ -182,7 +184,8 @@ public class FollowUpQuestionCatalog {
             // 건강 정보다. 산모·신생아 돌봄이나 난임 시술처럼 부부가 함께 받는 정책이 많아 배우자까지 묻는다
             Map.entry("pregnancyStatus", new Entry(OnboardingStep.OTHER, null, "임신·출산 여부 (배우자 포함)",
                     AnswerType.SINGLE_SELECT,
-                    List.of(new Option("PREGNANT", "임신 중"), new Option("AFTER_BIRTH", "출산한 지 1년 이내 (유산·사산 포함)"),
+                    List.of(new Option("PREGNANT", "임신 중"), new Option("AFTER_BIRTH", "출산한 지 1년 이내"),
+                            new Option("AFTER_LOSS", "유산·사산한 지 1년 이내"),
                             new Option("PREPARING", "임신 준비 중 (난임 치료 포함)"), new Option("NONE", "해당 없음")),
                     "본인이나 배우자가 임신 중이거나 최근에 출산했는지 알려주시면 관련 조건을 다시 확인해 드려요.", true)));
 

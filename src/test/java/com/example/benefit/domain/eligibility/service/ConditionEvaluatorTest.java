@@ -125,6 +125,23 @@ class ConditionEvaluatorTest {
                 .isEqualTo(new Evaluation(RuleResult.UNKNOWN, UnknownReason.U1_NO_USER_VALUE, "응답 안 함", null, null));
     }
 
+    /** 조손가구가 자기 자녀의 나이를 답했으면, 키우는 손주가 기준에 드는지는 알 수 없다. 손주의 나이로 다시 답할 수 있게 묻는다. */
+    @Test
+    void 조손가구는_막내_자녀가_어른이어도_미충족으로_단정하지_않는다() {
+        Map<String, Object> grandparent = Map.of("householdType", "GRANDPARENT", "childCount", 1,
+                "youngestChildBirthYearMonth", "1988-03");
+        Evaluation evaluation = youngest(RuleOperator.LTE, "12", grandparent);
+        assertThat(evaluation.result()).isEqualTo(RuleResult.UNKNOWN);
+        assertThat(evaluation.missingField()).isEqualTo("youngestChildBirthYearMonth");
+        assertThat(youngest(RuleOperator.BETWEEN, "13,18", grandparent).result()).isEqualTo(RuleResult.UNKNOWN);
+
+        // 손주의 나이로 답했으면 그대로 비교한다
+        Map<String, Object> teenager = Map.of("householdType", "GRANDPARENT", "childCount", 1,
+                "youngestChildBirthYearMonth", "2010-03");
+        assertThat(youngest(RuleOperator.LTE, "12", teenager).result()).isEqualTo(RuleResult.FAIL);
+        assertThat(youngest(RuleOperator.LTE, "18", teenager).result()).isEqualTo(RuleResult.PASS);
+    }
+
     @ParameterizedTest
     @CsvSource({"'LIVELIHOOD_OR_MEDICAL,HOUSING_OR_EDUCATION', HOUSING_OR_EDUCATION, PASS, 주거·교육급여 수급자",
             "'LIVELIHOOD_OR_MEDICAL,HOUSING_OR_EDUCATION', NEAR_POOR, FAIL, 차상위계층", "NEAR_POOR, NONE, FAIL, 해당 없음",
@@ -166,6 +183,7 @@ class ConditionEvaluatorTest {
     @CsvSource({
             "PREGNANT, PREGNANT, PASS, 임신 중",
             "'PREGNANT,AFTER_BIRTH', AFTER_BIRTH, PASS, 출산한 지 1년 이내",
+            "'PREGNANT,AFTER_LOSS', AFTER_LOSS, PASS, 유산·사산한 지 1년 이내",
             "PREPARING, PREPARING, PASS, 임신 준비 중",
             "PREGNANT, NONE, FAIL, 해당 없음",
             "PREPARING, NONE, FAIL, 해당 없음",
@@ -180,7 +198,9 @@ class ConditionEvaluatorTest {
 
     /** 임신부도 곧 출산하고, 임신했을 때 쓴 돈을 출산한 뒤에 청구하는 정책도 있어 시기가 다르다고 떨어뜨리지 않는다. */
     @ParameterizedTest
-    @CsvSource({"AFTER_BIRTH, PREGNANT", "PREGNANT, AFTER_BIRTH", "PREPARING, PREGNANT", "PREPARING, AFTER_BIRTH"})
+    @CsvSource({"AFTER_BIRTH, PREGNANT", "PREGNANT, AFTER_BIRTH", "PREPARING, PREGNANT", "PREPARING, AFTER_BIRTH",
+            // 유산·사산한 회원에게 유축기 대여처럼 아기를 낳은 사람의 정책을 맞다고 하지 않는다. 함께 지원하는 정책도 있어 빼지도 않는다
+            "AFTER_BIRTH, AFTER_LOSS", "PREGNANT, AFTER_LOSS"})
     void 임신했거나_출산한_회원은_시기가_달라도_미충족으로_단정하지_않는다(String target, String mine) {
         Evaluation evaluation = pregnancy(target, mine);
 
@@ -209,6 +229,17 @@ class ConditionEvaluatorTest {
                 .isEqualTo(RuleResult.PASS);
     }
 
+    /** 의료급여는 의사상자, 이재민, 입양 아동처럼 소득을 보지 않고도 받는다. 소득이 많다고 빼지 않고 묻는다. */
+    @Test
+    void 의료급여를_받는지는_소득으로_정하지_않고_묻는다() {
+        given(medianIncomeService.findCurrent(1)).willReturn(Optional.of(median(2026, 2_000_000)));
+
+        assertThat(welfare("LIVELIHOOD_OR_MEDICAL,HOUSING_OR_EDUCATION", recognized(Map.of(), 9_000_000)).missingField())
+                .isEqualTo("welfareStatus");
+        assertThat(welfare("HOUSING_OR_EDUCATION,NEAR_POOR", recognized(Map.of(), 9_000_000)).result())
+                .isEqualTo(RuleResult.FAIL);
+    }
+
     /** 소득인정액은 대부분 모른다. 수급자나 차상위계층이라고 답했으면 50% 이하인 것은 알 수 있다. */
     @Test
     void 수급자나_차상위계층이면_소득인정액을_몰라도_중위소득_절반_이하로_본다() {
@@ -223,6 +254,27 @@ class ConditionEvaluatorTest {
                 poor, TODAY).missingField()).isEqualTo("recognizedIncome");
         assertThat(evaluator.evaluate(rule(1, GroupLogic.AND, "recognizedIncome", RuleOperator.LTE, "50", "MEDIAN_PERCENT"),
                 new MemberProfile(null, Map.of("welfareStatus", "NONE")), TODAY).missingField()).isEqualTo("recognizedIncome");
+    }
+
+    /** 소득을 보지 않고 의료급여를 받는 회원. 수급자를 뽑으려고 적은 소득 기준(50%)을 넘어도 수급자가 아니라고 할 수 없다. */
+    @Test
+    void 의료급여를_받는다고_답했으면_소득이_절반을_넘어도_미충족으로_단정하지_않는다() {
+        given(medianIncomeService.findCurrent(1)).willReturn(Optional.of(median(2026, 2_000_000)));
+
+        Evaluation medicalAid = recognizedLimit("50", recognized(Map.of("welfareStatus", "LIVELIHOOD_OR_MEDICAL"), 1_600_000));
+        assertThat(medicalAid.result()).isEqualTo(RuleResult.UNKNOWN);
+        assertThat(medicalAid.missingField()).as("더 답할 것은 없다").isNull();
+
+        // 주거·교육급여와 차상위계층은 소득으로 정한다. 50%보다 높은 기준은 수급자를 가리키는 말이 아니라 소득 기준이다
+        assertThat(recognizedLimit("50", recognized(Map.of("welfareStatus", "HOUSING_OR_EDUCATION"), 1_600_000)).result())
+                .isEqualTo(RuleResult.FAIL);
+        assertThat(recognizedLimit("65", recognized(Map.of("welfareStatus", "LIVELIHOOD_OR_MEDICAL"), 1_600_000)).result())
+                .isEqualTo(RuleResult.FAIL);
+    }
+
+    private Evaluation recognizedLimit(String percent, MemberProfile profile) {
+        return evaluator.evaluate(rule(1, GroupLogic.AND, "recognizedIncome", RuleOperator.LTE, percent, "MEDIAN_PERCENT"),
+                profile, TODAY);
     }
 
     @Test

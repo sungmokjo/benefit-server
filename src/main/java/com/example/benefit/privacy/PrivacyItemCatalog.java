@@ -81,7 +81,8 @@ final class PrivacyItemCatalog {
             sensitive("veteran", "국가보훈 대상 여부", "국가보훈 관련 조건 판정"),
             sensitive("multicultural", "다문화가정 여부", "다문화가정 관련 조건 판정"),
             sensitive("northKoreanDefector", "북한이탈주민 여부", "북한이탈주민 관련 조건 판정"),
-            sensitive("pregnancyStatus", "임신·출산 여부", "임신·출산 관련 조건 판정")
+            new Item(List.of("pregnancyStatus"), "임신·출산 여부", "임신·출산 관련 조건 판정", Source.PROFILE, false,
+                    "답한 지 6개월 뒤, " + RETENTION_SENSITIVE)
     );
 
     private static final Map<String, Item> BY_KEY = new LinkedHashMap<>();
