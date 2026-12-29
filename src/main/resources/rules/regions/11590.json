@@ -5,17 +5,19 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000101",
       "policyName": "장기요양보험 재가급여 부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001170&bnefType=all&svcId=319000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자 및 기타의료급여수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자 및 기타의료급여수급자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "의료급여 수급자 및 기타의료급여수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "의료급여 수급자 및 기타의료급여수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -39,10 +41,10 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000111",
       "policyName": "동작구 미혼모부 아동양육비 등 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002663&bnefType=all&svcId=319000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 5세 이하 아동을 양육하는 미혼모(부)자"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": true, "excerpt": "만 5세 이하 아동을 양육하는 미혼모(부)자"},
         {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "만 5세 이하 아동을 양육하는 미혼모(부)자"}
       ]},
       "unstructured": [
@@ -50,8 +52,9 @@
         {"name": "거주 기간", "excerpt": "동작구에 6개월 이상 주민등록을 한 실거주자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "youngestChildAge": 6}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -72,13 +75,13 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000115",
       "policyName": "아동·청소년 정서발달지원서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003556&bnefType=all&svcId=319000000115",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세~18세 아동·청소년"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세~18세 아동·청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세~18세 아동·청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 140%이하 가정의 만 6세~18세 아동·청소년"}
         ]}
       ]},
       "unstructured": [
@@ -128,13 +131,13 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000121",
       "policyName": "아동·청소년 심리지원서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005031&bnefType=all&svcId=319000000121",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -149,31 +152,31 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000123",
       "policyName": "저소득층 명절 위문품비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005707&bnefType=all&svcId=319000000123",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계, 의료급여 수급자 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계, 의료급여 수급자 가구"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "기초 생계, 의료급여 수급자 가구"}
       ]},
       "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초 생계, 의료급여 수급자 가구"},
         {"name": "제외 대상", "excerpt": "입양대상아동, 시설수급자 제외"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "319000000124",
       "policyName": "동작구 출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005778&bnefType=all&svcId=319000000124",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동작구 6개월 이상 거주하고 동작구 출생아와 동일세대원인 부 또는 모에게 첫째아 30만원, 둘째아 50만원, 셋째아 100만원, 넷째아 이상 200만원의 현금(일시금) 지급(동작구에서 출생신고한 출생아만 대상)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동작구 6개월 이상 거주하고 동작구 출생아와 동일세대원인 부 또는 모에게 첫째아 30만원, 둘째아 50만원, 셋째아 100만원, 넷째아 이상 200만원의 현금(일시금) 지급(동작구에서 출생신고한 출생아만 대상)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동작구 6개월 이상 거주하고 동작구 출생아와 동일세대원인 부 또는 모에게 첫째아 30만원, 둘째아 50만원, 셋째아 100만원, 넷째아 이상 200만원의 현금(일시금) 지급(동작구에서 출생신고한 출생아만 대상)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "- 2022. 7. 1이후 동작구 출생아부터 신청가능 (출생신고일 기준 1년이내 신청가능)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 2022. 7. 1이후 동작구 출생아부터 신청가능 (출생신고일 기준 1년이내 신청가능)"}
         ]}
       ]},
       "unstructured": [
@@ -181,8 +184,9 @@
         {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "출생아 거주지 주민센터로 방문하여 신청(준비서류: 부 또는 모의 신분증, 입금받을 통장사본) 및 정부24 온라인 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -241,33 +245,37 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000130",
       "policyName": "첫만남이용권지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806444&bnefType=all&svcId=319000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "- 지원기간 : 아동 출생일(주민등록일상 생년월일)로부터 1년까지 사용(단, 2024년 출생아부터 2년)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 지원기간 : 아동 출생일(주민등록일상 생년월일)로부터 1년까지 사용(단, 2024년 출생아부터 2년)"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "319000000138",
       "policyName": "동작구 입학준비금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809962&bnefType=all&svcId=319000000138",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "초,중,고등학교 1학년 입학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초,중,고등학교 1학년 입학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초,중,고등학교 1학년 입학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초,중,고등학교 1학년 입학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초,중,고등학교 1학년 입학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "초,중,고등학교 1학년 입학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11590", "core": false, "excerpt": "초,중,고등학교 1학년 입학생"}
@@ -306,12 +314,16 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000145",
       "policyName": "임산부 친환경농산물 꾸러미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113512&bnefType=all&svcId=319000000145",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 동작구에 주소를 둔 2025. 1. 1. 이후 출산한 산모 또는 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 동작구에 주소를 둔 2025. 1. 1. 이후 출산한 산모 또는 임신부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 현재 동작구에 주소를 둔 2025. 1. 1. 이후 출산한 산모 또는 임신부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "신청일 현재 동작구에 주소를 둔 2025. 1. 1. 이후 출산한 산모 또는 임신부"}
         ]}
       ]},
       "unstructured": [
@@ -319,7 +331,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -361,51 +375,51 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000161",
       "policyName": "동작 백일축하용품 대여",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120202&bnefType=all&svcId=319000000161",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동작구에 주민등록이 되어 있는 4개월 이하 영아 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "동작구에 주민등록이 되어 있는 4개월 이하 영아 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "동작구에 주민등록이 되어 있는 4개월 이하 영아 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "319000000162",
       "policyName": "동작구 산모신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120919&bnefType=all&svcId=319000000162",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 전·후 6개월 연속하여 신청일까지 계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 전·후 6개월 연속하여 신청일까지 계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 전·후 6개월 연속하여 신청일까지 계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지원내용: 산모신생아 건강관리지원 본인부담금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지원내용: 산모신생아 건강관리지원 본인부담금 지원"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아 출생일 전·후 6개월 연속하여 신청일까지 계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "319000000164",
       "policyName": "동작구 출산축하용품 구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2124901&bnefType=all&svcId=319000000164",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동작구에 주소를 두고 신생아와 동일세대원인 부 또는 모에게 첫째아 5만원, 둘째아 10만원, 셋째아 15만원, 넷째아 이상 20만원의 현금(일시금) 지급"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동작구에 주소를 두고 신생아와 동일세대원인 부 또는 모에게 첫째아 5만원, 둘째아 10만원, 셋째아 15만원, 넷째아 이상 20만원의 현금(일시금) 지급"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동작구에 주소를 두고 신생아와 동일세대원인 부 또는 모에게 첫째아 5만원, 둘째아 10만원, 셋째아 15만원, 넷째아 이상 20만원의 현금(일시금) 지급"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "- 2023. 1. 1이후 신생아부터 신청가능 (출생신고일 기준 1년이내 신청가능)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 2023. 1. 1이후 신생아부터 신청가능 (출생신고일 기준 1년이내 신청가능)"}
         ]}
       ]},
       "unstructured": [
@@ -413,8 +427,9 @@
         {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "신생아 거주지 주민센터로 방문하여 신청(준비서류: 부 또는 모의 신분증, 입금받을 통장사본, 육아용품구입한 영수증) 및 정부24 온라인 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -525,33 +540,39 @@
       "source": "GOV24",
       "sourcePolicyId": "319000000176",
       "policyName": "동작맘(Mom)편한 태교 패키지 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166925&bnefType=all&svcId=319000000176",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "319000000181",
       "policyName": "동작구 효도 주사",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167316&bnefType=all&svcId=319000000181",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세 이상 기초생활수급자"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 동작구민"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "60세 이상 기초생활수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 동작구민"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "60세 이상 기초생활수급자"}
         ]}
       ]},
       "unstructured": [
@@ -560,8 +581,9 @@
         {"name": "제외 대상", "excerpt": "단, 과거 대상포진 예방접종력이 있는 자 및 접종 금기자는 제외"}
       ],
       "examples": [
-        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

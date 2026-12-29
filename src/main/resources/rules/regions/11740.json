@@ -23,7 +23,7 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002134",
       "policyName": "저소득 한부모 가정지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002134&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -34,8 +34,7 @@
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 65%이하"}
       ]},
       "unstructured": [
-        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "한부모가족의 모 또는 부와 만 18세(취학 시 만 22세) 미만의 자녀"},
-        {"name": "선정 기준", "excerpt": "기준중위소득 65%이하"}
+        {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "한부모가족의 모 또는 부와 만 18세(취학 시 만 22세) 미만의 자녀"}
       ],
       "examples": [
         {"profile": {"householdType": "SINGLE_PARENT", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
@@ -46,12 +45,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002135",
       "policyName": "청소년 건전육성",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002135&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세 이상 18세 이하 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 이상 18세 이하 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세 이상 18세 이하 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -104,29 +103,31 @@
       "source": "GOV24",
       "sourcePolicyId": "324000000107",
       "policyName": "다자녀특별장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001558&bnefType=all&svcId=324000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "막내가 만 6세 미만인 다자녀가정 중 세자녀가정은 세대당 월 10만원, 네자녀 이상 가정은 세대당 월 20만원 지원"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "막내가 만 6세 미만인 다자녀가정 중 세자녀가정은 세대당 월 10만원, 네자녀 이상 가정은 세대당 월 20만원 지원"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "막내가 만 6세 미만인 다자녀가정 중 세자녀가정은 세대당 월 10만원, 네자녀 이상 가정은 세대당 월 20만원 지원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·다자녀 기준·그 밖의 대상 조건", "excerpt": "막내가 만 6세 미만인 다자녀가정 중 세자녀가정은 세대당 월 10만원, 네자녀 이상 가정은 세대당 월 20만원 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "324000000111",
       "policyName": "입양축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004270&bnefType=all&svcId=324000000111",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "국내입양에 관한 특별법에 따라 만18세 미만의 아동을 입양한 가정"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "국내입양에 관한 특별법에 따라 만18세 미만의 아동을 입양한 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "국내입양에 관한 특별법에 따라 만18세 미만의 아동을 입양한 가정"}
         ]}
       ]},
       "unstructured": [

@@ -60,11 +60,13 @@ final class PrivacyItemCatalog {
             optional("grade", "학년", "학년 조건 판정"),
             // 경제 (ECONOMY)
             optional("householdMonthlyIncome", "가구 월평균 소득", "소득 조건 판정"),
+            optional("welfareStatus", "기초생활수급·차상위 여부", "수급 자격 조건 판정"),
             optional("recognizedIncome", "소득인정액", "소득인정액 조건 판정"),
             optional("assetRange", "재산 범위", "재산 조건 판정"),
             optional("kosafBracket", "학자금 지원구간", "학자금 지원구간 조건 판정"),
             // 취업 (EMPLOYMENT)
             optional("employmentStatus", "취업 상태", "취업 조건 판정"),
+            optional("workField", "하는 일이나 준비하는 일", "농어업·창업·예술 활동 조건 판정"),
             optional("employmentStartYearMonth", "취업 시작 연월", "재직 기간 조건 판정"),
             // 주거 (HOUSING)
             optional("housingType", "주거 형태", "주거 형태 조건 판정"),
@@ -73,11 +75,14 @@ final class PrivacyItemCatalog {
             // 기타 (OTHER)
             optional("maritalStatus", "혼인 상태", "혼인 조건 판정"),
             optional("childCount", "자녀 수", "자녀 수 조건 판정"),
+            optional("youngestChildBirthYearMonth", "막내 자녀가 태어난 연월", "자녀 나이 조건 판정"),
             // 민감정보 (OTHER) — 민감정보 처리 동의가 있어야 저장된다
             sensitive("disability", "장애 여부", "장애 관련 조건 판정"),
             sensitive("veteran", "국가보훈 대상 여부", "국가보훈 관련 조건 판정"),
             sensitive("multicultural", "다문화가정 여부", "다문화가정 관련 조건 판정"),
-            sensitive("northKoreanDefector", "북한이탈주민 여부", "북한이탈주민 관련 조건 판정")
+            sensitive("northKoreanDefector", "북한이탈주민 여부", "북한이탈주민 관련 조건 판정"),
+            new Item(List.of("pregnancyStatus"), "임신·출산 여부", "임신·출산 관련 조건 판정", Source.PROFILE, false,
+                    "답한 지 6개월 뒤, " + RETENTION_SENSITIVE)
     );
 
     private static final Map<String, Item> BY_KEY = new LinkedHashMap<>();

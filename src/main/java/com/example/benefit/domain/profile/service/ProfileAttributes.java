@@ -55,7 +55,12 @@ public final class ProfileAttributes {
 
     /** 출생연월로 계산한 만 나이(한국 시간 기준일). 태어난 달이면 생일이 지난 것으로 본다. */
     public Optional<Integer> age(LocalDate today) {
-        return yearMonth(BIRTH_YEAR_MONTH).map(birth -> {
+        return ageOf(BIRTH_YEAR_MONTH, today);
+    }
+
+    /** 태어난 연월을 적은 항목으로 계산한 만 나이. 세는 방법은 {@link #age}와 같다. */
+    public Optional<Integer> ageOf(String birthField, LocalDate today) {
+        return yearMonth(birthField).map(birth -> {
             int age = today.getYear() - birth.getYear();
             return today.getMonthValue() < birth.getMonthValue() ? age - 1 : age;
         });

@@ -41,13 +41,12 @@
       "source": "GOV24",
       "sourcePolicyId": "382000000129",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001694&bnefType=all&svcId=382000000129",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
         ]}
       ]},
       "unstructured": [
@@ -55,8 +54,9 @@
         {"name": "출산 여부와 시기", "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -78,20 +78,22 @@
       "source": "GOV24",
       "sourcePolicyId": "382000000137",
       "policyName": "임산부 건강관리 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003863&bnefType=all&svcId=382000000137",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신준비 여성 및 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신준비 여성 및 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "PREPARING"], "core": true, "excerpt": "관내 임신준비 여성 및 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신준비 여성 및 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -172,12 +174,12 @@
       "source": "GOV24",
       "sourcePolicyId": "382000000173",
       "policyName": "강남구청 인터넷수능방송 온라인 학습 수강권 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153117&bnefType=all&svcId=382000000173",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "의정부시에 주민등록이 되어 있는 14~19세 청소년"}
         ]}
       ]},
       "unstructured": [

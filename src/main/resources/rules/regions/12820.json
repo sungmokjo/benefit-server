@@ -76,20 +76,22 @@
       "source": "GOV24",
       "sourcePolicyId": "496000000112",
       "policyName": "정관 및 난관 복원 수술비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003055&bnefType=all&svcId=496000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 주소지를 두고 정관, 난관 복원 수술로 임신을 원하는 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -120,53 +122,58 @@
       "source": "GOV24",
       "sourcePolicyId": "496000000116",
       "policyName": "신생아 양육지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003755&bnefType=all&svcId=496000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 출생일 기준으로 관내 주민등록을 두고 거주하는 가정(함평군 출생신고한 가정)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "496000000119",
       "policyName": "산모·신생아 건강관리서비스 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004419&bnefType=all&svcId=496000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리서비스 이용한 출산가정(단, 출생아 함평군에 출생신고 되어야 지원가능)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "496000000123",
       "policyName": "저소득계층 자녀지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005509&bnefType=all&svcId=496000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급자, 차상위 계층 등 저소득 가정의 초중고생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초등학생 10만원, 중학생 15만원, 고등학생 20만원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초등학생 10만원, 중학생 15만원, 고등학생 20만원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초등학생 10만원, 중학생 15만원, 고등학생 20만원"}
         ]}
       ]},
       "unstructured": [

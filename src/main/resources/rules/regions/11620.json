@@ -5,20 +5,22 @@
       "source": "GOV24",
       "sourcePolicyId": "320000000105",
       "policyName": "임산부 서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001493&bnefType=all&svcId=320000000105",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신 가정 및 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신 가정 및 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임신 가정 및 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "관내 임신 가정 및 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -63,31 +65,37 @@
       "source": "GOV24",
       "sourcePolicyId": "320000000112",
       "policyName": "기초생활수급자 명절위문금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810026&bnefType=all&svcId=320000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계·의료급여 수급자 가구당 지원"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계·의료급여 수급자 가구당 지원"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초 생계·의료급여 수급자 가구당 지원"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초 생계·의료급여 수급자 가구당 지원"},
         {"name": "제외 대상", "excerpt": "입양대상아동 및 시설수급자 제외"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "320000000116",
       "policyName": "관악구 장애인가정 양육지원금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110214&bnefType=all&svcId=320000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"},
@@ -98,8 +106,10 @@
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "여성장애인 또는 남성장애인의 배우자가 2022년 1월 1일 이후 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준 1년 전부터 관악구에 주민등록을 두고 거주하는 자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -180,59 +190,62 @@
       "source": "GOV24",
       "sourcePolicyId": "320000000295",
       "policyName": "(관악구) 난임부부시술 약제비 지원 (시술 후 원외 약제비 신청)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117121&bnefType=all&svcId=320000000295",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자 (관악구민만 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "320000000299",
       "policyName": "관악구 깡충깡충 성장양육지원금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123426&bnefType=all&svcId=320000000299",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2세, 3세, 4세 대상영유아의 보호자 (※ 2가지 요건 충족한 자)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": true, "excerpt": "2세, 3세, 4세 대상영유아의 보호자 (※ 2가지 요건 충족한 자)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2세, 3세, 4세 대상영유아의 보호자 (※ 2가지 요건 충족한 자)"},
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "보호자 : 대상 영유아의 출생일을 기준으로 해당 나이가 되는 날의 6개월 전부터 신청일까지 계속하여 관악구에 주민등록을 두고 실제 거주하는 대상 영유아의 보호자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "320000000302",
       "policyName": "관악구 출생축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126705&bnefType=all&svcId=320000000302",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "구에 주민등록을 두고 거주하고 있는 출생신고를 한 모든 영아의 부 또는 모로 하며, 대상자녀는 주민등록상 동일 세대원이어야 한다."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

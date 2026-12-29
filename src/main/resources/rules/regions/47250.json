@@ -5,10 +5,10 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002359",
       "policyName": "한부모가족 중고교 입학자녀 교복비",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002359&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "한부모, 조손, 청소년 한부모가족 중 기준중위소득 65%이하 세대"},
         {"logic": "OR", "conditions": [
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"},
           {"field": "householdType", "operator": "EQ", "value": "GRANDPARENT", "core": true, "excerpt": "상주시에 주소를 두고 있으며 중·고등학교 입학자녀를 둔 저소득 한부모"}
@@ -20,8 +20,9 @@
         {"name": "선정 기준", "excerpt": "한부모, 조손, 청소년 한부모가족 중 기준중위소득 65%이하 세대"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "householdType": "SINGLE_PARENT", "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 25}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -79,21 +80,21 @@
       "source": "GOV24",
       "sourcePolicyId": "511000000112",
       "policyName": "출산축하박스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001352&bnefType=all&svcId=511000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시에 주민등록을 둔 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "상주시에 주민등록을 둔 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "상주시에 주민등록을 둔 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -121,74 +122,77 @@
       "source": "GOV24",
       "sourcePolicyId": "511000000116",
       "policyName": "난임 시술 관련 교통비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001365&bnefType=all&svcId=511000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "511000000119",
       "policyName": "출산육아지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001368&bnefType=all&svcId=511000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "511000000121",
       "policyName": "임산부 산전·산후관리 의료비 지원 계획",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003196&bnefType=all&svcId=511000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "상주시 주민등록을 둔 보건소 등록 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "511000000122",
       "policyName": "출생아 건강보험금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003213&bnefType=all&svcId=511000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
@@ -199,8 +203,10 @@
         {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "multicultural": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "multicultural": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "multicultural": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "multicultural": true, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -279,18 +285,18 @@
       "source": "GOV24",
       "sourcePolicyId": "511000000152",
       "policyName": "대상포진 무료 예방접종",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104621&bnefType=all&svcId=511000000152",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "상주시 65세이상 시민 중 기초생활수급자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "상주시 65세이상 시민 중 기초생활수급자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

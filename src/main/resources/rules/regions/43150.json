@@ -22,13 +22,17 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000106",
       "policyName": "임산부 및 영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003426&bnefType=all&svcId=440000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 유산균 (정장제)지원 : 제천시에 거주하는 만5개월 ~ 만12개월 영유아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "예비엄마 엽산제 지원 : 제천시에 주민등록을 둔 예비신부나 임신을 준비하는 기혼여성(임신을 준비하는 출생순위와 관계없이 지원)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 철분제 및 엽산제 지원 : 제천시에 주민등록되어 있는 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "PREPARING"], "core": true, "excerpt": "예비엄마 엽산제 지원 : 제천시에 주민등록을 둔 예비신부나 임신을 준비하는 기혼여성(임신을 준비하는 출생순위와 관계없이 지원)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "영유아 유산균 (정장제)지원 : 제천시에 거주하는 만5개월 ~ 만12개월 영유아"}
         ]}
       ]},
       "unstructured": [
@@ -36,8 +40,10 @@
         {"name": "자녀 나이", "excerpt": "영유아 유산균 (정장제)지원 : 제천시에 거주하는 만5개월 ~ 만12개월 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -168,13 +174,13 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000119",
       "policyName": "청소년 자립 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003813&bnefType=all&svcId=440000000119",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "제천시에 주민등록을 둔 기준중위소득 140% 이하인 가구, 만9~24세 이하 저소득 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -206,18 +212,19 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000122",
       "policyName": "입양장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003848&bnefType=all&svcId=440000000122",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만 아동 입양 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 18세 미만 아동 입양 가정"}
       ]},
       "unstructured": [
         {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "국내입양에 관한 특별법에 따라 보호대상아동을 국내에 입양한 가정으로, 입양신고일 기준으로 1년 이전부터 계속하여 제천시에 주민등록을 두고 실제 거주하고 있는 입양아동의 부 또는 모"},
         {"name": "자녀 나이", "excerpt": "만 18세 미만 아동 입양 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -242,17 +249,19 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000127",
       "policyName": "장기요양기관 재가서비스급여 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005185&bnefType=all&svcId=440000000127",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초생활수급노인, 기타 의료급여수급권자 중 장기요양 1~5등급 판정 대상(재가서비스이용 대상)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -312,13 +321,14 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000143",
       "policyName": "한방 난임 치료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106007&bnefType=all&svcId=440000000143",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원신청일 기준 혼인 부부 상태(사실혼 포함)로서 부부 모두가 제천시 주민등록 거주자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "여성: 지난 1년 이상 정상적인 부부생활에도 불구하고 임신이 되지 않는 여성"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "여성: 지난 1년 이상 정상적인 부부생활에도 불구하고 임신이 되지 않는 여성"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "단, 3항목 모두 해당되는 경우 제외"},
@@ -326,8 +336,9 @@
         {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "한약이나 침, 뜸에 대하여 알러지 반응, 심리적 거부감이 없고 주1회 이상 내원 가능자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -369,40 +380,44 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000189",
       "policyName": "제천시 난임부부 시술비 확대 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116204&bnefType=all&svcId=440000000189",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부부 모두 제천시에 주민등록을 둔 정부 난임부부 시술비 지원 대상자(사실혼 포함)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "440000000192",
       "policyName": "제천시 난임부부 약제비지원(시술 후 원외 약제비 신청)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2118805&bnefType=all&svcId=440000000192",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 지원금 잔액이 남은자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -458,17 +473,18 @@
       "source": "GOV24",
       "sourcePolicyId": "440000000200",
       "policyName": "생후 36개월 이하의 자녀를 양육하는 가정 상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142332&bnefType=all&svcId=440000000200",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록상 제천시에 주소를 둔 생후 36개월이하의 자녀를 양육하는 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": true, "excerpt": "주민등록상 제천시에 주소를 둔 생후 36개월이하의 자녀를 양육하는 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "주민등록상 제천시에 주소를 둔 생후 36개월이하의 자녀를 양육하는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -492,34 +508,38 @@
       "source": "GOV24",
       "sourcePolicyId": "O00034600003",
       "policyName": "상수도요금 감면(생계급여, 의료급여수급자)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001797&bnefType=all&svcId=O00034600003",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활 보장법 제7조제1항제1호 및 제3호에 따른 생계급여, 의료급여 수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "O00034600004",
       "policyName": "다자녀 가구 수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102401&bnefType=all&svcId=O00034600004",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·다자녀 기준", "excerpt": "제천시에 주민등록을 둔 만 24세 미만의 자녀가 3명 이상인 다자녀 가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 25}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

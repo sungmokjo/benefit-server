@@ -22,12 +22,12 @@
       "source": "GOV24",
       "sourcePolicyId": "308000000110",
       "policyName": "치아홈메우기 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001654&bnefType=all&svcId=308000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 18세 이하 아동 및 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 18세 이하 아동 및 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 18세 이하 아동 및 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -42,35 +42,39 @@
       "source": "GOV24",
       "sourcePolicyId": "308000000112",
       "policyName": "어르신 성인용 보행기 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001656&bnefType=all&svcId=308000000112",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상「노인장기요양보험법」제15조 제2항에 따른 장기요양인정 수급자로 판정을 받지 못한 등급 외 A, B에 해당하는 어르신으로"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 생계급여 또는 의료급여 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 생계급여 또는 의료급여 수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "「국민기초생활 보장법」에 따른 생계급여 또는 의료급여 수급자"}
       ]},
       "unstructured": [
         {"name": "제외 대상·나이 기준·수급 자격·그 밖의 대상 조건", "excerpt": "65세 이상「노인장기요양보험법」제15조 제2항에 따른 장기요양인정 수급자로 판정을 받지 못한 등급 외 A, B에 해당하는 어르신으로"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "308000000113",
       "policyName": "저소득구민 명절위문금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001657&bnefType=all&svcId=308000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계급여, 의료급여 자격 수급자 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초 생계급여, 의료급여 자격 수급자 가구"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "기초 생계급여, 의료급여 자격 수급자 가구"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초 생계급여, 의료급여 자격 수급자 가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -151,21 +155,23 @@
       "source": "GOV24",
       "sourcePolicyId": "308000000128",
       "policyName": "모성보건사업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006022&bnefType=all&svcId=308000000128",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "엽산제 : 임신 12주 이하의 보건소 등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "엽산제 : 임신 12주 이하의 보건소 등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "엽산제 : 임신 12주 이하의 보건소 등록 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "엽산제 : 임신 12주 이하의 보건소 등록 임산부"},
         {"name": "그 밖의 대상 조건", "excerpt": "기형아 검사(쿼드) : 관내 임신 16~18주 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -195,11 +201,15 @@
       "source": "GOV24",
       "sourcePolicyId": "O00083800001",
       "policyName": "강북구 꿈나무장학재단 재능장학생 장학금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000105&bnefType=all&svcId=O00083800001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자, 법정차상위계층, 기준중위소득 100% 이하 건강보험료 납부가정"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자, 법정차상위계층, 기준중위소득 100% 이하 건강보험료 납부가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": false, "excerpt": "국민기초생활수급자, 법정차상위계층, 기준중위소득 100% 이하 건강보험료 납부가정"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활수급자, 법정차상위계층, 기준중위소득 100% 이하 건강보험료 납부가정"}
         ]},
         {"logic": "OR", "conditions": [
@@ -214,7 +224,7 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "아래 소득요건을 충족하는 강북구에 거주하거나 강북구 소재 학교에 재학중인 학생 중 장학생 선발심사(1차 서류심사, 2차 현장평가)를 거쳐 선발된 자에게 장학금 지원"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED", "sigunguCode": "11305"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED", "sigunguCode": "11305", "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"enrollmentStatus": "GRADUATED", "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     }

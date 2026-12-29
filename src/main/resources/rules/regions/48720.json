@@ -5,18 +5,20 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000178",
       "policyName": "셋째아 이후 영유아 양육수당",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000178&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "관내거주 셋째아 이후 미취학 아동(부,모 모두 의령군 거주)"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "관내거주 셋째아 이후 미취학 아동(부,모 모두 의령군 거주)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내거주 셋째아 이후 미취학 아동(부,모 모두 의령군 거주)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "관내거주 셋째아 이후 미취학 아동(부,모 모두 의령군 거주)"},
         {"name": "선정 기준", "excerpt": "셋째아 이후 관내거주 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

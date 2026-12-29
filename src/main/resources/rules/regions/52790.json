@@ -58,43 +58,47 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001828",
       "policyName": "분만진료비 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001828&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "고창군 관내 분만산부인과를 이용 출산한 고창군민 임산부"},
         {"name": "선정 기준", "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록으 ㄹ두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002163",
       "policyName": "산모신생아 건강관리 이용료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002163&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 1년 전부터 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모와 고창군에 출생 신고한 신생아"},
         {"name": "선정 기준", "excerpt": "보건복지부 산모신생아건강관리 지원사업 기준으로 본인부담금 확인"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -120,18 +124,20 @@
       "source": "GOV24",
       "sourcePolicyId": "478000000103",
       "policyName": "차상위계층 국민건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000515&bnefType=all&svcId=478000000103",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "NEAR_POOR", "core": true, "excerpt": "65세 이상 노인 중 차상위계층 선정자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "65세 이상 노인 중 차상위계층 선정자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -204,55 +210,60 @@
       "source": "GOV24",
       "sourcePolicyId": "478100000005",
       "policyName": "임신출생축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126118&bnefType=all&svcId=478100000005",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "고창군에 주소를 둔 임산부 및 관내 출생신고한 신생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "478100000006",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126119&bnefType=all&svcId=478100000006",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 6개월전부터 고창군에 주민등록 또는 외국인등록을 두고 거주하는 산모와 고창군에 출생신고한 신생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "478100000007",
       "policyName": "산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126120&bnefType=all&svcId=478100000007",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준, 산모가 고창군에 주민등록 또는 외국인 등록을 두고 1년 이상 계속 거주하고 고창군에 출생신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출생아 1인당 200만원 산후조리비용 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출생아 1인당 200만원 산후조리비용 지원"}
         ]}
       ]},
       "unstructured": [
@@ -260,41 +271,43 @@
         {"name": "그 밖의 대상 조건", "excerpt": "거주기간이 1년 미만일 경우, 1년이 경과한 날부터 지원 대상"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "478100000008",
       "policyName": "분만진료비 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126121&bnefType=all&svcId=478100000008",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "분만일 기준 고창군에 주민등록 또는 외국인 등록을 두고 거주하는 산모로 고창군 관내 분만산부인과에서 분만한 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "478100000009",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2126122&bnefType=all&svcId=478100000009",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일을 기준으로 신생아와 함께 부 또는 모가 군 관내에 주민등록을 두고 1년 이상 계속 거주한 출산가정"}
         ]}
       ]},
       "unstructured": [
@@ -302,8 +315,9 @@
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "단, 부 또는 모가 신생아의 출생일을 기준으로 군에 거주기간이 1년 미만인 경우에는 1년이 경과한 날 부터 지원대상이 됨."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -362,13 +376,17 @@
       "source": "GOV24",
       "sourcePolicyId": "478100000045",
       "policyName": "저소득층 자녀 안경지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169217&bnefType=all&svcId=478100000045",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득세대 : 기초생활수급자, 차상위계층(기준 중위소득 50% 이하)"},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 저소득세대 자녀 중 저시력으로 안경 신규착용 및 교체가 필요한 학생(초·중·고등학생)"}
         ]}
       ]},
       "unstructured": [

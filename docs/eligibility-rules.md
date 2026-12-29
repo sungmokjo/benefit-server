@@ -84,19 +84,50 @@
 | `householdSize` | 가구원 수 | EQ, IN, BETWEEN, GTE, LTE | 정수 |
 | `householdType` | 가구 형태 | EQ, IN | ONE_PERSON, SINGLE_PARENT, MULTI_CHILD, GRANDPARENT, GENERAL |
 | `childCount` | 자녀 수 | EQ, IN, BETWEEN, GTE, LTE | 정수. 0은 자녀 없음 |
+| `youngestChildAge` | 막내 자녀의 나이 | BETWEEN, LTE | 만 나이(0~40). 자녀가 없으면 미충족이라 `childCount`를 따로 적지 않아도 됩니다. 조손가구는 키우는 손주의 나이로 답합니다 |
 | `householdMonthlyIncome` | 가구 소득 | LTE | 기준중위소득 대비 %. `unit`에 `MEDIAN_PERCENT`, 기준 연도가 있으면 `refYear` |
 | `recognizedIncome` | 소득인정액 | LTE | 위와 같음 |
+| `welfareStatus` | 수급 자격 | EQ, IN | LIVELIHOOD_OR_MEDICAL(생계·의료급여), HOUSING_OR_EDUCATION(주거·교육급여), NEAR_POOR(차상위계층), NONE(해당 없음) |
 | `kosafBracket` | 학자금 지원구간 | EQ, IN, BETWEEN, GTE, LTE | GA, NA, DA, RA, MA(낮은 구간부터) |
 | `enrollmentStatus` | 재학 상태 | EQ, IN | ENROLLED, ON_LEAVE, GRADUATING, GRADUATED, NOT_ENROLLED |
 | `schoolType` | 학교 종류 | EQ, IN | HIGH_SCHOOL, JUNIOR_COLLEGE, UNIVERSITY, GRADUATE_SCHOOL, CYBER_UNIVERSITY |
 | `grade` | 학년 | EQ, IN, BETWEEN, GTE, LTE | 정수 |
 | `employmentStatus` | 취업 상태 | EQ, IN | EMPLOYED, SEEKING, NOT_SEEKING, SELF_EMPLOYED |
+| `workField` | 하는 일이나 준비하는 일 | EQ, IN | FARMING(농업·어업·임업), BUSINESS(사업·창업), ART(예술 활동), NONE(해당 없음). 준비 중인 사람도 고릅니다 |
 | `maritalStatus` | 혼인 상태 | EQ, IN | SINGLE, MARRIED |
+| `pregnancyStatus` | 본인이나 배우자의 임신·출산 | EQ, IN | PREGNANT(임신 중), AFTER_BIRTH(출산한 지 1년 이내), AFTER_LOSS(유산·사산한 지 1년 이내), PREPARING(임신 준비 중, 난임 치료 포함), NONE(해당 없음). 민감정보입니다 |
 | `housingType` | 주거 형태 | EQ, IN | MONTHLY_RENT, JEONSE, OWNED, WITH_PARENTS, DORMITORY, RENT_FREE |
 | `homeless`, `disability`, `veteran`, `multicultural`, `northKoreanDefector`, `separateHousehold` | 무주택, 장애, 국가보훈, 다문화, 북한이탈주민, 세대 분리 | EQ | true, false |
 
 회원은 가구 형태를 하나만 고릅니다. 그래서 한부모·다자녀·조손처럼 겹칠 수 있는 형태를 요구하는데 그중 다른 것을 골랐으면
 "미충족"이 아니라 "확인 필요"로 판정합니다(자녀가 둘인 한부모가 "다자녀"를 골랐을 수 있습니다).
+하는 일(`workField`)도 하나만 고르므로, 다른 일을 골랐으면 "확인 필요"입니다. "해당 없음"을 골랐을 때만 "미충족"입니다.
+자녀 나이는 막내가 태어난 연월만 묻습니다. 막내가 기준보다 어리면 위 자녀가 기준에 드는지 알 수 없어 "확인 필요"입니다.
+조손가구가 어른인 자녀로 답했으면 "미충족"이 아니라 손주의 나이로 다시 묻습니다.
+수급 자격을 답하지 않았어도 소득이 많으면 주거·교육급여나 차상위계층은 아니라고 봅니다. 의료급여는 소득을 보지 않고도 받을 수 있어 그렇게 보지 않습니다.
+생계·의료급여를 받는다고 답한 회원은 소득인정액이 기준중위소득 50% 조건을 넘어도 "확인 필요"입니다.
+임신·출산(`pregnancyStatus`)은 임신 주수나 출산한 날짜까지 묻지 않습니다. 그래서 임신했거나 출산·유산·사산한 회원은 적은 값과 달라도 "확인 필요"이고,
+"해당 없음"이나 "임신 준비 중"을 골랐을 때만 "미충족"입니다. 이 답은 여섯 달이 지나면 지우고 다시 묻습니다.
+값에는 그 상태면 확실히 되는 것만 적습니다. 다음을 지킵니다.
+
+- **출산 축하금, 산후조리비처럼 출산을 돕는 정책은 막내 나이만 적지 않습니다.** `youngestChildAge`와 `pregnancyStatus` `AFTER_BIRTH`를 `OR`로 묶습니다.
+  막내 나이만 적으면 첫아이를 임신한 회원이 "자녀 없음"으로 빠집니다.
+- 원문에 유산·사산도 지원한다고 적혀 있을 때만 `AFTER_LOSS`를 적습니다.
+- 입양 가정, 영유아 부모, 가임기 여성, 신혼부부처럼 **임신·출산이 아니어도 되는 길이 있으면 이 조건만 적지 않습니다.** 자녀 나이로 옮길 수 있으면 `OR`로 묶고, 아니면 `unstructured`에 둡니다.
+- 임신 몇 주부터, 출산 후 며칠까지 같은 기간은 `unstructured`에 둡니다.
+
+### "공고 확인 필요"를 줄이려면
+
+`unstructured`에 하나라도 적으면 다른 조건을 다 맞춰도 화면에 "공고 확인 필요"로 나옵니다. 그래서 적기 전에 다음을 봅니다.
+
+- **항목으로 옮길 수 있는 부분은 먼저 `conditions`에 적습니다.** "초등학생 자녀를 둔 저소득 농가"에서 자녀 나이, 수급 자격, 하는 일을 옮겨 두면,
+  글로 남는 조건이 있어도 대상이 아닌 회원에게는 나오지 않습니다.
+- **대상을 여러 줄로 적은 정책은 한 줄만 옮기지 않습니다.** "기초생활수급자 / 자립준비청년"에서 수급 자격만 적으면 자립준비청년이 빠집니다.
+  옮길 수 없는 줄이 있으면 그 조건은 적지 않고 `unstructured`에 둡니다.
+- **이미 옮긴 조건을 다시 적은 글, 신청 방법, 지원 내용은 `unstructured`에 넣지 않습니다.** 자격이 아닙니다.
+- **신청하는 사람이 부모일 때만 자녀 나이를 적습니다.** 손주를 돌보는 조부모, 돌봄 종사자, 시설이나 단체, 위탁가정이 받는 정책은 자기 자녀의 나이와 관계없습니다.
+  "만 24세 이하"가 자녀가 아니라 산모의 나이일 때도 있습니다. "고등학교에 다니면 18세가 넘어도 된다"처럼 예외가 있으면 예외까지 받는 나이를 적습니다.
+- **그 자격을 새로 주는 정책에는 그 자격을 적지 않습니다.** 의료급여나 교육급여를 신청하는 사람은 아직 수급자가 아닙니다.
 
 ### 원문을 옮길 때 자주 틀리는 것
 

@@ -5,12 +5,18 @@
       "source": "GOV24",
       "sourcePolicyId": "514000000101",
       "policyName": "예방접종 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000710&bnefType=all&svcId=514000000101",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "BETWEEN", "value": [60, 64], "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [60, 64], "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
           {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"}
         ]}
@@ -19,7 +25,7 @@
         {"name": "수급 자격", "excerpt": "만 60~64세 군위군민, 기초생활수급자, 장애인, 국가유공자 등"}
       ],
       "examples": [
-        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false}, "expected": "PARTIAL"}
       ]
     },
@@ -27,40 +33,43 @@
       "source": "GOV24",
       "sourcePolicyId": "514000000105",
       "policyName": "난임부부 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002123&bnefType=all&svcId=514000000105",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "모자보건법, 보건복지부관련지침에 따른 난임시술자 부부 중 남성은 대구 또는 경북에 여성은 군위군 30일 이상 거주"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "모자보건법, 보건복지부관련지침에 따른 난임시술자 부부 중 남성은 대구 또는 경북에 여성은 군위군 30일 이상 거주"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "모자보건법, 보건복지부관련지침에 따른 난임시술자 부부 중 남성은 대구 또는 경북에 여성은 군위군 30일 이상 거주"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "모자보건법, 보건복지부관련지침에 따른 난임시술자 부부 중 남성은 대구 또는 경북에 여성은 군위군 30일 이상 거주"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "514000000113",
       "policyName": "군위군 산모신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003175&bnefType=all&svcId=514000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 주민등록 주소지가 군위군인 산모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 주민등록 주소지가 군위군인 산모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 주민등록 주소지가 군위군인 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신청일 기준 주민등록 주소지가 군위군인 산모"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "신청일 기준 주민등록 주소지가 군위군인 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -81,12 +90,16 @@
       "source": "GOV24",
       "sourcePolicyId": "514000000116",
       "policyName": "학교급식 후식 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004172&bnefType=all&svcId=514000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내학교 학생대상"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내학교 학생대상"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내학교 학생대상"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내학교 학생대상"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내학교 학생대상"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "27", "core": true, "excerpt": "관내학교 학생대상"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "27720", "core": false, "excerpt": "관내학교 학생대상"}

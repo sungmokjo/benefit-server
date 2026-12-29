@@ -114,12 +114,12 @@
       "source": "GOV24",
       "sourcePolicyId": "422000000118",
       "policyName": "전입고등학생 주소이전지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003414&bnefType=all&svcId=422000000118",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "타 시ㆍ군ㆍ구에 주민등록을 두고 있다가 시로 전입신고한 관내 고등학교 재학생"}
         ]}
       ]},
       "unstructured": [
@@ -148,20 +148,22 @@
       "source": "GOV24",
       "sourcePolicyId": "422000000121",
       "policyName": "임산부 산전건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004335&bnefType=all&svcId=422000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 등록 임산부(관내 주민등록)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 등록 임산부(관내 주민등록)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "보건소 등록 임산부(관내 주민등록)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부(관내 주민등록)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -185,57 +187,61 @@
       "source": "GOV24",
       "sourcePolicyId": "422000000124",
       "policyName": "출산양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005118&bnefType=all&svcId=422000000124",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 현재 관내에 주민등록을 두고 1년 전부터 거주하고 있는 영유아의 부·모 (영아 입양가정 및 미혼 부 · 모 포함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "422000000133",
       "policyName": "여성농업인 복지바우처 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100005&bnefType=all&svcId=422000000133",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [20, 74], "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"},
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "관내거주하고 실제 영농에 종사하는 만20세~만75세 미만(1949.1.1~2004.12.31) 농업경영체 등록 여성농업인"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "사업대상"}
       ],
       "examples": [
-        {"profile": {"age": 25, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "gender": "FEMALE", "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "gender": "FEMALE", "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "422000000135",
       "policyName": "청년농업인 맞춤형 특화 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100203&bnefType=all&svcId=422000000135",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "농업경영체 등록 만 18~45세 경영주"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "농업경영체 등록 만 18~45세 경영주"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "농업경영체 등록 만 18~45세 경영주"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "농업경영체 등록 만 18~45세 경영주"},
         {"name": "제외 대상", "excerpt": "지원제외: 농업법인, 사업체 경영자, 상근직원, (조)부모 소유 토지·시설 투자 계획자 등"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

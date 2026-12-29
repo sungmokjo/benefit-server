@@ -37,42 +37,44 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001608",
       "policyName": "논산맘 초음파 검진 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001608&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "논산시 주민등록을 둔 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "논산시 주민등록을 둔 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "논산시 주민등록을 둔 임신부"}
       ]},
       "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "논산시 주민등록을 둔 임신부"},
         {"name": "선정 기준", "excerpt": "논산시 주민등록을 둔 등록 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001609",
       "policyName": "임산부 엽산제·철분제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001609&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "보건소 등록 임산부"}
       ]},
       "unstructured": [
-        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부"},
-        {"name": "선정 기준", "excerpt": "논산시에 주소를 둔 임산부"}
+        {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -114,13 +116,17 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001662",
       "policyName": "논산맘 출산축하꾸러미 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001662&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "논산시에 주민등록을 둔 임신부 및 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "논산시에 주민등록을 둔 임신부 및 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "논산시에 주민등록을 둔 임신부 및 출산가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "논산시에 주민등록을 둔 임신부 및 출산가정"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "논산시에 주민등록을 둔 임신부  및 출산가정"}
         ]}
       ]},
       "unstructured": [
@@ -128,22 +134,23 @@
         {"name": "선정 기준", "excerpt": "관내 주민등록을 두고있는 임산부"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001663",
       "policyName": "논산 예비맘 건강검진 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001663&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "혼인 전 예비부부 : 주민등록등본, 신분증, 예식장 계약서, 청첩장 등"}
       ]},
       "unstructured": [
-        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "혼인 전 예비부부 : 주민등록등본, 신분증, 예식장 계약서, 청첩장 등"},
-        {"name": "선정 기준", "excerpt": "주민등록상 주소지 논산시"}
+        {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "혼인 전 예비부부 : 주민등록등본, 신분증, 예식장 계약서, 청첩장 등"}
       ],
       "examples": [
         {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
@@ -175,13 +182,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002017",
       "policyName": "논산맘 산모사랑꾸러미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002017&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "논산시 출산가정, 출산모에게 출산축하용품(소고기, 미역) 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "논산시 출산가정, 출산모에게 출산축하용품(소고기, 미역) 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "논산시 출산가정, 출산모에게 출산축하용품(소고기, 미역) 지원"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "논산시 출산가정, 출산모에게 출산축하용품(소고기, 미역) 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "논산시 출산가정, 출산모에게 출산축하용품(소고기, 미역) 지원"}
         ]}
       ]},
       "unstructured": [
@@ -189,49 +195,51 @@
         {"name": "선정 기준", "excerpt": "논산시에 출생신고한 출산가정(출산모)에게 출산축하용품(소고기, 미역) 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "454000000102",
       "policyName": "산후조리도우미 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000126&bnefType=all&svcId=454000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아건강관리 서비스 이용 대상자중 서비스 종료된 산모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아건강관리 서비스 이용 대상자중 서비스 종료된 산모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아건강관리 서비스 이용 대상자중 서비스 종료된 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아건강관리 서비스 이용 대상자중 서비스 종료된 산모"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아건강관리 서비스 이용 대상자중 서비스 종료된 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "454000000116",
       "policyName": "논산맘 산모사랑꾸러미",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002256&bnefType=all&svcId=454000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 논산시에 둔 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 논산시에 둔 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 논산시에 둔 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산 산모에게 미역, 소고기, 출산축하 카드 제공"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산 산모에게 미역, 소고기, 출산축하 카드 제공"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 논산시에 둔 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -311,33 +319,37 @@
       "source": "GOV24",
       "sourcePolicyId": "454000000150",
       "policyName": "출산지원금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004653&bnefType=all&svcId=454000000150",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정에 출산 지원금 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정에 출산 지원금 지급"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부 또는 모가 논산시에 주소를 두고 , 출생신고시 신생아의 주소를 시에 하는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "454000000151",
       "policyName": "논산맘 출산축하 꾸러미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004661&bnefType=all&svcId=454000000151",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "28주 이상 관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "28주 이상 관내 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "28주 이상 관내 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "28주 이상 임산부에게 관내 출산용품점에서 사용가능한 상품권 20만원 제공"}
         ]}
       ]},
       "unstructured": [
@@ -345,7 +357,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -391,20 +405,22 @@
       "source": "GOV24",
       "sourcePolicyId": "454000000162",
       "policyName": "논산맘 임신축하 꾸러미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005843&bnefType=all&svcId=454000000162",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "논산시 임신부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "논산시 임신부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "논산시 임신부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "논산시 임신부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -447,17 +463,18 @@
       "source": "GOV24",
       "sourcePolicyId": "454000000183",
       "policyName": "아이돌봄지원사업(논산형)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110123&bnefType=all&svcId=454000000183",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아이돌봄서비스를 이용하는 가정으로 논산시에 주소를 두고 실제 거주 중인 12세 이하 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "아이돌봄서비스를 이용하는 가정으로 논산시에 주소를 두고 실제 거주 중인 12세 이하 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "아이돌봄서비스를 이용하는 가정으로 논산시에 주소를 두고 실제 거주 중인 12세 이하 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

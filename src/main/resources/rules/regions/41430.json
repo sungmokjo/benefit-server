@@ -23,17 +23,19 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000103",
       "policyName": "명절 위문비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000742&bnefType=all&svcId=403000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급(생계, 의료) 대상자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급(생계, 의료) 대상자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급(생계, 의료) 대상자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "기초생활수급(생계, 의료) 대상자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -60,33 +62,33 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000105",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001638&bnefType=all&svcId=403000000105",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간", "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000110",
       "policyName": "저소득 한부모가족 학습장려수당 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001664&bnefType=all&svcId=403000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "저소득 한부모가족(복지급여 대상)의 중고생 및 학교 밖 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 한부모가족(복지급여 대상)의 중고생 및 학교 밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "저소득 한부모가족(복지급여 대상)의 중고생 및 학교 밖 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -119,10 +121,10 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000114",
       "policyName": "영유아 북스타트 도서 배포",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001668&bnefType=all&svcId=403000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "1단계 도서 : 출생아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 4단계 도서 : 초등1학년 입학시"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "1단계 도서 : 출생아"},
@@ -130,25 +132,27 @@
         {"name": "자녀 나이", "excerpt": "2단계 도서 : 19개월 ~35개월"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000120",
       "policyName": "대상포진 예방접종 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005201&bnefType=all&svcId=403000000120",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "접종일 현재 시에 1년 이상 주민등록을 두고 거주하는 55세 이상 시민으로서 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "접종일 현재 시에 1년 이상 주민등록을 두고 거주하는 55세 이상 시민으로서 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "접종일 현재 시에 1년 이상 주민등록을 두고 거주하는 55세 이상 시민으로서 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "접종일 현재 시에 1년 이상 주민등록을 두고 거주하는 55세 이상 시민으로서 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "접종일 현재 시에 1년 이상 주민등록을 두고 거주하는 55세 이상 시민으로서 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층"}
       ],
       "examples": [
-        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -156,21 +160,21 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000123",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005891&bnefType=all&svcId=403000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 신생아의 부 또는 모가 의왕시에 주민등록을 두고 거주 중인 장애인 가정(1년 거주제한 기준 폐지)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아의 부 또는 모가 의왕시에 주민등록을 두고 거주 중인 장애인 가정(1년 거주제한 기준 폐지)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 신생아의 부 또는 모가 의왕시에 주민등록을 두고 거주 중인 장애인 가정(1년 거주제한 기준 폐지)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "장애인 가정 출산 시 비용 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "장애인 가정 출산 시 비용 지원"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·장애인이 있는 가구·제외 대상·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 신생아의 부 또는 모가 의왕시에 주민등록을 두고 거주 중인 장애인 가정(1년 거주제한 기준 폐지)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -212,20 +216,20 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000130",
       "policyName": "임신축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809952&bnefType=all&svcId=403000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준, 의왕시 주민등록 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준, 의왕시 주민등록 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "신청일 기준, 의왕시 주민등록 임신부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "신청일 기준, 의왕시 주민등록 임신부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -268,30 +272,31 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000140",
       "policyName": "의왕시 상하수도 요금 감면(수급자)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102201&bnefType=all&svcId=403000000140",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 중 생계급여, 의료급여 수급자 세대"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 중 생계급여, 의료급여 수급자 세대"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 중 생계급여, 의료급여 수급자 세대"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "국민기초생활보장법에 따른 수급자 중 생계급여, 의료급여 수급자 세대"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000144",
       "policyName": "의왕시 산모건강관리사 본인부담금 환급 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110116&bnefType=all&svcId=403000000144",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출산일 기준, 출산일 이전부터 6개월 이상 의왕시에 주민등록이 되어 있고, 자녀를 출산한 가정의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출산일 기준, 출산일 이전부터 6개월 이상 의왕시에 주민등록이 되어 있고, 자녀를 출산한 가정의 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출산일 기준, 출산일 이전부터 6개월 이상 의왕시에 주민등록이 되어 있고, 자녀를 출산한 가정의 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 지원내용: 산모건강관리사 이용시, 본인부담금 90%를 50만원 한도 내 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 지원내용: 산모건강관리사 이용시, 본인부담금 90%를 50만원 한도 내 지급"}
         ]}
       ]},
       "unstructured": [
@@ -299,35 +304,37 @@
         {"name": "그 밖의 대상 조건", "excerpt": "(다만, 출산일 기준으로 거주기간이 6개월 미만인 경우, 6개월 지난날부터 지원 대상이 됨)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000145",
       "policyName": "아픈아이 홈케어",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110215&bnefType=all&svcId=403000000145",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "의왕시 거주(주민등록)하고 있는 아이돌봄서비스 이용가정(맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생)의 생후3개월 ~ 만12세 이하 시설이용 자녀 중 몸이 아파 등원(교)가 어려운 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "의왕시 거주(주민등록)하고 있는 아이돌봄서비스 이용가정(맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생)의 생후3개월 ~ 만12세 이하 시설이용 자녀 중 몸이 아파 등원(교)가 어려운 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "의왕시 거주(주민등록)하고 있는 아이돌봄서비스 이용가정(맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생)의 생후3개월 ~ 만12세 이하 시설이용 자녀 중 몸이 아파 등원(교)가 어려운 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000146",
       "policyName": "아이돌봄 신규 및 120시간 이용자 확대지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110216&bnefType=all&svcId=403000000146",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생 가정의 만3개월 이상 ~ 만12세 이하 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생 가정의 만3개월 이상 ~ 만12세 이하 아동"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "소득에 따라 정부지원 유형 판정"},
@@ -335,8 +342,9 @@
         {"name": "자녀 나이", "excerpt": "맞벌이, 다자녀, 한부모가족, 장애인 등 양육공백 발생 가정의 만3개월 이상 ~ 만12세 이하 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -395,21 +403,21 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000151",
       "policyName": "의왕시 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114706&bnefType=all&svcId=403000000151",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간", "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 시에 주민등록이 되어 있고 출생신고를 한 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -467,34 +475,39 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000157",
       "policyName": "출생·입양 신고세대 종량제봉투 무상지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123706&bnefType=all&svcId=403000000157",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 의왕시에 주민등록을 두고 의왕시로 출생 신고를 한 세대"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "부 또는 모가 의왕시에 주민등록을 두고 의왕시로 1년 미만 영아를 입양 신고한 세대"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 의왕시에 주민등록을 두고 의왕시로 1년 미만 영아를 입양 신고한 세대"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부 또는 모가 의왕시에 주민등록을 두고 의왕시로 출생 신고를 한 세대"},
         {"name": "자녀 나이", "excerpt": "부 또는 모가 의왕시에 주민등록을 두고 의왕시로 1년 미만 영아를 입양 신고한 세대"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000158",
       "policyName": "기초생활수급자 종량제봉투 무상지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123707&bnefType=all&svcId=403000000158",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민생활기초법에 따른 수급자 및 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민생활기초법에 따른 수급자 및 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국민생활기초법에 따른 수급자 및 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민생활기초법에 따른 수급자 및 차상위계층"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -502,51 +515,62 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000172",
       "policyName": "임신성 당뇨 및 빈혈검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169540&bnefType=all&svcId=403000000172",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신주수 24~28주 이내 의왕시 거주 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신주수 24~28주 이내 의왕시 거주 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "임신주수 24~28주 이내 의왕시 거주 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "임신주수 24~28주 이내 의왕시 거주 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000173",
       "policyName": "임산부 자동차표지 제공",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169541&bnefType=all&svcId=403000000173",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 임산부 등록대상"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 임산부 등록대상"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "보건소 임산부 등록대상"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 임산부 등록대상"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "403000000177",
       "policyName": "파상풍 및 백일해 예방접종 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170219&bnefType=all&svcId=403000000177",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"},
@@ -557,7 +581,7 @@
         {"name": "수급 자격·임신·출산 여부·그 밖의 대상 조건", "excerpt": "신청일 현재 시에 「주민등록법」에 따른 주민등록을 두고 거주하는 시민으로서 20세 이상의 시민으로 「국민기초생활 보장법」에 따른 수급자 또는 차상위계층, 임신 27주 이상 36주 이내의 임신부 및 배우자, 출생 후 6개월 이내 영아의 부·모, (외)조부·모, 65세 이상 시민"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE", "age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -565,17 +589,19 @@
       "source": "GOV24",
       "sourcePolicyId": "403000000184",
       "policyName": "의왕시 상하수도 요금 감면(다자녀)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170719&bnefType=all&svcId=403000000184",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "의왕시 동일 주소지로 된 세자녀 이상 가정 중 18세 이하 자녀가 있는 세대 (2026년 기준, 2008년생 자녀까지 신청 가능)"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "의왕시 동일 주소지로 된 세자녀 이상 가정 중 18세 이하 자녀가 있는 세대 (2026년 기준, 2008년생 자녀까지 신청 가능)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "의왕시 동일 주소지로 된 세자녀 이상 가정 중 18세 이하 자녀가 있는 세대 (2026년 기준, 2008년생 자녀까지 신청 가능)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "의왕시 동일 주소지로 된 세자녀 이상 가정 중 18세 이하 자녀가 있는 세대 (2026년 기준, 2008년생 자녀까지 신청 가능)"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -658,13 +684,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250404005400210691",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.uiwang.go.kr/heal/UWHEAL0405",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"}
         ]}
       ]},
       "unstructured": [
@@ -672,28 +697,30 @@
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 출산일 이전부터 6개월 이상 주민등록이 되어 있고 출생 신고를 한 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250407005400210693",
       "policyName": "의왕시 산모건강관리사 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250407005400210693",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "의왕시에 출생등록하여 산모신생아 건강관리 서비스를 이용한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "의왕시에 출생등록하여 산모신생아 건강관리 서비스를 이용한 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "의왕시에 출생등록하여 산모신생아 건강관리 서비스를 이용한 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "의왕시에 출생등록하여 산모신생아 건강관리 서비스를 이용한 가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "의왕시에 출생등록하여 산모신생아 건강관리 서비스를 이용한 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -719,34 +746,36 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250416005400210713",
       "policyName": "아이돌봄서비스 신규 및 월120시간 이용자 본인부담금 확대지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250416005400210713",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "연령: 만 12세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "연령: 만 12세 이하"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "만 12세 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250416005400210714",
       "policyName": "육아나눔터 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250416005400210714",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 12세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "육아나눔터 이용 시, 영유아~초등학생 이하 아동과 보호자 동반이용"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "육아나눔터 이용 시, 영유아~초등학생 이하 아동과 보호자 동반이용"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

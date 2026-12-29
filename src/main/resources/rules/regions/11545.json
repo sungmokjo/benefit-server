@@ -43,18 +43,23 @@
       "source": "GOV24",
       "sourcePolicyId": "317000000106",
       "policyName": "금천구 출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001790&bnefType=all&svcId=317000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이상 출산한 다자녀 가정"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이상 출산한 다자녀 가정"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이상 출산한 다자녀 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "셋째아 이상 출산한 다자녀 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서", "excerpt": "셋째아 이상 출산한 다자녀 가정"},
         {"name": "거주 기간", "excerpt": "관내 1년 이상 거주"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -168,18 +173,19 @@
       "source": "GOV24",
       "sourcePolicyId": "317000000367",
       "policyName": "금천구 금천아이성장지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2132516&bnefType=all&svcId=317000000367",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2~4세 대상 영유아의 보호자(2가지 요건 동시 충족자)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": true, "excerpt": "2~4세 대상 영유아의 보호자(2가지 요건 동시 충족자)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "2~4세 대상 영유아의 보호자(2가지 요건 동시 충족자)"},
         {"name": "거주 기간", "excerpt": "신청일 기준으로 6개월 전부터 계속하여 구에 주민등록 두고 실제 거주하는 대상 영유아의 보호자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -224,15 +230,19 @@
       "source": "GOV24",
       "sourcePolicyId": "317000000370",
       "policyName": "아토피피부염 환아 보습제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2175916&bnefType=all&svcId=317000000370",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "▸ 관내거주 만18세 이하로 아토피피부염(L20, L20.~) 진단받고 아래 기준 충족자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기초생활수급자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기준중위소득 100% 이하 해당가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "‑ 기초생활수급자"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 100, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "‑ 기준중위소득 100% 이하 해당가구"}
         ]}
       ]},
@@ -241,7 +251,7 @@
         {"name": "수급 자격", "excerpt": "‑ 기초생활수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 18, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 28, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "age": 18, "householdMonthlyIncome": 90000000}, "expected": "NOT_ELIGIBLE"}
       ]
@@ -250,12 +260,16 @@
       "source": "GOV24",
       "sourcePolicyId": "O00084700001",
       "policyName": "금천미래장학회 장학금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000123&bnefType=all&svcId=O00084700001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "아래 선발 분야에 해당하는 학생 중 장학생선발심의회를 통해 대상선정"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아래 선발 분야에 해당하는 학생 중 장학생선발심의회를 통해 대상선정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "- 신청자격 : 금천구 1년이상 거주하고 관내 초중고에 재학중인 자 또는 동연령의 학교밖 청소년 중 학교장(동장)의 추천을 받은 자(단체) 등"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "- 신청자격 : 금천구 1년이상 거주하고 관내 초중고에 재학중인 자 또는 동연령의 학교밖 청소년 중 학교장(동장)의 추천을 받은 자(단체) 등"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "- 신청자격 : 금천구 1년이상 거주하고 관내 초중고에 재학중인 자 또는 동연령의 학교밖 청소년 중 학교장(동장)의 추천을 받은 자(단체) 등"}
         ]}
       ]},
       "unstructured": [

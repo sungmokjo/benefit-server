@@ -5,13 +5,14 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001644",
       "policyName": "기초생활수급자 등 자녀 도외 중·고교 신입생 교복비 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001644&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 법정차상위계층* 중 도외 중․고등학교 신입생"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급자 및 법정차상위계층* 중 도외 중․고등학교 신입생"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활수급자 및 법정차상위계층* 중 도외 중․고등학교 신입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급자 및 법정차상위계층* 중 도외 중․고등학교 신입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활수급자 및 법정차상위계층* 중 도외 중․고등학교 신입생"}
         ]}
       ]},
       "unstructured": [
@@ -19,7 +20,7 @@
         {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "도외 신입생 교복비 1인당 350천원 범위내 지원"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -81,12 +82,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002025",
       "policyName": "아동급식지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002025&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "(고등학교 재학중인 18세 이상 아동 및 18세 미만인 학교 탈락아동 포함)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원연령 : 만 18세 미만의 취학 및 미취학아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 20, "core": true, "excerpt": "지원연령 : 만 18세 미만의 취학 및 미취학아동"}
         ]}
       ]},
       "unstructured": [
@@ -128,18 +129,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250115005400210292",
       "policyName": "서귀포시 스타트업베이 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210292",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "입주기업 대상 창업교육, 컨설팅, 멘토링 등 단계별&middot;맞춤형 프로그램 지원"}
       ]},
       "unstructured": [
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "입주기업 모집 공고 시 세부자격요건 확인 필요"},
         {"name": "취업 상태", "excerpt": "예비 창업자 대상 교육 프로그램 운영 등"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

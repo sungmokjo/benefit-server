@@ -5,21 +5,21 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000103",
       "policyName": "경주시 출산축하금 및 출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001299&bnefType=all&svcId=505000000103",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고를 경주시로 하고 대상자녀의 출생일로부터 지원일까지 부 또는 모가 경주시에 주민등록을 두고 거주하는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고를 경주시로 하고 대상자녀의 출생일로부터 지원일까지 부 또는 모가 경주시에 주민등록을 두고 거주하는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고를 경주시로 하고 대상자녀의 출생일로부터 지원일까지 부 또는 모가 경주시에 주민등록을 두고 거주하는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "※ 2021년 12월 31일 이전 출생아는 출생 해당년도 조례 적용(경주시 조례 제1548호, 2021.09.23.)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 2021년 12월 31일 이전 출생아는 출생 해당년도 조례 적용(경주시 조례 제1548호, 2021.09.23.)"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고를 경주시로 하고 대상자녀의 출생일로부터 지원일까지 부 또는 모가 경주시에 주민등록을 두고 거주하는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -50,17 +50,25 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000107",
       "policyName": "출산 농어가 농작업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001310&bnefType=all&svcId=505000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"}
+        ]},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "당해 출산농가 영농도우미를 90일 지원받은 여성농어업인"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "workField": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"gender": "FEMALE", "workField": "FARMING", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "workField": "FARMING", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -104,12 +112,12 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000112",
       "policyName": "저소득 주민자녀 체육복비 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004133&bnefType=all&svcId=505000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "경주시에 주민등록을 두고 거주하는 저소득주민 자녀로 중·고등학교 입학생 (타 기관에서 체육복비를 지원 받는 경우 지원 대상 제외)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경주시에 주민등록을 두고 거주하는 저소득주민 자녀로 중·고등학교 입학생 (타 기관에서 체육복비를 지원 받는 경우 지원 대상 제외)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "경주시에 주민등록을 두고 거주하는 저소득주민 자녀로 중·고등학교 입학생 (타 기관에서 체육복비를 지원 받는 경우 지원 대상 제외)"}
         ]}
       ]},
       "unstructured": [
@@ -143,51 +151,58 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000115",
       "policyName": "임부 기형아 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005291&bnefType=all&svcId=505000000115",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "경주시에 주민등록을 둔 임부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "505000000116",
       "policyName": "임부 산전 초음파 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005292&bnefType=all&svcId=505000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "경주시에 주민등록을 둔 임부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "경주시에 주민등록을 둔 임부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "505000000119",
       "policyName": "주거용 전기요금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006115&bnefType=all&svcId=505000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"}
         ]}
@@ -196,7 +211,7 @@
         {"name": "수급 자격", "excerpt": "주민등록상 경주시에 주소를 두고 기초생활수급자, 차상위계층, 국가유공자, 등록 장애인 중 하나 이상에 해당하는 자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -237,44 +252,49 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000151",
       "policyName": "산모신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134621&bnefType=all&svcId=505000000151",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경주시 전체 출산 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경주시 전체 출산 가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경주시 전체 출산 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "경주시 전체 출산 가정"}
       ]},
-      "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "경주시 전체 출산 가정"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "505000000155",
       "policyName": "영유아 영양제 지원(저소득, 다문화, 다자녀)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134625&bnefType=all&svcId=505000000155",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 영유아"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "관내 영유아"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여수급권자 가정의 영유아건강검진 수검자"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "두자녀이상 다자녀 가구 및 결혼이주 여성의 영유아 자녀"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "두자녀이상 다자녀 가구 및 결혼이주 여성의 영유아 자녀"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "의료급여수급권자 가정의 영유아건강검진 수검자"},
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "두자녀이상 다자녀 가구 및 결혼이주 여성의 영유아 자녀"},
           {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "두자녀이상 다자녀 가구 및 결혼이주 여성의 영유아 자녀"}
         ]}
       ]},
       "unstructured": [
-        {"name": "자녀 나이", "excerpt": "관내 영유아"},
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "의료급여수급권자 가정의 영유아건강검진 수검자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 7, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 8, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -302,40 +322,44 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000160",
       "policyName": "냉동난자사용 보조생식술 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135616&bnefType=all&svcId=505000000160",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "냉동난자를 사용하여 임신출산을 시도하는 부부(난임부부 포함)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "냉동난자를 사용하여 임신출산을 시도하는 부부(난임부부 포함)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "냉동난자를 사용하여 임신출산을 시도하는 부부(난임부부 포함)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "냉동난자를 사용하여 임신출산을 시도하는 부부(난임부부 포함)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "505000000162",
       "policyName": "임신축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135916&bnefType=all&svcId=505000000162",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경주시에 주소를 두고 임산부 등록을 하는 경우 임신축하용품 1회 지원"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경주시에 주소를 두고 임산부 등록을 하는 경우 임신축하용품 1회 지원"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "경주시에 주소를 두고 임산부 등록을 하는 경우 임신축하용품 1회 지원"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "경주시에 주소를 두고 임산부 등록을 하는 경우 임신축하용품 1회 지원"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -363,21 +387,23 @@
       "source": "GOV24",
       "sourcePolicyId": "505000000175",
       "policyName": "초보 엄마아빠 북돋움 책선물",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150331&bnefType=all&svcId=505000000175",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경주시에 주소지를 둔 해당 연도에 출산한 부모 또는 신청일 현재 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경주시에 주소지를 둔 해당 연도에 출산한 부모 또는 신청일 현재 임신부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경주시에 주소지를 둔 해당 연도에 출산한 부모 또는 신청일 현재 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "경주시에 주소지를 둔 해당 연도에 출산한 부모 또는 신청일 현재 임신부"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·임신·출산 여부", "excerpt": "경주시에 주소지를 둔 해당 연도에 출산한 부모 또는 신청일 현재 임신부"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

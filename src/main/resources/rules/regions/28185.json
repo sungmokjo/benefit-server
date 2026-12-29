@@ -5,53 +5,58 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000010",
       "policyName": "저소득 노인 틀니·임플란트 본인부담금 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000010&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "연수구에 1년 이상 주민등록을 두고 거주하시는 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자를 지원합니다."},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "연수구에 1년 이상 주민등록을 두고 거주하시는 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자를 지원합니다."}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "연수구에 1년 이상 주민등록을 두고 거주하시는 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자를 지원합니다."},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "연수구에 1년 이상 주민등록을 두고 거주하시는 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자를 지원합니다."}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "연수구에 1년 이상 주민등록을 두고 거주하시는 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자를 지원합니다."}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000736",
       "policyName": "초기임신부건강검진",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000736&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신 12주 이내 초기임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신 12주 이내 초기임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임신 12주 이내 초기임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 임신 12주 이내 초기임신부"},
         {"name": "선정 기준", "excerpt": "관내 임신부 중 임신12주이내"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002482",
       "policyName": "산모신생아 건강관리 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002482&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150%초과 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150%초과 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150%초과 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기준중위소득 150%초과 출산가정"}
       ]},
       "unstructured": [
         {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "기준중위소득 150%초과 출산가정"},
@@ -59,8 +64,9 @@
         {"name": "선정 기준", "excerpt": "기준중위 소득 150%초과(태아유형, 출산순위, 소득수준, 서비스기간에 따라 차등 지급) 단 산모의주민등록상 주소지가 6개월이상 연수구 등록 및 거주)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -86,17 +92,17 @@
       "source": "GOV24",
       "sourcePolicyId": "352000000101",
       "policyName": "기초생활보장수급자 쓰레기 종량제 봉투 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000143&bnefType=all&svcId=352000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활보장수급자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활보장수급자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -136,18 +142,18 @@
       "source": "GOV24",
       "sourcePolicyId": "352000000107",
       "policyName": "한부모가족 고교생 입학금 및 수업료지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004422&bnefType=all&svcId=352000000107",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"},
         {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 한부모가족지원법에 의한 지원대상자 중 기준중위소득 65% 이하, 국민기초생활보장법에 의한 교육급여 비대상자인 고등학생 자녀에게 입학금 및 수업료 지원"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "중위소득 65%이내 한부모가족이며 교육급여 비대상자인 무상교육제외 사립고교 재학 고등학생 자녀"}
         ]}
       ]},
       "unstructured": [
@@ -183,12 +189,12 @@
       "source": "GOV24",
       "sourcePolicyId": "352000000115",
       "policyName": "결식아동 급식지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810704&bnefType=all&svcId=352000000115",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "아래의 어느 하나에 해당하는 아동(만 18세 취학 및 미취학 아동)으로서 결식우려가 있는 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아래의 어느 하나에 해당하는 아동(만 18세 취학 및 미취학 아동)으로서 결식우려가 있는 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "아래의 어느 하나에 해당하는 아동(만 18세 취학 및 미취학 아동)으로서 결식우려가 있는 아동"}
         ]}
       ]},
       "unstructured": [
@@ -224,33 +230,36 @@
       "source": "GOV24",
       "sourcePolicyId": "352000000117",
       "policyName": "[연수구] 난임부부 시술 개인약제비 지원(시술 후 원외약제비 청구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119301&bnefType=all&svcId=352000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(연수구 주민만 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(연수구 주민만 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(연수구 주민만 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(연수구 주민만 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "352000000119",
       "policyName": "★[연수구] 산모·신생아 건강관리서비스 본인부담금 지원 신청",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119703&bnefType=all&svcId=352000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리서비스 이용권(바우처) 이용자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리서비스 이용권(바우처) 이용자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모신생아 건강관리서비스 이용권(바우처) 이용자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리서비스 이용권(바우처) 이용자"},
@@ -258,63 +267,73 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 150% 이하 출산가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "352000000120",
       "policyName": "[연수구] 영유아 발달장애 정밀검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119704&bnefType=all&svcId=352000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사 : K-DST)에서 '심화평가 권고'로 판정된 영유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사 : K-DST)에서 '심화평가 권고'로 판정된 영유아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사 : K-DST)에서 '심화평가 권고'로 판정된 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "352000000121",
       "policyName": "[2026년 마감][연수구] 한의약 난임치료 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119606&bnefType=all&svcId=352000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 난임진단을 받은 부부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 난임진단을 받은 부부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "관내 난임진단을 받은 부부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 난임진단을 받은 부부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "352000000123",
       "policyName": "여성장애인 출산비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142317&bnefType=all&svcId=352000000123",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)"},
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)"},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"}
       ],
       "examples": [
         {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

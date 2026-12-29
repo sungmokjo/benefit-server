@@ -23,12 +23,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002485",
       "policyName": "아빠 육아휴직 장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002485&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "MALE", "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
         {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "1. 필요서류 : 육아휴직확인서(휴직대상아동명 명시), 육아휴직지급결정통지서, 통장사본 지참, 공공기관 제공 육아프로그램 교육 이수증 *육아휴직확인서와 지급결정 통지서는 고용보험 홈페이지에서 발급 가능, 휴직기간이 지난 후 신청시 육아휴직 확인서는 회사에서 고용노동부로 신청한 서류 사본으로 제출주소지 행정복지센터에 방문하여 신청."}
       ]},
       "unstructured": [
         {"name": "제외 대상·자녀 나이·그 밖의 대상 조건", "excerpt": "육아휴직한 남동구거주 남성 육아휴직근로자 , 휴직 대상 자녀가 남동구에 거주하고 있는 신청기한이 도래되지 않은 대상자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)"},
@@ -36,25 +36,28 @@
         {"name": "선정 기준", "excerpt": "4가지 조건 모두 충족자 - 남성 육아휴직자가 신청일 기준 1년 전부터 남동구에 거주 - 육아휴직의 대상 자녀가 남동구에 거주 - 고용보험법 제 70조에 따른 육아휴직 급여의 지급조건을 충족하는 자(신청기한 : 육아휴직 시작일 이후 1개월부터 종료일 이후 12개월 이내)- 공공기관에서"}
       ],
       "examples": [
-        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED", "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED", "childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "MALE", "employmentStatus": "EMPLOYED", "childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002697",
       "policyName": "남동구 영주귀국 사할린한인 생활안정 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002697&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "영주 귀국하여 남동구에 거주하는 사할린한인으로서 국민기초생활 보장법에 의한 기초생활보장수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -78,18 +81,20 @@
       "source": "GOV24",
       "sourcePolicyId": "353000000106",
       "policyName": "장애인 전동보조기기 안전커버 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003011&bnefType=all&svcId=353000000106",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "의료급여 수급자중 장애인복지법에 따라 등록한 장애인중 전동휠체어, 전동스쿠터를 지원받은 대상"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -133,12 +138,12 @@
       "source": "GOV24",
       "sourcePolicyId": "353000000109",
       "policyName": "일시위탁 보호비 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003438&bnefType=all&svcId=353000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "만 18세 미만의 보호대상아동 중 긴급보호조치가 필요한 아동으로 군수, 구청장이 결정"}
         ]}
       ]},
       "unstructured": [
@@ -153,30 +158,32 @@
       "source": "GOV24",
       "sourcePolicyId": "353000000111",
       "policyName": "재가 중증장애인 생계보조수당",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005381&bnefType=all&svcId=353000000111",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·장애 유형·그 밖의 대상 조건", "excerpt": "국민기초생활수급자(생계,의료) 중 재가중증장애인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "353000000191",
       "policyName": "[남동구]산모·신생아 건강관리서비스 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127702&bnefType=all&svcId=353000000191",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
         ]}
       ]},
       "unstructured": [
@@ -186,28 +193,31 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 이하 출산가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "353000000199",
       "policyName": "[남동구] 난임부부 시술 개인약제비 지원(시술 후 원외약제비 청구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2192522&bnefType=all&svcId=353000000199",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(남동구 주민만 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

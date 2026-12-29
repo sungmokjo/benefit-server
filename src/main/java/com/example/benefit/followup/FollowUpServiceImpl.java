@@ -3,7 +3,6 @@ package com.example.benefit.followup;
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
 import com.example.benefit.common.time.KstTime;
-import com.example.benefit.domain.consent.entity.ConsentType;
 import com.example.benefit.domain.consent.service.ConsentService;
 import com.example.benefit.domain.eligibility.repository.PolicyMatchRepository;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
@@ -64,10 +63,11 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Transactional(readOnly = true)
     public FollowUpQuestionsResponse list(Long memberId) {
         // 민감정보(장애·보훈 등)는 동의가 있어야 묻는다. 동의가 없으면 답 대신 동의 안내를 받도록 플래그를 세운다.
-        boolean needsSensitiveConsent = !consentService.hasAgreed(memberId, ConsentType.SENSITIVE);
+        // 예전 문구에 동의했으면 그 뒤에 더한 항목은 다시 동의해야 묻는다.
+        List<String> needConsent = consentService.disabledFields(memberId);
         OffsetDateTime askedAt = KstTime.now();
         return new FollowUpQuestionsResponse(openFields(memberId).stream()
-                .map(open -> catalog.question(open.field(), open.policyId(), askedAt, needsSensitiveConsent))
+                .map(open -> catalog.question(open.field(), open.policyId(), askedAt, needConsent.contains(open.field())))
                 .toList());
     }
 
@@ -92,7 +92,7 @@ public class FollowUpServiceImpl implements FollowUpService {
 
         // 민감정보는 처리 동의 없이 저장하지 않는다(동의 먼저). '모름'·'응답 안 함'에는 민감정보가 없어 그대로 받는다.
         if (resolution == FollowUpResolution.ANSWERED && catalog.isSensitive(field)
-                && !consentService.hasAgreed(memberId, ConsentType.SENSITIVE)) {
+                && consentService.disabledFields(memberId).contains(field)) {
             throw new ApiException(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
         }
 

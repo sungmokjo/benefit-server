@@ -5,18 +5,20 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000572",
       "policyName": "영유아양육비지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000572&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": true, "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·다자녀 기준", "excerpt": "신청일 현재 부 또는 모와 함께 관내에 주민등록을 두고 있는 다자녀 가정의 만 5세 이하인 둘째 이상 자녀"},
         {"name": "선정 기준", "excerpt": "1. 지원대상 - 부 또는 모와 함께 관내에 주민등록을 두고 거주하고 있는 다자녀 가정의 5세 이하인 둘째 이상 자녀 2. 지원내용 : 아동 1인당 월 30,000원"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 6}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -42,21 +44,22 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002684",
       "policyName": "노인 목욕 및 이미용 바우처 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002684&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"}
       ]},
       "unstructured": [
-        {"name": "수급 자격", "excerpt": "안산시에 주민등록이 되어 있는 자로서 만65세 이상의 국민기초생활수급권자"},
         {"name": "전입 여부", "excerpt": "만 65세 이상 국민기초생활수급자이명 , 전입, 최초대상자는 다음분기부터 지원"},
         {"name": "그 밖의 대상 조건", "excerpt": "소급하여 지급할 수 없음."},
         {"name": "선정 기준", "excerpt": "만 65세 이상 국민기초생활수급자이명 , 전입, 최초대상자는 다음분기부터 지원 - 소급하여 지급할 수 없음."}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -105,18 +108,18 @@
       "source": "GOV24",
       "sourcePolicyId": "393000000108",
       "policyName": "노인 목욕 및 이·미용 바우처 사업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001262&bnefType=all&svcId=393000000108",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "만 65세 이상 국민기초생활수급자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "만 65세 이상 국민기초생활수급자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -235,13 +238,12 @@
       "source": "GOV24",
       "sourcePolicyId": "393000000140",
       "policyName": "출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006332&bnefType=all&svcId=393000000140",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생축하금"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생축하금"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생축하금"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "부 또는 모가 지원대상자의 출생일 또는 입양일 현재 연속하여 6개월 이상 안산시에 주민등록이 되어있고, 지원대상자를 안산시에 출생신고할 것. 만약 6개월을 충족하지 못한다면, 출생일 또는 입양일 이후 연속하여 6개월 이상 안산시에 주민등록이 되어있을 것_출생일로부터 1년 이내 신청"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 지원대상자의 출생일 또는 입양일 현재 연속하여 6개월 이상 안산시에 주민등록이 되어있고, 지원대상자를 안산시에 출생신고할 것. 만약 6개월을 충족하지 못한다면, 출생일 또는 입양일 이후 연속하여 6개월 이상 안산시에 주민등록이 되어있을 것_출생일로부터 1년 이내 신청"}
         ]}
       ]},
       "unstructured": [
@@ -249,8 +251,9 @@
         {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 지원대상자의 출생일 또는 입양일 현재 연속하여 6개월 이상 안산시에 주민등록이 되어있고, 지원대상자를 안산시에 출생신고할 것. 만약 6개월을 충족하지 못한다면, 출생일 또는 입양일 이후 연속하여 6개월 이상 안산시에 주민등록이 되어있을 것_출생일로부터 1년 이내 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -277,20 +280,22 @@
       "source": "GOV24",
       "sourcePolicyId": "393000000150",
       "policyName": "안산시 임산부 행복플러스카드",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2102103&bnefType=all&svcId=393000000150",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "안산시에 주민등록을 두고 있는 임산부 및 출산 후 6개월 미만인 여성"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

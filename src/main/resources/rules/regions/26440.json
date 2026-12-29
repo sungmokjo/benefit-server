@@ -23,29 +23,37 @@
       "source": "GOV24",
       "sourcePolicyId": "336000000200",
       "policyName": "출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001514&bnefType=all&svcId=336000000200",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·자녀 순서·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "336000000204",
       "policyName": "임산부 및 영유아 관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003243&bnefType=all&svcId=336000000204",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "출산준비교실"}
         ]}
       ]},
       "unstructured": [
@@ -53,19 +61,21 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "336000000209",
       "policyName": "아동급식 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809930&bnefType=all&svcId=336000000209",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 미만의 취학 및 미취학 아동(아동복지법 제3조)"}
         ]}
       ]},
       "unstructured": [

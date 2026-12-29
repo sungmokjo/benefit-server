@@ -5,79 +5,80 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000241",
       "policyName": "출산축하박스 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000241&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출생신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출생신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 출생신고를 한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 출생신고를 한 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 출생신고를 한 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "523000000127",
       "policyName": "임신부 산전검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000628&bnefType=all&svcId=523000000127",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "주민등록상 관내 주소를 둔 임신부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "523000000137",
       "policyName": "영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001890&bnefType=all&svcId=523000000137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "주민등록상 관내 주소를 둔 영유아(60개월 이하) 등록자"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "주민등록상 관내 주소를 둔 영유아(60개월 이하) 등록자"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "주민등록상 관내 주소를 둔 영유아(60개월 이하) 등록자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "523000000148",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003271&bnefType=all&svcId=523000000148",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기", "excerpt": "부 또는 모가 주민등록상 관내 주소를 둔 출산가정의 24개월 이하 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -101,60 +102,66 @@
       "source": "GOV24",
       "sourcePolicyId": "523000000166",
       "policyName": "임신부 초음파검사 쿠폰 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004610&bnefType=all&svcId=523000000166",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "523000000173",
       "policyName": "임신부 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005317&bnefType=all&svcId=523000000173",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "523000000179",
       "policyName": "임신부 기형아검사 쿠폰 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005343&bnefType=all&svcId=523000000179",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "주민등록상 관내 주소를 둔 임신부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -181,20 +188,22 @@
       "source": "GOV24",
       "sourcePolicyId": "523000000191",
       "policyName": "예비부모 건강검진 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006543&bnefType=all&svcId=523000000191",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": false, "excerpt": "주민등록상 관내 주소를 둔 임신 준비중인 예비부모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": false, "excerpt": "주민등록상 관내 주소를 둔 임신 준비중인 예비부모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": false, "excerpt": "주민등록상 관내 주소를 둔 임신 준비중인 예비부모"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "주민등록상 관내 주소를 둔 임신 준비중인 예비부모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "PARTIAL"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "PARTIAL"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -246,17 +255,19 @@
       "source": "GOV24",
       "sourcePolicyId": "523000000577",
       "policyName": "예천군 세자녀 이상 가족진료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166317&bnefType=all&svcId=523000000577",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "예천군(경상북도) 주소지를 둔 세 자녀 이상 가족 중 막내가 13세 미만의 자녀가 있는 가족"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "예천군(경상북도) 주소지를 둔 세 자녀 이상 가족 중 막내가 13세 미만의 자녀가 있는 가족"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "예천군(경상북도) 주소지를 둔 세 자녀 이상 가족 중 막내가 13세 미만의 자녀가 있는 가족"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "예천군(경상북도) 주소지를 둔 세 자녀 이상 가족 중 막내가 13세 미만의 자녀가 있는 가족"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -281,18 +292,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250903005400211617",
       "policyName": "청년 신혼부부 월세 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gbhome.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청년 신혼부부의 주거비용 부담을 완화하고 안정적인 주거생활 환경을 조성하여 아이 낳고 키우기 좋은 주거여건 마련"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 39세"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "ㅇ ｢경상북도 청년 기본조례｣상 청년 신혼부부(만19~만39세 이하)가 월세 주택에 모두 주민등록 상 전입신고 되어 있고, 경북도 내 임차보증금 5천만원 이하면서 월세 80만원 이하에 거주하는 연소득(부부합산) 6천만원 이하 무주택자 청년 신혼부부"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

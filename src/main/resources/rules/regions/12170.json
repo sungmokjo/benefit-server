@@ -5,12 +5,16 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000194",
       "policyName": "나주시 중고교 신입생 교복 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000194&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "12", "core": true, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "12170", "core": false, "excerpt": "교복을 입는 관내 중고등학교에 입학하는 신입생으로 학교주관 교복구매에 참여한 학생"}
@@ -67,18 +71,20 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002191",
       "policyName": "어르신 틀니지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002191&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -148,39 +154,41 @@
       "source": "GOV24",
       "sourcePolicyId": "483000000103",
       "policyName": "어르신 틀니 시술비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000468&bnefType=all&svcId=483000000103",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "나주시거주 1년이상인 65세이상 의료급여수급자 및 차상위본인부담경감대상자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "483000000104",
       "policyName": "행복담은 출산축하꾸러미 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000741&bnefType=all&svcId=483000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "나주시에 출생신고를 한 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "나주시에 출생신고를 한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "나주시에 출생신고를 한 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "나주시에 출생신고를 한 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -283,17 +291,18 @@
       "source": "GOV24",
       "sourcePolicyId": "483000000124",
       "policyName": "민간가정어린이집 학부모 차액보육료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004964&bnefType=all&svcId=483000000124",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "민간, 가정어린이집에 다니는 아동(3~5세) 1인당 월81천원~111천원 연령별 차액뵤육료 지급"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "민간, 가정어린이집에 다니는 아동(3~5세) 1인당 월81천원~111천원 연령별 차액뵤육료 지급"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "민간, 가정어린이집에 다니는 아동(3~5세) 1인당 월81천원~111천원 연령별 차액뵤육료 지급"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

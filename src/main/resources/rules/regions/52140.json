@@ -25,42 +25,44 @@
       "source": "GOV24",
       "sourcePolicyId": "468000000101",
       "policyName": "임산부 280 건강관리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000517&bnefType=all&svcId=468000000101",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"},
         {"name": "제외 대상", "excerpt": "지원제외자 : 타지에 주소 혹은 직장을 두고 있는 임산부, 부부 모두 외국인일 경우, 익산시에 등재되지 않은 임산부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "468000000107",
       "policyName": "출생아(첫째,둘째) 육아용품 구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001121&bnefType=all&svcId=468000000107",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -84,21 +86,23 @@
       "source": "GOV24",
       "sourcePolicyId": "468000000109",
       "policyName": "한방 난임부부 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002632&bnefType=all&svcId=468000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(도비사업) 전북특별자치도에 주민등록을 두고 거주하는 난임부부(※ 부부 주소지가 서로 다를 경우 여성 거주지 중심으로 신청 및 치료)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(도비사업) 전북특별자치도에 주민등록을 두고 거주하는 난임부부(※ 부부 주소지가 서로 다를 경우 여성 거주지 중심으로 신청 및 치료)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "(도비사업) 전북특별자치도에 주민등록을 두고 거주하는 난임부부(※ 부부 주소지가 서로 다를 경우 여성 거주지 중심으로 신청 및 치료)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "(도비사업) 전북특별자치도에 주민등록을 두고 거주하는 난임부부(※ 부부 주소지가 서로 다를 경우 여성 거주지 중심으로 신청 및 치료)"},
         {"name": "그 밖의 대상 조건", "excerpt": "본 사업이 정하는 기준에 따라 6개월(치료4개월, 추적관찰 2개월) 이상 지속적인 한방요법 치료를 받으려는 자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -126,42 +130,50 @@
       "source": "GOV24",
       "sourcePolicyId": "468000000115",
       "policyName": "국민기초생활수급자 고등학생 수학여행비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002656&bnefType=all&svcId=468000000115",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·학교 조건·그 밖의 대상 조건", "excerpt": "수학여행 시행일까지 생계·의료급여 수급자인 고등학교 1~3학년 학생"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED", "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "enrollmentStatus": "ENROLLED", "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "468000000118",
       "policyName": "난임부부 시술비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002660&bnefType=all&svcId=468000000118",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "익산시에 주민등록 등재된 난임 부부진단을 받은 정부지원 기준 이하 가구(기준중위소득 180% 이하 가구)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "익산시에 주민등록 등재된 난임 부부진단을 받은 정부지원 기준 이하 가구(기준중위소득 180% 이하 가구)"}
         ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "익산시에 주민등록 등재된 난임 부부진단을 받은 정부지원 기준 이하 가구(기준중위소득 180% 이하 가구)"},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "익산시에 주민등록 등재된 난임 부부진단을 받은 정부지원 기준 이하 가구(기준중위소득 180% 이하 가구)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "익산시에 주민등록 등재된 난임 부부진단을 받은 정부지원 기준 이하 가구(기준중위소득 180% 이하 가구)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -185,13 +197,17 @@
       "source": "GOV24",
       "sourcePolicyId": "468000000127",
       "policyName": "익산시 기저귀·조제분유 확대 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004465&bnefType=all&svcId=468000000127",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기저귀 : 2세 미만의 영아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기저귀 대상자 중 산모가 질병·사망으로 모유 수유가 불가능한 경우(진단서 필요)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기저귀 대상자 중 산모가 질병·사망으로 모유 수유가 불가능한 경우(진단서 필요)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "기저귀 : 2세 미만의 영아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "기저귀 : 2세 미만의 영아"}
         ]}
       ]},
       "unstructured": [
@@ -200,8 +216,10 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "건강보험료 합산액이 기준 중위소득 100% 이하의 첫째아 가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -225,20 +243,22 @@
       "source": "GOV24",
       "sourcePolicyId": "468000000136",
       "policyName": "임산부 등록 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006433&bnefType=all&svcId=468000000136",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "익산시 주소 등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "익산시 주소 등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "익산시 주소 등록 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "익산시 주소 등록 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -323,11 +343,16 @@
       "source": "GOV24",
       "sourcePolicyId": "468100000009",
       "policyName": "상수도사용료 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168326&bnefType=all&svcId=468100000009",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"},
           {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"},
           {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "장애정도가 심한 장애인, 기초생활수급자, 다자녀(3자녀이상)"}
         ]}
@@ -338,7 +363,7 @@
         {"name": "자녀 나이", "excerpt": "3. 관내 초ㆍ중ㆍ고등학교 : 20퍼센트"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "childCount": 0}, "expected": "PARTIAL"}
       ]
     },
@@ -346,11 +371,16 @@
       "source": "GOV24",
       "sourcePolicyId": "468100000010",
       "policyName": "정화조 청소요금 감면 신청",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167714&bnefType=all&svcId=468100000010",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"},
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"}
         ]}
@@ -359,7 +389,7 @@
         {"name": "수급 자격·다자녀 기준", "excerpt": "국민기초생활수급자, 중증장애인, 다자녀"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -404,16 +434,15 @@
       "source": "GOV24",
       "sourcePolicyId": "468100000017",
       "policyName": "찾아가는 주택관리서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168528&bnefType=all&svcId=468100000017",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기초생활수급자 및 차상위 계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기초생활수급자 및 차상위 계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "관내 기초생활수급자 및 차상위 계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "관내 기초생활수급자 및 차상위 계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -421,51 +450,56 @@
       "source": "GOV24",
       "sourcePolicyId": "468100000019",
       "policyName": "다둥이사랑지원금 안내",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168533&bnefType=all&svcId=468100000019",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2022.1.1.이후 둘째 이상 출산가정(익산시에 거주하며 주민등록있어야 함)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": true, "excerpt": "■ 지원기간 : 둘째(만 0~3세 / 최대 36개월), 셋째이상(만0 ~ 5세 / 60개월)"}
       ]},
       "unstructured": [
         {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "2022.1.1.이후 둘째 이상 출산가정(익산시에 거주하며 주민등록있어야 함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "468100000020",
       "policyName": "저소득층 종량제봉투 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168537&bnefType=all&svcId=468100000020",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 1종 의료급여수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 1종 의료급여수급권자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "「국민기초생활보장법」에 따른 1종 의료급여수급권자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "「국민기초생활보장법」에 따른 1종 의료급여수급권자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "468100000021",
       "policyName": "저소득층 음식물수거 칩 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169218&bnefType=all&svcId=468100000021",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 1종 의료급여수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 1종 의료급여수급권자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "「국민기초생활 보장법」에 따른 1종 의료급여수급권자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」에 따른 1종 의료급여수급권자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -609,13 +643,14 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260327005400212306",
       "policyName": "임산부 280 건강관리비 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.iksan.go.kr/health/index.do?menuUid=ff808081975e28f7019776644e780aa8",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"},
@@ -623,8 +658,9 @@
         {"name": "제외 대상", "excerpt": "타지에 주소 혹은 직장을 두고 있는 임산부 ※ 부부 모두 외국인일 경우 ※ 익산시에 등재되지 않은 임산부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -648,12 +684,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260331005400212363",
       "policyName": "주소전입 학생 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.iksan.go.kr/reserve/board/post/list.do?boardUid=ff80808199e7462c0199eadc74b7077c&menuUid=ff8080819973cd4701997482034e03b4&programPostUid=ff80808199f0d11c0199f0f9f28001ad",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학생 : 최초학기 30만원, 이후 학기별 10만원 지급, 최대 80만원"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학생 : 최초학기 30만원, 이후 학기별 10만원 지급, 최대 80만원"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학생 : 최초학기 30만원, 이후 학기별 10만원 지급, 최대 80만원"}
         ]}
       ]},
       "unstructured": [

@@ -5,39 +5,43 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001839",
       "policyName": "둘째아 이상 임산부 초음파 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001839&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"}
       ]},
       "unstructured": [
         {"name": "자녀 순서·임신·출산 여부", "excerpt": "관내주소를 둔 둘째아 이상 출산 산모"},
         {"name": "제외 대상", "excerpt": "국민행복카드 중복지원 불가(국민행복카드 소진 확인 후 지급)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "513000000103",
       "policyName": "차상위계층 주거환경개선 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001295&bnefType=all&svcId=513000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "NEAR_POOR", "core": true, "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"}
       ]},
       "unstructured": [
         {"name": "제외 대상·수급 자격·그 밖의 대상 조건", "excerpt": "경산시 관내 거주자 중 차상위계층 및 자가가구 소유자 및 실거주자이며, 수선유지급여를 받지 않는 자(단, 동일사업 지원 받은 지 3년이 지나지 않으면 지원불가)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -79,10 +83,10 @@
       "source": "GOV24",
       "sourcePolicyId": "513000000110",
       "policyName": "보육아동 급간식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004117&bnefType=all&svcId=513000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"},
         {"field": "sigunguCode", "operator": "EQ", "value": "47", "core": true, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "47290", "core": false, "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"}
       ]},
@@ -91,21 +95,21 @@
         {"name": "자녀 나이", "excerpt": "관내 어린이집을 이용하는 영유아(만0~5세)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "47290"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "47290", "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "47290", "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "513000000113",
       "policyName": "출산축하금 및 출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005470&bnefType=all&svcId=513000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산축하금 및 출산장려금 : 자녀의 출생신고 시 주소지를 경산시로 등록하고, 부 또는 모가 지원대상 자녀를 출산하기 전부터 출산장려금 신청 시까지 계속하여 시에 주민등록을 두고 거주하는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "○ 2022. 8. 5. 이후 출생아부터 확대된 금액으로 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 2022. 8. 5. 이후 출생아부터 확대된 금액으로 지원"}
         ]}
       ]},
       "unstructured": [
@@ -113,8 +117,9 @@
         {"name": "자녀 나이", "excerpt": "출산축하금 지원 : 신생아 한 사람당 50만원 1회 지급"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -188,13 +193,12 @@
       "source": "GOV24",
       "sourcePolicyId": "513000000365",
       "policyName": "경산시 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2140818&bnefType=all&svcId=513000000365",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고한 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일 기준 6개월 이내 산후조리를 목적으로 하는 진료비, 약제비, 산후조리비 등 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일 기준 6개월 이내 산후조리를 목적으로 하는 진료비, 약제비, 산후조리비 등 지원"}
         ]}
       ]},
       "unstructured": [
@@ -202,25 +206,31 @@
         {"name": "그 밖의 대상 조건", "excerpt": "부 또는 모, 출생아 모두 경산시 주소를 두어야 함"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "513000000366",
       "policyName": "둘째아 이상 출생아 건강보험 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186417&bnefType=all&svcId=513000000366",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 부 또는 모가 경산시에 주민등록을 두고 경산시에 출생신고 한 둘째아 이상 출생아 또는 입양아"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

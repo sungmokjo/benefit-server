@@ -5,10 +5,11 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002331",
       "policyName": "국민기초생활보장수급자 쓰레기봉투 및 음식물쓰레기봉투 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002331&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자 중 매월 15일 현재 수급자로 선정 보호 중인 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자 중 매월 15일 현재 수급자로 선정 보호 중인 가구"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장수급자 중 매월 15일 현재 수급자로 선정 보호 중인 가구"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자 중 매월 15일 현재 수급자로 선정 보호 중인 가구"},
@@ -16,44 +17,52 @@
         {"name": "선정 기준", "excerpt": "기준중위소득 40%이하인 생계, 의료급여 선정 대상자에게 지원"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002680",
       "policyName": "민간가정 어린이집 부모부담 보육료지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002680&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 민간·가정어린이집을 이용하는 만3~5세 누리과정 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 민간·가정어린이집을 이용하는 만3~5세 누리과정 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 민간·가정어린이집을 이용하는 만3~5세 누리과정 아동"},
         {"name": "선정 기준", "excerpt": "관내(미추홀구) 어린이집을 이용하는 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "351050000104",
       "policyName": "여성장애인 출산비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003042&bnefType=all&svcId=351050000104",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인"},
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "2026년 1월 1일 이후 출산한 자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "2026년 1월 1일 이후 출산한 자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "2026년 1월 1일 이후 출산한 자"}
       ],
       "examples": [
         {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -77,18 +86,20 @@
       "source": "GOV24",
       "sourcePolicyId": "351050000106",
       "policyName": "쓰레기봉투 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003044&bnefType=all&svcId=351050000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 매월 15일 현재 기준중위소득 40% 이하인 수급자로 선정 보호 중인 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 매월 15일 현재 기준중위소득 40% 이하인 수급자로 선정 보호 중인 가구"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자 중 매월 15일 현재 기준중위소득 40% 이하인 수급자로 선정 보호 중인 가구"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 매월 15일 현재 기준중위소득 40% 이하인 수급자로 선정 보호 중인 가구"},
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "기초생활수급자 중 매월 15일 현재 기준중위소득 40% 이하인 수급자로 선정 보호 중인 가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -130,25 +141,31 @@
       "source": "GOV24",
       "sourcePolicyId": "351050000111",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005745&bnefType=all&svcId=351050000111",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 이용완료한 관내 주민"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원사업을 이용완료한 관내 주민"}
         ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모신생아 건강관리 지원사업을 이용완료한 관내 주민"},
         {"logic": "OR", "conditions": [
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·수급 자격·임신·출산 여부·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구, 기초생활보장 수급자 또는 차상위계층의 출산가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE", "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 90000000, "gender": "FEMALE", "recognizedIncome": 90000000}, "expected": "PARTIAL"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 90000000, "gender": "FEMALE", "recognizedIncome": 90000000}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE", "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -209,57 +226,62 @@
       "source": "GOV24",
       "sourcePolicyId": "351050000128",
       "policyName": "〔미추홀구〕영유아 발달 정밀검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2177016&bnefType=all&svcId=351050000128",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사:K-DST)에서 '심화평가 권고'로 판정된 영유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사:K-DST)에서 '심화평가 권고'로 판정된 영유아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "영유아 건강검진 발달평가(한국 영유아 발달선별검사:K-DST)에서 '심화평가 권고'로 판정된 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "351050000129",
       "policyName": "[미추홀구] 한의약 난임치료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2179019&bnefType=all&svcId=351050000129",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 난임진단을 받은 부부(사실혼도 신청 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 난임진단을 받은 부부(사실혼도 신청 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "관내 난임진단을 받은 부부(사실혼도 신청 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 난임진단을 받은 부부(사실혼도 신청 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "351050000130",
       "policyName": "[미추홀구] 난임부부 시술 개인약제비 지원(시술 후 원외약제비 청구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2179117&bnefType=all&svcId=351050000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(미추홀구 주민만 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(미추홀구 주민만 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(미추홀구 주민만 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 지원금 잔액이 남은 자(미추홀구 주민만 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -316,17 +338,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260406005400212431",
       "policyName": "(미추홀구) 청년창업 희망스타트 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=84",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "sigunguCode", "operator": "EQ", "value": "28", "core": true, "excerpt": "인천광역시 거주자"}
+        {"field": "sigunguCode", "operator": "EQ", "value": "28", "core": true, "excerpt": "인천광역시 거주자"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(미추홀구) 청년창업 희망스타트 지원사업"}
       ]},
       "unstructured": [
         {"name": "지원 상황", "excerpt": "인천광역시 거주자"}
       ],
       "examples": [
-        {"profile": {"sigunguCode": "28125"}, "expected": "NEEDS_INFO"},
-        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"sigunguCode": "28125", "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "11440"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"sigunguCode": "28125", "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

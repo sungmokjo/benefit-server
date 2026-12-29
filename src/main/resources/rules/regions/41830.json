@@ -80,13 +80,12 @@
       "source": "GOV24",
       "sourcePolicyId": "417000000112",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001282&bnefType=all&svcId=417000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 현재 6개월 이상 양평군에 주민등록을 두고 거주하는 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 서비스 내용 : 양평군에 거주하는 가정을 대상으로 출산장려금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 서비스 내용 : 양평군에 거주하는 가정을 대상으로 출산장려금 지원"}
         ]}
       ]},
       "unstructured": [
@@ -94,8 +93,9 @@
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "(※ 군에 거주한 기간이 6개월 미만인 경우 6개월이 경과한 후 지원할 수 있음. 단, 아이 출생일 이전부터 양평군에 거주)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -121,21 +121,21 @@
       "source": "GOV24",
       "sourcePolicyId": "417000000121",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003834&bnefType=all&svcId=417000000121",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "기준중위소득 150% 이하인 관내 임산부(주민등록주소지 기준)"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -177,12 +177,12 @@
       "source": "GOV24",
       "sourcePolicyId": "417000000135",
       "policyName": "아토피 피부염 환자 보습제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806050&bnefType=all&svcId=417000000135",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 만 18세 이하 아토피피부염 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 만 18세 이하 아토피피부염 환아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 만 18세 이하 아토피피부염 환아"}
         ]}
       ]},
       "unstructured": [
@@ -197,12 +197,12 @@
       "source": "GOV24",
       "sourcePolicyId": "417000000136",
       "policyName": "취약계층 알레르기질환 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806051&bnefType=all&svcId=417000000136",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 기준중위소득 80%이하 가정 또는 한 부모, 조손 부모 가정(소득 기준 제외) 의 만 18세 이하(2008년 이후 출생) 알레르기 환아"},
@@ -223,32 +223,38 @@
       "source": "GOV24",
       "sourcePolicyId": "417000000145",
       "policyName": "양평군 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109509&bnefType=all&svcId=417000000145",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 서비스 내용 : 양평군에 거주하는 가정을 대상으로 양평군 산후조리비 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 서비스 내용 : 양평군에 거주하는 가정을 대상으로 양평군 산후조리비 지원"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준, 부 또는 모가 6개월 이상 양평군에 주민등록을 두고 실제 거주하는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "417000000468",
       "policyName": "상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173216&bnefType=all&svcId=417000000468",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가.「국민기초생활 보장법」에 따른 생계 및 의료급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "세대주 또는 그 배우자가 「장애인복지법」 제32조에 따라 등록된 장애인 중 장애 정도가 심한 장애인인 경우"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "다.「국가유공자 등 예우 및 지원에 관한 법률」에 따른 세대주 또는 그 배우자가 상이등급 5급 이상의 국가유공자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "18세 미만인 자녀가 3명 이상인 가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": false, "excerpt": "가.「국민기초생활 보장법」에 따른 생계 및 의료급여 수급자"},
           {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "세대주 또는 그 배우자가 「장애인복지법」 제32조에 따라 등록된 장애인 중 장애 정도가 심한 장애인인 경우"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "다.「국가유공자 등 예우 및 지원에 관한 법률」에 따른 세대주 또는 그 배우자가 상이등급 5급 이상의 국가유공자"},
           {"field": "childCount", "operator": "GTE", "value": 3, "core": false, "excerpt": "18세 미만인 자녀가 3명 이상인 가구"}
@@ -260,7 +266,7 @@
         {"name": "자녀 나이", "excerpt": "18세 미만인 자녀가 3명 이상인 가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false, "childCount": 0}, "expected": "PARTIAL"}
       ]
     },
@@ -268,11 +274,17 @@
       "source": "GOV24",
       "sourcePolicyId": "O00008600002",
       "policyName": "상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001591&bnefType=all&svcId=O00008600002",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계 및 의료급여 수급자)"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "다자녀가구 (만18세 미만 자녀가 3명이상인 가구)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 (세대주 또는그 배우자의 장애정도가 심한 장애인)"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 (세대주 또는그 배우자가 상이등급이 5급 이상)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자(생계 및 의료급여 수급자)"},
           {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "다자녀가구 (만18세 미만 자녀가 3명이상인 가구)"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 (세대주 또는그 배우자의 장애정도가 심한 장애인)"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가유공자 (세대주 또는그 배우자가 상이등급이 5급 이상)"}
@@ -283,7 +295,7 @@
         {"name": "그 밖의 대상 조건", "excerpt": "국가유공자 (세대주 또는그 배우자가 상이등급이 5급 이상)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },

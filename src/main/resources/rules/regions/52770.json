@@ -185,34 +185,36 @@
       "source": "GOV24",
       "sourcePolicyId": "477000000118",
       "policyName": "청년창업지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002678&bnefType=all&svcId=477000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "18세이상~49세이하 예비창업자"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 49], "core": true, "excerpt": "18세이상~49세이하 예비창업자"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "18세이상~49세이하 예비창업자"}
       ]},
       "unstructured": [
         {"name": "창업 여부", "excerpt": "18세이상~49세이하 예비창업자"},
         {"name": "사업 요건·그 밖의 대상 조건", "excerpt": "신청일 기준 순창군에 주민등록을 두고 거주하는 자(신청 당시 사업자등록증, 고용보험 가입이력 등 없어야 함)"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "477000000119",
       "policyName": "저소득 다문화 다자녀가족 학습활동비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002679&bnefType=all&svcId=477000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 초,중,고등학교 재학중인 저소득층 및 다문화 다자녀가족 자녀 중 본인과 보호자가 순창군에 주민등록이 되어 있는 자"}
         ]}
       ]},
       "unstructured": [
@@ -228,21 +230,23 @@
       "source": "GOV24",
       "sourcePolicyId": "477000000120",
       "policyName": "산모·신생아 건강관리 지원사업(전환사업)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003093&bnefType=all&svcId=477000000120",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 임신·출산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 임신·출산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 임신·출산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 임신·출산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 임신·출산부"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -323,21 +327,21 @@
       "source": "GOV24",
       "sourcePolicyId": "477000000137",
       "policyName": "산모.신생아 건강관리 지원사업(자체사업)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005759&bnefType=all&svcId=477000000137",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 출산부"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 출산부"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 출산부"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 구비서류 : 산모신생아 건강관리사 서비스 이용 원본 영수증, 산모의 통장사본, 산모신생아 건강관리사 이용료 지원 신청서"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 구비서류 : 산모신생아 건강관리사 서비스 이용 원본 영수증, 산모의 통장사본, 산모신생아 건강관리사 이용료 지원 신청서"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 출산부"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -362,17 +366,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250113005400210169",
       "policyName": "순창군 결혼장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250113005400210169",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1부부 당 결혼장려금 1천만원 4년간 분할하여 바우처(순창사랑상품권) 지원"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

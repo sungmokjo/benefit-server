@@ -5,12 +5,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002335",
       "policyName": "저소득 한부모 가족 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002335&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "세대주인 모 또는 부와 그에 의하여 양육되는 18세 미만의 자녀(취학시 만22세)로 이루어진 가족으로서 소득인정액이 기준 중위소득 63%이하를 충족한 가구(청소년 한부모가족은 기준 중위소득 65%이하)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "세대주인 모 또는 부와 그에 의하여 양육되는 18세 미만의 자녀(취학시 만22세)로 이루어진 가족으로서 소득인정액이 기준 중위소득 63%이하를 충족한 가구(청소년 한부모가족은 기준 중위소득 65%이하)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 22, "core": true, "excerpt": "세대주인 모 또는 부와 그에 의하여 양육되는 18세 미만의 자녀(취학시 만22세)로 이루어진 가족으로서 소득인정액이 기준 중위소득 63%이하를 충족한 가구(청소년 한부모가족은 기준 중위소득 65%이하)"}
         ]},
         {"field": "recognizedIncome", "operator": "LTE", "value": 65, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "세대주인 모 또는 부와 그에 의하여 양육되는 18세 미만의 자녀(취학시 만22세)로 이루어진 가족으로서 소득인정액이 기준 중위소득 63%이하를 충족한 가구(청소년 한부모가족은 기준 중위소득 65%이하)"}
       ]},
@@ -28,13 +28,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002337",
       "policyName": "출산축하금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002337&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2021.12.31. 이전 출생아로 출생신고일을 기준으로 6개월 이상 계속하여 송파구에 주민등록이 되어있고, 실제 거주 중인 신생아의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2021.12.31. 이전 출생아로 출생신고일을 기준으로 6개월 이상 계속하여 송파구에 주민등록이 되어있고, 실제 거주 중인 신생아의 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2021.12.31. 이전 출생아로 출생신고일을 기준으로 6개월 이상 계속하여 송파구에 주민등록이 되어있고, 실제 거주 중인 신생아의 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 첫째아 출산 : 20만원 지원(2020.12.31.이전 출생아에게는 미지급,2021.1.1.~2021.12.31.출생아에만 해당)- 둘째아 출산 : 30만원 지원(2020.12.31.이전출생아)/40만원 지원(2021.1.1.~2021.12.31.출생아)- 셋째아 출산 : 50만원 지원- 넷째아 출산 : 100만원 지원  - 다섯째아 이상 출산 : 200만원 지원2022년 1월 출생아부터는 첫만남이용권 지급."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 첫째아 출산 : 20만원 지원(2020.12.31.이전 출생아에게는 미지급,2021.1.1.~2021.12.31.출생아에만 해당)- 둘째아 출산 : 30만원 지원(2020.12.31.이전출생아)/40만원 지원(2021.1.1.~2021.12.31.출생아)- 셋째아 출산 : 50만원 지원- 넷째아 출산 : 100만원 지원  - 다섯째아 이상 출산 : 200만원 지원2022년 1월 출생아부터는 첫만남이용권 지급."}
         ]}
       ]},
       "unstructured": [
@@ -42,8 +41,9 @@
         {"name": "선정 기준", "excerpt": "출생신고 후 180일 이내 주민센터 신청(송파구 거주기간이 6개월 미만인 경우 6개월 경과 후 지급), 국외 출생아의 경우 신청일 현재 출생 후 6년 미만인 경우에만 지급"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -67,20 +67,20 @@
       "source": "GOV24",
       "sourcePolicyId": "323000000106",
       "policyName": "(송파구)임산부 건강관리 서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001468&bnefType=all&svcId=323000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록을 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록을 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 주민등록을 둔 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "관내 주민등록을 둔 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -156,13 +156,12 @@
       "source": "GOV24",
       "sourcePolicyId": "323000000117",
       "policyName": "(송파구)출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005969&bnefType=all&svcId=323000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생신고일 기준으로 6개월 이상 계속하여 구에 주민등록을 두고 거주하고 있는 자녀를 출산한 신생아의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생신고일 기준으로 6개월 이상 계속하여 구에 주민등록을 두고 거주하고 있는 자녀를 출산한 신생아의 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생신고일 기준으로 6개월 이상 계속하여 구에 주민등록을 두고 거주하고 있는 자녀를 출산한 신생아의 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "○ 2021.12.31.이전 출생아까지만 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 2021.12.31.이전 출생아까지만 지급"}
         ]}
       ]},
       "unstructured": [
@@ -170,8 +169,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "출생신고 후 180일 이내 신청(거주기간이 6개월 미만일 경우 6개월 경과 후 지급)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -195,12 +195,12 @@
       "source": "GOV24",
       "sourcePolicyId": "O00023700003",
       "policyName": "산모건강증진센터 산후조리원 이용료 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000406&bnefType=all&svcId=O00023700003",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전국 산모 및 신생아(송파구민"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전국 산모 및 신생아(송파구민"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "전국 산모 및 신생아(송파구민"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "전국 산모 및 신생아(송파구민"}
         ]},
         {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "전국 산모 및 신생아(송파구민"}
       ]},
@@ -209,8 +209,10 @@
         {"name": "임신·출산 여부", "excerpt": "전국 산모 및 신생아(송파구민"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"sigunguCode": "11110", "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "11110", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

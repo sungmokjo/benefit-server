@@ -45,10 +45,10 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002369",
       "policyName": "민간어린이집 차액보육료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002369&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "홍성군 내 정부 미지원 민간, 가정 어린이집 3~5세"},
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [3, 6], "core": true, "excerpt": "홍성군 내 정부 미지원 민간, 가정 어린이집 3~5세"},
         {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "홍성군 내 정부 미지원 민간, 가정 어린이집 3~5세"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44800", "core": false, "excerpt": "홍성군 내 정부 미지원 민간, 가정 어린이집 3~5세"}
       ]},
@@ -57,21 +57,23 @@
         {"name": "선정 기준", "excerpt": "관내 민간가정 어린이집 3~5세 이용 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "44800"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "44800", "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "44800", "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002370",
       "policyName": "산모신생아 건강관리 확대지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002370&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산(예정)일 기준 6개월(180일) 이상 홍성군에 주소를 둔 첫째아 임산부(산모 및 배우자 등 가구원 건강보험료 합산액이 중위소득 150% 이상 소득초과 가정)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산(예정)일 기준 6개월(180일) 이상 홍성군에 주소를 둔 첫째아 임산부(산모 및 배우자 등 가구원 건강보험료 합산액이 중위소득 150% 이상 소득초과 가정)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산(예정)일 기준 6개월(180일) 이상 홍성군에 주소를 둔 첫째아 임산부(산모 및 배우자 등 가구원 건강보험료 합산액이 중위소득 150% 이상 소득초과 가정)"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "출산(예정)일 기준 6개월(180일) 이상 홍성군에 주소를 둔 첫째아 임산부(산모 및 배우자 등 가구원 건강보험료 합산액이 중위소득 150% 이상 소득초과 가정)"},
@@ -79,8 +81,9 @@
         {"name": "선정 기준", "excerpt": "홍성군에 출산(예정)일 이전 6개월(180일) 이상 주소를 둔 첫째아 임산부(산모 및 배우자 등 건강보험료 합산이 중위소득 150% 이상 소득초과 가정)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -142,70 +145,78 @@
       "source": "GOV24",
       "sourcePolicyId": "460000000132",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002313&bnefType=all&svcId=460000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있는 출산가정(지급완료시까지 주소 유지)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있는 출산가정(지급완료시까지 주소 유지)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있는 출산가정(지급완료시까지 주소 유지)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "※ 2023. 1. 1일 출생아부터 적용"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 2023. 1. 1일 출생아부터 적용"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있는 출산가정(지급완료시까지 주소 유지)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000133",
       "policyName": "아이돌봄서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002315&bnefType=all&svcId=460000000133",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "생후3개월 이상 12세 이하의 아동(시간제 : 12세 이하, 종일제 : 36개월 이하)을 양육하는 가정이 맞벌이 등 기타 사유로 아이돌보미가 직접 방문하여 아동을 안전하게 돌봐주는 돌봄서비스 이용 시 본인부담 비용의 50% 지원(홍성군에 주민등록 거주해야 함)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "생후3개월 이상 12세 이하의 아동(시간제 : 12세 이하, 종일제 : 36개월 이하)을 양육하는 가정이 맞벌이 등 기타 사유로 아이돌보미가 직접 방문하여 아동을 안전하게 돌봐주는 돌봄서비스 이용 시 본인부담 비용의 50% 지원(홍성군에 주민등록 거주해야 함)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "생후3개월 이상 12세 이하의 아동(시간제 : 12세 이하, 종일제 : 36개월 이하)을 양육하는 가정이 맞벌이 등 기타 사유로 아이돌보미가 직접 방문하여 아동을 안전하게 돌봐주는 돌봄서비스 이용 시 본인부담 비용의 50% 지원(홍성군에 주민등록 거주해야 함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000134",
       "policyName": "난임부부 시술비 확대 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002316&bnefType=all&svcId=460000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 충남도 내 거주자, 소득초과(기준중위소득 180% 이상)로 정부지원에서 제외된 법률혼, 사실혼 난임부부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 충남도 내 거주자, 소득초과(기준중위소득 180% 이상)로 정부지원에서 제외된 법률혼, 사실혼 난임부부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "신청일 기준 충남도 내 거주자, 소득초과(기준중위소득 180% 이상)로 정부지원에서 제외된 법률혼, 사실혼 난임부부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·제외 대상·그 밖의 대상 조건", "excerpt": "신청일 기준 충남도 내 거주자, 소득초과(기준중위소득 180% 이상)로 정부지원에서 제외된 법률혼, 사실혼 난임부부"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "신청일 기준 충남도 내 거주자, 소득초과(기준중위소득 180% 이상)로 정부지원에서 제외된 법률혼, 사실혼 난임부부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000137",
       "policyName": "재난취약가구 화재보험 가입 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002320&bnefType=all&svcId=460000000137",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"},
           {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"}
         ]}
@@ -214,7 +225,7 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 및 차상위계층, 65세 이상 독거노인, 신체적·정신적 장애인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "age": 40, "disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -240,31 +251,32 @@
       "source": "GOV24",
       "sourcePolicyId": "460000000142",
       "policyName": "육아지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003888&bnefType=all&svcId=460000000142",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "생후27개월 이하인 셋째아 이상 자녀를 양육하는 가정(지급완료 시까지 주소 유지 필요)"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "생후27개월 이하인 셋째아 이상 자녀를 양육하는 가정(지급완료 시까지 주소 유지 필요)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": true, "excerpt": "생후27개월 이하인 셋째아 이상 자녀를 양육하는 가정(지급완료 시까지 주소 유지 필요)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "생후27개월 이하인 셋째아 이상 자녀를 양육하는 가정(지급완료 시까지 주소 유지 필요)"},
         {"name": "전입 여부", "excerpt": "출생신고일 또는 전입일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있으며"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 4}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000143",
       "policyName": "산모·신생아 건강관리 지원(확대)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004228&bnefType=all&svcId=460000000143",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 초과가정(첫째아)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"}
         ]}
       ]},
       "unstructured": [
@@ -272,48 +284,53 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 초과가정(첫째아)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000149",
       "policyName": "임산부 산전검사비 쿠폰 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005728&bnefType=all&svcId=460000000149",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 보건소 등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 보건소 등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 주소지를 둔 보건소 등록 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 주소지를 둔 보건소 등록 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "460000000150",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005887&bnefType=all&svcId=460000000150",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리지원 서비스 이용 출산가정 중 산모가 출산일 이전 관내(홍성군)에 6개월 이상 거주한 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리지원 서비스 이용 출산가정 중 산모가 출산일 이전 관내(홍성군)에 6개월 이상 거주한 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모신생아 건강관리지원 서비스 이용 출산가정 중 산모가 출산일 이전 관내(홍성군)에 6개월 이상 거주한 가정"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리지원 서비스 이용 출산가정 중 산모가 출산일 이전 관내(홍성군)에 6개월 이상 거주한 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

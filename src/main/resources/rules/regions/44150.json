@@ -5,17 +5,16 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001465",
       "policyName": "저소득 국가보훈대상자 상수도요금감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001465&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자 중 국민기초생활 수급자, 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국가보훈대상자 중 국민기초생활 수급자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국가보훈대상자 중 국민기초생활 수급자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국가보훈대상자 중 국민기초생활 수급자, 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "국가보훈대상자 중 국민기초생활 수급자, 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"veteran": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": true, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -78,13 +77,13 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001974",
       "policyName": "청각장애아동인공달팽이관 수술 및 재활치료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001974&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 120%이하, 청각장애로 등록된 15세 이하 아동"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 15, "core": true, "excerpt": "기준중위소득 120%이하, 청각장애로 등록된 15세 이하 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 120%이하, 청각장애로 등록된 15세 이하 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 15, "core": true, "excerpt": "기준중위소득 120%이하, 청각장애로 등록된 15세 이하 아동"}
         ]}
       ]},
       "unstructured": [
@@ -100,13 +99,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001992",
       "policyName": "출산장려금지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001992&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "첫째 300만원(150/150 2회 분할지급)둘째 500만원(200/150/150 3회 분할지급)셋째 이상 1,000만원(250만원씩 4회 분할지급) 1차 출산장려금을 지원하고 잔여 출산장려금은 1차 지급일 이후 1년씩 분할하여 1년이 경과한 시점에 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "첫째 300만원(150/150 2회 분할지급)둘째 500만원(200/150/150 3회 분할지급)셋째 이상 1,000만원(250만원씩 4회 분할지급) 1차 출산장려금을 지원하고 잔여 출산장려금은 1차 지급일 이후 1년씩 분할하여 1년이 경과한 시점에 지원"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"}
         ]}
       ]},
       "unstructured": [
@@ -115,21 +113,21 @@
         {"name": "자녀 나이·선정 기준", "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 주소요건을 만족하는 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001995",
       "policyName": "출산축하선물지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001995&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내로 출생 신고(주민등록)를 하는 모든 세대"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내로 출생 신고(주민등록)를 하는 모든 세대"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내로 출생 신고(주민등록)를 하는 모든 세대"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "* 신청방법 : 읍ㆍ면ㆍ동 출생신고 시 지급 * 신청자격   - 출산자(산모) 본인, 출산자의 배우자  - (대리인) 출산자(산모)의 직계가족(친부모 및 시부모)만 신청 가능"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "* 신청방법 : 읍ㆍ면ㆍ동 출생신고 시 지급 * 신청자격   - 출산자(산모) 본인, 출산자의 배우자  - (대리인) 출산자(산모)의 직계가족(친부모 및 시부모)만 신청 가능"}
         ]}
       ]},
       "unstructured": [
@@ -137,20 +135,25 @@
         {"name": "선정 기준", "excerpt": "관내로 출생 신고(주민등록)를 하는 세대"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000102",
       "policyName": "공주시한마음장학회 장애인가정자녀 장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000230&bnefType=all&svcId=450000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "장애인가정자녀장학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애인가정자녀장학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "장애인가정자녀장학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "장애인가정자녀장학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "장애인가정자녀장학생"}
         ]}
       ]},
       "unstructured": [
@@ -165,13 +168,17 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000103",
       "policyName": "공주시한마음장학회 다문화가정자녀 장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000231&bnefType=all&svcId=450000000103",
       "rules": {"logic": "AND", "conditions": [
         {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가정자녀장학생"},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다문화가정자녀장학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가정자녀장학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "다문화가정자녀장학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "다문화가정자녀장학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "다문화가정자녀장학생"}
         ]}
       ]},
       "unstructured": [
@@ -186,12 +193,12 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000104",
       "policyName": "공주시한마음장학회 중학생 생활복지 장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000255&bnefType=all&svcId=450000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "농촌지역 중학교 재학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "농촌지역 중학교 재학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 16, "core": true, "excerpt": "농촌지역 중학교 재학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "농촌지역 중학교 재학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44150", "core": false, "excerpt": "농촌지역 중학교 재학생"}
@@ -208,29 +215,35 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000108",
       "policyName": "기초생활수급자 상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000958&bnefType=all&svcId=450000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장 수급자(생계, 의료)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장 수급자(생계, 의료)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장 수급자(생계, 의료)"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장 수급자(생계, 의료)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000109",
       "policyName": "공주시한마음장학회 희망복지 장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001065&bnefType=all&svcId=450000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "저소득층 가정자녀 장학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 가정자녀 장학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득층 가정자녀 장학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득층 가정자녀 장학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득층 가정자녀 장학생"}
         ]}
       ]},
       "unstructured": [
@@ -281,33 +294,37 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000118",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003300&bnefType=all&svcId=450000000118",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공주시 관내거주기간 6개월 이상 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공주시 관내거주기간 6개월 이상 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "공주시 관내거주기간 6개월 이상 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 산후조리 도우미 본인부담금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 산후조리 도우미 본인부담금 지원"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "공주시 관내거주기간 6개월 이상 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000120",
       "policyName": "공주시한마음장학회 귀농귀촌인 자녀장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003843&bnefType=all&svcId=450000000120",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "귀농귀촌인 자녀장학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "귀농귀촌인 자녀장학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "귀농귀촌인 자녀장학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "귀농귀촌인 자녀장학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "귀농귀촌인 자녀장학생"}
         ]}
       ]},
       "unstructured": [
@@ -342,12 +359,16 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000130",
       "policyName": "공주시한마음장학회 이통장자녀 장학생 선발",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005696&bnefType=all&svcId=450000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "이통장자녀장학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "이통장자녀장학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "이통장자녀장학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "이통장자녀장학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "이통장자녀장학생"}
         ]}
       ]},
       "unstructured": [
@@ -362,10 +383,10 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000133",
       "policyName": "만3-5세아 누리과정",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006646&bnefType=all&svcId=450000000133",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 어린이집을 이용하고 있는 만3-5세아"},
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [3, 6], "core": true, "excerpt": "관내 어린이집을 이용하고 있는 만3-5세아"},
         {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "관내 어린이집을 이용하고 있는 만3-5세아"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44150", "core": false, "excerpt": "관내 어린이집을 이용하고 있는 만3-5세아"}
       ]},
@@ -373,21 +394,21 @@
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 어린이집을 이용하고 있는 만3-5세아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "44150"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "44150", "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "44150", "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000134",
       "policyName": "공주시 출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809753&bnefType=all&svcId=450000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공주시 출산장려금 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "공주시 출산장려금 지원"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"}
         ]}
       ]},
       "unstructured": [
@@ -396,18 +417,19 @@
         {"name": "거주 기간", "excerpt": "자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000137",
       "policyName": "초등학교 무상 우유급식 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809995&bnefType=all&svcId=450000000137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "공주시 관내 초등학교에 재학중인 학생"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "공주시 관내 초등학교에 재학중인 학생"},
         {"field": "sigunguCode", "operator": "EQ", "value": "44", "core": true, "excerpt": "공주시 관내 초등학교에 재학중인 학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "44150", "core": false, "excerpt": "공주시 관내 초등학교에 재학중인 학생"}
       ]},
@@ -415,20 +437,25 @@
         {"name": "자녀 나이·학교 조건", "excerpt": "공주시 관내 초등학교에 재학중인 학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "44150"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "44150", "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "44150", "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "450000000142",
       "policyName": "고등학생 교복 구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104416&bnefType=all&svcId=450000000142",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 교복 착용 고등학교(9개교) 신입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 교복 착용 고등학교(9개교) 신입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학생 교복 구입비 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학생 교복 구입비 지원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학생 교복 구입비 지원"}
         ]}
       ]},
       "unstructured": [
@@ -516,20 +543,22 @@
       "source": "GOV24",
       "sourcePolicyId": "450000000153",
       "policyName": "임신·출산 건강관리 비용지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2125301&bnefType=all&svcId=450000000153",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준, 등본상 공주시 1년이상 거주하고 있는 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준, 등본상 공주시 1년이상 거주하고 있는 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 기준, 등본상 공주시 1년이상 거주하고 있는 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준, 등본상 공주시 1년이상 거주하고 있는 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

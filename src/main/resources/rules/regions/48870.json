@@ -40,10 +40,14 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000579",
       "policyName": "셋째 이상 출생아 건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000579&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째 이상 출생아 건강보험료 지원- 5년 납(한 달 기준 33,000원 정도)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째 이상 출생아 건강보험료 지원- 5년 납(한 달 기준 33,000원 정도)"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째 이상 출생아 건강보험료 지원- 5년 납(한 달 기준 33,000원 정도)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "셋째 이상 출생아 건강보험료 지원- 5년 납(한 달 기준 33,000원 정도)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "셋째 이상 출생아 건강보험료 지원- 5년 납(한 달 기준 33,000원 정도)"},
@@ -51,8 +55,9 @@
         {"name": "선정 기준", "excerpt": "함양군에 주소를 둔 셋째이상 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -136,13 +141,12 @@
       "source": "GOV24",
       "sourcePolicyId": "546000000110",
       "policyName": "출산장려금 및 셋째아 이상 건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002064&bnefType=all&svcId=546000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일 및 입양일 기준으로 부모 모두 6개월 이전부터 함양군에 주민등록을 두고 거주하면서 출생신고한 사람 중 셋째아 이상"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 및 입양일 기준으로 부모 모두 6개월 이전부터 함양군에 주민등록을 두고 거주하면서 출생신고한 사람 중 셋째아 이상"}
         ]}
       ]},
       "unstructured": [
@@ -153,8 +157,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "셋째아 이상 건강보험료 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -212,34 +217,37 @@
       "source": "GOV24",
       "sourcePolicyId": "546000000117",
       "policyName": "저소득 주민 자녀 장학금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003280&bnefType=all&svcId=546000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급가정의 자녀"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급가정의 자녀"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급가정의 자녀"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급가정의 자녀"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "546000000125",
       "policyName": "저소득 장애인 보조기 수리비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005050&bnefType=all&svcId=546000000125",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "지체(절단) 등록 장애인 중 기초수급자 및 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지체(절단) 등록 장애인 중 기초수급자 및 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "지체(절단) 등록 장애인 중 기초수급자 및 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "지체(절단) 등록 장애인 중 기초수급자 및 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "지체(절단) 등록 장애인 중 기초수급자 및 차상위계층"}
       ],
       "examples": [
-        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -265,12 +273,12 @@
       "source": "GOV24",
       "sourcePolicyId": "546000000128",
       "policyName": "함양형 영유아 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006130&bnefType=all&svcId=546000000128",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "1세 ~ 8세 미만 아동(12~95개월, 최대 84개월)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "1세 ~ 8세 미만 아동(12~95개월, 최대 84개월)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "1세 ~ 8세 미만 아동(12~95개월, 최대 84개월)"}
         ]}
       ]},
       "unstructured": [
@@ -287,20 +295,20 @@
       "source": "GOV24",
       "sourcePolicyId": "546000000130",
       "policyName": "임산부 검진 및 철분제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006205&bnefType=all&svcId=546000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "관내 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -43,35 +43,37 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001773",
       "policyName": "다문화가족자녀 마음성장지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001773&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다문화가족 미취학아동및 초등 저학년"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "다문화가족 미취학아동및 초등 저학년"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "다문화가족 미취학아동및 초등 저학년"},
         {"name": "선정 기준", "excerpt": "다문화가족 자녀 중 5세 ~ 초등 6학년"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002156",
       "policyName": "거동불편 재가노인 식사배달",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002156&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"},
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "65세이상 기초생활보장수급자 및 차상위계층노인으로 식사를 거를 우려가 있는 저소득 노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -103,20 +105,21 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000104",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000151&bnefType=all&svcId=470000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 산모, 신생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 산모, 신생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 주소를 둔 산모, 신생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 주소를 둔 산모, 신생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "관내 주소를 둔 산모, 신생아"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -137,21 +140,21 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000107",
       "policyName": "신생아 출산 축하용품 구입 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000319&bnefType=all&svcId=470000000107",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주소를 둔 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소를 둔 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소를 둔 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 주소를 둔 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 주소를 둔 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 주소를 둔 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -172,20 +175,22 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000110",
       "policyName": "한방 난임 치료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000645&bnefType=all&svcId=470000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"}
       ]},
       "unstructured": [
         {"name": "제외 대상·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "1년이상 자연임신이 되지 않는 남원시 주민등록 난임부부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -240,37 +245,41 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000122",
       "policyName": "임신부 산전 기형아 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005480&bnefType=all&svcId=470000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "남원시 주민등록이 되어있고 임신 14~19주 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "470000000123",
       "policyName": "둘째 아이 이상 아이돌봄서비스 무료지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005877&bnefType=all&svcId=470000000123",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "남원시 관내 주소를 둔 12세 이하 둘째아이 이상 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -314,13 +323,12 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000130",
       "policyName": "출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006488&bnefType=all&svcId=470000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아의 출생일을 기준으로 신생아의 부 또는 모가 시에 주민등록을 두고 1년 이상 계속 거주하면서 자녀를 출산한 가정"}
         ]}
       ]},
       "unstructured": [
@@ -328,8 +336,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "부모가 신생아 출생일 현재 1년 미만 거주자인 경우에는 시에 주민등록이 되어 있는 실제기간이 1년 이상 경과 시 해당월 기준 축하금 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -368,16 +377,16 @@
       "source": "GOV24",
       "sourcePolicyId": "470000000134",
       "policyName": "귀향귀촌인 자녀정착금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110168&bnefType=all&svcId=470000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "남원시 외 타 지역에서 1년이상 거주하다 우리시 농촌지역으로 이주한 귀농ㆍ귀촌ㆍ귀향인의 자녀 중 관내 초,중,고에 재학중인 학생"}
         ]}
       ]},
       "unstructured": [

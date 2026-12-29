@@ -23,32 +23,32 @@
       "source": "GOV24",
       "sourcePolicyId": "343000000104",
       "policyName": "임신부 엽산제·철분제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000769&bnefType=all&svcId=343000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임신부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "관내 임신부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "343000000110",
       "policyName": "서구인재육성재단 장학금(모범)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001672&bnefType=all&svcId=343000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "요건을 충족하고 서구에 거주 중인 관내 초·중·고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "요건을 충족하고 서구에 거주 중인 관내 초·중·고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "요건을 충족하고 서구에 거주 중인 관내 초·중·고등학생"}
         ]}
       ]},
       "unstructured": [
@@ -100,12 +100,12 @@
       "source": "GOV24",
       "sourcePolicyId": "343000000121",
       "policyName": "서구인재육성재단 장학금(특기)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803798&bnefType=all&svcId=343000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "요건 충족 서구 거주 초·중·고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "요건 충족 서구 거주 초·중·고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "요건 충족 서구 거주 초·중·고등학생"}
         ]}
       ]},
       "unstructured": [
@@ -120,31 +120,31 @@
       "source": "GOV24",
       "sourcePolicyId": "343000000123",
       "policyName": "출생축하카드 전달",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803893&bnefType=all&svcId=343000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 출생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "343000000126",
       "policyName": "어린이집 간식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803804&bnefType=all&svcId=343000000126",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 어린이집 재원아동"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "- 0~5세 3,700원/월"},
         {"field": "sigunguCode", "operator": "EQ", "value": "27", "core": true, "excerpt": "관내 어린이집 재원아동"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "27170", "core": false, "excerpt": "관내 어린이집 재원아동"}
       ]},
@@ -152,8 +152,9 @@
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "관내 어린이집 재원아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "27170"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "27170", "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "27170", "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

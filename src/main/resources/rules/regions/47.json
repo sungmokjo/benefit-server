@@ -76,33 +76,36 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000108",
       "policyName": "경상북도세자녀이상가족진료비지원(모자보건)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000843&bnefType=all&svcId=647000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "세자녀 이상 가족 진료비 지원"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "세자녀 이상 가족 진료비 지원"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "도내 주소지를 둔 세자녀 이상 가족 중 막내가 13세미만의 자녀가 있는 가족 전원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "도내 주소지를 둔 세자녀 이상 가족 중 막내가 13세미만의 자녀가 있는 가족 전원"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "647000000112",
       "policyName": "저소득주민자녀장학금지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000847&bnefType=all&svcId=647000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "생계급여, 의료급여, 주거급여, 교육급여 수급자, 차상위계층"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -110,17 +113,19 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000117",
       "policyName": "경북청년 예비창업가 육성사업(시군별)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001105&bnefType=all&svcId=647000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "경북도내 39세이하 청년으로 예비 또는 창업 1년 이내 창업자"}
+        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "경북도내 39세이하 청년으로 예비 또는 창업 1년 이내 창업자"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "경북도내 39세이하 청년으로 예비 또는 창업 1년 이내 창업자"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "경북도내 39세이하 청년으로 예비 또는 창업 1년 이내 창업자"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -225,17 +230,19 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000139",
       "policyName": "귀농인정착지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004140&bnefType=all&svcId=647000000139",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "농촌 외의 지역에서 농업 외 타 산업 분야에 종사하며 1년 이상 거주하다가 기준일 현재 농업 경영을 목적으로 우리 도에 가족(부부이상)이 함께 전입한지 5년 이내인자 중 만65세 이하 세대주로서 실제 영농에"}
+        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "농촌 외의 지역에서 농업 외 타 산업 분야에 종사하며 1년 이상 거주하다가 기준일 현재 농업 경영을 목적으로 우리 도에 가족(부부이상)이 함께 전입한지 5년 이내인자 중 만65세 이하 세대주로서 실제 영농에"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "우리 도 농촌지역으로 전입하기 전 타 시․도 농촌 외의 지역에서 농업 외 타 산업 분야에 종사하며 1년 이상 거주하다가 기준일 현재 농업 경영을 목적으로 우리 도에 가족(부부이상)이 함께 전입한지 5년 이내인자 중 만65세 이하 세대주로서 실제 영농에 종사하는 자(부부는 1인만 지원)"}
       ]},
       "unstructured": [
         {"name": "전입 여부·거주 기간·세대주 여부·그 밖의 대상 조건", "excerpt": "우리 도 농촌지역으로 전입하기 전 타 시․도 농촌 외의 지역에서 농업 외 타 산업 분야에 종사하며 1년 이상 거주하다가 기준일 현재 농업 경영을 목적으로 우리 도에 가족(부부이상)이 함께 전입한지 5년 이내인자 중 만65세 이하 세대주로서 실제 영농에 종사하는 자(부부는 1인만 지원)"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -312,22 +319,23 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000156",
       "policyName": "경상북도 산모신생아 건강관리 서비스 본인부담금 지원(사후청구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006044&bnefType=all&svcId=647000000156",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경상북도에 주소를 둔 모든 출산 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경상북도에 주소를 둔 모든 출산 가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경상북도에 주소를 둔 모든 출산 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "경상북도에 주소를 둔 모든 출산 가정"}
       ]},
       "unstructured": [
-        {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "경상북도에 주소를 둔 모든 출산 가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "서비스 신청일부터 서비스 종료 후 본인부담금 청구일까지 산모와 출생아의 주민등록 주소지가 반드시 경상북도"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -352,12 +360,12 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000159",
       "policyName": "경상북도 아이돌봄 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006073&bnefType=all&svcId=647000000159",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "아동의 주민등록상 주소지가 경상북도인 가정으로 양육공백이 발생하여 아이돌봄서비스를 이용하는 가정"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아동의 주민등록상 주소지가 경상북도인 가정으로 양육공백이 발생하여 아이돌봄서비스를 이용하는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "아동의 주민등록상 주소지가 경상북도인 가정으로 양육공백이 발생하여 아이돌봄서비스를 이용하는 가정"}
         ]}
       ]},
       "unstructured": [
@@ -424,34 +432,37 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000171",
       "policyName": "경상북도 난임부부 시술비 확대 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113217&bnefType=all&svcId=647000000171",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "연속해서 6개월 이상 경상북도에 주민등록 주소, 난임진단을 받은 부부(사실혼 포함)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "연속해서 6개월 이상 경상북도에 주민등록 주소, 난임진단을 받은 부부(사실혼 포함)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "연속해서 6개월 이상 경상북도에 주민등록 주소, 난임진단을 받은 부부(사실혼 포함)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "허위 내용 및 부정한 방법으로 보조금을 신청하고 지원받은 경우, 지원된 보조금은 「지방자치단체 보조금 관리에 관한 법률」및 「공공재정환수법」에 따라 환수 조치됨."},
         {"name": "임신·출산 여부", "excerpt": "사실혼 부부는 최초 난임부부 시술비를 신청할 경우 주소지 관할 보건소 직접 방문"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "647000000172",
       "policyName": "경상북도 난임부부 시술 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113724&bnefType=all&svcId=647000000172",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경상북도 주민등록 6개월, 모든 난임부부(소득불문)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경상북도 주민등록 6개월, 모든 난임부부(소득불문)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "경상북도 주민등록 6개월, 모든 난임부부(소득불문)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "경상북도 주민등록 6개월, 모든 난임부부(소득불문)"},
@@ -459,22 +470,24 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "경상북도 주민등록 6개월, 모든 난임부부(소득불문)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "647000000186",
       "policyName": "경상북도 35세 이상 산모 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2144118&bnefType=all&svcId=647000000186",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 35, "core": true, "excerpt": "경상북도에 주민등록 주소, 지원 받고자하는 해당 연도에 분만예정일을 기준으로 35세 이상 산모"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "경상북도에 주민등록 주소, 지원 받고자하는 해당 연도에 분만예정일을 기준으로 35세 이상 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "경상북도에 주민등록 주소, 지원 받고자하는 해당 연도에 분만예정일을 기준으로 35세 이상 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "경상북도에 주민등록 주소, 지원 받고자하는 해당 연도에 분만예정일을 기준으로 35세 이상 산모"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "허위 내용 및 부정한 방법으로 보조금을 신청하고 지원받은 경우, 지원된 보조금은 「지방자치단체 보조금 관리에 관한 법률」및 「공공재정환수법」에 따라 환수 조치됨."},
@@ -482,8 +495,9 @@
         {"name": "임신·출산 여부", "excerpt": "경상북도에 주민등록 주소, 지원 받고자하는 해당 연도에 분만예정일을 기준으로 35세 이상 산모"}
       ],
       "examples": [
-        {"profile": {"age": 35, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 34}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 35, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 34}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 35, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -508,31 +522,34 @@
       "source": "GOV24",
       "sourcePolicyId": "647000000193",
       "policyName": "경상북도 산모신생아 건강관리 서비스 본인부담금 사전 신청",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170964&bnefType=all&svcId=647000000193",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "「주민등록법」제37조제1항제3호의2(벌칙)에 따라 처벌될 수 있음."},
         {"name": "임신·출산 여부", "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "647000000196",
       "policyName": "다자녀 가정 큰 집 마련 이자 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173638&bnefType=all&svcId=647000000196",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "3자녀 이상 다자녀 가정(자녀 중 2명 이상 19세 미만)"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "3자녀 이상 다자녀 가정(자녀 중 2명 이상 19세 미만)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "3자녀 이상 다자녀 가정(자녀 중 2명 이상 19세 미만)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "3자녀 이상 다자녀 가정(자녀 중 2명 이상 19세 미만)"},
@@ -540,20 +557,21 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "부부 합산 연 소득 1.3억원 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "875000000001",
       "policyName": "특수교육학생 장애치료지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000151&bnefType=all&svcId=875000000001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "영·유아·초·중·고 특수교육대상학생 중 치료지원 대상사자로 선정된 자에게 치료지원 제공(현금, 전자바우처)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영·유아·초·중·고 특수교육대상학생 중 치료지원 대상사자로 선정된 자에게 치료지원 제공(현금, 전자바우처)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "영·유아·초·중·고 특수교육대상학생 중 치료지원 대상사자로 선정된 자에게 치료지원 제공(현금, 전자바우처)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영·유아·초·중·고 특수교육대상학생 중 치료지원 대상사자로 선정된 자에게 치료지원 제공(현금, 전자바우처)"},
@@ -564,7 +582,7 @@
         {"name": "자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "영·유아·초·중·고 특수교육대상학생 중 치료지원 대상사자로 선정된 자에게 치료지원 제공(현금, 전자바우처)"}
       ],
       "examples": [
-        {"profile": {"age": 19, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -572,12 +590,12 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000005",
       "policyName": "재활승마 가족지원 프로그램",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001338&bnefType=all&svcId=875000000005",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "보호자의 동의와 교육지원청 교육장 또는 특수학교장의 추천을 받은 특수교육대상학생 및 보호자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자의 동의와 교육지원청 교육장 또는 특수학교장의 추천을 받은 특수교육대상학생 및 보호자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "보호자의 동의와 교육지원청 교육장 또는 특수학교장의 추천을 받은 특수교육대상학생 및 보호자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "보호자의 동의와 교육지원청 교육장 또는 특수학교장의 추천을 받은 특수교육대상학생 및 보호자"},
@@ -596,12 +614,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000006",
       "policyName": "난치병 학생 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001341&bnefType=all&svcId=875000000006",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "보건복지부에서 고시하는 당해 연도 의료급여 선정기준 400% 미만 가정의 학생 또는 원아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보건복지부에서 고시하는 당해 연도 의료급여 선정기준 400% 미만 가정의 학생 또는 원아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "보건복지부에서 고시하는 당해 연도 의료급여 선정기준 400% 미만 가정의 학생 또는 원아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "보건복지부에서 고시하는 당해 연도 의료급여 선정기준 400% 미만 가정의 학생 또는 원아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "보건복지부에서 고시하는 당해 연도 의료급여 선정기준 400% 미만 가정의 학생 또는 원아"}
         ]}
       ]},
       "unstructured": [
@@ -618,12 +640,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000008",
       "policyName": "학생정서행동특성검사 및 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001343&bnefType=all&svcId=875000000008",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "학생 정서행동특성검사 결과 관심군 학생 중 심층평가에 동의한 학생 및 보호자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학생 정서행동특성검사 결과 관심군 학생 중 심층평가에 동의한 학생 및 보호자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "학생 정서행동특성검사 결과 관심군 학생 중 심층평가에 동의한 학생 및 보호자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "학생 정서행동특성검사 결과 관심군 학생 중 심층평가에 동의한 학생 및 보호자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "학생 정서행동특성검사 결과 관심군 학생 중 심층평가에 동의한 학생 및 보호자"}
         ]}
       ]},
       "unstructured": [
@@ -679,12 +705,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000012",
       "policyName": "방과후학교 자유수강권 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001363&bnefType=all&svcId=875000000012",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다자녀가정(자녀 3명 이상) 학생(첫째, 둘째 포함)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "학교장 추천자"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "다자녀가정(자녀 3명 이상) 학생(첫째, 둘째 포함)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "학교장 추천자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "학교장 추천자"}
         ]}
       ]},
       "unstructured": [
@@ -694,7 +724,7 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 80% 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -702,12 +732,12 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000013",
       "policyName": "특수교육학생 방과후학교 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001368&bnefType=all&svcId=875000000013",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "일반학교 내 특수학급 및 특수학교 초,중,고등 특수교육대상학생 중 희망자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "일반학교 내 특수학급 및 특수학교 초,중,고등 특수교육대상학생 중 희망자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "일반학교 내 특수학급 및 특수학교 초,중,고등 특수교육대상학생 중 희망자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "일반학교 내 특수학급 및 특수학교 초,중,고등 특수교육대상학생 중 희망자"},
@@ -718,7 +748,7 @@
         {"name": "자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "일반학교 내 특수학급 및 특수학교 초,중,고등 특수교육대상학생 중 희망자"}
       ],
       "examples": [
-        {"profile": {"age": 19, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -726,12 +756,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000015",
       "policyName": "특성화고 장학금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001423&bnefType=all&svcId=875000000015",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "특성화고 재학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "특성화고 재학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "특성화고 재학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "특성화고 재학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "특성화고 재학생"}
         ]}
       ]},
       "unstructured": [
@@ -746,12 +780,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000018",
       "policyName": "교과서비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001476&bnefType=all&svcId=875000000018",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "의무교육대상(초.중.특수.대안) 및 무상교육대상(고) 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "의무교육대상(초.중.특수.대안) 및 무상교육대상(고) 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "의무교육대상(초.중.특수.대안) 및 무상교육대상(고) 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "의무교육대상(초.중.특수.대안) 및 무상교육대상(고) 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "의무교육대상(초.중.특수.대안) 및 무상교육대상(고) 학생"}
         ]}
       ]},
       "unstructured": [
@@ -766,16 +804,16 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000019",
       "policyName": "진학지원금(진로탐색비/체육복비) 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001504&bnefType=all&svcId=875000000019",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "경상북도 도내 학교에 재학생 중인 초3, 중1, 고1 학생"}
         ]}
       ]},
       "unstructured": [
@@ -791,18 +829,19 @@
       "source": "GOV24",
       "sourcePolicyId": "875000000020",
       "policyName": "외국인 유아학비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105303&bnefType=all&svcId=875000000020",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "외국인 등록을 한 만3~5세 외국국적 유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "·  무상교육비 국내유아 동일 지원"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "외국인 등록을 한 만3~5세 외국국적 유아"},
         {"name": "자녀 나이", "excerpt": "경북 도내 유치원에 다니는 만 3~5세 외국국적 유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -877,19 +916,23 @@
       "source": "GOV24",
       "sourcePolicyId": "O00015000011",
       "policyName": "유교랜드 이용요금 감면(우대요금)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105850&bnefType=all&svcId=O00015000011",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상, 기초생활수급자"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상, 기초생활수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상, 기초생활수급자"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "만 65세 이상, 기초생활수급자"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "만 65세 이상, 기초생활수급자"}
       ],
       "examples": [
-        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -897,17 +940,19 @@
       "source": "GOV24",
       "sourcePolicyId": "O00015000012",
       "policyName": "유교랜드 이용요금 감면(우대 / 다자녀)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105851&bnefType=all&svcId=O00015000012",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "초등생 이하 자녀 2명 이상인 가정"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "초등생 이하 자녀 2명 이상인 가정"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "초등생 이하 자녀 2명 이상인 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "초등생 이하 자녀 2명 이상인 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -945,17 +990,19 @@
       "source": "GOV24",
       "sourcePolicyId": "O00015000024",
       "policyName": "경주엑스포대공원 다자녀가정 할인확대",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120304&bnefType=all&svcId=O00015000024",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가정(13세 이하 2자녀 이상)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가정(13세 이하 2자녀 이상)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "다자녀가정(13세 이하 2자녀 이상)"}
       ]},
       "unstructured": [
         {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다자녀가정(13세 이하 2자녀 이상)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -984,21 +1031,23 @@
       "source": "GOV24",
       "sourcePolicyId": "O00066700004",
       "policyName": "안동의료원 찾아가는 산부인과 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000127&bnefType=all&svcId=O00066700004",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영양, 봉화, 고령, 성주, 청송군 거주 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영양, 봉화, 고령, 성주, 청송군 거주 임산부"}
         ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "영양, 봉화, 고령, 성주, 청송군 거주 임산부"},
         {"field": "sigunguCode", "operator": "IN", "value": ["47750", "47760", "47830", "47840", "47920"], "core": true, "excerpt": "영양, 봉화, 고령, 성주, 청송군 거주 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "영양, 봉화, 고령, 성주, 청송군 거주 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "sigunguCode": "47750"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "sigunguCode": "47750", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "sigunguCode": "47750", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1028,12 +1077,16 @@
       "source": "GOV24",
       "sourcePolicyId": "SD0000015525",
       "policyName": "교육복지 우선 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=735448&bnefType=all&svcId=SD0000015525",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"},
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"}
         ]}
       ]},
       "unstructured": [
@@ -1041,7 +1094,7 @@
         {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "기초생활보장 수급자, 법정 차상위, 법정 한부모 등 교육취약계층 학생 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0, "enrollmentStatus": "GRADUATED"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -1098,12 +1151,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260313005400212128",
       "policyName": "직업교육 혁신지구 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gb.go.kr/",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 17세 ~ 18세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 17세 ~ 18세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 17세 ~ 18세"}
         ]}
       ]},
       "unstructured": [
@@ -1240,17 +1293,18 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261014005400213949",
       "policyName": "우리동네 초등방학 돌봄터 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gb.go.kr/Main/wel/index.html",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 6세 ~ 9세"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "ㅇ (대상) 초등학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "만 6세 ~ 9세"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1293,18 +1347,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261019005400214008",
       "policyName": "청년신혼부부 월세지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://gbyouth.go.kr/policy/list.tc?mn=2379&pageNo=5069",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "｢경상북도 청년 기본조례｣상 청년 신혼부부(만19~만39세 이하)가 월세 주택에 모두 주민등록 상 전입신고 되어 있고, 경북도 내 임차보증금 5천만원 이하면서 월세 80만원 이하에 거주하는 연소득(부부합산) 6천만원 이하 무주택자 청년 신혼부부"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 39세"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "ㅇ ｢경상북도 청년 기본조례｣상 청년 신혼부부(만19~만39세 이하)가 월세 주택에 모두 주민등록 상 전입신고 되어 있고, 경북도 내 임차보증금 5천만원 이하면서 월세 80만원 이하에 거주하는 연소득(부부합산) 6천만원 이하 무주택자 청년 신혼부부"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1329,17 +1385,18 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261019005400214055",
       "policyName": "가정양육수당 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003253",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "24~86개월미만 영유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "ㅇ (대상) 가정양육중인 24개월이상~86개월미만 미취학아동보호자"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·특화 분야", "excerpt": "24~86개월미만 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -23,57 +23,61 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000101",
       "policyName": "노인 성인용 보행기 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000531&bnefType=all&svcId=305000000101",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세 이상 기초생황수급(생계º의료)대상자 중 장기요양등급외 판정자 또는거동이 불편하여 성인용 보행기가 필요한 어르신"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 기초생황수급(생계º의료)대상자 중 장기요양등급외 판정자 또는거동이 불편하여 성인용 보행기가 필요한 어르신"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세 이상 기초생황수급(생계º의료)대상자 중 장기요양등급외 판정자 또는거동이 불편하여 성인용 보행기가 필요한 어르신"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "만65세 이상 기초생황수급(생계º의료)대상자 중 장기요양등급외 판정자 또는거동이 불편하여 성인용 보행기가 필요한 어르신"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만65세 이상 기초생황수급(생계º의료)대상자 중 장기요양등급외 판정자 또는거동이 불편하여 성인용 보행기가 필요한 어르신"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "305000000102",
       "policyName": "출생축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000737&bnefType=all&svcId=305000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "우리구 모든 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "우리구 모든 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "우리구 모든 출생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "우리구 모든 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "우리구 모든 출생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "우리구 모든 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "305000000103",
       "policyName": "다자녀 입학축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002556&bnefType=all&svcId=305000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋째자녀 이상 입학아동의 부 또는 모"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "셋째자녀 이상 입학아동의 부 또는 모"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "셋째자녀 이상 입학아동의 부 또는 모"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "초등학교(30만원), 중학교(50만원), 고등학교(100만원)"},
         {"name": "그 밖의 대상 조건", "excerpt": "셋째자녀 이상 입학아동의 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -97,21 +101,22 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000109",
       "policyName": "임산부 등록 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003267&bnefType=all&svcId=305000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "임신부"}
       ]},
       "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "임신부"},
         {"name": "그 밖의 대상 조건", "excerpt": "유축기 대여"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -135,21 +140,21 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000113",
       "policyName": "첫만남이용권",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806336&bnefType=all&svcId=305000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -177,15 +182,19 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000122",
       "policyName": "저소득층 초·중·고 학생 학습나눔사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808095&bnefType=all&svcId=305000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "아래의 자격 기준을 충족하는 관내 초‧중‧고 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아래의 자격 기준을 충족하는 관내 초‧중‧고 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "아래의 자격 기준을 충족하는 관내 초‧중‧고 학생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법 상의 생계‧의료‧주거‧교육 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원법 제5조 및 제5조의2에 따른 한부모가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국민기초생활보장법 상의 생계‧의료‧주거‧교육 수급자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족지원법 제5조 및 제5조의2에 따른 한부모가정"}
         ]}
       ]},
@@ -194,7 +203,7 @@
         {"name": "수급 자격", "excerpt": "국민기초생활보장법 상의 생계‧의료‧주거‧교육 수급자"}
       ],
       "examples": [
-        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -219,11 +228,15 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000130",
       "policyName": "취약계층 반려동물 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809005&bnefType=all&svcId=305000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"}
         ]}
       ]},
@@ -231,7 +244,7 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "관내 주민등록을 두고 개와 고양이를 기르는 기초생활수급자, 차상위계층 및 한부모가족(가구당 2마리 까지 신청 가능)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -239,12 +252,12 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000133",
       "policyName": "초중고 입학준비금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809009&bnefType=all&svcId=305000000133",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구에 거주하는 초·중·고등학생 중 신입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동대문구에 거주하는 초·중·고등학생 중 신입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구에 거주하는 초·중·고등학생 중 신입생"}
         ]}
       ]},
       "unstructured": [
@@ -259,13 +272,13 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000136",
       "policyName": "동대문구형 산모신생아 건강관리 본인부담금 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809723&bnefType=all&svcId=305000000136",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득120% 이하의 출산가정 중 장애인산모, 희귀난치성질환자인 산모, 북한이탈주민산모, 결혼이민산모, 미혼모 산모에게 지원"},
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"}
         ]}
       ]},
       "unstructured": [
@@ -273,24 +286,24 @@
         {"name": "그 밖의 대상 조건", "excerpt": "산모신생아 건강관리서비스 '표준형' 이용자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "305000000140",
       "policyName": "저소득층 주거급여 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809819&bnefType=all&svcId=305000000140",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 47, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득 47% 이하인 가구"}
       ]},
-      "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "소득인정액이 기준중위소득 47% 이하인 가구"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "LIKELY"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -374,12 +387,16 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000154",
       "policyName": "자기주도학습 컨설팅",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810301&bnefType=all&svcId=305000000154",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11230", "core": false, "excerpt": "관내 소재 초중고교 학생 및 관내 거주 학생"}
@@ -431,12 +448,12 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000163",
       "policyName": "어린이 한의약 건강관리사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100613&bnefType=all&svcId=305000000163",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 지역아동센터 아동 (초등학교 1~6학년)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 지역아동센터 아동 (초등학교 1~6학년)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "관내 지역아동센터 아동 (초등학교 1~6학년)"}
         ]}
       ]},
       "unstructured": [
@@ -468,12 +485,12 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000171",
       "policyName": "다문화자녀 진로진학 프로그램",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104462&bnefType=all&svcId=305000000171",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구를 비롯한 서울 동북부 거주 다문화가족 학부모 및 중·고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동대문구를 비롯한 서울 동북부 거주 다문화가족 학부모 및 중·고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구를 비롯한 서울 동북부 거주 다문화가족 학부모 및 중·고등학생"}
         ]}
       ]},
       "unstructured": [
@@ -488,12 +505,12 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000173",
       "policyName": "저소득층 아동 체험행사",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104584&bnefType=all&svcId=305000000173",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "「국민기초생활보장법」에 의한 국민기초생활보장 수급자 및 차상위 계층 가정의 아동(만 6~18세 미만)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "「국민기초생활보장법」에 의한 국민기초생활보장 수급자 및 차상위 계층 가정의 아동(만 6~18세 미만)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "「국민기초생활보장법」에 의한 국민기초생활보장 수급자 및 차상위 계층 가정의 아동(만 6~18세 미만)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 의한 국민기초생활보장 수급자 및 차상위 계층 가정의 아동(만 6~18세 미만)"},
@@ -563,35 +580,38 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000284",
       "policyName": "(기초생활수급자)인플루엔자 백신 및 접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169525&bnefType=all&svcId=305000000284",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [15, 64], "core": true, "excerpt": "15세~64세 동대문구민 중 기초생활수급자 인플루엔자 예방접종"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "15세~64세 동대문구민 중 기초생활수급자 인플루엔자 예방접종"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "15세~64세 동대문구민 중 기초생활수급자 인플루엔자 예방접종"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "15세~64세 동대문구민 중 기초생활수급자 인플루엔자 예방접종"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "15세~64세 동대문구민 중 기초생활수급자 인플루엔자 예방접종"}
       ],
       "examples": [
-        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "305000000285",
       "policyName": "대상포진 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168600&bnefType=all&svcId=305000000285",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "동대문구 65세 이상 기초생활수급자 및 차상위계층 중 대상포진 예방접종 미접종자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "동대문구 65세 이상 기초생활수급자 및 차상위계층 중 대상포진 예방접종 미접종자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "동대문구 65세 이상 기초생활수급자 및 차상위계층 중 대상포진 예방접종 미접종자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "동대문구 65세 이상 기초생활수급자 및 차상위계층 중 대상포진 예방접종 미접종자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "동대문구 65세 이상 기초생활수급자 및 차상위계층 중 대상포진 예방접종 미접종자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -599,21 +619,23 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000286",
       "policyName": "임신부 백일해 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 27주 이상 36주 이내의 임신부 및"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 27주 이상 36주 이내의 임신부 및"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "임신 27주 이상 36주 이내의 임신부 및"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "임신 27주 이상 36주 이내의 임신부 및"},
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "임신기간에 접종하지 않은 분만 2주 이내 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -680,16 +702,16 @@
       "source": "GOV24",
       "sourcePolicyId": "305000000296",
       "policyName": "인터넷 수능방송 지원(강남인강)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168613&bnefType=all&svcId=305000000296",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "(수급자, 차상위계층, 장애인, 한부모가족, 유공자, 학교밖청소년, 북한이탈주민 등)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": true, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "11230", "core": false, "excerpt": "동대문구 거주 또는 동대문구 소재 학교 재학중인 중고등학생"}

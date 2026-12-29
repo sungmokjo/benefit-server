@@ -22,11 +22,11 @@
       "source": "GOV24",
       "sourcePolicyId": "418000000233",
       "policyName": "발달재활서비스 지원(시자체)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001979&bnefType=all&svcId=418000000233",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"},
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "만18세 미만의 시각·청각·언어·지적·자폐성·뇌병변 장애아동"}
         ]},
         {"logic": "OR", "conditions": [
@@ -39,7 +39,7 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "국비사업 소득기준(중위소득 180%) 초과자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1, "youngestChildAge": 17}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0, "age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -101,13 +101,17 @@
       "source": "GOV24",
       "sourcePolicyId": "418000000243",
       "policyName": "산후 건강관리 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005585&bnefType=all&svcId=418000000243",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "아기 출생신고 후 신청"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "아기 출생신고 후 신청"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "아기 출생신고 후 신청"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "아기 출생신고 후 신청"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "아기 출생신고 후 신청"}
         ]}
       ]},
       "unstructured": [
@@ -115,8 +119,10 @@
         {"name": "출산 여부와 시기", "excerpt": "아기 출생신고 후 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -158,12 +164,12 @@
       "source": "GOV24",
       "sourcePolicyId": "418000000251",
       "policyName": "학교 밖 청소년 꿈드림 수당(자기개발 지원)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006660&bnefType=all&svcId=418000000251",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "강원특별자치도 1년 이상 계속 거주 학교 밖 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -179,13 +185,17 @@
       "source": "GOV24",
       "sourcePolicyId": "418000000255",
       "policyName": "산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104598&bnefType=all&svcId=418000000255",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아는 춘천시에 출생신고 및 주민등록이 되어있을 것"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산일 기준 춘천시 6개월 이상 계속 거주 산모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": true, "excerpt": "출생아는 춘천시에 출생신고 및 주민등록이 되어있을 것"}
         ]}
       ]},
       "unstructured": [
@@ -193,8 +203,10 @@
         {"name": "그 밖의 대상 조건", "excerpt": "부부 중 한명은 반드시 대한민국 국적(주민등록)이어야 할 것 (외국인 산모는 외국인 등록자일 것)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -215,40 +227,42 @@
       "source": "GOV24",
       "sourcePolicyId": "418100000003",
       "policyName": "한방난임 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153325&bnefType=all&svcId=418100000003",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "한방 난임 치료를 희망하는 춘천시 거주 여성 및 부부 10명(사실혼 포함)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "418100000005",
       "policyName": "임산부 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153720&bnefType=all&svcId=418100000005",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 춘천거주 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 춘천거주 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "주민등록상 춘천거주 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "주민등록상 춘천거주 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

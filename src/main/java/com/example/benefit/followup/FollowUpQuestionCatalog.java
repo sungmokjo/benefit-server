@@ -106,6 +106,12 @@ public class FollowUpQuestionCatalog {
                     "부모님과 세대가 분리되어 있는지 알려주시면 다시 확인해 드려요.")),
             Map.entry("householdMonthlyIncome", structured(OnboardingStep.ECONOMY, "가구 월소득", AnswerType.AMOUNT,
                     "가구 월소득을 입력하면 소득 조건을 다시 확인해 드려요.")),
+            // 소득인정액은 대부분 모르지만 수급 여부는 안다. 이 답으로 풀리면 소득인정액을 묻지 않게 먼저 둔다
+            Map.entry("welfareStatus", select(OnboardingStep.ECONOMY, "기초생활수급·차상위 여부",
+                    List.of(new Option("LIVELIHOOD_OR_MEDICAL", "생계·의료급여 수급자"),
+                            new Option("HOUSING_OR_EDUCATION", "주거·교육급여 수급자"),
+                            new Option("NEAR_POOR", "차상위계층"), new Option("NONE", "해당 없음")),
+                    "기초생활수급자나 차상위계층인지 알려주시면 다시 확인해 드려요.")),
             Map.entry("recognizedIncome", structured(OnboardingStep.ECONOMY, "소득인정액", AnswerType.AMOUNT,
                     "소득인정액을 입력하면 소득 조건을 다시 확인해 드려요.")),
             Map.entry("assetRange", select(OnboardingStep.ECONOMY, "재산 범위",
@@ -142,11 +148,20 @@ public class FollowUpQuestionCatalog {
             // 재직일 때만 의미가 있다(사회초년생 분류에 쓴다)
             Map.entry("employmentStartYearMonth", structured(OnboardingStep.EMPLOYMENT, "취업 시작 연월",
                     AnswerType.YEAR_MONTH, "지금 직장에서 일하기 시작한 연월을 알려주시면 다시 확인해 드려요.")),
+            // 농어업인·창업자·예술인만 받는 정책이 많아 하나로 묶어 묻는다. 여러 개면 하나만 골라도 나머지를 '아니요'로 보지 않는다
+            Map.entry("workField", select(OnboardingStep.EMPLOYMENT, "하는 일이나 준비하는 일",
+                    List.of(new Option("FARMING", "농업·어업·임업 (준비 중 포함)"), new Option("BUSINESS", "사업·창업 (준비 중 포함)"),
+                            new Option("ART", "예술 활동"), new Option("NONE", "해당 없음")),
+                    "농어업, 창업, 예술 활동을 하거나 준비하고 있는지 알려주시면 다시 확인해 드려요.")),
             Map.entry("maritalStatus", select(OnboardingStep.OTHER, "혼인 상태",
                     List.of(new Option("SINGLE", "미혼"), new Option("MARRIED", "기혼")),
                     "혼인 상태를 선택하면 혼인 조건을 다시 확인해 드려요.")),
             Map.entry("childCount", structured(OnboardingStep.OTHER, "자녀 수", AnswerType.NUMBER,
                     "자녀 수를 입력하면 자녀 조건을 다시 확인해 드려요.")),
+            // 상황 입력은 이름만 보여 준다. 조손가구가 다 큰 자녀로 답하면 손주에게 맞는 정책을 찾지 못해 이름에 적는다
+            Map.entry("youngestChildBirthYearMonth", structured(OnboardingStep.OTHER,
+                    "막내 자녀가 태어난 연월 (손주를 키우면 막내 손주)", AnswerType.YEAR_MONTH,
+                    "막내 자녀가 태어난 연월을 알려주시면 자녀 나이 조건을 다시 확인해 드려요. 손주를 키우고 있으면 막내 손주로 답해 주세요.")),
             Map.entry("housingType", select(OnboardingStep.HOUSING, "주거 형태",
                     List.of(new Option("MONTHLY_RENT", "월세"), new Option("JEONSE", "전세"),
                             new Option("OWNED", "자가"), new Option("WITH_PARENTS", "부모님과 함께 거주")),
@@ -165,7 +180,14 @@ public class FollowUpQuestionCatalog {
             Map.entry("multicultural", sensitiveYesNo("다문화가정 여부",
                     "다문화가정 여부를 선택하면 관련 조건을 다시 확인해 드려요.")),
             Map.entry("northKoreanDefector", sensitiveYesNo("북한이탈주민 여부",
-                    "북한이탈주민 여부를 선택하면 관련 조건을 다시 확인해 드려요.")));
+                    "북한이탈주민 여부를 선택하면 관련 조건을 다시 확인해 드려요.")),
+            // 건강 정보다. 산모·신생아 돌봄이나 난임 시술처럼 부부가 함께 받는 정책이 많아 배우자까지 묻는다
+            Map.entry("pregnancyStatus", new Entry(OnboardingStep.OTHER, null, "임신·출산 여부 (배우자 포함)",
+                    AnswerType.SINGLE_SELECT,
+                    List.of(new Option("PREGNANT", "임신 중"), new Option("AFTER_BIRTH", "출산한 지 1년 이내"),
+                            new Option("AFTER_LOSS", "유산·사산한 지 1년 이내"),
+                            new Option("PREPARING", "임신 준비 중 (난임 치료 포함)"), new Option("NONE", "해당 없음")),
+                    "본인이나 배우자가 임신 중이거나 최근에 출산했는지 알려주시면 관련 조건을 다시 확인해 드려요.", true)));
 
     /**
      * 상황 입력 단계의 질문 필드(BASIC 제외 — BASIC은 상황 입력이 따로 정한다).

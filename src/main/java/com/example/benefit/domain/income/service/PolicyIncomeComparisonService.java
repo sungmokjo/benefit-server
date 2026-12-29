@@ -211,9 +211,10 @@ public class PolicyIncomeComparisonService {
         Integer year = rule.year() != null ? rule.year() : mine.year();
         return switch (rule.basisType()) {
             case HOUSEHOLD_MONTHLY -> byRatio(rule, mine, mine.monthlyIncome(), "월소득", false, year);
-            case RECOGNIZED_INCOME -> mine.recognizedIncome().isEmpty() && mine.monthlyIncome().isPresent()
-                    ? Outcome.unknown(UnknownReason.U4_BASIS_MISMATCH, null, U4_SENTENCE, U4_GUIDE)
-                    : byRatio(rule, mine, mine.recognizedIncome(), "소득인정액", true, year);
+            case RECOGNIZED_INCOME -> byWelfare(rule, mine).orElseGet(() ->
+                    mine.recognizedIncome().isEmpty() && mine.monthlyIncome().isPresent()
+                            ? Outcome.unknown(UnknownReason.U4_BASIS_MISMATCH, null, U4_SENTENCE, U4_GUIDE)
+                            : byRatio(rule, mine, mine.recognizedIncome(), "소득인정액", true, year));
             case KOSAF_BRACKET -> byKosaf(rule, mine.kosafBracket());
             case HEALTH_INSURANCE -> Outcome.unknown(UnknownReason.U5_REFERENCE_MISSING, null,
                     "건강보험료 기준표가 아직 등록되지 않아 판단할 수 없어요.", "공고 원문에서 기준 보험료를 확인해 주세요");
@@ -228,6 +229,16 @@ public class PolicyIncomeComparisonService {
         return new Item(policy.getId(), policy.getName(), rule.basisType(), rule.basisLabel(), rule.criterionText(),
                 outcome.myValue(), outcome.result(), outcome.unknownReason(), outcome.sentence(), outcome.guide(),
                 rule.sourceExcerpt(), rule.sourceUrl() != null ? rule.sourceUrl() : policy.getSourceUrl());
+    }
+
+    /** 소득인정액을 몰라도 수급자·차상위계층이면 기준에 드는 경우 */
+    private static Optional<Outcome> byWelfare(Criterion rule, Mine mine) {
+        return Optional.ofNullable(rule.maxRatioPercent())
+                .flatMap(percent -> ConditionEvaluator.welfareWithin(percent, mine.profile()))
+                .map(welfare -> new Outcome(IncomeCheckResult.PASS, null,
+                        new MyValue(IncomeBasisType.RECOGNIZED_INCOME, welfare, null),
+                        "답하신 수급 여부로 보면 소득인정액이 이 정책 기준(기준중위소득 " + Won.percent(rule.maxRatioPercent()) + "% 이하) 안에 있어요.",
+                        CHECK_OTHERS_GUIDE));
     }
 
     private Outcome byRatio(Criterion rule, Mine mine, Optional<IncomeAmount> income, String noun, boolean recognized,
@@ -261,6 +272,10 @@ public class PolicyIncomeComparisonService {
         if (maxWithin) {
             return new Outcome(IncomeCheckResult.PASS, null, myValue,
                     "입력하신 " + noun + "이 이 정책 기준(" + criterion + ") 안에 있어요.", CHECK_OTHERS_GUIDE);
+        }
+        if (!minWithin && recognized && ConditionEvaluator.medicalAidRegardlessOfIncome(rule.maxRatioPercent(), mine.profile())) {
+            return Outcome.unknown(UnknownReason.U3_UNSTRUCTURED_RULE, myValue, ConditionEvaluator.MEDICAL_AID_SENTENCE,
+                    "공고 원문에서 의료급여 수급자도 대상인지 확인해 주세요");
         }
         if (!minWithin) {
             return new Outcome(IncomeCheckResult.FAIL, null, myValue,

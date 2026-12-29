@@ -5,64 +5,69 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000910",
       "policyName": "민간·가정 어린이집 누리과정 부모부담보육료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000910&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "인천시 관내 어린이집에 재원 중이며 인천시에 주민등록을 둔 만3~5세 누리과정 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "인천시 관내 어린이집에 재원 중이며 인천시에 주민등록을 둔 만3~5세 누리과정 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "인천시 관내 어린이집에 재원 중이며 인천시에 주민등록을 둔 만3~5세 누리과정 아동"},
         {"name": "선정 기준", "excerpt": "인천시에 주민등록을 두고 거주 중이며 인천시 관내 어린이집에 재원하는 누리과정 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001444",
       "policyName": "기초생활보장 관리(기초생활보장수급자 쓰레기봉투)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001444&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "계양구에 거주하는 국민기초생활보장(기초생계·기초의료)수급권자 세대"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "계양구에 거주하는 국민기초생활보장(기초생계·기초의료)수급권자 세대"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "계양구에 거주하는 국민기초생활보장(기초생계·기초의료)수급권자 세대"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "계양구에 거주하는 국민기초생활보장(기초생계·기초의료)수급권자 세대"},
         {"name": "제외 대상", "excerpt": "장기입원자, 미거주자, 미수령 전출자, 수령거부자 등은 지급 제외"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001446",
       "policyName": "다자녀 가정 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001446&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2024년 12월 31일까지 출생한 6세 미만의 둘째 이상 자녀지원자격 : 양육비 지원 신청일 기준 부 또는 모가 계양구에 1년 이상 주민등록이 된 경우로 지원대상 자녀와 동일 세대이어야 함"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2024년 12월 31일까지 출생한 6세 미만의 둘째 이상 자녀지원자격 : 양육비 지원 신청일 기준 부 또는 모가 계양구에 1년 이상 주민등록이 된 경우로 지원대상 자녀와 동일 세대이어야 함"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "2024년 12월 31일까지 출생한 6세 미만의 둘째 이상 자녀지원자격 : 양육비 지원 신청일 기준 부 또는 모가 계양구에 1년 이상 주민등록이 된 경우로 지원대상 자녀와 동일 세대이어야 함"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "2024년 12월 31일까지 출생한 6세 미만의 둘째 이상 자녀지원자격 : 양육비 지원 신청일 기준 부 또는 모가 계양구에 1년 이상 주민등록이 된 경우로 지원대상 자녀와 동일 세대이어야 함"},
         {"name": "선정 기준", "excerpt": "지원대상 : 만6세 미만의 둘째 이상 자녀지원자격 : 양육비 지원 신청일 기준 부 또는 모가 계양구에 1년 이상 주민등록이 된 경우로 지원대상 자녀와 동일 세대이어야 함"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "355000000102",
       "policyName": "아빠 육아휴직 장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002872&bnefType=all&svcId=355000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "육아휴직 대상아동과 동일세대 주민등록"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "육아휴직 대상아동과 동일세대 주민등록"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "육아휴직 대상아동과 동일세대 주민등록"},
@@ -70,8 +75,9 @@
         {"name": "거주 기간", "excerpt": "장려금 신청일 기준 계양구에 1년 이상 주민등록"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -114,10 +120,14 @@
       "source": "GOV24",
       "sourcePolicyId": "355000000108",
       "policyName": "출산입양 장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005378&bnefType=all&svcId=355000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "지원대상: 2024년 12월 31일까지 출생(입양)한 셋째 이상 출생아 및 입양아동"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "지원대상: 2024년 12월 31일까지 출생(입양)한 셋째 이상 출생아 및 입양아동"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "- 입양아 200만원(만 6세 취학 전 아동을 입양한 경우)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 입양아 200만원(만 6세 취학 전 아동을 입양한 경우)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "(출생아의 경우 계양구 출생신고 필요)"},
@@ -125,8 +135,9 @@
         {"name": "거주 기간", "excerpt": "출생·입양일 기준 계양구에 1년 이상 거주(주민등록)하고 출생·입양아와 주민등록 상 동일세대에 거주하는 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -186,34 +197,37 @@
       "source": "GOV24",
       "sourcePolicyId": "355000000117",
       "policyName": "임신 초기검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116620&bnefType=all&svcId=355000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 초기 임신부(임신 12주 이내)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 초기 임신부(임신 12주 이내)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 등록 초기 임신부(임신 12주 이내)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 등록 초기 임신부(임신 12주 이내)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "355000000123",
       "policyName": "[계양구]산모신생아 건강관리서비스 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2132624&bnefType=all&svcId=355000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "둘째아 이상 출산가정, 분만취약지 산모(옹진군), 희귀질환·중증난치질환산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준 중위소득 150%이하 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준 중위소득 150%이하 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기준 중위소득 150%이하 출산가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "기준 중위소득 150%이하 출산가정"},
@@ -223,8 +237,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 150%이하 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

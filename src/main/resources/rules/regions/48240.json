@@ -5,17 +5,16 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000214",
       "policyName": "저소득층 노인 대상포진 예방접종",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000214&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 55, "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "55세 이상의 기초생활수급자, 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "55세 이상의 기초생활수급자, 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 55, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -23,12 +22,12 @@
       "source": "GOV24",
       "sourcePolicyId": "534000000109",
       "policyName": "아토피·천식 예방관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000890&bnefType=all&svcId=534000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "보습제 지원대상 : 사천시에 거주하는 만18세 이하의 아토피를 진단 받은 환아"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급권자"},
@@ -113,12 +112,12 @@
       "source": "GOV24",
       "sourcePolicyId": "534000000122",
       "policyName": "(경상남도 사천시)산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006049&bnefType=all&svcId=534000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"}
         ]}
       ]},
       "unstructured": [
@@ -127,87 +126,93 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "(경상남도)경상남도내 주민등록(또는 외국인등록)을 둔 산모로써 기준 중위소득 180% 이하 출산가정(서비스신청 및 본인부담금 신청시에도 산모 및 출산아 등본주소가 경남도내일경우 지원)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "534000000123",
       "policyName": "셋째아 이상 출생아 복지보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006441&bnefType=all&svcId=534000000123",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·그 밖의 대상 조건", "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대의 셋째 이상 영아"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "534000000124",
       "policyName": "출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006564&bnefType=all&svcId=534000000124",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생아 출생 신고일 기준으로 부 또는 모가 관내 주민등록을 두고 거주하고 있는 세대로서 자녀를 출산하고 시 관내에 출생아의 주민등록을 둔 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "534000000131",
       "policyName": "임신축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104329&bnefType=all&svcId=534000000131",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "관내 주소지를 둔 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "534000000132",
       "policyName": "출산축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104330&bnefType=all&svcId=534000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "당해연도 관내 출생신고한 모든 출생아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 주민등록을 두고 거주하는 출산 세대를 대상으로 주소지 관할 읍면동에서 출생 신고 시 출산축하용품 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 주민등록을 두고 거주하는 출산 세대를 대상으로 주소지 관할 읍면동에서 출생 신고 시 출산축하용품 지원"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "당해연도 관내 출생신고한 모든 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -235,21 +240,21 @@
       "source": "GOV24",
       "sourcePolicyId": "534000000134",
       "policyName": "산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109920&bnefType=all&svcId=534000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "사천시에 출생신고한 출생아로 6개월 이상(180일 이상) 사천시에 주소를 두고 있는 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -304,17 +309,19 @@
       "source": "GOV24",
       "sourcePolicyId": "534000000199",
       "policyName": "(경상남도 사천시) 난임부부 난임진단비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2113710&bnefType=all&svcId=534000000199",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"}
       ]},
       "unstructured": [
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "사천시에 주소를 둔 여성(배우자 주소는 반드시 경상남도 내)으로서 결혼한 지(사실혼 포함) 1년 이상 정상적인 부부관계를 유지함에도 자연임신이 되지 않는 부부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

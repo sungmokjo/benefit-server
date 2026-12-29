@@ -51,7 +51,7 @@ class ConsentApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.consents[0].agreedAt").value(nullValue()))
                 .andExpect(jsonPath("$.data.reconsentRequired").value(false))
                 .andExpect(jsonPath("$.data.disabledFields",
-                        contains("disability", "veteran", "multicultural", "northKoreanDefector")));
+                        contains("disability", "veteran", "multicultural", "northKoreanDefector", "pregnancyStatus")));
     }
 
     @Test
@@ -69,7 +69,8 @@ class ConsentApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.consents[2].agreed").value(true))
                 .andExpect(jsonPath("$.data.consents[3].type").value("NOTIFICATION"))
                 .andExpect(jsonPath("$.data.consents[3].agreed").value(false))
-                .andExpect(jsonPath("$.data.disabledFields", empty()));
+                // 이때의 동의 문구에는 임신·출산 항목이 없다
+                .andExpect(jsonPath("$.data.disabledFields", contains("pregnancyStatus")));
 
         // 같은 내용을 다시 보내도 이력은 늘지 않는다
         update(1L, ALL_AGREED).andExpect(status().isOk());

@@ -5,10 +5,11 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002178",
       "policyName": "다둥이 차량렌탈 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002178&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 10, "core": true, "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하)"},
@@ -16,28 +17,31 @@
         {"name": "선정 기준", "excerpt": "대구 북구 거주, 두 자녀 이상이며 10세 미만 자녀를 1명 이상 둔 가정단, 두 자녀 가정의 경우 기초생활수급권자 또는 차상위계층(기준중위소득 50% 이하) 세 자녀 이상은 소득무관"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 10}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 11}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "345000000101",
       "policyName": "임신성 당뇨검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001576&bnefType=all&svcId=345000000101",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신주수 24~28주이내 북구 거주 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신주수 24~28주이내 북구 거주 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "임신주수 24~28주이내 북구 거주 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "임신주수 24~28주이내 북구 거주 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -98,10 +102,11 @@
       "source": "GOV24",
       "sourcePolicyId": "345000000108",
       "policyName": "다둥이가정 차량 무료렌탈지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809401&bnefType=all&svcId=345000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 두자녀 이상 다둥이가정(10세이하 자녀를 1명이상 포함)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 두자녀 이상 다둥이가정(10세이하 자녀를 1명이상 포함)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 10, "core": true, "excerpt": "관내 두자녀 이상 다둥이가정(10세이하 자녀를 1명이상 포함)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "자녀 중 10세 이하 자녀(2015년생 이하)를 1명이상 포함"},
@@ -110,18 +115,20 @@
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "2자녀 가구 : 기초생활수급자 또는 차상위계층(기준중위소득 50% 이하) / 3자녀 이상 : 소득무관"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 10}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 11}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261110005400214810",
       "policyName": "2026 대구 북구 청년창업 특례보증 지원(이차보전금)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.buk.daegu.kr/index.do?menu_id=00000198",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "<청년창업 특례보증 지원사업>"}
       ]},
       "unstructured": [
         {"name": "창업 여부", "excerpt": "<청년창업 특례보증 지원사업>"},
@@ -130,8 +137,9 @@
         {"name": "특화 분야", "excerpt": "만 19세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

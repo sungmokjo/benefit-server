@@ -49,11 +49,12 @@ class OnboardingQuestionsTest {
         assertThat(keys(OnboardingStep.EDUCATION)).containsExactly(
                 "educationLevel", "enrollmentStatus", "schoolType", "grade");
         assertThat(keys(OnboardingStep.ECONOMY)).containsExactly(
-                "householdMonthlyIncome", "recognizedIncome", "assetRange", "kosafBracket");
-        assertThat(keys(OnboardingStep.EMPLOYMENT)).containsExactly("employmentStatus", "employmentStartYearMonth");
+                "householdMonthlyIncome", "welfareStatus", "recognizedIncome", "assetRange", "kosafBracket");
+        assertThat(keys(OnboardingStep.EMPLOYMENT)).containsExactly("employmentStatus", "employmentStartYearMonth", "workField");
         assertThat(keys(OnboardingStep.HOUSING)).containsExactly("housingType", "homeless", "monthlyRentRange");
         assertThat(keys(OnboardingStep.OTHER))
-                .containsExactly("maritalStatus", "childCount", "disability", "veteran", "multicultural", "northKoreanDefector");
+                .containsExactly("maritalStatus", "childCount", "youngestChildBirthYearMonth", "disability", "veteran", "multicultural", "northKoreanDefector",
+                        "pregnancyStatus");
 
         assertThat(question(OnboardingStep.HOUSEHOLD, "householdSize").inputType()).isEqualTo(InputType.NUMBER);
         assertThat(question(OnboardingStep.ECONOMY, "householdMonthlyIncome").inputType()).isEqualTo(InputType.AMOUNT);
@@ -65,10 +66,22 @@ class OnboardingQuestionsTest {
         // 학교 유형 코드는 판정(ConditionEvaluator)·분류(SegmentClassifier)가 읽는 값과 같아야 한다
         assertThat(question(OnboardingStep.EDUCATION, "schoolType").options()).extracting(Option::value)
                 .contains("JUNIOR_COLLEGE", "UNIVERSITY", "GRADUATE_SCHOOL", "CYBER_UNIVERSITY");
+        assertThat(question(OnboardingStep.EMPLOYMENT, "workField").options()).extracting(Option::value)
+                .containsExactly("FARMING", "BUSINESS", "ART", "NONE");
+        // 수급 여부 코드는 규칙 파일(RuleField)에 적는 값과 같아야 한다
+        assertThat(question(OnboardingStep.ECONOMY, "welfareStatus").options()).extracting(Option::value)
+                .containsExactly("LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR", "NONE");
+        assertThat(question(OnboardingStep.OTHER, "youngestChildBirthYearMonth").inputType()).isEqualTo(InputType.YEAR_MONTH);
+        // 조손가구가 다 큰 자녀의 나이를 적으면 손주에게 맞는 정책을 찾지 못한다
+        assertThat(question(OnboardingStep.OTHER, "youngestChildBirthYearMonth").label()).contains("손주");
         assertThat(question(OnboardingStep.HOUSING, "homeless").options()).extracting(Option::value)
                 .containsExactly("true", "false");
         assertThat(question(OnboardingStep.OTHER, "maritalStatus").sensitive()).isFalse();
         assertThat(question(OnboardingStep.OTHER, "disability").sensitive()).isTrue();
+        // 임신·출산은 건강 정보다. 코드는 규칙 파일(RuleField)에 적는 값과 같아야 한다
+        assertThat(question(OnboardingStep.OTHER, "pregnancyStatus").sensitive()).isTrue();
+        assertThat(question(OnboardingStep.OTHER, "pregnancyStatus").options()).extracting(Option::value)
+                .containsExactly("PREGNANT", "AFTER_BIRTH", "AFTER_LOSS", "PREPARING", "NONE", "DECLINED");
 
         for (OnboardingStep step : OnboardingStep.values()) {
             if (step != OnboardingStep.BASIC) {
@@ -98,6 +111,25 @@ class OnboardingQuestionsTest {
         onboardingService.saveStep(memberId, OnboardingStep.OTHER,
                 new StepAnswersRequest(Map.of("maritalStatus", "SINGLE", "disability", "true")));
         assertThat(store.allAnswers(memberId).get(OnboardingStep.OTHER)).containsEntry("disability", "true");
+    }
+
+    /** 예전 문구에 동의한 회원의 임신·출산 답은 받지 않는다. 이미 동의했다고 알고 있으므로 다시 동의해야 하는 까닭을 알려 준다. */
+    @Test
+    void an_item_added_to_the_consent_later_needs_consent_again() {
+        long memberId = 103L;
+        consentRepository.append(memberId, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 1), true, LocalDateTime.now());
+        Map<String, Object> answers = Map.of("disability", "true", "pregnancyStatus", "NONE");
+
+        assertThatThrownBy(() -> onboardingService.saveStep(memberId, OnboardingStep.OTHER, new StepAnswersRequest(answers)))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.errorCode()).isEqualTo(ErrorCode.SENSITIVE_CONSENT_REQUIRED);
+                    assertThat(e.fieldErrors()).extracting(ApiException.FieldError::field).containsExactly("pregnancyStatus");
+                    assertThat(e.fieldErrors().getFirst().message()).contains("다시 동의", "응답 안 함");
+                });
+
+        consentRepository.append(memberId, ConsentType.SENSITIVE, LocalDate.of(2026, 12, 29), true, LocalDateTime.now());
+        onboardingService.saveStep(memberId, OnboardingStep.OTHER, new StepAnswersRequest(answers));
+        assertThat(store.allAnswers(memberId).get(OnboardingStep.OTHER)).isEqualTo(answers);
     }
 
     /** 화면은 고른 답을 되돌릴 수 없다. 동의하지 않은 회원도 '응답 안 함'을 골라 다음 단계로 갈 수 있어야 한다. */

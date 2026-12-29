@@ -5,18 +5,18 @@
       "source": "GOV24",
       "sourcePolicyId": "472000000102",
       "policyName": "차상위계층 국민건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000269&bnefType=all&svcId=472000000102",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 차상위계층"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "NEAR_POOR", "core": true, "excerpt": "65세 이상 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "65세 이상 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -58,20 +58,22 @@
       "source": "GOV24",
       "sourcePolicyId": "472000000109",
       "policyName": "임산부 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002573&bnefType=all&svcId=472000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "임산부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "임산부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -95,73 +97,82 @@
       "source": "GOV24",
       "sourcePolicyId": "472000000111",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002603&bnefType=all&svcId=472000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "다만, 신생아의 출생일 또는 입양일 현재 관내 거주기간이 1년 미만인 경우에는 1년이 경과한 날부터 지원대상이 됨"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "472000000112",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002604&bnefType=all&svcId=472000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 국비사업대상자(첫째아의 경우  소득기준 160% 이하, 둘째아 이상 가정) 산모 ⇒ 본인부담금의 90% 지원(표준형 기준)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 국비사업대상자(첫째아의 경우  소득기준 160% 이하, 둘째아 이상 가정) 산모 ⇒ 본인부담금의 90% 지원(표준형 기준)"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "472000000113",
       "policyName": "출산축하 용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002605&bnefType=all&svcId=472000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "신생아 출생일 당일 완주군 관내에 주소를 둔 임산부와 신생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "472000000114",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002924&bnefType=all&svcId=472000000114",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 이하 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150% 이하 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150% 이하 출산가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "기준중위소득 150% 이하 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "기준중위소득 150% 이하 출산가정"}
         ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 160% 이하 출산가정/(소득상관없이)둘째아 이상 출산가정"}
       ]},
@@ -170,25 +181,28 @@
         {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "예외지원대상 : 기준중위소득 160% 이하 출산가정/(소득상관없이)둘째아 이상 출산가정, 쌍생아 이상 출산가정, 희귀난치성질환 산모, 장애인 산모 및 장애 신생아, 새터민 산모, 결혼이민 산모, 미혼모 산모(만 24세 이하의 모)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "472000000119",
       "policyName": "장애인 이동목욕서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005110&bnefType=all&svcId=472000000119",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "주민등록을 관내에 둔 기초생활수급자 및 차상위계층 중 만 65세 이상 장애인 및 어르신"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "주민등록을 관내에 둔 기초생활수급자 및 차상위계층 중 만 65세 이상 장애인 및 어르신"},
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "주민등록을 관내에 둔 기초생활수급자 및 차상위계층 중 만 65세 이상 장애인 및 어르신"}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "주민등록을 관내에 둔 기초생활수급자 및 차상위계층 중 만 65세 이상 장애인 및 어르신"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -196,12 +210,12 @@
       "source": "GOV24",
       "sourcePolicyId": "472000000120",
       "policyName": "저소득층 자녀 통학교통비 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005418&bnefType=all&svcId=472000000120",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득 자녀 고등학생(예산확보시)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 자녀 고등학생(예산확보시)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "저소득 자녀 고등학생(예산확보시)"}
         ]}
       ]},
       "unstructured": [
@@ -234,17 +248,19 @@
       "source": "GOV24",
       "sourcePolicyId": "472000000122",
       "policyName": "다자녀가정 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005570&bnefType=all&svcId=472000000122",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신청일 기준 6개월 전부터 보호자와 계속 관내 거주하는 만6세~9세 둘째아 이상 자녀"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신청일 기준 6개월 전부터 보호자와 계속 관내 거주하는 만6세~9세 둘째아 이상 자녀"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 9, "core": true, "excerpt": "신청일 기준 6개월 전부터 보호자와 계속 관내 거주하는 만6세~9세 둘째아 이상 자녀"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간", "excerpt": "신청일 기준 6개월 전부터 보호자와 계속 관내 거주하는 만6세~9세 둘째아 이상 자녀"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 9}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 10}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -335,34 +351,38 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260330005400212309",
       "policyName": "디지털분야 청년창업 육성",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.wanju.go.kr/index.wanju",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(목적)4차산업 디지털 분야의 청년창업을 미래 전략산업으로 중점 육성하여"}
       ]},
       "unstructured": [
         {"name": "지원 상황", "excerpt": "만 18세 ~ 45세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260330005400212314",
       "policyName": "전통시장 청년창업공간(청년몰) 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.wanju.go.kr/index.9is",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(목적)창업 희망하는 청년 상인들에게 전통시장 내 창업공간을 대여하여 기회 제공하고 시장에 활기 제고 및 활성화 기여"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 45세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

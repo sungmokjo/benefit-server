@@ -36,17 +36,19 @@
       "source": "GOV24",
       "sourcePolicyId": "543000000102",
       "policyName": "둘째아 이상 영유아 양육수당 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000842&bnefType=all&svcId=543000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부모가 둘째아 이상 신생아 출생일을 기준으로 3개월 이전부터 계속 군에 주민등록을 두고 거주하는 경우 혹은 전입신고 일자를 기준으로 3개월 이전부터 다른 시군구에 주민등록을 두고 있다가 군 관내에 정착하기 위하여"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부모가 둘째아 이상 신생아 출생일을 기준으로 3개월 이전부터 계속 군에 주민등록을 두고 거주하는 경우 혹은 전입신고 일자를 기준으로 3개월 이전부터 다른 시군구에 주민등록을 두고 있다가 군 관내에 정착하기 위하여"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "○ 1세에서 7세 미만의 자녀(최대 72개월)까지"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·자녀 순서·출산 여부와 시기·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "부모가 둘째아 이상 신생아 출생일을 기준으로 3개월 이전부터 계속 군에 주민등록을 두고 거주하는 경우 혹은 전입신고 일자를 기준으로 3개월 이전부터 다른 시군구에 주민등록을 두고 있다가 군 관내에 정착하기 위하여 군에 전입신고를 하고 3개월 이상 거주하는 경우로 둘째아 이상을 포함하여"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -158,29 +160,35 @@
       "source": "GOV24",
       "sourcePolicyId": "543000000119",
       "policyName": "노인건강진단 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004643&bnefType=all&svcId=543000000119",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "만 65세 이상 의료급여 수급권자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "만 65세 이상 의료급여 수급권자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "543000000122",
       "policyName": "정신질환자 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005463&bnefType=all&svcId=543000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"}
         ]}
       ]},
@@ -188,7 +196,7 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "의료급여 수급자 또는 건강보험료 납부액 중위소득 120%이내인 자(보건복지부 정신질환자 치료비 지원 기준에 준함)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
       ]
     },
@@ -196,12 +204,12 @@
       "source": "GOV24",
       "sourcePolicyId": "543000000123",
       "policyName": "(남해군)산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006021&bnefType=all&svcId=543000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
         ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
       ]},
@@ -209,21 +217,22 @@
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "남해군에 주소를 두고 산모신생아 건강관리서비스를 제공받으려는 중위소득 180%이하인 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "543000000131",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107801&bnefType=all&svcId=543000000131",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금 지급"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 지급"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 지급"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "부모가 모두 자녀의 출생일(입양신고일을 포함) 기준으로 3개월 이전부터 계속해 남해군에 주민등록을 두고 있는 사람."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부모가 모두 자녀의 출생일(입양신고일을 포함) 기준으로 3개월 이전부터 계속해 남해군에 주민등록을 두고 있는 사람."}
         ]}
       ]},
       "unstructured": [
@@ -232,8 +241,9 @@
         {"name": "자녀 나이·거주 기간", "excerpt": "부모가 모두 자녀의 출생일(입양신고일을 포함) 기준으로 3개월 이전부터 계속해 남해군에 주민등록을 두고 있는 사람."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
