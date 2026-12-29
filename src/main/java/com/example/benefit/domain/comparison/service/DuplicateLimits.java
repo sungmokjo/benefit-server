@@ -88,7 +88,7 @@ public final class DuplicateLimits {
         Target target = Target.of(policy);
         List<String> texts = policy.texts();
         List<Tracked> others = tracked.stream()
-                .filter(other -> !Objects.equals(other.target().notice().id(), policy.id()))
+                .filter(other -> !Objects.equals(other.target().notice().representative(), policy.representative()))
                 .filter(other -> !allowed.contains(new Pair(other.target().notice().id(), policy.id())))
                 .toList();
         // 문장을 찾는 일은 느려서, 이어질 수 있는 정책인지 먼저 본다(판정 작업은 정책 수천 건을 한꺼번에 본다)
@@ -162,11 +162,16 @@ public final class DuplicateLimits {
     public record Found(String trackedName, boolean inTrackedNotice, String sentence, String sourceUrl) {
     }
 
-    /** 공고 하나에서 쓰는 값 */
-    record Notice(Long id, String name, String organization, List<String> texts, String sourceUrl) {
+    /**
+     * 공고 하나에서 쓰는 값.
+     *
+     * @param representative 같은 정책이 여러 번 올라와 묶였을 때(Policy.duplicateOf) 대표의 ID. 묶이지 않았으면 자기 ID.
+     *                       이 값이 같으면 같은 정책이라 중복을 따지지 않는다.
+     */
+    record Notice(Long id, Long representative, String name, String organization, List<String> texts, String sourceUrl) {
 
         static Notice of(Policy policy) {
-            return new Notice(policy.getId(), policy.getName(), policy.getOrganization(),
+            return new Notice(policy.getId(), Objects.requireNonNullElse(policy.getDuplicateOf(), policy.getId()), policy.getName(), policy.getOrganization(),
                     Stream.of(policy.getTargetText(), policy.getSelectionCriteria(), policy.getSupportContent(), policy.getApplyMethodText())
                             .filter(Objects::nonNull).toList(),
                     policy.getSourceUrl());

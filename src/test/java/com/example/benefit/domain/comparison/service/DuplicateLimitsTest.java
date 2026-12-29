@@ -219,6 +219,6 @@ class DuplicateLimitsTest {
     }
 
     private static Notice notice(long id, String name, String organization, String text) {
-        return new Notice(id, name, organization, List.of(text), "https://example.com/" + id);
+        return new Notice(id, id, name, organization, List.of(text), "https://example.com/" + id);
     }
 }

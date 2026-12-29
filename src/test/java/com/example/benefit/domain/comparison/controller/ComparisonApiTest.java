@@ -331,6 +331,31 @@ class ComparisonApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.rows[6].values[1].text").value("등록된 제한 정보 없음"));
     }
 
+    /** 같은 정책이 두 번 올라와 묶였으면(duplicate_of) 신청한 정책이 자기 자신과 중복이라고 하지 않는다. */
+    @Test
+    void 신청한_정책과_같은_정책으로_묶인_정책은_중복으로_보지_않는다() throws Exception {
+        long shown = insertPolicy("희망장학금");
+        long applied = insertPolicy("희망장학금 지원사업");
+        long sameAsShown = insertPolicy("희망장학금 지원");
+        long other = insertPolicy("푸른장학금");
+        for (long policyId : List.of(shown, applied, sameAsShown)) {
+            setSelectionCriteria(policyId, "○ 타 장학금 수혜자 제외");
+            insertApprovedRule(policyId, "나이", "age", "GTE", "19", "만 19세 이상");
+        }
+        insertApprovedRule(other, "나이", "age", "GTE", "19", "만 19세 이상");
+        jdbcClient.sql("UPDATE policies SET duplicate_of = :shown WHERE id IN (:duplicates)")
+                .param("shown", shown).param("duplicates", List.of(applied, sameAsShown)).update();
+        given(memberProfileReader.read(1L)).willReturn(Optional.of(new MemberProfile(null, Map.of("birthYearMonth", "2004-03"))));
+        given(memberPolicyListReader.favoritePolicyIds(1L)).willReturn(List.of(shown, sameAsShown, other));
+        given(memberPolicyListReader.trackedPolicies(1L)).willReturn(List.of(new TrackedPolicy(applied, PolicyOrigin.APPLYING)));
+
+        mockMvc.perform(get("/api/v1/me/comparisons").with(member(1L)).param("policyIds", shown + "," + sameAsShown + "," + other))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.policies[0].status").value("NOTICE_CHECK"))
+                .andExpect(jsonPath("$.data.policies[1].status").value("NOTICE_CHECK"))
+                .andExpect(jsonPath("$.data.policies[2].status").value("DUPLICATE_CHECK"));
+    }
+
     @Test
     void 중복_칸에는_신청한_정책을_가리키는_문장을_빠뜨리지_않는다() throws Exception {
         long applied = insertPolicy("국가장학금");
