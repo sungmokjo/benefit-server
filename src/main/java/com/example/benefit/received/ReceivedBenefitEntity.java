@@ -33,8 +33,7 @@ public class ReceivedBenefitEntity {
     @Column(name = "policy_name")
     private String policyName;
 
-    /** 원 단위 정수. */
-    @Column(nullable = false)
+    /** 원 단위 정수. 적지 않았으면 null. */
     private Long amount;
 
     @Column(name = "received_at")

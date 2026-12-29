@@ -9,6 +9,7 @@ import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -19,11 +20,13 @@ import java.util.stream.Stream;
  *
  * @param regions   대상 지역 코드(2·5자리). 비어 있으면 전국
  * @param text      이름·기관·지원 내용·지원 대상을 {@link #normalize}해 줄바꿈으로 이은 글. 찾는 말에는 줄바꿈이 없어 두 칸에 걸쳐 찾지 않는다
+ * @param names     이름과, 이 정책이 대표라 목록에서 뺀 같은 정책들의 이름. 이름으로 찾을 때 쓰게 글자만 남겼다({@link PolicyNameKeyword#letters})
+ * @param organization 글자만 남긴 기관 이름. 없으면 빈 글자
  * @param mentioned 이름이나 지원 대상이 직접 말하는 대상
  */
 record SearchablePolicy(Long id, PolicyType policyType, Category category, List<String> regions,
                         LocalDateTime applyEndAt, boolean applyAlwaysOpen, LocalDateTime createdAt,
-                        String text, Set<Segment> mentioned) {
+                        String text, List<String> names, String organization, Set<Segment> mentioned) {
 
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
@@ -37,6 +40,9 @@ record SearchablePolicy(Long id, PolicyType policyType, Category category, List<
                 Stream.concat(Stream.of(row.name(), row.organization(), row.supportContent(), row.targetText()), hiddenNames.stream())
                         .map(text -> text == null ? "" : normalize(text))
                         .collect(Collectors.joining("\n")),
+                Stream.concat(Stream.of(row.name()), hiddenNames.stream()).filter(Objects::nonNull)
+                        .map(PolicyNameKeyword::letters).distinct().toList(),
+                row.organization() == null ? "" : PolicyNameKeyword.letters(row.organization()),
                 SegmentWords.mentionedIn(row.name(), row.targetText()));
     }
 

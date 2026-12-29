@@ -2,7 +2,9 @@ package com.example.benefit.received;
 
 import com.example.benefit.common.error.ApiException;
 import com.example.benefit.common.error.ErrorCode;
+import com.example.benefit.common.error.FieldErrorReason;
 import com.example.benefit.domain.eligibility.service.EligibilityJobService;
+import com.example.benefit.domain.policy.repository.PolicyRepository;
 import com.example.benefit.received.dto.ReceivedBenefit;
 import com.example.benefit.received.dto.ReceivedBenefitCreateRequest;
 import com.example.benefit.received.dto.ReceivedBenefitUpdateRequest;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * {@link ReceivedBenefitService} JPA 구현체 (MY-02).
@@ -20,10 +23,13 @@ import java.util.List;
 public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
 
     private final ReceivedBenefitRepository repository;
+    private final PolicyRepository policyRepository;
     private final EligibilityJobService eligibilityJobService;
 
-    public ReceivedBenefitServiceImpl(ReceivedBenefitRepository repository, EligibilityJobService eligibilityJobService) {
+    public ReceivedBenefitServiceImpl(ReceivedBenefitRepository repository, PolicyRepository policyRepository,
+                                      EligibilityJobService eligibilityJobService) {
         this.repository = repository;
+        this.policyRepository = policyRepository;
         this.eligibilityJobService = eligibilityJobService;
     }
 
@@ -33,16 +39,19 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
         List<ReceivedBenefit> items = repository.findByMemberIdOrderByReceivedAtDescIdDesc(memberId).stream()
                 .map(ReceivedBenefitServiceImpl::toDto)
                 .toList();
-        long totalAmount = items.stream().mapToLong(ReceivedBenefit::amount).sum();
+        long totalAmount = items.stream().map(ReceivedBenefit::amount).filter(Objects::nonNull).mapToLong(Long::longValue).sum();
         return new ReceivedBenefitsResponse(totalAmount, items);
     }
 
     @Override
     public ReceivedBenefit create(Long memberId, ReceivedBenefitCreateRequest request) {
+        String name = nameOf(request);
+        if (name == null && request.amount() == null) {
+            throw ApiException.invalidField("policyName", FieldErrorReason.REQUIRED, "받은 지원을 고르거나 이름을 입력해 주세요");
+        }
         ReceivedBenefitEntity saved = repository.save(ReceivedBenefitEntity.create(
-                memberId, request.policyId(), request.policyName(),
-                request.amount(), request.receivedAt(), request.memo()));
-        rejudgeIfLinked(saved);
+                memberId, request.policyId(), name, request.amount(), request.receivedAt(), request.memo()));
+        rejudgeIfKnown(saved);
         return toDto(saved);
     }
 
@@ -59,13 +68,19 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
         // 멱등: 소유한 건이 있으면 삭제, 없으면 조용히 통과.
         repository.findByIdAndMemberId(receivedId, memberId).ifPresent(entity -> {
             repository.delete(entity);
-            rejudgeIfLinked(entity);
+            rejudgeIfKnown(entity);
         });
     }
 
-    /** 정책과 연결한 혜택만 중복 수혜 판정에 쓰인다. */
-    private void rejudgeIfLinked(ReceivedBenefitEntity entity) {
-        if (entity.getPolicyId() != null) {
+    /** 저장할 이름. 보내지 않았으면 고른 정책의 이름이고, 정책도 고르지 않았으면 null. 없는 정책을 골랐으면 404. */
+    private String nameOf(ReceivedBenefitCreateRequest request) {
+        String policyName = request.policyId() == null ? null : policyRepository.getById(request.policyId()).getName();
+        return request.policyName() == null || request.policyName().isBlank() ? policyName : request.policyName().strip();
+    }
+
+    /** 고른 정책이나 적은 이름이 있으면 중복 수혜 판정에 쓰인다. 금액만 적은 기록은 무엇을 받았는지 모른다. */
+    private void rejudgeIfKnown(ReceivedBenefitEntity entity) {
+        if (entity.getPolicyId() != null || entity.getPolicyName() != null) {
             eligibilityJobService.trackedPoliciesChanged(entity.getMemberId());
         }
     }

@@ -13,4 +13,7 @@ public interface MemberPolicyListReader {
 
     /** 신청 중(APPLYING)·수령 중(RECEIVING) 정책. */
     List<TrackedPolicy> trackedPolicies(Long memberId);
+
+    /** 목록에 없어 이름만 적은 받은 지원의 이름(최근에 적은 순, 겹치지 않게). 너무 많으면 최근 것만 준다. */
+    List<String> receivedNames(Long memberId);
 }

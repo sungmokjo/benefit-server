@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -128,12 +129,14 @@ public class PolicyService {
     /**
      * API-036: 전체 정책 검색(공개). keyword는 이름·기관·지원 내용·대상에서 공백 무시하고 찾는다.
      * 정책에는 대상 정보가 없어 segment는 대상별 분야(SEG-01)로 거르고, 그 대상을 직접 말하는 정책을 앞에 둔다.
-     * 로그인하면 내 판정과 관심 여부를 함께 준다.
+     * 로그인하면 내 판정과 관심 여부를 함께 준다. nameOnly면 이름에서만 찾고 sort 대신 이름이 가까운 순서로 준다.
      */
     public List<PolicyCard> search(PolicySearchQuery query, Long memberId, PolicySort sort, int page, int size) {
         LocalDateTime now = KstTime.now().toLocalDateTime();
         Comparator<SearchablePolicy> order = order(sort, now);
-        if (query.segment() != null) {
+        if (query.nameOnly() && hasKeyword(query)) {
+            order = PolicyNameKeyword.of(query.keyword()).map(PolicyService::closestNameFirst).orElse(order);
+        } else if (query.segment() != null) {
             order = mentionedFirst(query.segment()).thenComparing(order);
         }
         return cards(matching(query), order, memberId, now.toLocalDate(), page, size);
@@ -170,11 +173,29 @@ public class PolicyService {
             String sido = region.length() > 2 ? region.substring(0, 2) : region;
             policies = policies.filter(p -> p.covers(city, prefix, sido));
         }
-        String keyword = query.keyword() == null ? "" : SearchablePolicy.normalize(query.keyword());
-        if (!keyword.isEmpty()) {
-            policies = policies.filter(p -> p.text().contains(keyword));
+        if (!hasKeyword(query)) {
+            return policies;
         }
-        return policies;
+        if (query.nameOnly()) {
+            // 기호뿐인 말로는 아무 이름도 찾지 않는다
+            Predicate<SearchablePolicy> named = PolicyNameKeyword.of(query.keyword())
+                    .<Predicate<SearchablePolicy>>map(name -> name::matches).orElse(policy -> false);
+            return policies.filter(named);
+        }
+        String keyword = SearchablePolicy.normalize(query.keyword());
+        return policies.filter(p -> p.text().contains(keyword));
+    }
+
+    private static boolean hasKeyword(PolicySearchQuery query) {
+        return query.keyword() != null && !SearchablePolicy.normalize(query.keyword()).isEmpty();
+    }
+
+    /** 이름이 가까운 순. 똑같이 가까우면 전국 정책, 이름이 짧은 정책, 최신 등록순. */
+    private static Comparator<SearchablePolicy> closestNameFirst(PolicyNameKeyword keyword) {
+        return Comparator.comparingInt(keyword::closeness)
+                .thenComparing(p -> !p.regions().isEmpty())
+                .thenComparingInt(p -> p.names().getFirst().length())
+                .thenComparing(PolicySearchIndex.LATEST);
     }
 
     /** 정렬한 뒤 보여줄 쪽만 카드로 만든다. 정책 내용과 판정·관심 여부도 그 쪽의 정책만 조회한다(비로그인이면 판정·관심은 빈 값). */

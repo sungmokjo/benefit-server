@@ -40,7 +40,10 @@ public class PolicyController {
         return ApiResponse.of(policyService.getDetail(policyId, CurrentMember.idOrNull()));
     }
 
-    /** API-036: 전체 정책 검색(공개). 모든 필터는 선택. 정렬 기본값은 최신 등록순. */
+    /**
+     * API-036: 전체 정책 검색(공개). 모든 필터는 선택. 정렬 기본값은 최신 등록순.
+     * nameOnly=true면 keyword를 정책 이름에서만 찾고 이름이 가까운 순서로 준다(받은 지원 고르기). 이때 sort는 보지 않는다.
+     */
     @BrowserCache(seconds = 300, variesByMember = true)
     @GetMapping("/api/v1/policies")
     public ApiResponse<List<PolicyCard>> search(
@@ -49,12 +52,13 @@ public class PolicyController {
             @RequestParam(required = false) PolicyType policyType,
             @RequestParam(required = false) String regionCode,
             @RequestParam(required = false) Segment segment,
+            @RequestParam(defaultValue = "false") boolean nameOnly,
             @RequestParam(defaultValue = "LATEST") PolicySort sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         int p = Math.max(page, 0);
         int s = Math.min(Math.max(size, 1), MAX_SIZE);
-        PolicySearchQuery query = new PolicySearchQuery(keyword, category, policyType, regionCode, segment);
+        PolicySearchQuery query = new PolicySearchQuery(keyword, category, policyType, regionCode, segment, nameOnly);
         List<PolicyCard> items = policyService.search(query, CurrentMember.idOrNull(), sort, p, s);
         return ApiResponse.of(items, PageMeta.of(p, s, policyService.countSearch(query)));
     }

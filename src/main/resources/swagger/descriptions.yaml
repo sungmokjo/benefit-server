@@ -60,6 +60,8 @@ apis:
     summary: "API-014: 지역 코드(시·도 → 시·군·구)."
   GET /api/v1/policies:
     login: optional
+    parameters:
+      nameOnly: "`true`면 `keyword`를 정책 이름에서만 찾고 이름이 가까운 순서로 준다. 받은 지원을 고르는 검색창에 쓴다. 기관 이름을 함께 적어도 된다(`대구 청년내일저축계좌`)"
   GET /api/v1/policies/{policyId}:
     login: optional
     errors: [POLICY_NOT_FOUND]
@@ -139,6 +141,7 @@ apis:
     success: 204
   POST /api/v1/me/received-benefits:
     success: 201
+    errors: [INVALID_INPUT, POLICY_NOT_FOUND]
   PATCH /api/v1/me/received-benefits/{receivedId}:
     errors: [NOT_FOUND]
   DELETE /api/v1/me/received-benefits/{receivedId}:
