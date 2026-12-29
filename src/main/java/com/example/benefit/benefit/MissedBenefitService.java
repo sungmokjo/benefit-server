@@ -95,6 +95,7 @@ public class MissedBenefitService {
             return Map.of();
         }
         return policyRepository.findByIdIn(policyIds).stream()
+                .filter(policy -> policy.getDuplicateOf() == null)
                 .collect(Collectors.toMap(Policy::getId, Function.identity()));
     }
 

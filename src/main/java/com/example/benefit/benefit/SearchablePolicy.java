@@ -27,13 +27,14 @@ record SearchablePolicy(Long id, PolicyType policyType, Category category, List<
 
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
-    static SearchablePolicy of(SearchRow row) {
+    /** @param hiddenNames 이 정책이 대표라 목록에서 뺀 같은 정책들의 이름. 그 이름으로도 이 정책을 찾는다 */
+    static SearchablePolicy of(SearchRow row, List<String> hiddenNames) {
         // 대상 지역 전체(regionCodes)가 있으면 그것을, 없으면 대표 지역(regionCode)을 본다
         String regions = row.regionCodes() != null ? row.regionCodes() : row.regionCode();
         return new SearchablePolicy(row.id(), row.policyType(), row.category(),
                 regions == null ? List.of() : List.of(regions.split(",")),
                 row.applyEndAt(), row.applyAlwaysOpen(), row.createdAt(),
-                Stream.of(row.name(), row.organization(), row.supportContent(), row.targetText())
+                Stream.concat(Stream.of(row.name(), row.organization(), row.supportContent(), row.targetText()), hiddenNames.stream())
                         .map(text -> text == null ? "" : normalize(text))
                         .collect(Collectors.joining("\n")),
                 SegmentWords.mentionedIn(row.name(), row.targetText()));

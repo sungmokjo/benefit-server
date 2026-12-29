@@ -99,7 +99,12 @@ public class NewMatchAlertDispatcher {
             return 0;
         }
 
-        List<Policy> policies = policyRepository.findByIdIn(fresh).stream()
+        List<Policy> found = policyRepository.findByIdIn(fresh);
+        // 목록에 없는 같은 정책은 알리지 않는다. 본 것으로 남겨, 나중에 대표가 되어도 새 정책으로 알리지 않는다
+        found.stream().filter(p -> p.getDuplicateOf() != null)
+                .forEach(p -> dispatcher.markSeen(memberId, SEEN_PREFIX + p.getId()));
+        List<Policy> policies = found.stream()
+                .filter(p -> p.getDuplicateOf() == null)
                 .sorted(Comparator.comparing(Policy::getId))
                 .toList();
         if (digest == NewPolicyDigest.INSTANT && policies.size() <= INSTANT_MAX) {

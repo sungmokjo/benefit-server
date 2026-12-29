@@ -62,7 +62,7 @@ public final class PolicyMergeKeys {
         return pattern.matcher(name).matches() ? name : null;
     }
 
-    private static String normalize(String text) {
+    static String normalize(String text) {
         if (text == null) {
             return "";
         }
