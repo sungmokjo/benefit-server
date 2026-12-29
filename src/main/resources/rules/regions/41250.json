@@ -22,17 +22,18 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002004",
       "policyName": "동두천시 초등학생 입학 축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002004&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "매년 입학일 기준으로 시에 주민등록을 두고 초등학교에 최초 입학하는 학생"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "매년 입학일 기준으로 시에 주민등록을 두고 초등학교에 최초 입학하는 학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "매년 입학일 기준으로 시에 주민등록을 두고 초등학교에 최초 입학하는 학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -53,61 +54,56 @@
       "source": "GOV24",
       "sourcePolicyId": "392000000106",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001832&bnefType=all&svcId=392000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생일 또는 입양 일을 기준으로 1년 이상 계속하여 동두천시에 주민등록을 두고 거주한 부 또는 모(거주기간 1년 미만시 주민등록상 거주 기간 1년이 경과한 날 지원 가능)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "영아의 출생일 또는 입양 일을 기준으로 1년 이상 계속하여 동두천시에 주민등록을 두고 거주한 부 또는 모(거주기간 1년 미만시 주민등록상 거주 기간 1년이 경과한 날 지원 가능)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "영아의 출생일 또는 입양 일을 기준으로 1년 이상 계속하여 동두천시에 주민등록을 두고 거주한 부 또는 모(거주기간 1년 미만시 주민등록상 거주 기간 1년이 경과한 날 지원 가능)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "392000000107",
       "policyName": "여성장애인 출산지원금 및 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003648&bnefType=all&svcId=392000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산한 등록여성장애인"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산한 등록여성장애인"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산한 등록여성장애인"}
-        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산한 등록여성장애인"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산한 등록여성장애인"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산한 등록여성장애인"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "392000000109",
       "policyName": "출산 및 돌 축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004083&bnefType=all&svcId=392000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출산 축하용품 : 동두천시에 출생신고 가구 대상 신생아별 지원"},
         {"name": "그 밖의 대상 조건", "excerpt": "돌 축하용품 : 동두천시에 출생신고를 하고 돌까지 거주한 가구 대상 영아별 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -196,12 +192,12 @@
       "source": "GOV24",
       "sourcePolicyId": "392000000164",
       "policyName": "강남구청 인터넷수능방송 수강료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117510&bnefType=all&svcId=392000000164",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "동두천시에 주민등록이 되어 있는 중·고등학생(2008~2013년도 출생자)"}
         ]}
       ]},
       "unstructured": [
@@ -217,20 +213,22 @@
       "source": "GOV24",
       "sourcePolicyId": "392000000169",
       "policyName": "[경기도 동두천시] 난임부부 시술 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2184116&bnefType=all&svcId=392000000169",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "동두천시 난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

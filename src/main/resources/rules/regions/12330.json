@@ -5,17 +5,18 @@
       "source": "GOV24",
       "sourcePolicyId": "363000000101",
       "policyName": "둘째아 이상 출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000397&bnefType=all&svcId=363000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광산구에 주민등록을 두고 거주하며 둘째아 이상을 출생한 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "광산구에 주민등록을 두고 거주하며 둘째아 이상을 출생한 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기", "excerpt": "광산구에 주민등록을 두고 거주하며 둘째아 이상을 출생한 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -61,17 +62,18 @@
       "source": "GOV24",
       "sourcePolicyId": "582500000002",
       "policyName": "아픈아이긴급병원동행서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187721&bnefType=all&svcId=582500000002",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "광산구 주민등록, 생후 3개월 이상 ~ 12세 이하 아동을 둔 가정으로, 보호자의 근로·질병·부재 등으로 긴급한 양육공백이 발생한 경우"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "광산구 주민등록, 생후 3개월 이상 ~ 12세 이하 아동을 둔 가정으로, 보호자의 근로·질병·부재 등으로 긴급한 양육공백이 발생한 경우"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "광산구 주민등록, 생후 3개월 이상 ~ 12세 이하 아동을 둔 가정으로, 보호자의 근로·질병·부재 등으로 긴급한 양육공백이 발생한 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -78,18 +78,19 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000104",
       "policyName": "저소득 재가노인 밑반찬 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002377&bnefType=all&svcId=443000000104",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"},
         {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "거동불편한 60세이상 독거노인 중 기초생활수급자 및 차상위 가구"}
       ],
       "examples": [
-        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -143,17 +144,16 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000118",
       "policyName": "저소득 어르신 무료식사 제공",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004190&bnefType=all&svcId=443000000118",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "60세이상 기초생활수급자 및 차상위"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "60세이상 기초생활수급자 및 차상위"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "60세이상 기초생활수급자 및 차상위"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "60세이상 기초생활수급자 및 차상위"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "60세이상 기초생활수급자 및 차상위"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 60, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -161,37 +161,41 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000119",
       "policyName": "임신 전·산후 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004769&bnefType=all&svcId=443000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "옥천군에 주민등록을 두고 거주하는 가임기여성 중 임신 준비중인 여성 및 출산후 2개월 이내 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "옥천군에 주민등록을 두고 거주하는 가임기여성 중 임신 준비중인 여성 및 출산후 2개월 이내 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["AFTER_BIRTH", "PREPARING"], "core": true, "excerpt": "옥천군에 주민등록을 두고 거주하는 가임기여성 중 임신 준비중인 여성 및 출산후 2개월 이내 산모"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "옥천군에 주민등록을 두고 거주하는 가임기여성 중 임신 준비중인 여성 및 출산후 2개월 이내 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "443000000121",
       "policyName": "고령 및 영세농 농작업비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004820&bnefType=all&svcId=443000000121",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "옥천군에 거주하며 신청일 기준 70세 이상이면서 농가당 경작하는 면적이 0.1이상~0.7ha이하 실경작자"}
+        {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "옥천군에 거주하며 신청일 기준 70세 이상이면서 농가당 경작하는 면적이 0.1이상~0.7ha이하 실경작자"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "고령 및 영세농 농작업비 지원"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "옥천군에 거주하며 신청일 기준 70세 이상이면서 농가당 경작하는 면적이 0.1이상~0.7ha이하 실경작자"}
       ],
       "examples": [
-        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 70, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 70, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -235,33 +239,35 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000128",
       "policyName": "산모·신생아 건강관리 본인부담금 지원(자체)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005817&bnefType=all&svcId=443000000128",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 1년 이전부터 계속하여 옥천군에 주민등록을 두고 거주하고, 신생아 또한 옥천군에 출생신고한 경우, 관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 1년 이전부터 계속하여 옥천군에 주민등록을 두고 거주하고, 신생아 또한 옥천군에 출생신고한 경우, 관내 임산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 1년 이전부터 계속하여 옥천군에 주민등록을 두고 거주하고, 신생아 또한 옥천군에 출생신고한 경우, 관내 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아 출생일을 기준으로 부 또는 모가 1년 이전부터 계속하여 옥천군에 주민등록을 두고 거주하고, 신생아 또한 옥천군에 출생신고한 경우, 관내 임산부"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 부 또는 모가 1년 이전부터 계속하여 옥천군에 주민등록을 두고 거주하고, 신생아 또한 옥천군에 출생신고한 경우, 관내 임산부"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "443000000132",
       "policyName": "결식 우려 아동 급식 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810441&bnefType=all&svcId=443000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "결식우려가 있는 18세 미만 취학 및 미취학 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "결식우려가 있는 18세 미만 취학 및 미취학 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "결식우려가 있는 18세 미만 취학 및 미취학 아동"}
         ]}
       ]},
       "unstructured": [
@@ -278,10 +284,11 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000135",
       "policyName": "자활사업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105201&bnefType=all&svcId=443000000135",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "자활근로사업: 기초생활수급자 및 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "자활근로사업: 기초생활수급자 및 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "자활근로사업: 기초생활수급자 및 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "자활근로사업: 기초생활수급자 및 차상위계층"},
@@ -289,7 +296,7 @@
         {"name": "재산 기준", "excerpt": "자산형성지원사업"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -317,22 +324,19 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000139",
       "policyName": "산후조리비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107405&bnefType=all&svcId=443000000139",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일을 기준으로 산모 또는 산모의 배우자가 1개월 이전부터 계속하여 군에 주민등록을 두고 거주하고 신생아 또한 군에 주민등록이 등재된 경우"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일을 기준으로 산모 또는 산모의 배우자가 1개월 이전부터 계속하여 군에 주민등록을 두고 거주하고 신생아 또한 군에 주민등록이 등재된 경우"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일을 기준으로 산모 또는 산모의 배우자가 1개월 이전부터 계속하여 군에 주민등록을 두고 거주하고 신생아 또한 군에 주민등록이 등재된 경우"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산·산후 회복 등에 소요되는 경제적 부담 완화 및 산모의 건강증진 도모"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일을 기준으로 산모 또는 산모의 배우자가 1개월 이전부터 계속하여 군에 주민등록을 두고 거주하고 신생아 또한 군에 주민등록이 등재된 경우"},
         {"name": "그 밖의 대상 조건", "excerpt": "출산·산후 회복 등에 소요되는 경제적 부담 완화 및 산모의 건강증진 도모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -374,17 +378,18 @@
       "source": "GOV24",
       "sourcePolicyId": "443000000663",
       "policyName": "노인 목욕비 및 이미용비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117029&bnefType=all&svcId=443000000663",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 국민기초생활수급(생계·의료·주거급여) 및 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 국민기초생활수급(생계·의료·주거급여) 및 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 국민기초생활수급(생계·의료·주거급여) 및 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "65세 이상 국민기초생활수급(생계·의료·주거급여) 및 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세 이상 국민기초생활수급(생계·의료·주거급여) 및 차상위계층"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },

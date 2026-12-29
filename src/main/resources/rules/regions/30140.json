@@ -5,51 +5,49 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001432",
       "policyName": "장애인가정 출산지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001432&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출산일을 기준으로 계속해서 대전광역시 중구에 주민등록을 두고 거주하고 있는 장애인 가정으로 한다.<개정 2020.12.28.>"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출산일을 기준으로 계속해서 대전광역시 중구에 주민등록을 두고 거주하고 있는 장애인 가정으로 한다.<개정 2020.12.28.>"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출산일을 기준으로 계속해서 대전광역시 중구에 주민등록을 두고 거주하고 있는 장애인 가정으로 한다.<개정 2020.12.28.>"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "신생아 출산일을 기준으로 계속해서 대전광역시 중구에 주민등록을 두고 거주하고 있는 장애인 가정으로 한다.<개정 2020.12.28.>"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "신생아 출산일을 기준으로 계속해서 대전광역시 중구에 주민등록을 두고 거주하고 있는 장애인 가정으로 한다.<개정 2020.12.28.>"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "365000000106",
       "policyName": "저소득층 명절 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006307&bnefType=all&svcId=365000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계·의료급여 수급자 가구"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "생계·의료급여 수급자 가구"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "생계·의료급여 수급자 가구"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "생계·의료급여 수급자 가구"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "365000000390",
       "policyName": "임신부 및 배우자 백일해 접종비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151817&bnefType=all&svcId=365000000390",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자"},
@@ -57,8 +55,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "(※ 단, 부부 중 최소 1명은 대한민국 국적 소지자여야 함)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

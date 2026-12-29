@@ -24,21 +24,18 @@
       "source": "GOV24",
       "sourcePolicyId": "501000000106",
       "policyName": "출산 장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003141&bnefType=all&svcId=501000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 부 또는 모 및 출생아가 출생신고일을 기준으로 지원만료일까지 계속하여 군에 주민등록을 두고 거주하는 경우"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 부 또는 모 및 출생아가 출생신고일을 기준으로 지원만료일까지 계속하여 군에 주민등록을 두고 거주하는 경우"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 부 또는 모 및 출생아가 출생신고일을 기준으로 지원만료일까지 계속하여 군에 주민등록을 두고 거주하는 경우"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아의 부 또는 모 및 출생아가 출생신고일을 기준으로 지원만료일까지 계속하여 군에 주민등록을 두고 거주하는 경우"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생아의 부 또는 모 및 출생아가 출생신고일을 기준으로 지원만료일까지 계속하여 군에 주민등록을 두고 거주하는 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

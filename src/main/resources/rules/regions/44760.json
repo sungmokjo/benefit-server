@@ -23,10 +23,11 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001313",
       "policyName": "노인 목욕비 및 이미용비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001313&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"},
         {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "70세 이상 생계급여, 의료급여수급자 및 차상위 노인"}
       ]},
       "unstructured": [
@@ -35,7 +36,7 @@
         {"name": "선정 기준", "excerpt": "만 70세이상 기초생활(생계,의료,주거급여)수급자 및 차상위 계층"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 70, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -60,30 +61,35 @@
       "source": "GOV24",
       "sourcePolicyId": "457000000104",
       "policyName": "부여군 출산·육아지원금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002291&bnefType=all&svcId=457000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(일시금) 신생아(입양아)의 출생(입양)일 기준으로 보호자가 군에 주소를 두고 출생(입양)신고 시 신생아(입양아)의 주소를 군에 둔 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "(일시금) 신생아(입양아)의 출생(입양)일 기준으로 보호자가 군에 주소를 두고 출생(입양)신고 시 신생아(입양아)의 주소를 군에 둔 가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "(일시금) 신생아(입양아)의 출생(입양)일 기준으로 보호자가 군에 주소를 두고 출생(입양)신고 시 신생아(입양아)의 주소를 군에 둔 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "457000000105",
       "policyName": "다태아 출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002292&bnefType=all&svcId=457000000105",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신생아의 출생일 기준으로 부모 중 어느 한 사람이 군에 주소를 두고 쌍둥이 이상을 출산한 가정"}
         ]}
       ]},
       "unstructured": [
@@ -91,8 +97,10 @@
         {"name": "그 밖의 대상 조건", "excerpt": "관내 행정복지센터 방문 출생신고한 경우에 한함"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -120,12 +128,12 @@
       "source": "GOV24",
       "sourcePolicyId": "457000000109",
       "policyName": "아동 안전물품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002318&bnefType=all&svcId=457000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원현황 : 관내 어린이집 이용 아동 (340명 지원)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원현황 : 관내 어린이집 이용 아동 (340명 지원)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원현황 : 관내 어린이집 이용 아동 (340명 지원)"}
         ]}
       ]},
       "unstructured": [
@@ -141,35 +149,36 @@
       "source": "GOV24",
       "sourcePolicyId": "457000000111",
       "policyName": "다자녀 맘 산후 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002570&bnefType=all&svcId=457000000111",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 6개월 이전부터 주민등록이 충청남도로 되어 있는 2자녀 이상 출산(유산·사산 포함) 산모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "gender": "FEMALE", "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "457000000112",
       "policyName": "산모·신생아 건강관리 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002571&bnefType=all&svcId=457000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150% 초과 첫째아 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·수급 자격·출산 여부와 시기", "excerpt": "산모 또는 배우자가「국민기초생활 보장법」에 따른 생계·의료·주거·교육급여 수급자 또는 차상위계층에 해당하는 출산가정"},
@@ -177,8 +186,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자 등 해당가구이 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -254,17 +264,21 @@
       "source": "GOV24",
       "sourcePolicyId": "457000000136",
       "policyName": "농가 도우미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005819&bnefType=all&svcId=457000000136",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부여군에 주소를 둔 출산(예정) 여성 농업인"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT", "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT", "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

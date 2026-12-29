@@ -23,54 +23,48 @@
       "source": "GOV24",
       "sourcePolicyId": "339000000102",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001636&bnefType=all&svcId=339000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "사상구 출산축하금 (출생일로부터 1년이내 신청 가능)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기", "excerpt": "사상구에 부모 1인과 함께 거주(주민등록)하는 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "339000000103",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004497&bnefType=all&svcId=339000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 부산광역시 사상구에 주민등록을 두고 거주하고 있는 장애인가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "339000000104",
       "policyName": "학교밖청소년 교통비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005684&bnefType=all&svcId=339000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "사상구에 거주하는 만 9세 ~ 만 18세 학교 밖 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -120,12 +114,12 @@
       "source": "GOV24",
       "sourcePolicyId": "O00081000001",
       "policyName": "부산사상구장학회 장학금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001912&bnefType=all&svcId=O00081000001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "사상구 주민의 자녀인 자로서 동장의 추천을 받은 중고등학생"}
         ]}
       ]},
       "unstructured": [

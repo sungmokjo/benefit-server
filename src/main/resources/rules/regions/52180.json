@@ -30,12 +30,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001439",
       "policyName": "별별꿈 재능 바우처 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001439&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "만5세~만17세 아동, 청소년 630명(수급자, 차상위, 다문화, 다자녀 학생)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만5세~만17세 아동, 청소년 630명(수급자, 차상위, 다문화, 다자녀 학생)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "만5세~만17세 아동, 청소년 630명(수급자, 차상위, 다문화, 다자녀 학생)"}
         ]}
       ]},
       "unstructured": [
@@ -52,22 +52,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001771",
       "policyName": "출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001771&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 정읍시에 1년 전부터 계속하여 주민등록을 두고 거주하는 자가 출산한 자녀로 관내에 출생신고한 자(주민등록을 두고 거주한 기간이 1년 미만인 경우에는 1년 이상 경과 후 지원)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 정읍시에 1년 전부터 계속하여 주민등록을 두고 거주하는 자가 출산한 자녀로 관내에 출생신고한 자(주민등록을 두고 거주한 기간이 1년 미만인 경우에는 1년 이상 경과 후 지원)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 정읍시에 1년 전부터 계속하여 주민등록을 두고 거주하는 자가 출산한 자녀로 관내에 출생신고한 자(주민등록을 두고 거주한 기간이 1년 미만인 경우에는 1년 이상 경과 후 지원)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일을 기준으로 정읍시에 1년 전부터 계속하여 주민등록을 두고 거주하는 자가 출산한 자녀로 관내에 출생신고한 자(주민등록을 두고 거주한 기간이 1년 미만인 경우에는 1년 이상 경과 후 지원)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아의 출생일을 기준으로 정읍시에 1년 전부터 계속하여 주민등록을 두고 거주하는 자가 출산한 자녀로 관내에 출생신고한 자(주민등록을 두고 거주한 기간이 1년 미만인 경우에는 1년 이상 경과 후 지원)"},
         {"name": "선정 기준", "excerpt": "출생아의 출생일 기준으로 부 또는 모가 1년 전부터 계속하여 정읍시에 주민등록을 두고 거주하는 사람이 출산한 자녀로 관내에 출생신고 한 사람"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -110,12 +107,18 @@
       "source": "GOV24",
       "sourcePolicyId": "469000000110",
       "policyName": "예방접종 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002792&bnefType=all&svcId=469000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "어르신 무료 예방접종(대상포진, 폐렴, 인플루엔자)"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 60, "core": false, "excerpt": "어르신 무료 예방접종(대상포진, 폐렴, 인플루엔자)"},
+          {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"},
           {"field": "disability", "operator": "EQ", "value": true, "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"}
         ]}
@@ -125,7 +128,7 @@
         {"name": "수급 자격", "excerpt": "무료 인플루엔자 접종 : 의료급여 수급권자(1,2종), 관내 등록 장애인, 국가유공자 등"}
       ],
       "examples": [
-        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false}, "expected": "PARTIAL"}
       ]
     },
@@ -133,35 +136,34 @@
       "source": "GOV24",
       "sourcePolicyId": "469000000111",
       "policyName": "출생아 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003345&bnefType=all&svcId=469000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 정읍시에 주민등록을 둔 생후 6개월 이내의 영아가 입원치료를 받은 경우"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 보건소 : 퇴원일로부터 6개월 이내 부 또는 모가 보건소 직접 방문하여 출생아의료비지원 신청서 작성"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 정읍시에 주민등록을 둔 생후 6개월 이내의 영아가 입원치료를 받은 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "469000000112",
       "policyName": "정읍사랑상품권",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003747&bnefType=all&svcId=469000000112",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "서비스 이용 연령 제한 : 만 14세"},
-        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "정읍시민뿐만 아니라 전국민이 사용 가능함"}
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "정읍시민뿐만 아니라 전국민이 사용 가능함"},
+        {"field": "age", "operator": "GTE", "value": 19, "core": false, "excerpt": "충전 가능 연령 제한 : 만 19세"}
       ]},
-      "unstructured": [
-        {"name": "제외 대상", "excerpt": "서비스 이용 연령 제한 : 만 14세"},
-        {"name": "그 밖의 대상 조건", "excerpt": "충전 가능 연령 제한 : 만 19세"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
         {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -169,13 +171,17 @@
       "source": "GOV24",
       "sourcePolicyId": "469000000114",
       "policyName": "취약계층 임산부 및 영유아 영양 지원 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004712&bnefType=all&svcId=469000000114",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 임산부 및 5세미만 영유아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "저소득층 임산부 및 5세미만 영유아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "저소득층 임산부 및 5세미만 영유아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "저소득층 임산부 및 5세미만 영유아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": true, "excerpt": "저소득층 임산부 및 5세미만 영유아"}
         ]}
       ]},
       "unstructured": [
@@ -183,29 +189,33 @@
         {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "저소득층 임산부 및 5세미만 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "469000000115",
       "policyName": "테마식 현장학습(수학여행)비 지원(고등학생)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004716&bnefType=all&svcId=469000000115",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계, 의료) 고등학생 중 테마식 현장학습(수학여행) 참여자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -234,39 +244,38 @@
       "source": "GOV24",
       "sourcePolicyId": "469100000007",
       "policyName": "산모신생아 건강관리 서비스 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166717&bnefType=all&svcId=469100000007",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 현재 관내에 주민등록이 되어있는 산모와 관애에 출생등록을 하고 거주하는 출생아의 출산 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 현재 관내에 주민등록이 되어있는 산모와 관애에 출생등록을 하고 거주하는 출생아의 출산 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 현재 관내에 주민등록이 되어있는 산모와 관애에 출생등록을 하고 거주하는 출생아의 출산 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 현재 관내에 주민등록이 되어있는 산모와 관애에 출생등록을 하고 거주하는 출생아의 출산 가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출산일 현재 관내에 주민등록이 되어있는 산모와 관애에 출생등록을 하고 거주하는 출생아의 출산 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "469100000015",
       "policyName": "근로능력평가용 진단의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167216&bnefType=all&svcId=469100000015",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [18, 64], "core": true, "excerpt": "18세이상 64세이하 기초수급 신규신청자 및 기존수급자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "18세이상 64세이하 기초수급 신규신청자 및 기존수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "18세이상 64세이하 기초수급 신규신청자 및 기존수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": false, "excerpt": "18세이상 64세이하 기초수급 신규신청자 및 기존수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "18세이상 64세이하 기초수급 신규신청자 및 기존수급자"}
       ],
       "examples": [
-        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 17}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -342,54 +351,60 @@
       "source": "GOV24",
       "sourcePolicyId": "469100000031",
       "policyName": "산전 기형아 선별검사",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170218&bnefType=all&svcId=469100000031",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보건소 등록 임산부로서, 임신 16-17주 이상"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보건소 등록 임산부로서, 임신 16-17주 이상"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "보건소 등록 임산부로서, 임신 16-17주 이상"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "보건소 등록 임산부로서, 임신 16-17주 이상"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261023005400214328",
       "policyName": "전북상생협력연구센터 청년창업 생태계 조성사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20261023005400214328",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "전북상생협력연구센터 청년창업 생태계 조성사업"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "만 18세 ~ 45세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261023005400214329",
       "policyName": "청년창업 챌린지숍 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.jeongeup.go.kr/index.jeongeup",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "18세~45세 이하(예비)창업청년에게 시중보다 저렴한 임대료로 창업공간 제공"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "18세~45세 이하(예비)창업청년에게 시중보다 저렴한 임대료로 창업공간 제공"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

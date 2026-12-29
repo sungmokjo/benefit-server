@@ -5,20 +5,25 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000363",
       "policyName": "취약계층 목욕비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000363&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"},
+          {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·장애 정도·그 밖의 대상 조건", "excerpt": "곡성읍과 석곡면, 옥과면에 주민등록을 두고 거주하는 주민등록상 65세 이상 노인, 장애의 정도가 심한 장애인, 생계·의료급여 수급자"}
       ],
       "examples": [
-        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "disability": false, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -26,16 +31,16 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002019",
       "policyName": "교육비 및 교복구입비 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002019&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "교육비 : 곡성군에 주소를 둔 관내 고등학교 전학생교복구입비 : 곡성군에 주소를 둔 관내 중고등학교 1학년생 및 전입생"}
         ]}
       ]},
       "unstructured": [
@@ -51,17 +56,19 @@
       "source": "GOV24",
       "sourcePolicyId": "486000000101",
       "policyName": "근로능력평가용 진단서 발급비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000046&bnefType=all&svcId=486000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급권자 중 근로능력평가 정기대상자 및 신규 신청자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -102,17 +109,18 @@
       "source": "GOV24",
       "sourcePolicyId": "486000000116",
       "policyName": "곡성군 아이돌봄서비스 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004587&bnefType=all&svcId=486000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모의 맞벌이 등의 사유로 양육공백이 발생한 가정의 만 12세 이하 아동 대상"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "부모의 맞벌이 등의 사유로 양육공백이 발생한 가정의 만 12세 이하 아동 대상"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부모의 맞벌이 등의 사유로 양육공백이 발생한 가정의 만 12세 이하 아동 대상"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -187,22 +195,23 @@
       "source": "GOV24",
       "sourcePolicyId": "486000000131",
       "policyName": "산모 신생아 건강관리서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803560&bnefType=all&svcId=486000000131",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모"}
         ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모"},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 기준중위소득 150%이하 가정"}
       ]},
       "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "산모"},
         {"name": "그 밖의 대상 조건", "excerpt": "건강보험료 기준중위소득 150%이하 가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -273,17 +282,19 @@
       "source": "GOV24",
       "sourcePolicyId": "486000000139",
       "policyName": "곡성군 청년창업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106001&bnefType=all&svcId=486000000139",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"}
       ]},
       "unstructured": [
         {"name": "창업 여부", "excerpt": "사업신청일 기준 만 19세 이상 49세 이하 청년으로 곡성군에 주소를 둔 예비창업자"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -324,28 +335,31 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214189",
       "policyName": "2026 곡성군 청년창업 공유사무실 입주자 모집",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gokseong.go.kr/board/GosiView.do?menuNo=102001003000&pageIndex=1&searchCnd=0¬_ancmt_mgt_no=34821¬_ancmt_se_code=&list_gubun=&srhCate=title&searchWrd=%EA%B3%B5%EC%9C%A0%EC%82%AC%EB%AC%B4%EC%8B%A4",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "신청일 기준 관내 주소지를 둔 19세 이상 49세 이하 예비 창업자 또는 5년 이내 창업자 공유사무실 지원"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "중앙정부·전국 지자체에서 유사 지원사업 중복 수혜자 및 제재 중인 자 - 국세, 지방세 체납자 또는 휴·폐업 중인 자 - 기타 입주 대상에 부적합하다고 인정되는 경우에 해당하는 기업"},
         {"name": "취업 상태", "excerpt": "신청일 기준 관내 주소지를 둔 19세 이상 49세 이하 예비 창업자 또는 5년 이내 창업자 공유사무실 지원"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214203",
       "policyName": "2026 전남형 청년부부 결혼축하금 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gokseong.go.kr/board/GosiView.do?menuNo=102001003000&pageIndex=1&searchCnd=0¬_ancmt_mgt_no=33716¬_ancmt_se_code=&list_gubun=&srhCate=title&searchWrd=%EC%B2%AD%EB%85%84%EB%B6%80%EB%B6%80",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1. 혼인신고일 기준, 6개월이 경과되는 날부터 신청가능하며 혼인신고일 기준 1년 6개월 이내 신청"}
       ]},
       "unstructured": [
         {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "혼인신고일 기준, 6개월이 경과되는 날부터 신청가능하며 혼인신고일 기준 1년 6개월 이내 신청"},
@@ -353,8 +367,9 @@
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

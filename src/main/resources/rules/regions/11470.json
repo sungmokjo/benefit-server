@@ -45,13 +45,13 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000726",
       "policyName": "저소득층 아동학습지 무료지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000726&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "기초생활 수급(생계) 대상 가정의 아동(초등학교 1~6학년)90명*12개월=1,140명"}
         ]}
       ]},
       "unstructured": [
@@ -150,7 +150,7 @@
       "source": "GOV24",
       "sourcePolicyId": "314000000109",
       "policyName": "아토피.천식 취약계층 의료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001746&bnefType=all&svcId=314000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -163,7 +163,7 @@
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 15, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 15, "core": true, "excerpt": "15세 이하 취약계층 아토피, 천식환자"}
         ]}
       ]},
       "unstructured": [
@@ -196,21 +196,18 @@
       "source": "GOV24",
       "sourcePolicyId": "314000000111",
       "policyName": "양천구 장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001749&bnefType=all&svcId=314000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 장애인가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 장애인가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 장애인가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산 장애인가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산 장애인가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -343,17 +340,17 @@
       "source": "GOV24",
       "sourcePolicyId": "314000000255",
       "policyName": "저소득주민 무료중개서비스 대상자 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161216&bnefType=all&svcId=314000000255",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활수급자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -397,32 +394,33 @@
       "source": "GOV24",
       "sourcePolicyId": "314000000260",
       "policyName": "취약계층 대상포진 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161848&bnefType=all&svcId=314000000260",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "양천구에 1년 이상 주소를 두고 거주하는 65세 이상 기초생활수급자 중 대상포진 예방접종 이력이 없는 자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "314000000270",
       "policyName": "양천형 긴급복지 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164916&bnefType=all&svcId=314000000270",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 120% 이하"}
       ]},
       "unstructured": [
-        {"name": "재산 기준", "excerpt": "재산기준"},
-        {"name": "그 밖의 대상 조건", "excerpt": "소득기준"}
+        {"name": "재산 기준", "excerpt": "재산기준"}
       ],
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
@@ -451,39 +449,42 @@
       "source": "GOV24",
       "sourcePolicyId": "314000000272",
       "policyName": "양천형 밤샘 긴급돌봄 어린이집 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165716&bnefType=all&svcId=314000000272",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "양천구 거주 12개월 ~ 6세 미만 영유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "양천구 거주 12개월 ~ 6세 미만 영유아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "양천구 거주 12개월 ~ 6세 미만 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "314000000273",
       "policyName": "양천구 미숙아 RSV 예방접종비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164747&bnefType=all&svcId=314000000273",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"}
-        ]}
+        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": true, "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "임신 주수 : 출생일 기준 임신 36주 미만(35주 6일까지)으로 태어난 미숙아"},
         {"name": "거주 기간", "excerpt": "신청일 기준 6개월 이상 서울특별시 양천구에 주민등록을 두고 거주하는 사람(부모 중 1명 이상)의 자녀"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

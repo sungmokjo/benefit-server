@@ -37,21 +37,18 @@
       "source": "GOV24",
       "sourcePolicyId": "545000000106",
       "policyName": "둘째이상 출생아 건강보장보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001113&bnefType=all&svcId=545000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산장려금 지원대상자의 두번째 이상 출생(입양)아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -97,16 +94,16 @@
       "source": "GOV24",
       "sourcePolicyId": "545000000109",
       "policyName": "초 · 중 · 고 전입학생 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001138&bnefType=all&svcId=545000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "타시군 1년이상 주민등록 되어 있다가 2020.1.1.이후 부모(부모가 없는 경우 보호자)와 함께 관내에 주민등록을 하고 6개월이상 계속하여 주민등록을 두고 관내 소재 초.중.고등학교에 재학 중인 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "※ 당해연도 초 · 중 · 고 학생 등 행복 성장 지원사업(초등학생인 경우 차액 지급) 및 초등학생 입학축하금 지원대상자 제외"}
         ]}
       ]},
       "unstructured": [
@@ -139,21 +136,18 @@
       "source": "GOV24",
       "sourcePolicyId": "545000000113",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003664&bnefType=all&svcId=545000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 산모·신생아 건강관리 서비스 본인부담금 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -177,43 +171,37 @@
       "source": "GOV24",
       "sourcePolicyId": "545000000117",
       "policyName": "산모 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006304&bnefType=all&svcId=545000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 산모신생아 건강관리 본인부담금 지원과 중복 지원 불가합니다."}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일을 기준으로 90일 전부터 신청일까지 신생아의 부 또는 모가 계속하여 산청군에 주민등록을 두고 신생아의 주민등록이 산청군에 등재되어있는 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "545000000118",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006451&bnefType=all&svcId=545000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출생 순서에 따른 출산장려금 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생아의 출생일 현재 6개월이상 군 관내에 주민등록이 되어 있는 출생아의 부 또는 모"},
         {"name": "그 밖의 대상 조건", "excerpt": "지원중 지원대상자가 다른 지역으로 전출할 시 자격상실"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

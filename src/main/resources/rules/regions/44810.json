@@ -5,16 +5,14 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000392",
       "policyName": "70세 이상 어르신 목욕비 및 이미용비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000392&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "관내 거주 중인 70세 이상 어르신"}
       ]},
-      "unstructured": [
-        {"name": "선정 기준", "excerpt": "관내 70세 이상 예산군에 주민등록주소를 두고 거주"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 70}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 70}, "expected": "LIKELY"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -62,34 +60,35 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002144",
       "policyName": "산모신생아건강관리 확대지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002144&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 출산가정에 출생순위별 일정기간동안 산모신생아건강관리사 파견비용 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 출산가정"},
         {"name": "자녀 나이·선정 기준·그 밖의 대상 조건", "excerpt": "부모가 신생아 출생일 기준 이전 6개월부터 신청일 현재까지 예산군에 주민등록을 두고, 출생한 신생아의 주민등록을 예산군으로 하는 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "461000000102",
       "policyName": "예산군 고등학교 신입생 교복구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000116&bnefType=all&svcId=461000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"}
         ]},
         {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "예산군 관내 고등학교에 입학한 신입생(주소 무관) 또는 예산군에 주민등록주소(입학일 기준)를 두고 관외 고등학교(또는 대안교육기관)에 입학한 신입생"}
       ]},
@@ -106,21 +105,23 @@
       "source": "GOV24",
       "sourcePolicyId": "461000000104",
       "policyName": "예산형 산모·신생아 건강관리 (산후도우미 서비스)본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000181&bnefType=all&svcId=461000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일(분만 예정일) 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일(분만 예정일) 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일(분만 예정일) 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아 출생일(분만 예정일) 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일(분만 예정일) 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -145,37 +146,39 @@
       "source": "GOV24",
       "sourcePolicyId": "461000000109",
       "policyName": "임산부 등록관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002649&bnefType=all&svcId=461000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "예산군에 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "예산군에 주소지를 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "예산군에 주소지를 둔 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "예산군에 주소지를 둔 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "461000000110",
       "policyName": "취약계층 의치보철 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002650&bnefType=all&svcId=461000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감 대상자 1종, 2종"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감 대상자 1종, 2종"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감 대상자 1종, 2종"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "65세이상 의료급여수급자 및 차상위본인부담경감 대상자 1종, 2종"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -256,43 +259,37 @@
       "source": "GOV24",
       "sourcePolicyId": "461000000117",
       "policyName": "출산축하바구니 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002673&bnefType=all&svcId=461000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 아기용품상품권(관내 아기용품점 사용) 15만원, 5만원 상당의 소고기 및 미역이 담긴 출산축하바구니 지급"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "461000000119",
       "policyName": "예산형 산모·신생아 건강관리 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002953&bnefType=all&svcId=461000000119",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"},
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자의 건강보험료 본인 부담금 합산액이 기준 중위소득 150% 이상 건강보험료에 해당하는 출산가정 (첫째아 해당)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -332,41 +329,40 @@
       "source": "GOV24",
       "sourcePolicyId": "461000000124",
       "policyName": "출산육아지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004132&bnefType=all&svcId=461000000124",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "※ 2023년 1월 1일 출생아부터 적용"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준 부모 모두 6개월 전부터 계속하여 군에 주민등록을 두고 있는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "461000000132",
       "policyName": "신혼부부 아기마중 임신준비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006036&bnefType=all&svcId=461000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 거주 첫째아 임신 준비 중인 신혼(예비)부부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 거주 첫째아 임신 준비 중인 신혼(예비)부부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "관내 거주 첫째아 임신 준비 중인 신혼(예비)부부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 거주 첫째아 임신 준비 중인 신혼(예비)부부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

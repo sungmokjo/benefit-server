@@ -23,14 +23,13 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000764",
       "policyName": "지체장애인 특장차량 운영비",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000764&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "안양시에 거주하는 거동이 불편한 장애인"}
       ]},
       "unstructured": [
-        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "안양시에 거주하는 거동이 불편한 장애인"},
-        {"name": "선정 기준", "excerpt": "관내 장애인"}
+        {"name": "장애 유형·그 밖의 대상 조건", "excerpt": "안양시에 거주하는 거동이 불편한 장애인"}
       ],
       "examples": [
         {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
@@ -106,22 +105,23 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000101",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000390&bnefType=all&svcId=383000000101",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 모든 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 모든 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 모든 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 모든 출산가정"}
       ]},
       "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "관내 모든 출산가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "바우처 사용 유효기간: 출산일로부터 90일 이내"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -254,21 +254,27 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000128",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005772&bnefType=all&svcId=383000000128",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 부 또는 모가 등록 장애인으로 신생아출생일기준으로 관내 주민등록을 두고 6개월 이상 거주한 장애인가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -342,10 +348,10 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000137",
       "policyName": "안양시 청소년의 날 기념 9세 축하이용권 지급(청소년증 발급시)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803301&bnefType=all&svcId=383000000137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대상 : 안양시 거주 만 9세"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "신청일 기준 만 9세 청소년으로"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "신청일 기준 만 9세 청소년으로"},
@@ -353,8 +359,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "최초로 청소년증 발급을 신청하여 교부받은 사람"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 25}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -380,41 +387,49 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000141",
       "policyName": "임신부 산전검사(초기검사)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803303&bnefType=all&svcId=383000000141",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안양시 거주 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안양시 거주 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "안양시 거주 임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "안양시 거주 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "383000000142",
       "policyName": "유축기 대여 서비스 제공(만안구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803304&bnefType=all&svcId=383000000142",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산 모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산 모"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산 모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 출산 모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "관내 출산 모"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 출산 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -438,12 +453,16 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000144",
       "policyName": "출산준비교육",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803306&bnefType=all&svcId=383000000144",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내거주하는 임신 16주이상 임산부 및 배우자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "출산준비교육"}
         ]}
       ]},
       "unstructured": [
@@ -451,7 +470,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -478,32 +499,38 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000147",
       "policyName": "임산부 자동차표지 제공",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803595&bnefType=all&svcId=383000000147",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "안양시에 주민등록이 되어 있는 임산부 및 분만 후 6개월 미만인 여성"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "383000000156",
       "policyName": "유축기 대여 서비스(동안구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803498&bnefType=all&svcId=383000000156",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "출산 후 유축기를 필요로 하는 안양시 거주 산모"}
         ]}
       ]},
       "unstructured": [
@@ -511,18 +538,25 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "383000000161",
       "policyName": "환경개선부담금 감면 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803518&bnefType=all&svcId=383000000161",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 보장법 제2조제1호에 따른 수급권자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활 보장법 제2조제1호에 따른 수급권자"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"}
         ]}
@@ -532,7 +566,7 @@
         {"name": "그 밖의 대상 조건", "excerpt": "대통령령으로 정하는 국가유공자나 장애인(공동명의인 경우에도 감면대상)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false, "disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -575,21 +609,27 @@
       "source": "GOV24",
       "sourcePolicyId": "383000000194",
       "policyName": "내 생에 첫 도서관",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804004&bnefType=all&svcId=383000000194",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"}
         ]}
       ]},
       "unstructured": [
         {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "⓷ 임신부(개월 수 제한없음), 12개월 이하 아이를 둔 가족 중 1인"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

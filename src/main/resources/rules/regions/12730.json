@@ -22,41 +22,38 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000224",
       "policyName": "신생아 육아용품지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000224&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산 가정(신생아 양육비 지원 대상 신청서에 한함)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산 가정(신생아 양육비 지원 대상 신청서에 한함)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산 가정(신생아 양육비 지원 대상 신청서에 한함)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 출산 가정(신생아 양육비 지원 대상 신청서에 한함)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 출산 가정(신생아 양육비 지원 대상 신청서에 한함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000225",
       "policyName": "임신지원금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000225&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "구례군 주민등록 되어 있는 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "구례군 주민등록 되어 있는 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "구례군 주민등록 되어 있는 임신부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "구례군 주민등록 되어 있는 임신부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -98,18 +95,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002323",
       "policyName": "구례군 출산장려 및 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002323&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아와 출생아의 부 또는 모가 출생아의 출생일을 기준으로 계속하여 구례군에 주민등록을 두고 실제 거주하는 경우. 다만, 출생아의 출생일 기준은 출생등록일로 본다"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "구례군에 주민등록을 두고 실제 거주하고 있는 사람이 12개월 미만의 영아를 입양한 경우"}
       ]},
       "unstructured": [
         {"name": "예외·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출생아와 출생아의 부 또는 모가 출생아의 출생일을 기준으로 계속하여 구례군에 주민등록을 두고 실제 거주하는 경우. 다만, 출생아의 출생일 기준은 출생등록일로 본다"},
         {"name": "자녀 나이", "excerpt": "구례군에 주민등록을 두고 실제 거주하고 있는 사람이 12개월 미만의 영아를 입양한 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -244,46 +242,49 @@
       "source": "GOV24",
       "sourcePolicyId": "487000000128",
       "policyName": "영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004094&bnefType=all&svcId=487000000128",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주 영유아(만 4세)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": true, "excerpt": "관내 거주 영유아(만 4세)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "관내 거주 영유아(만 4세)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "487000000129",
       "policyName": "기초수급자 생일떡 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004106&bnefType=all&svcId=487000000129",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "홀로 생활하는 수급자 가구 지원"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "홀로 생활하는 수급자 가구 지원"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "홀로 생활하는 수급자 가구 지원"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "홀로 생활하는 수급자 가구 지원"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "487000000132",
       "policyName": "구례군 여성청소년 위생용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004425&bnefType=all&svcId=487000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "11세~18세로"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "11세~18세로"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "11세~18세로"}
         ]}
       ]},
       "unstructured": [
@@ -334,17 +335,18 @@
       "source": "GOV24",
       "sourcePolicyId": "487000000138",
       "policyName": "장애인 보장구 수리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005557&bnefType=all&svcId=487000000138",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초수급자 및 자상위계층 장애인, 차상위계층 이하 장애인"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 자상위계층 장애인, 차상위계층 이하 장애인"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 자상위계층 장애인, 차상위계층 이하 장애인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초수급자 및 자상위계층 장애인, 차상위계층 이하 장애인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초수급자 및 자상위계층 장애인, 차상위계층 이하 장애인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": false}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"householdSize": 1, "recognizedIncome": 90000000, "disability": true}, "expected": "NOT_ELIGIBLE"}
       ]

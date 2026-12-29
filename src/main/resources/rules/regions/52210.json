@@ -42,12 +42,16 @@
       "source": "GOV24",
       "sourcePolicyId": "471000000107",
       "policyName": "출산축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002523&bnefType=all&svcId=471000000107",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "김제시에 주민등록을 두고 거주하며 김제시보건소에 임산부 등록을 마친 임신 가정의 부 또는 모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "김제시에 주민등록을 두고 거주하며 김제시보건소에 임산부 등록을 마친 임신 가정의 부 또는 모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "김제시에 주민등록을 두고 거주하며 김제시보건소에 임산부 등록을 마친 임신 가정의 부 또는 모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "출산축하용품 + 지역사랑상품권 25만원 +생애첫도장"}
         ]}
       ]},
       "unstructured": [
@@ -55,27 +59,31 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "471000000113",
       "policyName": "청년부부주택수당",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002551&bnefType=all&svcId=471000000113",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "신청일 기준 김제시에 주민등록을 둔 중위소득 180%이하 무주택 청년부부(만18세이상"},
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 김제시에 주민등록을 둔 중위소득 180%이하 무주택 청년부부(만18세이상"},
         {"field": "age", "operator": "GTE", "value": 18, "core": true, "excerpt": "신청일 기준 김제시에 주민등록을 둔 중위소득 180%이하 무주택 청년부부(만18세이상"},
-        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "만39세이하)"}
+        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "만39세이하)"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 김제시에 주민등록을 둔 중위소득 180%이하 무주택 청년부부(만18세이상 - 만39세이하)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "신청일 기준 김제시에 주민등록을 둔 중위소득 180%이하 무주택 청년부부(만18세이상"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true, "age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true, "age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "homeless": true, "age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -101,10 +109,10 @@
       "source": "GOV24",
       "sourcePolicyId": "471000000116",
       "policyName": "어린이집 급간식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003369&bnefType=all&svcId=471000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제시 어린이집 재원아동(직장 제외)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "- 3~5세 20,000원/월"},
         {"field": "sigunguCode", "operator": "EQ", "value": "52", "core": true, "excerpt": "김제시 어린이집 재원아동(직장 제외)"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "52210", "core": false, "excerpt": "김제시 어린이집 재원아동(직장 제외)"}
       ]},
@@ -112,43 +120,42 @@
         {"name": "자녀 나이·제외 대상·그 밖의 대상 조건", "excerpt": "김제시 어린이집 재원아동(직장 제외)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "sigunguCode": "52210"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "sigunguCode": "52210", "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "sigunguCode": "52210", "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "471000000117",
       "policyName": "장애인가정 출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003513&bnefType=all&svcId=471000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "471000000121",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004476&bnefType=all&svcId=471000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "⓵ 희귀난치성 질환자 산모 ⓶ 장애인 산모 및 장애 신생아 ⓷ 쌍생아 이상 출산 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150%이하 출산 가정 및 예외지원대상"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150%이하 출산 가정 및 예외지원대상"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기준중위소득 150%이하 출산 가정 및 예외지원대상"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "예외지원 대상 : 소득기준 관계없이 신청가능"},
@@ -156,29 +163,36 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150%이하 출산 가정 및 예외지원대상"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "471000000122",
       "policyName": "임산부 및 영유아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004745&bnefType=all&svcId=471000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 및 영유아 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 및 영유아 가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 및 영유아 가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임산부 및 영유아 가정"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 임산부 및 영유아 가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 임산부 및 영유아 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -220,14 +234,10 @@
       "source": "GOV24",
       "sourcePolicyId": "471000000131",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006506&bnefType=all&svcId=471000000131",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"},
@@ -235,20 +245,25 @@
         {"name": "자녀 나이", "excerpt": "신생아 출산장려금 탄생 순위별로 차등 지급"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "471000000132",
       "policyName": "어린이 치아홈메우기",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006525&bnefType=all&svcId=471000000132",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"}
         ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "52", "core": true, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"},
         {"name": "거주 시·군·구", "field": "sigunguCode", "operator": "EQ", "value": "52210", "core": false, "excerpt": "김제시 초등학생 1, 2학년 및 학교구강보건실 대상학생"}
@@ -279,11 +294,11 @@
       "source": "GOV24",
       "sourcePolicyId": "O00102400007",
       "policyName": "지평선나눔스터디사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2148320&bnefType=all&svcId=O00102400007",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준 김제시에 주소지를 둔 국민기초생활보장법에 의한 교육급여대상자 및 기준중위소득 50% 이하 가정의 학교밖 청소년"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "신청일 기준 김제시에 주소지를 둔 국민기초생활보장법에 의한 교육급여대상자 및 기준중위소득 50% 이하 가정의 학교밖 청소년"},
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "신청일 기준 김제시에 주소지를 둔 국민기초생활보장법에 의한 교육급여대상자 및 기준중위소득 50% 이하 가정의 학교밖 청소년"}
         ]}
       ]},
@@ -294,7 +309,7 @@
         {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "신청일 기준 김제시에 주소지를 둔 국민기초생활보장법에 의한 교육급여대상자 및 기준중위소득 50% 이하 가정의 학교밖 청소년"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1, "youngestChildAge": 24}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0, "age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -322,33 +337,34 @@
       "source": "GOV24",
       "sourcePolicyId": "O00102400009",
       "policyName": "찾아가는 생활과학교실 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2148417&bnefType=all&svcId=O00102400009",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제지역 초등학생"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 서비스내용 : 찾아가는 생활과학교실 운영(창의과학교실, 나눔과학교실)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "김제지역 초등학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "O00102400011",
       "policyName": "체육꿈나무 격려금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2148419&bnefType=all&svcId=O00102400011",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제지역 초˙중˙고등학교 체육 분야 재학생 중 전국체전 및 소년체전 1~3위, 도민체전 1위 수상자"}
         ]}
       ]},
       "unstructured": [
@@ -363,16 +379,16 @@
       "source": "GOV24",
       "sourcePolicyId": "O00102400012",
       "policyName": "지평선학당 방과 후 교육프로그램 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2148516&bnefType=all&svcId=O00102400012",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "김제시에 주소를 두고 거주하는 김제시민의 자녀로 관내학교에 재학중인 중고등학생 (수급자, 차상위, 다문화, 국가유공자 자녀- 20% 포함 선발)"}
         ]}
       ]},
       "unstructured": [

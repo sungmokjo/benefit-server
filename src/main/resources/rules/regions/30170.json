@@ -5,13 +5,17 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001434",
       "policyName": "(임신출산)서구 도서관 임산부,영유아 전용실 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001434&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 및 부모, 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영유아 및 부모, 임산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영유아 및 부모, 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "영유아 및 부모, 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "영유아 및 부모, 임산부"}
         ]}
       ]},
       "unstructured": [
@@ -20,22 +24,23 @@
         {"name": "선정 기준", "excerpt": "대상: 0세부터 취약전 아동 및 부모, 임산부 - 건강_질병유형: 해당없음 태교도서 - 임산부 수유코너, 장난감, 영유아 도서 등 - 영유아, 아동, 부모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001457",
       "policyName": "보훈가족 위문",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001457&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "veteran", "operator": "EQ", "value": true, "core": false, "excerpt": "보훈가족 위문"}
       ]},
       "unstructured": [
-        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자 유족위로금 지급"},
-        {"name": "선정 기준", "excerpt": "국가보훈대상자 지원"}
+        {"name": "보훈 대상 종류·그 밖의 대상 조건", "excerpt": "참전유공자 유족위로금 지급"}
       ],
       "examples": [
         {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
@@ -98,21 +103,18 @@
       "source": "GOV24",
       "sourcePolicyId": "366000000107",
       "policyName": "서구 출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004698&bnefType=all&svcId=366000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "첫째아 이상 출산한 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "첫째아 이상 출산한 모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "첫째아 이상 출산한 모"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "첫째아 이상 출산한 모"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "첫째아 이상 출산한 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -221,12 +223,16 @@
       "source": "GOV24",
       "sourcePolicyId": "366000000691",
       "policyName": "대전 서구 고등학생 장학금(다문화가족 자녀)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150338&bnefType=all&svcId=366000000691",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "(고등학생) 공고일 기준 1년 성적이 상위 6등급 이상인 자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "중위소득 100% 이하의 다문화가족 자녀로 가정형편, 학업성적 등을 종합적으로 고려하여 지급"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "(고등학생) 공고일 기준 1년 성적이 상위 6등급 이상인 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "(고등학생) 공고일 기준 1년 성적이 상위 6등급 이상인 자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "(고등학생) 공고일 기준 1년 성적이 상위 6등급 이상인 자"}
         ]}
       ]},
       "unstructured": [

@@ -5,17 +5,18 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000103",
       "policyName": "독거어르신 야쿠르트 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000533&bnefType=all&svcId=311000000103",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "65세 이상 수급자 및 차상위 독거어르신"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "65세 이상 수급자 및 차상위 독거어르신"},
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상 수급자 및 차상위 독거어르신"}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "65세 이상 수급자 및 차상위 독거어르신"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -40,21 +41,27 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000106",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001477&bnefType=all&svcId=311000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·그 밖의 대상 조건", "excerpt": "신생아의 출산일부터 신청일 현재까지 은평구에 거주하는 장애인가정 중 2025년 1월 1일 이후 출산한 등록 여성장애인 또는 남성장애인의 배우자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -79,42 +86,39 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000113",
       "policyName": "임산부 등록관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003277&bnefType=all&svcId=311000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "311000000117",
       "policyName": "다자녀 출산용품 교환권 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005551&bnefType=all&svcId=311000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일로부터 1년 이내 관할 동 주민센터 방문 신청"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일로부터 1년 이내 관할 동 주민센터 방문 신청"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일로부터 1년 이내 관할 동 주민센터 방문 신청"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·거주 기간", "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"},
         {"name": "그 밖의 대상 조건", "excerpt": "출생일로부터 1년 이내 관할 동 주민센터 방문 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -198,12 +202,12 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000134",
       "policyName": "아동청소년 심리지원서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100603&bnefType=all&svcId=311000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": false, "excerpt": "정서, 행동적 부적응 아동 중 서비스 지원이 필요하다고 판단되는 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "정서, 행동적 부적응 아동 중 서비스 지원이 필요하다고 판단되는 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": false, "excerpt": "정서, 행동적 부적응 아동 중 서비스 지원이 필요하다고 판단되는 아동"}
         ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 140%이하(소득별 차등 지원)"}
       ]},
@@ -220,21 +224,27 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000137",
       "policyName": "임산부 및 영유아가정 아이맘택시",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100704&bnefType=all&svcId=311000000137",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 및 영유아가정(0~24개월)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 및 영유아가정(0~24개월)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 및 영유아가정(0~24개월)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 임산부 및 영유아가정(0~24개월)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "관내 임산부 및 영유아가정(0~24개월)"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 임산부 및 영유아가정(0~24개월)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -265,10 +275,11 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000139",
       "policyName": "셋째아가정 산후건강관리 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100615&bnefType=all&svcId=311000000139",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"}
@@ -278,20 +289,25 @@
         {"name": "자녀 순서·출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"}
       ],
       "examples": [
-        {"profile": {"childCount": 2, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "gender": "FEMALE", "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "gender": "FEMALE", "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "311000000140",
       "policyName": "유축기 대여",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100710&bnefType=all&svcId=311000000140",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "은평구 관내 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "은평구 관내 주소지를 둔 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "은평구 관내 주소지를 둔 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "대여방법 : 자녀출산 후 전화신청"}
         ]}
       ]},
       "unstructured": [
@@ -299,7 +315,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -338,12 +356,12 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000151",
       "policyName": "공동육아나눔터 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101304&bnefType=all&svcId=311000000151",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 3개월 ~ 만 18세 이하 아동이 보호자와 함께 이용 가능합니다."},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 3개월 ~ 만 18세 이하 아동이 보호자와 함께 이용 가능합니다."}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 3개월 ~ 만 18세 이하 아동이 보호자와 함께 이용 가능합니다."}
         ]}
       ]},
       "unstructured": [
@@ -358,12 +376,12 @@
       "source": "GOV24",
       "sourcePolicyId": "311000000152",
       "policyName": "청소년 지원센터 꿈드림",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101305&bnefType=all&svcId=311000000152",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "신청연령 : 9세 ～ 24세의 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청연령 : 9세 ～ 24세의 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "신청연령 : 9세 ～ 24세의 청소년"}
         ]}
       ]},
       "unstructured": [

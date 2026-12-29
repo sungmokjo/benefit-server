@@ -100,13 +100,13 @@
       "source": "GOV24",
       "sourcePolicyId": "361000000104",
       "policyName": "저소득주민 자녀 장학금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001632&bnefType=all&svcId=361000000104",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "당해년도 기준중위소득 50%이하의 소득가구의 고등학교 재학 중인 자"}
         ]}
       ]},
       "unstructured": [
@@ -121,21 +121,18 @@
       "source": "GOV24",
       "sourcePolicyId": "361000000105",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001633&bnefType=all&svcId=361000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "자녀 출생일 기준 남구에 주민등록을 둔 세대"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -181,21 +178,23 @@
       "source": "GOV24",
       "sourcePolicyId": "361000000114",
       "policyName": "장애인 임산부 건강관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806288&bnefType=all&svcId=361000000114",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일 기준 주민등록상 6개월 이상 전남광주통합특별시에 거주하고 있는 장애인 임산부"}
       ],
       "examples": [
-        {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": true, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"disability": true, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

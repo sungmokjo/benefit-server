@@ -43,10 +43,11 @@
       "source": "GOV24",
       "sourcePolicyId": "522000000107",
       "policyName": "저소득층자녀 장학금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001923&bnefType=all&svcId=522000000107",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"},
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
@@ -56,7 +57,7 @@
         {"name": "수급 자격·자녀 나이·학교 조건·성적 기준·그 밖의 대상 조건", "excerpt": "수급자 자녀 또는 차상위자 자녀 중 고등학생, 대학생으로 입학 또는 직전학기 과목별 석차평균이 상위 40%이내에 해당하는 학생을 대상으로 지급하며, 신청인원이 많을 경우에는 성적순으로 선발"}
       ],
       "examples": [
-        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"enrollmentStatus": "ENROLLED", "householdSize": 1, "recognizedIncome": 90000000}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"enrollmentStatus": "GRADUATED", "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
@@ -65,13 +66,18 @@
       "source": "GOV24",
       "sourcePolicyId": "522000000109",
       "policyName": "칠곡주민 장애인 보철 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002106&bnefType=all&svcId=522000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "칠곡군 장애인(장애인보철)"},
           {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상: 보철(의치 제외)"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활 수급자(의료생계급여자)(장애인보철)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "칠곡군 장애인(장애인보철)"},
+          {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상: 보철(의치 제외)"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활 수급자(의료생계급여자)(장애인보철)"}
         ]}
       ]},
       "unstructured": [
@@ -79,7 +85,7 @@
         {"name": "수급 자격", "excerpt": "기초생활 수급자(의료생계급여자)(장애인보철)"}
       ],
       "examples": [
-        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"disability": false, "age": 40, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -87,22 +93,19 @@
       "source": "GOV24",
       "sourcePolicyId": "522000000124",
       "policyName": "출산 서비스 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006393&bnefType=all&svcId=522000000124",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": false, "excerpt": "○ 행복플러스 카드 지원: (18세 미만 자녀 둘을 둔 가정)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·자녀 나이·거주 기간", "excerpt": "출산장려금/ 산후조리비 지원: 산후조리비 칠곡군에 출생신고를 하고 신생아 출생일 기준으로 부모가 모두 관내 3개월 전부터 주민등록 두고 거주하는 출산가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "출산/육아용품 무료대여실 운영: 관내 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -126,12 +129,16 @@
       "source": "GOV24",
       "sourcePolicyId": "522000000131",
       "policyName": "칠곡군 중·고등학교 신입생 교복구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109102&bnefType=all&svcId=522000000131",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "1. 기준 칠곡군에 주소를 두고 교복을 착용하는 중·고등학교에 입학하는 1학년 신입생"}
         ]}
       ]},
       "unstructured": [
@@ -146,10 +153,11 @@
       "source": "GOV24",
       "sourcePolicyId": "522000000295",
       "policyName": "칠곡군 다자녀 가구 인플루엔자 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2185720&bnefType=all&svcId=522000000295",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "접종일 현재 칠곡군에 주민등록을 둔 2자녀 이상 가구 중 아래 대상자"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "접종일 현재 칠곡군에 주민등록을 둔 2자녀 이상 가구 중 아래 대상자"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 이하의 자녀(2008년 1월 1일생 ~ 2011. 12월 31일생)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "18세 이하의 자녀(2008년 1월 1일생 ~ 2011. 12월 31일생)"},
@@ -157,8 +165,9 @@
         {"name": "제외 대상", "excerpt": "주소지가 칠곡군이 아니면 접종 대상에서 제외됩니다."}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

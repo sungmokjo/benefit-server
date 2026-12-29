@@ -5,14 +5,13 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000952",
       "policyName": "장애인과 함께하는 1일 체험행사",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000952&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "수영구 거주 장애인으로 나들이 희망자"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "수영구 거주 장애인으로 나들이 희망자"},
-        {"name": "선정 기준", "excerpt": "수영구 거주 등록장애인"}
+        {"name": "그 밖의 대상 조건", "excerpt": "수영구 거주 장애인으로 나들이 희망자"}
       ],
       "examples": [
         {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
@@ -132,12 +131,12 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000109",
       "policyName": "저소득층 아동급식 토·공휴일 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001501&bnefType=all&svcId=338000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
         ]}
       ]},
       "unstructured": [
@@ -155,12 +154,12 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000112",
       "policyName": "저소득층 아동급식 평일·방학 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003528&bnefType=all&svcId=338000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동 중 아래의 어느 하나에 해당하는 아동으로서 결식우려가 있는 아동"}
         ]}
       ]},
       "unstructured": [
@@ -178,17 +177,18 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000113",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004232&bnefType=all&svcId=338000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다음 기준에 해당하는 둘째이후자녀 출산가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "다음 기준에 해당하는 둘째이후자녀 출산가정"}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "다음 기준에 해당하는 둘째이후자녀 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -282,17 +282,18 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000397",
       "policyName": "수영구 어린이 안전보험",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130820&bnefType=all&svcId=338000000397",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "13세 미만 수영구 어린이(등록외국인, 외국국적동포 포함)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "13세 미만 수영구 어린이(등록외국인, 외국국적동포 포함)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "13세 미만 수영구 어린이(등록외국인, 외국국적동포 포함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -348,28 +349,25 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000408",
       "policyName": "출생아 기본증명서 및 출산축하문 우편송부 서비스 제공",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152221&bnefType=all&svcId=338000000408",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "수영구청 및 관내 행정복지센터에서 출생신고한 수영구민"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "338000000413",
       "policyName": "취약계층 고등학생 교육관련 이용료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168591&bnefType=all&svcId=338000000413",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -377,8 +375,12 @@
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"}
         ]},
         {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자 및 차상위계층, 한부모가족지원법에 따른 한부모가정 보장 중인 자"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학교 재학중인 자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "고등학교 재학중인 자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "고등학교 재학중인 자"}
         ]}
       ]},
       "unstructured": [
@@ -386,7 +388,7 @@
         {"name": "자녀 나이", "excerpt": "고등학교 재학중인 자"}
       ],
       "examples": [
-        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 19, "householdSize": 1, "recognizedIncome": 90000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"age": 29, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
@@ -395,55 +397,64 @@
       "source": "GOV24",
       "sourcePolicyId": "338000000416",
       "policyName": "임산부영유아 도서 택배 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168598&bnefType=all&svcId=338000000416",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "수영구 거주 임산부 및 24개월 이하 영유아 및 보호자 (통합도서회원 승인 후 이용가능)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "338000000426",
       "policyName": "기초생활수급세대 대형폐기물 처리 수수료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170922&bnefType=all&svcId=338000000426",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "대형폐기물을 처리한 관내 기초생활수급자 세대"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "338000000429",
       "policyName": "저소득노인 건강효도비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2171516&bnefType=all&svcId=338000000429",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "수영구에 주소를 둔 70세 이상자로서 기초생활보장수급자 및 차상위계층확인 보장 대상자"}
       ],
       "examples": [
-        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },

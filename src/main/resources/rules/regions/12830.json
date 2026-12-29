@@ -24,7 +24,7 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001639",
       "policyName": "청년 취업자 주거비 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001639&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [17, 45], "core": true, "excerpt": "18세 이상 45세 이하인 자 * 선정 이후 기준연령 초과해도 당해연도까지 계속 지원"},
@@ -34,7 +34,6 @@
       "unstructured": [
         {"name": "예외", "excerpt": "18세 이상 45세 이하인 자 * 선정 이후 기준연령 초과해도 당해연도까지 계속 지원"},
         {"name": "그 밖의 대상 조건", "excerpt": "노동: 상용직, 임시직, 일용직 등 유형에 관계없이 최근 6개월 동안 3개월 이상 노동 중인 자(*월 최소 8일 이상 노동)"},
-        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "가구소득인정액이 기준중위소득 150% 이하인 자"},
         {"name": "사업 요건", "excerpt": "사업: 신청일 기준 6개월 이전에 개업하고, 3개월 이상 사업체를 운영중인 자(*전남 소재 회사(사업장) 또는 사업체이어야 함)"}
       ],
       "examples": [
@@ -86,53 +85,61 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002313",
       "policyName": "산모신생아 건강관리 지원사업(본인부담금 지원)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002313&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 출산 예정일 40일 전부터 영광군에 거주하는 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 출산 예정일 40일 전부터 영광군에 거주하는 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "주민등록상 출산 예정일 40일 전부터 영광군에 거주하는 산모"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "주민등록상 출산 예정일 40일 전부터 영광군에 거주하는 산모"},
         {"name": "선정 기준", "excerpt": "주민등록상 출산예정일 40일전부터 영광군에 거주자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "497000000102",
       "policyName": "임신부(해피맘) 교통카드 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000263&bnefType=all&svcId=497000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일기준 3개월전부터 군에 주민등록을 두고 거주하는 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일기준 3개월전부터 군에 주민등록을 두고 거주하는 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "신청일기준 3개월전부터 군에 주민등록을 두고 거주하는 임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일기준 3개월전부터 군에 주민등록을 두고 거주하는 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "497000000104",
       "policyName": "중·고등학교 신입생 교복비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002709&bnefType=all&svcId=497000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "관외 학교 신입생(1학년) 중"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관외 학교 신입생(1학년) 중"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관외 학교 신입생(1학년) 중"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "관외 학교 신입생(1학년) 중"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "관외 학교 신입생(1학년) 중"}
         ]}
       ]},
       "unstructured": [
@@ -148,12 +155,16 @@
       "source": "GOV24",
       "sourcePolicyId": "497000000106",
       "policyName": "임산부 영유아 건강관리 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002881&bnefType=all&svcId=497000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영광군에 주민등록을 두고 거주하는 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영광군에 주민등록을 두고 거주하는 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "영광군에 주민등록을 두고 거주하는 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "임산부 영유아 건강관리 서비스"}
         ]}
       ]},
       "unstructured": [
@@ -161,24 +172,27 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "497000000107",
       "policyName": "영광군 신생아 양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002882&bnefType=all&svcId=497000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준으로 부 또는 모가 영광군에 계속해서 주민등록을 두고 거주하며 신생아와 주민등록상 동일 세대인 보호자"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": false, "excerpt": "※ 다만, 13세 이상인 자녀는 주민등록과 관계없이 자녀의 순위에 포함"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준으로 부 또는 모가 영광군에 계속해서 주민등록을 두고 거주하며 신생아와 주민등록상 동일 세대인 보호자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 14}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -236,38 +250,41 @@
       "source": "GOV24",
       "sourcePolicyId": "497000000115",
       "policyName": "기초생활수급자 수학여행비 및 체험학습비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005545&bnefType=all&svcId=497000000115",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "기초생활보장수급자(생계,의료,주거,교육) 중 수학여행에 실제 참여하는 초,중,고등학생"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 19, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "497000000116",
       "policyName": "출산축하용품 구입비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005717&bnefType=all&svcId=497000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준으로 부 또는 모가 영광군에 계속해서 주민등록을 두고 거주하며 신생아와 주민등록상 동일 세대인 보호자"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○  출산축하용품 구입비 30만원 지원(영광사랑카드)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준으로 부 또는 모가 영광군에 계속해서 주민등록을 두고 거주하며 신생아와 주민등록상 동일 세대인 보호자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -293,20 +310,22 @@
       "source": "GOV24",
       "sourcePolicyId": "497000000118",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006240&bnefType=all&svcId=497000000118",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산예정일 40일 전부터 출산후 30일까지 관내 주소를 두고 거주하는 모든 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산예정일 40일 전부터 출산후 30일까지 관내 주소를 두고 거주하는 모든 산모"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산예정일 40일 전부터 출산후 30일까지 관내 주소를 두고 거주하는 모든 산모"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산예정일 40일 전부터 출산후 30일까지 관내 주소를 두고 거주하는 모든 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

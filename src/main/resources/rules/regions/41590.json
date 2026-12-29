@@ -57,12 +57,16 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000106",
       "policyName": "저소득장애인 보장구 수리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001608&bnefType=all&svcId=553000000106",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": false, "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"}
         ]}
       ]},
@@ -70,7 +74,7 @@
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "화성시에 6개월 이상 거주해 온 등록장애인 중 국민기초생활보장수급자, 차상위계층, 가구건겅보험료 본인부담금 합산액이 기준중위소득 80% 이하인 자"}
       ],
       "examples": [
-        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": true, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -132,22 +136,19 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000114",
       "policyName": "출산지원금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001716&bnefType=all&svcId=553000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "180일 미만 거주 시 출생일로부터 180일 이상 거주 경과 시 지원"},
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -171,18 +172,19 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000116",
       "policyName": "화성시 기초생활수급자 명절위로금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003944&bnefType=all&svcId=553000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "화성시에 거주 중인 생계급여 또는 의료급여 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "화성시에 거주 중인 생계급여 또는 의료급여 수급자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "화성시에 거주 중인 생계급여 또는 의료급여 수급자"}
       ]},
       "unstructured": [
-        {"name": "수급 자격", "excerpt": "화성시에 거주 중인 생계급여 또는 의료급여 수급자"},
         {"name": "제외 대상", "excerpt": "타 법령 등에 따라 명절위로금 지원받는 대상자는 제외"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -244,36 +246,39 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000579",
       "policyName": "산모신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116811&bnefType=all&svcId=553000000579",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "화성시 모든 출산가정에 산모신생아 건강관리사업을 지원함"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "화성시 모든 출산가정에 산모신생아 건강관리사업을 지원함"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "화성시 모든 출산가정에 산모신생아 건강관리사업을 지원함"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "화성시 모든 출산가정에 산모신생아 건강관리사업을 지원함"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "553000000580",
       "policyName": "화성시 저소득층 생활안정자금 융자사업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117014&bnefType=all&svcId=553000000580",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초수급자 및 차상위계층에 속하는 대상자 중 자립의욕이 있고, 융자 신청일 현재 화성시 관내에 1년 이상 거주하고 있는 자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초수급자 및 차상위계층에 속하는 대상자 중 자립의욕이 있고, 융자 신청일 현재 화성시 관내에 1년 이상 거주하고 있는 자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국민기초수급자 및 차상위계층에 속하는 대상자 중 자립의욕이 있고, 융자 신청일 현재 화성시 관내에 1년 이상 거주하고 있는 자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "국민기초수급자 및 차상위계층에 속하는 대상자 중 자립의욕이 있고, 융자 신청일 현재 화성시 관내에 1년 이상 거주하고 있는 자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -281,12 +286,16 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000582",
       "policyName": "태아기형아 검사비 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117415&bnefType=all&svcId=553000000582",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "검사일로부터 청구일까지 화성시에 주민등록을 둔 임산부(11주~18주)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "검사일로부터 청구일까지 화성시에 주민등록을 둔 임산부(11주~18주)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "검사일로부터 청구일까지 화성시에 주민등록을 둔 임산부(11주~18주)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "태아기형아 검사비 지원사업"}
         ]}
       ]},
       "unstructured": [
@@ -294,7 +303,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -315,98 +326,107 @@
       "source": "GOV24",
       "sourcePolicyId": "553000000588",
       "policyName": "(화성시 동탄구)난임부부 시술 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2144418&bnefType=all&svcId=553000000588",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(동탄구 거주자)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(동탄구 거주자)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(동탄구 거주자)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(동탄구 거주자)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "553000000589",
       "policyName": "(화성시 병점구) 난임부부 시술 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2144516&bnefType=all&svcId=553000000589",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원 회차의 정부지원금 잔액이 남은 자(화성시 병점구 권역 거주자)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원 회차의 정부지원금 잔액이 남은 자(화성시 병점구 권역 거주자)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원 회차의 정부지원금 잔액이 남은 자(화성시 병점구 권역 거주자)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원 회차의 정부지원금 잔액이 남은 자(화성시 병점구 권역 거주자)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "553000000590",
       "policyName": "(화성시 만세구) 난임부부 시술비 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2145916&bnefType=all&svcId=553000000590",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자(만세 거주자)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자(만세 거주자)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자(만세 거주자)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원회차의 정부지원금 잔액이 남은 자(만세 거주자)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "553000000591",
       "policyName": "(화성시효행구)난임부부 시술 약제비 지원 신청",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2174416&bnefType=all&svcId=553000000591",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(화성시효행구거주자)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(화성시효행구거주자)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(화성시효행구거주자)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(화성시효행구거주자)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "553000000592",
       "policyName": "노인 보청기 및 보행기 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2180116&bnefType=all&svcId=553000000592",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "신청일 기준 1년 이상 관내에 주소지를 두고 실제 거주 중인 65세 이상인 국민기초생활수급자 또는 차상위계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "신청일 기준 1년 이상 관내에 주소지를 두고 실제 거주 중인 65세 이상인 국민기초생활수급자 또는 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "신청일 기준 1년 이상 관내에 주소지를 두고 실제 거주 중인 65세 이상인 국민기초생활수급자 또는 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "신청일 기준 1년 이상 관내에 주소지를 두고 실제 거주 중인 65세 이상인 국민기초생활수급자 또는 차상위계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·거주 기간", "excerpt": "신청일 기준 1년 이상 관내에 주소지를 두고 실제 거주 중인 65세 이상인 국민기초생활수급자 또는 차상위계층"},
         {"name": "그 밖의 대상 조건", "excerpt": "보청기 : 최근 6개월 이내 이비인후과 전문의로부터 난청진단을 받은 자 (한귀 40db이상 80db미만, 다른귀 40db이상 60db미만)]"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },

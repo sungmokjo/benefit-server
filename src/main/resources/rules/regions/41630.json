@@ -40,60 +40,54 @@
       "source": "GOV24",
       "sourcePolicyId": "559000000122",
       "policyName": "양주시 출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003999&bnefType=all&svcId=559000000122",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 출생일 기준 전후 90일 이상 양주시에 주민등록을 두고 실제거주하며 출생신고한 자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 출생일 기준 전후 90일 이상 양주시에 주민등록을 두고 실제거주하며 출생신고한 자"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 출생일 기준 전후 90일 이상 양주시에 주민등록을 두고 실제거주하며 출생신고한 자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산축하금 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 출생일 기준 전후 90일 이상 양주시에 주민등록을 두고 실제거주하며 출생신고한 자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "559000000123",
       "policyName": "유축기 대여 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004099&bnefType=all&svcId=559000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록 되어있는 출산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주민등록 되어있는 출산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주민등록 되어있는 출산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "관내 주민등록 되어있는 출산부"}
       ]},
-      "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "관내 주민등록 되어있는 출산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "LIKELY"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "559000000136",
       "policyName": "지역화폐(양주사랑카드)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006596&bnefType=all&svcId=559000000136",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상 국민 중 지역화폐 이용 희망자"},
         {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "거주지 제한 없음"}
       ]},
-      "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상 국민 중 지역화폐 이용 희망자"},
-        {"name": "제외 대상", "excerpt": "거주지 제한 없음"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
         {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -115,14 +109,10 @@
       "source": "GOV24",
       "sourcePolicyId": "559000000431",
       "policyName": "양주시 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150020&bnefType=all&svcId=559000000431",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "예외지원: 부부모두 외국인이거나 배우자 확인이 어려운 외국인 출산자(모)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "예외지원: 부부모두 외국인이거나 배우자 확인이 어려운 외국인 출산자(모)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "예외지원: 부부모두 외국인이거나 배우자 확인이 어려운 외국인 출산자(모)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "〇 산후조리원 및 「산모·신생아 건강관리 지원사업」제공기관 이용 후 본인부담금의 90%, 최대 50만원 현금지원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "신생아 출생일 및 신청일 기준, 양주시에 주민등록이 되어 있는 산모"},
@@ -130,28 +120,31 @@
         {"name": "출산 여부와 시기", "excerpt": "2025.1.1.이후 출생아부터 적용되며, 양주시에 출생등록이 되어야 함"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "559000000434",
       "policyName": "양주시 난임부부 원외처방 약제비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2150343&bnefType=all&svcId=559000000434",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당 지원 회차의 정부 지원금 잔액이 남은 자"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

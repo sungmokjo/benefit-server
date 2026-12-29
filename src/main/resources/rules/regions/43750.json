@@ -23,18 +23,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000362",
       "policyName": "정부미지원 어린이집 학부모부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000362&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "정부 미지원(민간, 가정)어린이집에 재원 중인 만 3~5세아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "정부 미지원(민간, 가정)어린이집에 재원 중인 만 3~5세아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "정부 미지원(민간, 가정)어린이집에 재원 중인 만 3~5세아"},
         {"name": "선정 기준", "excerpt": "민간,가정 어린이집에 재원중인 만3~5세 아동에 대한 학부모 부담금 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -58,12 +59,12 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000107",
       "policyName": "가정위탁아동 양육수당 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003494&bnefType=all&svcId=445000000107",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "만18세 미만의 아동 중 가정위탁 보호 아동중인 위탁부모 가구"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "만18세 미만의 아동 중 가정위탁 보호 아동중인 위탁부모 가구"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": false, "excerpt": "만18세 미만의 아동 중 가정위탁 보호 아동중인 위탁부모 가구"}
         ]}
       ]},
       "unstructured": [
@@ -78,13 +79,13 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000108",
       "policyName": "한부모가족 특기적성개발비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003495&bnefType=all&svcId=445000000108",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "저소득 한부모 책정세대 중 미취학·초·중학생(소득인정액 65%이내)"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 16, "core": true, "excerpt": "저소득 한부모 책정세대 중 미취학·초·중학생(소득인정액 65%이내)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득 한부모 책정세대 중 미취학·초·중학생(소득인정액 65%이내)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 16, "core": true, "excerpt": "저소득 한부모 책정세대 중 미취학·초·중학생(소득인정액 65%이내)"}
         ]}
       ]},
       "unstructured": [
@@ -118,11 +119,16 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000110",
       "policyName": "상하수도 요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003506&bnefType=all&svcId=445000000110",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"},
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"}
         ]}
@@ -131,7 +137,7 @@
         {"name": "수급 자격·다자녀 기준·그 밖의 대상 조건", "excerpt": "진천군 관내에 주소지를 두고 있는 국민기초생활수급자(생계, 의료, 주거, 교육), 중증 장애인 수용가, 다자녀 가구 상하수도 요금감면(막내가 만18세 이하의 직계비속 2명 이상을 양육하는 다자녀 가구)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "disability": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -161,14 +167,13 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000119",
       "policyName": "틈새계층 위기가구 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005182&bnefType=all&svcId=445000000119",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 75, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "소득인정액이 기준중위소득 75%이하"}
       ]},
       "unstructured": [
-        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "재산의 합계액 기준 130,000,000원 이하, 금융재산 기준 600만원 이하"},
-        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "소득인정액이 기준중위소득 75%이하"}
+        {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "재산의 합계액 기준 130,000,000원 이하, 금융재산 기준 600만원 이하"}
       ],
       "examples": [
         {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
@@ -229,17 +234,18 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000127",
       "policyName": "어린이집 학부모부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105903&bnefType=all&svcId=445000000127",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "민간,가정어린이집 재원아동 만3세~만5세"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "민간,가정어린이집 재원아동 만3세~만5세"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "민간,가정어린이집 재원아동 만3세~만5세"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -283,12 +289,12 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000253",
       "policyName": "진천군 유치원 졸업앨범비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2129518&bnefType=all&svcId=445000000253",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "진천군에 주소를 두고, 관내 유치원을 졸업(25년 12월~26년 2월)한 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진천군에 주소를 두고, 관내 유치원을 졸업(25년 12월~26년 2월)한 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "진천군에 주소를 두고, 관내 유치원을 졸업(25년 12월~26년 2월)한 아동"}
         ]}
       ]},
       "unstructured": [
@@ -305,10 +311,10 @@
       "source": "GOV24",
       "sourcePolicyId": "445000000255",
       "policyName": "진천군 어린이집 입학준비금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186016&bnefType=all&svcId=445000000255",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집 이용 만3세 ~ 만5세 아동(20 ~ 22년생)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "생애 최초 1회 지급(이전에 어린이집 입학준비금 및 유치원 입학축하금을 지원받은 내역이 없어야 함)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "생애 최초 1회 지급(이전에 어린이집 입학준비금 및 유치원 입학축하금을 지원받은 내역이 없어야 함)"},
@@ -317,20 +323,25 @@
         {"name": "출생 연도", "excerpt": "2026년에 어린이집 신규 또는 변경 입소 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "O00034900001",
       "policyName": "상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001436&bnefType=all&svcId=O00034900001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따른 장애정도가 심한 장애인"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」 제7조제1항에 따른 생계, 의료, 주거, 교육 급여 수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "「장애인복지법」에 따른 장애정도가 심한 장애인"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "「국민기초생활 보장법」 제7조제1항에 따른 생계, 의료, 주거, 교육 급여 수급자"}
         ]}
       ]},
       "unstructured": [
@@ -338,7 +349,7 @@
         {"name": "수급 자격", "excerpt": "「국민기초생활 보장법」 제7조제1항에 따른 생계, 의료, 주거, 교육 급여 수급자"}
       ],
       "examples": [
-        {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"disability": false, "householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -346,17 +357,19 @@
       "source": "GOV24",
       "sourcePolicyId": "O00034900002",
       "policyName": "하수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001455&bnefType=all&svcId=O00034900002",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」 제7조제1항제1호 및 제3호에 따른 생계, 의료급여 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활 보장법」 제7조제1항제1호 및 제3호에 따른 생계, 의료급여 수급자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "「국민기초생활 보장법」 제7조제1항제1호 및 제3호에 따른 생계, 의료급여 수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "「국민기초생활 보장법」 제7조제1항제1호 및 제3호에 따른 생계, 의료급여 수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

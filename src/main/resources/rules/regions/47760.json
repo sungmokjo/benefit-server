@@ -5,32 +5,41 @@
       "source": "GOV24",
       "sourcePolicyId": "517000000106",
       "policyName": "무료 목욕 및 이미용 바우처 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001986&bnefType=all&svcId=517000000106",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"}
         ]}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만70세이상 노인 및 만65세이상 기초생활수급자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "517000000108",
       "policyName": "저소득가구 명절위문 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001988&bnefType=all&svcId=517000000108",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "기초수급자 및 차상위계층, 보훈대상자"}
         ]}
       ]},
@@ -38,7 +47,7 @@
         {"name": "수급 자격", "excerpt": "기초수급자 및 차상위계층, 보훈대상자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -46,17 +55,18 @@
       "source": "GOV24",
       "sourcePolicyId": "517000000110",
       "policyName": "영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004010&bnefType=all&svcId=517000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주민등록을 둔 만3세 ~ 5세 유아(36개월이상 71개월이하)"}
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [3, 6], "core": true, "excerpt": "관내 주민등록을 둔 만3세 ~ 5세 유아(36개월이상 71개월이하)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간", "excerpt": "관내 주민등록을 둔 만3세 ~ 5세 유아(36개월이상 71개월이하)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

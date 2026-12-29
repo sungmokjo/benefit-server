@@ -5,13 +5,10 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001606",
       "policyName": "산모도우미 본인부담금 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001606&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"}
-        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"},
         {"field": "sigunguCode", "operator": "EQ", "value": "44230", "core": true, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"}
       ]},
       "unstructured": [
@@ -19,29 +16,31 @@
         {"name": "선정 기준", "excerpt": "산모도우미 서비스를 이용한 논산시 가정 중, 도내 거주기간이 6개월 미만인 경우"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "sigunguCode": "44230"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"sigunguCode": "44230"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "644000000175",
       "policyName": "난임부부 한방치료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000577&bnefType=all&svcId=644000000175",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부(사실혼 포함) 중 6개월 이상 도내 주민등록거주자"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부(사실혼 포함) 중 6개월 이상 도내 주민등록거주자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부(사실혼 포함) 중 6개월 이상 도내 주민등록거주자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "난임부부(사실혼 포함) 중 6개월 이상 도내 주민등록거주자"},
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "(여성) 지난 1년 이상 정상적인 부부생활에도 불구하고 임신이 되지 않은 여성"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -103,21 +102,26 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000187",
       "policyName": "다자녀 맘 산후 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002428&bnefType=all&svcId=644000000187",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"}
         ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "gender": "FEMALE", "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -142,12 +146,12 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000198",
       "policyName": "청소년 월경곤란증 한의약 치료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002462&bnefType=all&svcId=644000000198",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2026.1.1.이후 충남에 주소를 둔 도내 중·고등학교 여학생 및 학교 밖 여성 청소년 중 중위소득 100%이하 및 기타 희망자"},
@@ -168,17 +172,18 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000202",
       "policyName": "어린이집 차액보육료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002859&bnefType=all&svcId=644000000202",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "정부미지원 어린이집 이용 만 3~5세아"}
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [3, 6], "core": true, "excerpt": "정부미지원 어린이집 이용 만 3~5세아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "정부미지원 어린이집 이용 만 3~5세아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -221,22 +226,19 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000208",
       "policyName": "산후조리도우미 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004154&bnefType=all&svcId=644000000208",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"},
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 가정방문 산후조리서비스 제공"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -316,17 +318,18 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000222",
       "policyName": "충청남도 행복키움수당",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005506&bnefType=all&svcId=644000000222",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2세(24개월 이상 ~ 36개월 미만) 유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": true, "excerpt": "2세(24개월 이상 ~ 36개월 미만) 유아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "2세(24개월 이상 ~ 36개월 미만) 유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -355,7 +358,7 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000232",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006126&bnefType=all&svcId=644000000232",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 150%이하 출산가정"},
@@ -363,15 +366,16 @@
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준중위소득 150%이하 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준중위소득 150%이하 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준중위소득 150%이하 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기준중위소득 150%이하 출산가정"}
       ]},
       "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "기준중위소득 150%이하 출산가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "예외지원 대상 : 소득기준없이 지원가능 가정(희귀질환ㆍ중증난치질환 산모, 장애인 산모및 장애 신생아, 쌍생아 이상 출산가정, 둘째 아 이상 출산가정, 북한이탈주민 산모, 결혼이민 산모, 미혼모 산모, 분만취약지 산모)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -416,12 +420,12 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000242",
       "policyName": "청소년부모 아동양육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809800&bnefType=all&svcId=644000000242",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "기준 중위소득 65%이하 청소년부모* 가구의 자녀"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준 중위소득 65%이하 청소년부모* 가구의 자녀"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "기준 중위소득 65%이하 청소년부모* 가구의 자녀"}
         ]}
       ]},
       "unstructured": [
@@ -475,89 +479,100 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000850",
       "policyName": "충남형 온종일돌봄센터 운영 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152921&bnefType=all&svcId=644000000850",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 초등학생"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "도내 초등학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "도내 초등학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "644000000851",
       "policyName": "힘쎈충남 마을돌봄터 운영 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152922&bnefType=all&svcId=644000000851",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 초등학생"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "도내 초등학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "도내 초등학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "644000000852",
       "policyName": "키움노리 운영(장난감 도서 대여)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2154516&bnefType=all&svcId=644000000852",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "취학전(0세~만5세)자녀를 둔 충청남도 내 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "취학전(0세~만5세)자녀를 둔 충청남도 내 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "취학전(0세~만5세)자녀를 둔 충청남도 내 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "644000000854",
       "policyName": "충남 홍성 공공산후조리원 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159754&bnefType=all&svcId=644000000854",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "충청남도에 주소를 둔 산모와 출생아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "충청남도에 주소를 둔 산모와 출생아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "충청남도에 주소를 둔 산모와 출생아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "충청남도에 주소를 둔 산모와 출생아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "충청남도에 주소를 둔 산모와 출생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "충청남도에 주소를 둔 산모와 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "644000000856",
       "policyName": "충남예술인지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159757&bnefType=all&svcId=644000000856",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "만 29세 이하 신진 예술가, 만 39세 이하 예술가"}
+        {"field": "age", "operator": "LTE", "value": 39, "core": true, "excerpt": "만 29세 이하 신진 예술가, 만 39세 이하 예술가"},
+        {"field": "workField", "operator": "EQ", "value": "ART", "core": true, "excerpt": "만 29세 이하 신진 예술가, 만 39세 이하 예술가"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "만 29세 이하 신진 예술가, 만 39세 이하 예술가"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "ART"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -581,17 +596,19 @@
       "source": "GOV24",
       "sourcePolicyId": "644000000859",
       "policyName": "청년농업인 스마트팜 기술연수",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159760&bnefType=all&svcId=644000000859",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "충청남도 청년농업인(만 18세 이상~ 만 45세 미만인 자)"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "충청남도 청년농업인(만 18세 이상~ 만 45세 미만인 자)"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "충청남도  청년농업인(만 18세 이상~ 만 45세 미만인 자)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "충청남도 청년농업인(만 18세 이상~ 만 45세 미만인 자)"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -625,16 +642,16 @@
       "source": "GOV24",
       "sourcePolicyId": "814000000002",
       "policyName": "저소득층 학생 PC 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000766&bnefType=all&svcId=814000000002",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초·중·고1의 저소득층 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중·고1의 저소득층 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초·중·고1의 저소득층 학생"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "초·중·고1의 저소득층 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초·중·고1의 저소득층 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초·중·고1의 저소득층 학생"}
         ]},
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득층학생 : 국민기초생활보장법에 따른 의료, 생계급여 수급자"}
       ]},
@@ -652,12 +669,16 @@
       "source": "GOV24",
       "sourcePolicyId": "814000000003",
       "policyName": "고등학교 저소득층 학생 급식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000767&bnefType=all&svcId=814000000003",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "저소득층 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학교 저소득층 학생 급식비(조ㆍ석식) 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학교 저소득층 학생 급식비(조ㆍ석식) 지원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 고등학교 저소득층 학생 급식비(조ㆍ석식) 지원"}
         ]}
       ]},
       "unstructured": [
@@ -783,12 +804,12 @@
       "source": "GOV24",
       "sourcePolicyId": "814000000012",
       "policyName": "교육복지 우선 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=677635&bnefType=all&svcId=814000000012",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "초, 중,고등학교 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "초, 중,고등학교 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "초, 중,고등학교 학생"}
         ]}
       ]},
       "unstructured": [
@@ -803,52 +824,57 @@
       "source": "GOV24",
       "sourcePolicyId": "814000000013",
       "policyName": "다자녀학생 급식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001767&bnefType=all&svcId=814000000013",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·학교 조건·그 밖의 대상 조건", "excerpt": "출산 또는 입양으로 둘 이상의 자녀를 양육하는 가정의 자녀 중 둘째 이후 자율형 사립고 학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "814000000014",
       "policyName": "사립유치원 무상교육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001987&bnefType=all&svcId=814000000014",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 3~5세 사립유치원 재원 유아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 무상교육비 지원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "만 3~5세 사립유치원 재원 유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "O00107400003",
       "policyName": "취약계층 시니어 건강하세孝 검진지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001607&bnefType=all&svcId=O00107400003",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자 및 차상위 계층"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자 및 차상위 계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자 및 차상위 계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자 및 차상위 계층"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "충남도내 65세 이상 의료급여수급권자 및 차상위 계층"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -917,12 +943,12 @@
       "source": "GOV24",
       "sourcePolicyId": "O00107600002",
       "policyName": "학습지원 시범사업 꿈이음",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001654&bnefType=all&svcId=O00107600002",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "만24세 이하 학교밖청소년(미취학 또는 학업중단자(정원외관리))"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만24세 이하 학교밖청소년(미취학 또는 학업중단자(정원외관리))"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "만24세 이하 학교밖청소년(미취학 또는 학업중단자(정원외관리))"}
         ]}
       ]},
       "unstructured": [
@@ -939,12 +965,12 @@
       "source": "GOV24",
       "sourcePolicyId": "O00107600003",
       "policyName": "학교밖청소년 직업역량강화 프로그램",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001658&bnefType=all&svcId=O00107600003",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "15세 이상 24세 이하 학교 밖 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "15세 이상 24세 이하 학교 밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "15세 이상 24세 이하 학교 밖 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -959,12 +985,12 @@
       "source": "GOV24",
       "sourcePolicyId": "O00107600004",
       "policyName": "학교밖청소년 세상소통카드 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002076&bnefType=all&svcId=O00107600004",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "만9세-19세 학교 밖 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만9세-19세 학교 밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "만9세-19세 학교 밖 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -1000,18 +1026,20 @@
       "source": "GOV24",
       "sourcePolicyId": "O00108600004",
       "policyName": "취약계층 시니어 건강검진 건강하세효",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001903&bnefType=all&svcId=O00108600004",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충청남도 내 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자 (2년에 1회 지원)"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충청남도 내 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자 (2년에 1회 지원)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충청남도 내 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자 (2년에 1회 지원)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "충청남도 내 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자 (2년에 1회 지원)"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "충청남도 내 65세 이상 의료급여 수급권자 및 차상위본인부담경감대상자 (2년에 1회 지원)"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1037,18 +1065,18 @@
       "source": "GOV24",
       "sourcePolicyId": "O00109100005",
       "policyName": "취약계층 시니어 건강하세효 건강검진사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001405&bnefType=all&svcId=O00109100005",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자"},
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "충남도내 65세 이상 의료급여수급권자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "충남도내 차상위 계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1073,11 +1101,15 @@
       "source": "GOV24",
       "sourcePolicyId": "O00109200003",
       "policyName": "심뇌혈관질환 관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104589&bnefType=all&svcId=O00109200003",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "의료급여 수급자"},
+          {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 80% 이하인 자 등"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "의료급여 수급자"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 80% 이하인 자 등"}
         ]}
       ]},
@@ -1086,7 +1118,7 @@
         {"name": "그 밖의 대상 조건", "excerpt": "세부사업별 상이"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -1250,16 +1282,16 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250715005400211279",
       "policyName": "예비청년 현장중심 진로체험 프로그램 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250715005400211279",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 10세 ~ 18세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 10세 ~ 18세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 10세 ~ 18세"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "도내 학교에 재학 중인 예비청년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "도내 학교에 재학 중인 예비청년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "도내 학교에 재학 중인 예비청년"}
         ]}
       ]},
       "unstructured": [
@@ -1415,34 +1447,38 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251211005400211960",
       "policyName": "청년후계농업인 영농정착 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "본인 명의의 영농기반을 마련한 독립경영자 대상, 영농정착지원금 지급"}
       ]},
       "unstructured": [
         {"name": "농업 종사 여부", "excerpt": "본인 명의의 영농기반을 마련한 독립경영자 대상, 영농정착지원금 지급"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251211005400211961",
       "policyName": "청년농업인 육성을 위한 충남형 사회적 농업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "만 18세 ~ 44세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "만 18세 ~ 44세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "사회적 농장 프로그램 운영비 및 청년농업인 교육활동비 지원"}
       ]},
       "unstructured": [
         {"name": "농업 종사 여부", "excerpt": "사회적 농장 프로그램 운영비 및 청년농업인 교육활동비 지원"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1484,17 +1520,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251211005400211964",
       "policyName": "친환경청년농부 시설지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "친환경농업 실천 희망자"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "친환경농업 실천 희망자"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -1518,17 +1556,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251211005400211966",
       "policyName": "청년농업인 안정정착 기반조성",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "만 18세 ~ 44세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 44], "core": true, "excerpt": "만 18세 ~ 44세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "청년농업인 인큐베이팅 기술지원사업, 영농정착 기술지원, 선도청년농업인 정예화 성장, 영농작업단 육성"}
       ]},
       "unstructured": [
         {"name": "농업 종사 여부", "excerpt": "청년농업인 인큐베이팅 기술지원사업, 영농정착 기술지원, 선도청년농업인 정예화 성장, 영농작업단 육성"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 45}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1549,17 +1589,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251211005400211969",
       "policyName": "해양수산 창업투자 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "해양수산 창업투자 지원사업"}
       ]},
       "unstructured": [
         {"name": "지원 상황", "excerpt": "만 19세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -1830,17 +1872,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251214005400211997",
       "policyName": "시·군 청년예술인 협력 공연",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "ART", "core": true, "excerpt": "청년예술인 협력팀 5개 팀 선정, 총 10회 공연"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "구성원의 80% 이상이 충남 주소지여야 함"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "ART"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1865,12 +1909,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20251214005400211999",
       "policyName": "충남 K-POP 글로벌 페스타 개최",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youth.chungnam.go.kr/web/main/main",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 6세 ~ 18세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 6세 ~ 18세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 6세 ~ 18세"}
         ]}
       ]},
       "unstructured": [

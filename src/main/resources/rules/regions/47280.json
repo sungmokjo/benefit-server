@@ -5,21 +5,23 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000568",
       "policyName": "임산부 초음파 검사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000568&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "등록 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "등록 임산부"},
         {"name": "선정 기준·그 밖의 대상 조건", "excerpt": "관내 산부인과에서 초음파 검진을 희망하는 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -61,12 +63,16 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002361",
       "policyName": "임산부.영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002361&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "엽산제 : 임신 12주 이내 임산부-철분제 : 임신 16주이상~분만 전 임산부-영양제 : 분만한 임산부-영유아 : 3개월~36개월"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "엽산제 : 임신 12주 이내 임산부-철분제 : 임신 16주이상~분만 전 임산부-영양제 : 분만한 임산부-영유아 : 3개월~36개월"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "엽산제 : 임신 12주 이내 임산부-철분제 : 임신 16주이상~분만 전 임산부-영양제 : 분만한 임산부-영유아 : 3개월~36개월"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": true, "excerpt": "엽산제 : 임신 12주 이내 임산부-철분제 : 임신 16주이상~분만 전 임산부-영양제 : 분만한 임산부-영유아 : 3개월~36개월"}
         ]}
       ]},
       "unstructured": [
@@ -74,7 +80,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -98,17 +106,19 @@
       "source": "GOV24",
       "sourcePolicyId": "512000000102",
       "policyName": "여성농업인 농작업 편의장비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000202&bnefType=all&svcId=512000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "농업경영체 등록한 여성농업인"}
+        {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "농업경영체 등록한 여성농업인"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "농업경영체 등록한 여성농업인"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "농업경영체 등록한 여성농업인"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -184,17 +194,19 @@
       "source": "GOV24",
       "sourcePolicyId": "512000000121",
       "policyName": "셋째아 이상 출생아 건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003600&bnefType=all&svcId=512000000121",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·전입 여부·제외 대상·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

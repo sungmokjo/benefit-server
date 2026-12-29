@@ -45,68 +45,75 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001466",
       "policyName": "난임진단검진비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001466&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "목포시에 주소를 두고 1년이상 임신이 되지 않은 법적 혼인상태의 부부"}
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "목포시에 주소를 두고 1년이상 임신이 되지 않은 법적 혼인상태의 부부"},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "목포시에 주소를 두고 1년이상 임신이 되지 않은 법적 혼인상태의 부부"}
       ]},
       "unstructured": [
         {"name": "제외 대상·거주 기간·그 밖의 대상 조건", "excerpt": "목포시에 주소를 두고 1년이상 임신이 되지 않은 법적 혼인상태의 부부"},
         {"name": "선정 기준", "excerpt": "최대 30만원(부부합산)1회 지원"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002128",
       "policyName": "임신부 철분제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002128&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "목포시에 주민등록을 둔 임신 13주 이상 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "목포시에 주민등록을 둔 임신 13주 이상 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "목포시에 주민등록을 둔 임신 13주 이상 임신부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "목포시에 주민등록을 둔 임신 13주 이상 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000102",
       "policyName": "차상위계층 국민건강보험료 등 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002991&bnefType=all&svcId=480000000102",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "NEAR_POOR", "core": true, "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"}
       ]},
-      "unstructured": [
-        {"name": "소득 기준", "field": "recognizedIncome", "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"},
-        {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "만65세이상 차상위계층(소득인정액이 기준중위소득 50%이하인자)"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "LIKELY"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000103",
       "policyName": "영구임대주택 공동 전기료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002992&bnefType=all&svcId=480000000103",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "영구임대주택 입주자 중 기초생활수급자, 한부모가족에 공동 전기료 지원"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "상동영구임대주택 입주자 중 기초생활,한부모수급가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "영구임대주택 입주자 중 기초생활수급자, 한부모가족에 공동 전기료 지원"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "상동영구임대주택 입주자 중 기초생활,한부모수급가구"}
         ]}
       ]},
@@ -114,7 +121,7 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "상동영구임대주택 입주자 중 기초생활,한부모수급가구"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -161,52 +168,56 @@
       "source": "GOV24",
       "sourcePolicyId": "480000000106",
       "policyName": "기초생계급여수급자(의료급여 1종) 종량제 봉투 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003606&bnefType=all&svcId=480000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여수급자 중 의료급여 1종 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생계급여수급자 중 의료급여 1종 수급자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "기초생계급여수급자 중 의료급여 1종 수급자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "기초생계급여수급자 중 의료급여 1종 수급자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000107",
       "policyName": "영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004420&bnefType=all&svcId=480000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "목포시 관내에 주민등록 둔 만1세-만6세 영유아(1인 1회 지원)"}
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [1, 6], "core": true, "excerpt": "목포시 관내에 주민등록 둔 만1세-만6세 영유아(1인 1회 지원)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "목포시 관내에 주민등록 둔 만1세-만6세 영유아(1인 1회 지원)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000108",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004855&bnefType=all&svcId=480000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 150% 이하"}
+        {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 150% 이하"},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "서비스 대상 : 목포시에 주소를 둔 출산가정"}
       ]},
       "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "목포시에 주소를 둔 출산가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "예외지원 대상가정 : 기준중위소득 150% 초과 첫째아 출산가정, 둘째아 이상 출산 가정, 희귀난치성질환산모, 새터민 산모, 결혼이민산모, 미혼모산모(소득기준없음) 등"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -245,47 +256,46 @@
       "source": "GOV24",
       "sourcePolicyId": "480000000119",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104224&bnefType=all&svcId=480000000119",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준으로 목포시에 주민등록을 두고 거주하는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준으로 목포시에 주민등록을 두고 거주하는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준으로 목포시에 주민등록을 두고 거주하는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "(2024.7월기준)첫째 150만원(일시지급), 둘째 250만원(출생신고시 150만원 일시지급, 다음해 생일달에 100만원 지급), 셋째 350만원(출생신고시 150만원 일시지급, 매년 생일달에 100만원씩 2년간 지급), 넷째 450만원(출생신고시 150만원 일시지급, 매년 생일달에 100만원씩 3년간 지급), 다섯째이상 550만원(출생신고시 150만원 일시지급, 매년 생일달에 100만원씩 4년간 지급)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출생일 기준으로 목포시에 주민등록을 두고 거주하는 출산가정"},
         {"name": "그 밖의 대상 조건", "excerpt": "출생일로부터 100일 이내 신청"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000120",
       "policyName": "저소득층 아동 치과주치의 의료비지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104225&bnefType=all&svcId=480000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"},
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"}
       ]},
       "unstructured": [
         {"name": "수급 자격·자녀 나이·그 밖의 대상 조건", "excerpt": "기초생활수급 및 차상위계층 초등학생 60여명(선착순)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 19, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 20, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "480000000121",
       "policyName": "여성청소년 보건위생물품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104227&bnefType=all&svcId=480000000121",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -293,8 +303,12 @@
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"}
         ]},
         {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "출생연도 기준 9~24세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "저소득층 여성청소년이 생리용품을 구입할 수 있도록"},
@@ -305,7 +319,7 @@
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 따른 생계, 의료, 주거, 교육급여 수급자/국민기초생활보장법에 따른 법정 차상위 계층/한부모가족지원법 제5조 및 제5조의2에 따른 지원대상자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "age": 24, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "age": 24, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"gender": "FEMALE", "age": 34, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"gender": "MALE", "age": 24, "householdSize": 1, "recognizedIncome": 500000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]

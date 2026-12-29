@@ -56,17 +56,19 @@
       "source": "GOV24",
       "sourcePolicyId": "510000000105",
       "policyName": "셋째아이상 가족 진료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004181&bnefType=all&svcId=510000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "세자녀 이상을 둔 가정으로 막내가 13세 미만인 가족"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "세자녀 이상을 둔 가정으로 막내가 13세 미만인 가족"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 13, "core": true, "excerpt": "세자녀 이상을 둔 가정으로 막내가 13세 미만인 가족"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "세자녀 이상을 둔 가정으로 막내가 13세 미만인 가족"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 13}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 14}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -90,22 +92,19 @@
       "source": "GOV24",
       "sourcePolicyId": "510000000108",
       "policyName": "출산장려 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005854&bnefType=all&svcId=510000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 양육 장려금"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 양육 장려금"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 양육 장려금"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산 양육 장려금"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산 양육 장려금"},
         {"name": "자녀 나이", "excerpt": "신생아 출생일 기준 부 또는 모가 영천시에 주민등록을 두고 거주하는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -166,48 +165,55 @@
       "source": "GOV24",
       "sourcePolicyId": "510000000116",
       "policyName": "만3~5세 부모부담보육료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806048&bnefType=all&svcId=510000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "다음의 어린이집에 재원중인 만3~5세 아동"}
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [3, 6], "core": true, "excerpt": "다음의 어린이집에 재원중인 만3~5세 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "다음의 어린이집에 재원중인 만3~5세 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "510000000121",
       "policyName": "대상포진 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806194&bnefType=all&svcId=510000000121",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "만 65세 이상 기초생활수급자로 신청일 기준 경상북도에 1년이상 거주하고 있는 경우로 한정"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 기초생활수급자로 신청일 기준 경상북도에 1년이상 거주하고 있는 경우로 한정"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "만 65세 이상 기초생활수급자로 신청일 기준 경상북도에 1년이상 거주하고 있는 경우로 한정"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "만 65세 이상 기초생활수급자로 신청일 기준 경상북도에 1년이상 거주하고 있는 경우로 한정"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "(대상포진 예방접종력이 있는 경우 제외)"},
         {"name": "수급 자격·거주 기간·그 밖의 대상 조건", "excerpt": "만 65세 이상 기초생활수급자로 신청일 기준 경상북도에 1년이상 거주하고 있는 경우로 한정"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "510000000123",
       "policyName": "임산부아기사랑택시",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806302&bnefType=all&svcId=510000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "우리시에 주소를 두고 보건소에 임산부 등록을 필한 모든 임산부로 출산 후 12개월까지 지원"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "우리시에 주소를 두고 보건소에 임산부 등록을 필한 모든 임산부로 출산 후 12개월까지 지원"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "우리시에 주소를 두고 보건소에 임산부 등록을 필한 모든 임산부로 출산 후 12개월까지 지원"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "우리시에 주소를 두고 보건소에 임산부 등록을 필한 모든 임산부로 출산 후 12개월까지 지원"}
         ]}
       ]},
       "unstructured": [
@@ -215,7 +221,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -258,13 +266,17 @@
       "source": "GOV24",
       "sourcePolicyId": "510000000364",
       "policyName": "영천시 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2143116&bnefType=all&svcId=510000000364",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025년 1월 1일 이후 출산한 영천시 산모(아래 조건 모두 충족)"},
@@ -278,25 +290,27 @@
         {"name": "거주 기간", "excerpt": "출산일부터 신청일까지 영천시에 6개월이상 주민등록을 둔 산모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "gender": "FEMALE", "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "510000000378",
       "policyName": "하수도요금 감면(수급자)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164617&bnefType=all&svcId=510000000378",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "「국민기초생활보장법」에 따른 수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "「국민기초생활보장법」에 따른 수급자"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "「국민기초생활보장법」에 따른 수급자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -356,18 +370,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261020005400214153",
       "policyName": "영천시 창업정착 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.yc.go.kr/job/contents.do?mId=1702000000",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
-        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "(대상) 19세 ~ 45세 이하의 전국 청년"}
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "(대상) 19세 ~ 45세 이하의 전국 청년"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(주요내용) 청년의 지역정착 아이디어(창업·창직 등) 사업화 지원"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "ㅇ (주요내용) 청년의 지역정착 아이디어(창업·창직 등) 사업화 지원"}
       ],
       "examples": [
-        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "sigunguCode": "11110", "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "sigunguCode": "11110", "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -392,54 +408,60 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214176",
       "policyName": "청년창업 특화거리 점포 임차료 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://youngplus.univjobcenter.kr/region/gyeongbuk/%EC%98%81%EC%B2%9C%EC%8B%9C",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(대상) 19 ~ 45세 이하 (예비)청년창업가"}
       ]},
       "unstructured": [
         {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "19 ~ 45세 이하 (예비)청년창업가"},
         {"name": "취업 상태", "excerpt": "ㅇ (대상) 19 ~ 45세 이하 (예비)청년창업가"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214177",
       "policyName": "청년창업 특화거리 점포 리모델링 및 간판제작비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://gbyouth.go.kr/policy/list.tc?mn=2379&pageNo=5069",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(대상) 19 ~ 45세 이하 (예비)청년창업가"}
       ]},
       "unstructured": [
         {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "19 ~ 45세 이하 (예비)청년창업가"},
         {"name": "취업 상태", "excerpt": "ㅇ (대상) 19 ~ 45세 이하 (예비)청년창업가"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214182",
       "policyName": "영천시 청년근로자 월세지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://gbyouth.go.kr/policy/list.tc?mn=2379&pageNo=5069",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
+        {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "영천시 청년근로자 월세지원사업"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "만 19세 ~ 45세"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 19세 ~ 45세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "employmentStatus": "EMPLOYED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "employmentStatus": "NOT_SEEKING"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

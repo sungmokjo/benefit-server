@@ -5,21 +5,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000236",
       "policyName": "산모신생아건강관리사 인력양성지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000236&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": false, "excerpt": "산모신생아건강관리사 인력양성 지원 신청자 교육비 및 교육 여비 지원"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아건강관리사 인력양성 지원 신청자"},
         {"name": "선정 기준", "excerpt": "만18세 이상 ~ 64세 이하 기준"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -100,43 +98,37 @@
       "source": "GOV24",
       "sourcePolicyId": "500000000112",
       "policyName": "진도군 출생아 건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003002&bnefType=all&svcId=500000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "진도군 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "진도군 출생아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "진도군 출생아"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "진도군 출생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "500000000113",
       "policyName": "진도군 출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003026&bnefType=all&svcId=500000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산장려금"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준 부 또는 모가 군에 1년 이전부터 주민등록을 두고 거주한 가정"},
         {"name": "자녀 나이", "excerpt": "신청 후 하루라도 전출 시 지급 종료"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -157,17 +149,19 @@
       "source": "GOV24",
       "sourcePolicyId": "500000000120",
       "policyName": "어르신 소농 직불제",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003708&bnefType=all&svcId=500000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상"}
+        {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "65세 이상"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "경작면적 : 0.1 ~ 1ha 이하 재배 농업인"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "65세 이상"}
       ],
       "examples": [
-        {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -210,12 +204,12 @@
       "source": "GOV24",
       "sourcePolicyId": "500000000134",
       "policyName": "진도군 청소년 꿈키움 바우처 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114703&bnefType=all&svcId=500000000134",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "진도군에 주민등록을 둔 13세부터 18세까지의 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -244,16 +238,16 @@
       "source": "GOV24",
       "sourcePolicyId": "500000000143",
       "policyName": "진도군 초·중·고등학교 입학축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2133716&bnefType=all&svcId=500000000143",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "진도군에 주소를 두고 있는 초·중·고등학교에 최초 입학하는 1학년 학생 (공고문 확인)"}
         ]}
       ]},
       "unstructured": [
@@ -268,21 +262,27 @@
       "source": "GOV24",
       "sourcePolicyId": "500000000145",
       "policyName": "진도군 산후조리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2142316&bnefType=all&svcId=500000000145",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "출생일 기준, 주민등록을 두고 거주하는 산모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

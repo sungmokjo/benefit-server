@@ -39,7 +39,7 @@
       "source": "GOV24",
       "sourcePolicyId": "525000000107",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002213&bnefType=all&svcId=525000000107",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
@@ -47,66 +47,66 @@
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "입양숙려기간 모자지원(입양특례법 제13조 및 제33조) 사업에 따른 지원을 받은 자"},
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 및 배우자 등 해당가구의 건강보험료 본인부담금 합산액이 기준중위소득 150%이하 금액에 해당하는 출산가정"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "525000000108",
       "policyName": "울진군 출산장려 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002214&bnefType=all&svcId=525000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "- 첫째아∼둘째아 : 600만원 이하(월 10만원 × 60개월 이하)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "울진군출산장려(출생아, 전입아) 지원 : 울진군에 부 또는 모와 함께 주민등록을 두고 거주하는 5세 미만의 영유아"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "출생아건강보험료 지원 : 관내 부 또는 모와 출생일 기준 주민등록을 두고 거주"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "525000000111",
       "policyName": "보육아동 급간식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002236&bnefType=all&svcId=525000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집 재원아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "어린이집 재원아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "어린이집 재원아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "525000000115",
       "policyName": "장애아동 이동 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002514&bnefType=all&svcId=525000000115",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 19세 미만의 장애아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 19세 미만의 장애아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 19세 미만의 장애아동"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 19세 미만의 장애아동"},
@@ -117,7 +117,7 @@
         {"name": "자녀 나이·장애 여부", "excerpt": "만 19세 미만의 장애아동"}
       ],
       "examples": [
-        {"profile": {"age": 18, "childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18, "childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -125,7 +125,7 @@
       "source": "GOV24",
       "sourcePolicyId": "525000000125",
       "policyName": "임산부, 영유아 영양 교육 및 보충식품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005753&bnefType=all&svcId=525000000125",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
@@ -133,6 +133,10 @@
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "기준 중위 소득 80%미만 대상자 중 영양 위험요인 보유 임산부 및 영유아(빈혈, 저체중, 성장부진, 영양섭취 불량 등)"}
         ]}
       ]},
       "unstructured": [
@@ -140,43 +144,48 @@
         {"name": "출산 여부와 시기", "excerpt": "임신부(출산 후 6주)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "525000000127",
       "policyName": "보육아동 친환경 농산물 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006057&bnefType=all&svcId=525000000127",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "어린이집 재원아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "어린이집 재원아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "어린이집 재원아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260313005400212124",
       "policyName": "청년신혼부부 월세지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gbhome.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "청년 신혼부부가 기납부한 월세에 대한 연소득(부부합산) 구간별 차등하여 최대 월 30만원(2년)을 지원하는 방식"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 39세"},
         {"name": "소득 기준", "field": "kosafBracket", "excerpt": "청년 신혼부부가 기납부한 월세에 대한 연소득(부부합산) 구간별 차등하여 최대 월 30만원(2년)을 지원하는 방식"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

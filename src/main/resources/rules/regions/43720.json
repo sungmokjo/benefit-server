@@ -56,12 +56,16 @@
       "source": "GOV24",
       "sourcePolicyId": "442000000105",
       "policyName": "저소득 재가노인 식사배달",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002439&bnefType=all&svcId=442000000105",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
           {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
         ]}
       ]},
@@ -69,7 +73,7 @@
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
       ]
@@ -78,12 +82,16 @@
       "source": "GOV24",
       "sourcePolicyId": "442000000109",
       "policyName": "출산축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003328&bnefType=all&svcId=442000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "임산부 주소가 보은군이고 출생신고 보은군에 등록할 자"}
         ]}
       ]},
       "unstructured": [
@@ -91,49 +99,46 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "442000000110",
       "policyName": "산모·신생아 건강관리 이용 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003329&bnefType=all&svcId=442000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 지원 대상자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 지원 대상자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원 대상자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 지원 대상자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "442000000115",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003820&bnefType=all&svcId=442000000115",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "보은군에 출생신고 한 가정(2026.1.1 이후 출산)"},
         {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "보은군 주민등록 6개월 이상 거주(부 또는 모, 보호자(조부모 등))"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -191,12 +196,16 @@
       "source": "GOV24",
       "sourcePolicyId": "442000000127",
       "policyName": "경로식당 무료급식 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005714&bnefType=all&svcId=442000000127",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": false, "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"},
           {"field": "householdSize", "operator": "EQ", "value": 1, "core": false, "excerpt": "독거노인"}
         ]}
       ]},
@@ -204,7 +213,7 @@
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "국민기초생활보장수급자, 차상위계층, 독거노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 60}, "expected": "PARTIAL"}
       ]
@@ -230,34 +239,36 @@
       "source": "GOV24",
       "sourcePolicyId": "442000000135",
       "policyName": "부모급여 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109401&bnefType=all&svcId=442000000135",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "0~23개월 영아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "지원금액 : 0~11개월 영아 월 100만원(보육료 지급시 차액지급), 12개월~23개월 영아 50만원"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "지원금액 : 0~11개월 영아 월 100만원(보육료 지급시 차액지급), 12개월~23개월 영아 50만원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "442000000136",
       "policyName": "영유아 양육 바우처 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2109501&bnefType=all&svcId=442000000136",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보은군에 주민등록을 둔 부 또는 모의 자녀로 보은군에 주민등록이 되어있는 12개월 미만의 영아"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "보은군에 주민등록을 둔 부 또는 모의 자녀로 보은군에 주민등록이 되어있는 12개월 미만의 영아"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "보은군에 주민등록을 둔 부 또는 모의 자녀로 보은군에 주민등록이 되어있는 12개월 미만의 영아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -321,21 +332,18 @@
       "source": "GOV24",
       "sourcePolicyId": "442000000660",
       "policyName": "새 생명 탄생 축하광고",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169536&bnefType=all&svcId=442000000660",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 축하광고 : 축하 메시지(100자 이내)를 각종 홍보 매체를 통하여 새 생명 탄생 축하 광고"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "2025. 1. 1. 이후 관내에 출생신고를 한 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

@@ -79,21 +79,27 @@
       "source": "GOV24",
       "sourcePolicyId": "494000000116",
       "policyName": "모자보건 건강 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002908&bnefType=all&svcId=494000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "PREPARING"], "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 등록거주중인 난임부부, 임산부, 신생아 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -194,30 +200,35 @@
       "source": "GOV24",
       "sourcePolicyId": "494000000149",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006318&bnefType=all&svcId=494000000149",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 신생아의 출생일 또는 입양일을 기준으로 부 또는 모의 주민등록이 영암군에 등록되어 있는 가구"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 신생아의 출생일 또는 입양일을 기준으로 부 또는 모의 주민등록이 영암군에 등록되어 있는 가구"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "신생아의 출생일 또는 입양일을 기준으로 부 또는 모의 주민등록이 영암군에 등록되어 있는 가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "494000000175",
       "policyName": "장애인가정 홈헬퍼서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104449&bnefType=all&svcId=494000000175",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "대상: 전남 거주하는 등록장애인으로 임신출산 예정이거나 12세 미만 자녀를 양육하고 있는 여성장애인"}
         ]}
       ]},
       "unstructured": [
@@ -225,7 +236,9 @@
       ],
       "examples": [
         {"profile": {"disability": true, "gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "disability": true, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -251,57 +264,62 @@
       "source": "GOV24",
       "sourcePolicyId": "494000000224",
       "policyName": "행복한 임신과 출산교실",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114241&bnefType=all&svcId=494000000224",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부 또는 임신 준비 여성"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부 또는 임신 준비 여성"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "PREPARING"], "core": true, "excerpt": "관내 등록 임산부 또는 임신 준비 여성"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 등록 임산부 또는 임신 준비 여성"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "494000000225",
       "policyName": "쑥쑥크는 우리아기 오감발달교실",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114242&bnefType=all&svcId=494000000225",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영유아 및 보호자"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "영유아 및 보호자"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "영유아 및 보호자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "494000000227",
       "policyName": "임부 산전검진비 지원(초음파 쿠폰 제공)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2114244&bnefType=all&svcId=494000000227",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 등록 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "관내 등록 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -369,28 +387,31 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250115005400210268",
       "policyName": "영암군 결혼장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250115005400210268",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1부부 당 결혼장려금 최대 5백만원 지원"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "부부 중 한명이라도 전라남도 결혼축하금 수령 이력이 있는 경우 지원 불가 - 부부 모두 외국인인 경우 지원 불가"},
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261027005400214462",
       "policyName": "영암군 결혼장려금 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.yeongam.go.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(연령) 혼인신고일 기준, 남녀 모두 49세 이하인 부부"}
       ]},
       "unstructured": [
         {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "신청일 직전까지 부부 모두 계속해서 전라남도에 6개월 이상 거주"},
@@ -399,8 +420,9 @@
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

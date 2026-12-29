@@ -45,22 +45,19 @@
       "source": "GOV24",
       "sourcePolicyId": "515000000101",
       "policyName": "출산지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000013&bnefType=all&svcId=515000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "2025. 6. 30. 이전 출생아: 별도 문의 필요"},
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아 출생일 기준으로 6개월 이전부터 의성군에 주민등록을 두고 계속 거주중인 부모 중 1인과 함께 거주하며 의성군에 출생신고(또는 입양신고) 된 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -81,21 +78,27 @@
       "source": "GOV24",
       "sourcePolicyId": "515000000138",
       "policyName": "아이사랑육아용품대여사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803690&bnefType=all&svcId=515000000138",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 임산부 및 영유아 가구"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부 및 영유아 가구"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부 및 영유아 가구"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 임산부 및 영유아 가구"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 임산부 및 영유아 가구"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 임산부 및 영유아 가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -189,51 +192,56 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250904005400211626",
       "policyName": "신혼부부주거비용지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://usc.go.kr/ko/page.do?mnu_uid=594&",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"}
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 2년 이내 신청"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 49세 이하"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250904005400211627",
       "policyName": "결혼장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://usc.go.kr/ko/page.do?mnu_uid=593&",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"}
+        {"field": "age", "operator": "LTE", "value": 49, "core": true, "excerpt": "만 49세 이하"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "혼인신고일로부터 2년 이내 신청"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 49세 이하"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250904005400211628",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/515000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 4세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "만 4세 이하"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "만 4세 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -308,21 +316,18 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260330005400212327",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.usc.go.kr/ko/page.do?mnu_uid=539&",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출생아 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출생아 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출생아 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "ㅇ (목적) 출산 부부에 대한 경제적 지원으로 출산율 제고 유도"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "관내 출생아 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

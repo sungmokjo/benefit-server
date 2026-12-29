@@ -123,14 +123,10 @@
       "source": "GOV24",
       "sourcePolicyId": "558000000112",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005021&bnefType=all&svcId=558000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산장려금"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산장려금"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산장려금"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산장려금"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출산장려금"},
@@ -141,8 +137,9 @@
         {"name": "제외 대상", "excerpt": "전출지에서 출산장려금을 이미 지원받은 경우는 지원 대상에서 제외하며 외국에서 출생한 신생아의 경우 시에 주민등록이 되어 있으면 거주요건은 충족된 것으로 본다."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -163,11 +160,15 @@
       "source": "GOV24",
       "sourcePolicyId": "558000000116",
       "policyName": "저소득 주민 생활 안정 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006462&bnefType=all&svcId=558000000116",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "기초생활보장수급자, 차상위계층, 한부모"}
         ]}
       ]},
@@ -175,7 +176,7 @@
         {"name": "수급 자격", "excerpt": "기초생활보장수급자, 차상위계층, 한부모"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -287,17 +288,19 @@
       "source": "GOV24",
       "sourcePolicyId": "558000000309",
       "policyName": "계룡시 다자녀가정 입학지원금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191421&bnefType=all&svcId=558000000309",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)에게 입학지원금 지원"}
       ]},
       "unstructured": [
         {"name": "다자녀 기준", "excerpt": "계룡시에 주민등록을 둔 다자녀 가정의 둘째 이상 자녀(다자녀 가정이라도 첫째 자녀는 지원대상 아님)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -318,12 +321,12 @@
       "source": "GOV24",
       "sourcePolicyId": "558000000312",
       "policyName": "청소년 상담 서비스 제공",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191524&bnefType=all&svcId=558000000312",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "9세 이상 24세 이하 청소년 및 청소년의 보호자"}
         ]}
       ]},
       "unstructured": [
@@ -338,12 +341,17 @@
       "source": "GOV24",
       "sourcePolicyId": "O00030900001",
       "policyName": "상수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001975&bnefType=all&svcId=O00030900001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"},
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"}
         ]}
       ]},
@@ -351,7 +359,7 @@
         {"name": "수급 자격·다자녀 기준", "excerpt": "유공자, 기초생활수급자, 차상위, 다자녀 세대"}
       ],
       "examples": [
-        {"profile": {"veteran": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"veteran": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"veteran": false, "householdSize": 1, "recognizedIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -359,17 +367,17 @@
       "source": "GOV24",
       "sourcePolicyId": "O00031100001",
       "policyName": "하수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001977&bnefType=all&svcId=O00031100001",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 세대"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 세대"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자 세대"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활수급자 세대"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

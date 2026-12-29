@@ -41,14 +41,10 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002356",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002356&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "신생아의 부 또는 모가 장애인복지법 제32조의 규정에 따라 등록한 장애인으로 구성된 세대"},
@@ -57,22 +53,19 @@
         {"name": "선정 기준", "excerpt": "지원금액 : 장애인가정 출생 신생아 수 * 1회*1,000,000원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002522",
       "policyName": "출산지원금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002522&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주 중인 출산가정에출생아 1인당 첫째 100만원, 둘째 200만원, 셋째 300만원, 넷째 500만원(분할), 다섯째 이상 1,000만원(분할) 지급"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생신고일을 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주중인 신청인 가정의 출생아"},
@@ -82,8 +75,9 @@
         {"name": "선정 기준", "excerpt": "1. 출생신고일을 기준으로 1년 이전부터 고양시에 주민등록이 되어있는 부 또는 모가 같은 세대에 출생아를 출생등록한 신청자 2. 출생아의 출생신고일 현재 시에 거주한 기간이 1년 미만인 경우에는 출생신고일 이전부터 시에 1년 이상 주민등록을 두고 계속하여 거주한 신청자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -196,20 +190,22 @@
       "source": "GOV24",
       "sourcePolicyId": "394000000113",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002085&bnefType=all&svcId=394000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "분만예정일40일전~분만후 60일이내의 관내 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -269,57 +265,50 @@
       "source": "GOV24",
       "sourcePolicyId": "394000000127",
       "policyName": "임신중 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004965&bnefType=all&svcId=394000000127",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 주소지를 둔 임산부"}
       ]},
-      "unstructured": [
-        {"name": "임신·출산 여부", "excerpt": "관내 주소지를 둔 임산부"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "394000000129",
       "policyName": "출산·양육 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005718&bnefType=all&svcId=394000000129",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산지원금 지원"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산지원금 지원"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산지원금 지원"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산지원금 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산지원금 지원"},
         {"name": "거주 기간", "excerpt": "출생신고일 기준으로 1년 이전부터 고양시에 주민등록을 두고 계속 거주 중인 출산 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "394000000138",
       "policyName": "고양시 출산가구 전월세자금 대출이자 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107904&bnefType=all&svcId=394000000138",
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 다음의 요건을 모두 충족하는 무주택 출산가구"}
-        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "- 2022년 ~ 2024년 출산(입양)가구의 경우, 최초 지원 후에도 소득 상승, 타 시·군 전출, 주택 취득, 다음년도 미신청의 경우 지원이 중단되며, 다시 지원조건을 충족하더라도 지원 불가"},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구소득이 「국민기초생활 보장법」제2조제11호에 따른 기준 중위소득의 150% 이하인 경우(건강보험료 본인부담금 기준)"}
       ]},
       "unstructured": [
@@ -329,15 +318,16 @@
         {"name": "거주 기간", "excerpt": "자녀 출생(입양)신고일 당시부터 신청일 현재까지 고양시에 주민등록을 두고 계속 거주 중인 경우"}
       ],
       "examples": [
-        {"profile": {"homeless": true, "childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"homeless": true, "childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"homeless": true, "childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 6}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "O00004100001",
       "policyName": "하수도요금 감면",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002110&bnefType=all&svcId=O00004100001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -346,26 +336,9 @@
           {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
           {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
-        ]}
-      ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "국민기초생활 수급자"},
-        {"name": "자녀 나이", "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
-      ],
-      "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "multicultural": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
-      ]
-    },
-    {
-      "source": "GOV24",
-      "sourcePolicyId": "O00004100002",
-      "policyName": "상수도요금 감면",
-      "version": 1,
-      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002170&bnefType=all&svcId=O00004100002",
-      "rules": {"logic": "AND", "conditions": [
+        ]},
         {"logic": "OR", "conditions": [
-          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 수급자"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활 수급자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족"},
           {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
@@ -377,7 +350,38 @@
         {"name": "자녀 나이", "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "multicultural": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+      ]
+    },
+    {
+      "source": "GOV24",
+      "sourcePolicyId": "O00004100002",
+      "policyName": "상수도요금 감면",
+      "version": 2,
+      "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2002170&bnefType=all&svcId=O00004100002",
+      "rules": {"logic": "AND", "conditions": [
+        {"logic": "OR", "conditions": [
+          {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활 수급자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "한부모가족"},
+          {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "다문화가족"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "국가보훈대상자"},
+          {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+        ]}
+      ]},
+      "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활 수급자"},
+        {"name": "자녀 나이", "excerpt": "만 18세 미만의 자녀가 3명 이상인 세대"}
+      ],
+      "examples": [
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL", "multicultural": false, "veteran": false, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     }

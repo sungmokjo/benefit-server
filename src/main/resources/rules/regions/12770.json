@@ -25,20 +25,22 @@
       "source": "GOV24",
       "sourcePolicyId": "491000000108",
       "policyName": "난임부부 시술비 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002692&bnefType=all&svcId=491000000108",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부부 모두 관내 주민등록을 두고 거주하는 법률혼 상태의 난임부부로, 난임 시술을 요하는 의사의 ‘난임진단서’를 제출한 가구"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -99,21 +101,18 @@
       "source": "GOV24",
       "sourcePolicyId": "491000000115",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004530&bnefType=all&svcId=491000000115",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고일 기준, 부 또는 모 및 출생아가 관내 주민등록을 두고 거주하는 출산가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -152,17 +151,16 @@
       "source": "GOV24",
       "sourcePolicyId": "491000000122",
       "policyName": "정남진장흥사랑상품권",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005739&bnefType=all&svcId=491000000122",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "거주지와 관계없이 만19세이상 누구나 구매 가능"},
-        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "지원대상 : 거주지와 관계없이 만19세이상 누구나 구매 가능"}
+        {"field": "sigunguCode", "operator": "IN", "value": ["11", "12", "26", "27", "28", "30", "31", "36", "41", "43", "44", "47", "48", "50", "51", "52"], "core": false, "excerpt": "지원대상 : 거주지와 관계없이 만19세이상 누구나 구매 가능"},
+        {"field": "age", "operator": "GTE", "value": 19, "core": false, "excerpt": "거주지와 관계없이 만19세이상 누구나 구매 가능"}
       ]},
-      "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "실물카드 : ‘지역상품권 chak’ 모바일 앱 설치 가입 후 우편수령 신청 또는 농협·광주은행·새마을금고·신협·수협 방문수령"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "LIKELY"},
         {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -253,17 +251,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261025005400214372",
       "policyName": "결혼장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "1.지원대상 : 49세 이하 (혼인신고일로부터 6개월 이내)"}
       ]},
       "unstructured": [
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -288,36 +288,40 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261025005400214374",
       "policyName": "신혼부부 웨딩포토비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2. 지원대상 : ‘23. 1. 1.이후 혼인 / 49세 이하 / 혼인신고일로부터 6개월 이내"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "‘23. 1. 1.이후 혼인 / 49세 이하 / 혼인신고일로부터 6개월 이내"},
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261025005400214375",
       "policyName": "신혼부부 이사비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.jangheung.go.kr/www/life_welfare/population_plan/info",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2. 지원대상 : ‘23. 1. 1.이후 혼인 / 49세 이하 / 이사일로부터 3개월 이내"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "‘23. 1. 1.이후 혼인 / 49세 이하 / 이사일로부터 3개월 이내"},
         {"name": "혼인 상태", "excerpt": "만 19세 ~ 49세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

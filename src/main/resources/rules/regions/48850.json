@@ -5,53 +5,56 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000539",
       "policyName": "임산부 태아염색체 검사비 지원(양수검사비 지원)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000539&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "임신전부터 주소지가 하동군으로 된 임산부 중 임신 12주에서 26주사이의 양수검사를 한 임산부로 분만 한 지 180일이 경과하지 아니한자,검사후 유산한 임부는 유산 시 180일이 경과하지 아니한자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "임신전부터 주소지가 하동군으로 된 임산부 중 임신 12주에서 26주사이의 양수검사를 한 임산부로 분만 한 지 180일이 경과하지 아니한자,검사후 유산한 임부는 유산 시 180일이 경과하지 아니한자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "임신전부터 주소지가 하동군으로 된 임산부 중 임신 12주에서 26주사이의 양수검사를 한 임산부로 분만 한 지 180일이 경과하지 아니한자,검사후 유산한 임부는 유산 시 180일이 경과하지 아니한자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·제외 대상·그 밖의 대상 조건", "excerpt": "임신전부터 주소지가 하동군으로 된 임산부 중 임신 12주에서 26주사이의 양수검사를 한 임산부로 분만 한 지 180일이 경과하지 아니한자,검사후 유산한 임부는 유산 시 180일이 경과하지 아니한자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001625",
       "policyName": "근로능력평가용 진단서 발급비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001625&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 당해연도 근로능력평가용 진단서 발급 대상자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 당해연도 근로능력평가용 진단서 발급 대상자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자 중 당해연도 근로능력평가용 진단서 발급 대상자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 당해연도 근로능력평가용 진단서 발급 대상자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "544000000101",
       "policyName": "불우세대 명절(설,추석) 위문",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000302&bnefType=all&svcId=544000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급자, 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활수급자, 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -59,16 +62,15 @@
       "source": "GOV24",
       "sourcePolicyId": "544000000103",
       "policyName": "취약계층 주거환경 정비",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000672&bnefType=all&svcId=544000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급자, 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활수급자, 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -76,29 +78,35 @@
       "source": "GOV24",
       "sourcePolicyId": "544000000104",
       "policyName": "차상위계층 국민건강보험료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000872&bnefType=all&svcId=544000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "차상위계층"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "NEAR_POOR", "core": true, "excerpt": "차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "LIKELY"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "544000000108",
       "policyName": "지자체 예방접종 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002006&bnefType=all&svcId=544000000108",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "BETWEEN", "value": [60, 64], "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
+          {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
+          {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "BETWEEN", "value": [60, 64], "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
           {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"},
           {"field": "veteran", "operator": "EQ", "value": true, "core": true, "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"}
         ]}
@@ -108,7 +116,7 @@
         {"name": "수급 자격", "excerpt": "인플루엔자 : 하동군 주소지를 둔 60~64세, 수급자, 장애인, 국가유공자 본인"}
       ],
       "examples": [
-        {"profile": {"age": 60}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "householdSize": 1, "recognizedIncome": 9000000, "disability": false, "veteran": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -185,12 +193,16 @@
       "source": "GOV24",
       "sourcePolicyId": "544000000130",
       "policyName": "전입학생지원금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128540&bnefType=all&svcId=544000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "전입 신고 하여 3개월 이상 군에 거주하는 자 중 부모와 전입하여 군내 중ㆍ고등학교에 재학하는 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "전입 신고 하여 3개월 이상 군에 거주하는 자 중 부모와 전입하여 군내 중ㆍ고등학교에 재학하는 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "전입 신고 하여 3개월 이상 군에 거주하는 자 중 부모와 전입하여 군내 중ㆍ고등학교에 재학하는 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "전입 신고 하여 3개월 이상 군에 거주하는 자 중 부모와 전입하여 군내 중ㆍ고등학교에 재학하는 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "전입 신고 하여 3개월 이상 군에 거주하는 자 중 부모와 전입하여 군내 중ㆍ고등학교에 재학하는 학생"}
         ]}
       ]},
       "unstructured": [

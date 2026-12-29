@@ -27,56 +27,50 @@
       "source": "GOV24",
       "sourcePolicyId": "399000000102",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001410&bnefType=all&svcId=399000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"}
-        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아 출생일 기준 부 또는 모가 남양주시에 주민등록을 두고 실제 거주중인 장애인"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "399000000105",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001420&bnefType=all&svcId=399000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생신고일 기준 남양주시에 주민등록을 두고 신청일 현재 남양주시에 주민등록 및 거주하는 영아의 부, 모 또는 사실상 양육자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영아의 출생신고일 기준 남양주시에 주민등록을 두고 신청일 현재 남양주시에 주민등록 및 거주하는 영아의 부, 모 또는 사실상 양육자"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영아의 출생신고일 기준 남양주시에 주민등록을 두고 신청일 현재 남양주시에 주민등록 및 거주하는 영아의 부, 모 또는 사실상 양육자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 관할 주민센터 방문 또는 인터넷 신청 (정부24(행복출산))"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기", "excerpt": "영아의 출생신고일 기준 남양주시에 주민등록을 두고 신청일 현재 남양주시에 주민등록 및 거주하는 영아의 부, 모 또는 사실상 양육자"},
         {"name": "그 밖의 대상 조건", "excerpt": "영아 : 출생후 1년미만의 사람"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "399000000106",
       "policyName": "남양주시 청소년 인터넷 수능방송 수강권 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001421&bnefType=all&svcId=399000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "남양주시 13~19세 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "남양주시 13~19세 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "남양주시 13~19세 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -91,18 +85,20 @@
       "source": "GOV24",
       "sourcePolicyId": "399000000107",
       "policyName": "중풍 ‧ 와상 노인 생활용품 지원(기저귀)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001825&bnefType=all&svcId=399000000107",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 중 장기요양 등급 외 대상자 중 중풍 ‧ 와상 질환 노인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자 중 장기요양 등급 외 대상자 중 중풍 ‧ 와상 질환 노인"},
         {"field": "age", "operator": "GTE", "value": 60, "core": true, "excerpt": "기초생활수급자 중 장기요양 등급 외 대상자 중 중풍 ‧ 와상 질환 노인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·나이 기준·그 밖의 대상 조건", "excerpt": "기초생활수급자 중 장기요양 등급 외 대상자 중 중풍 ‧ 와상 질환 노인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 60, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -126,11 +122,11 @@
       "source": "GOV24",
       "sourcePolicyId": "399000000113",
       "policyName": "중증장애인 부모세대자녀의 학원교육비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003849&bnefType=all&svcId=399000000113",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활, 차상위계층"},
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "학령기(초등학생 ~ 고등학교)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "○ 지원내용 : 중증장애인의 학령기자녀에게 사설 학원교육비를 지원"}
       ]},
       "unstructured": [
         {"name": "장애인이 있는 가구", "excerpt": "부 또는 모가 장애의 정도가 심한 등록장애인"},
@@ -138,8 +134,9 @@
         {"name": "수급 자격", "excerpt": "국민기초생활, 차상위계층"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -177,34 +174,37 @@
       "source": "GOV24",
       "sourcePolicyId": "399000000117",
       "policyName": "남양주시 초등학생 입학축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806025&bnefType=all&svcId=399000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "입학일 기준으로 남양주시에 부 또는 모와 함께 주민등록을 두고 초등학교에 최초 입학하는 학생"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "입학일 기준으로 남양주시에 부 또는 모와 함께 주민등록을 두고 초등학교에 최초 입학하는 학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·학교 조건·그 밖의 대상 조건", "excerpt": "입학일 기준으로 남양주시에 부 또는 모와 함께 주민등록을 두고 초등학교에 최초 입학하는 학생"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "399000000122",
       "policyName": "다자녀가정 종량제봉투 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105607&bnefType=all&svcId=399000000122",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부 또는 모와 함께 거주하며 남양주시에 주소를 둔 2자녀 이상 가정(막내가 만 18세 이하)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "부 또는 모와 함께 거주하며 남양주시에 주소를 둔 2자녀 이상 가정(막내가 만 18세 이하)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "부 또는 모와 함께 거주하며 남양주시에 주소를 둔 2자녀 이상 가정(막내가 만 18세 이하)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "부 또는 모와 함께 거주하며 남양주시에 주소를 둔 2자녀 이상 가정(막내가 만 18세 이하)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -282,18 +282,19 @@
       "source": "GOV24",
       "sourcePolicyId": "O00005900002",
       "policyName": "수도요금 감면(기초생활수급자)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001732&bnefType=all&svcId=O00005900002",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활수급자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활수급자"}
       ]},
       "unstructured": [
-        {"name": "수급 자격", "excerpt": "국민기초생활수급자"},
         {"name": "그 밖의 대상 조건", "excerpt": "차상위계층은 해당대상 아님"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

@@ -5,14 +5,10 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000596",
       "policyName": "산모·신생아 건강관리 지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000596&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "산모와 자녀가 부안군에 주민등록을 둔 자녀양육 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모와 자녀가 부안군에 주민등록을 둔 자녀양육 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모와 자녀가 부안군에 주민등록을 둔 자녀양육 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모와 자녀가 부안군에 주민등록을 둔 자녀양육 가정"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "산모와 자녀가 부안군에 주민등록을 둔 자녀양육 가정"},
@@ -22,29 +18,32 @@
         {"name": "선정 기준", "excerpt": "신생아의 출생신고와 주민등록을 군에 하고 출산일부터 신청일 현재 군에 주민등록을 두고 있는 산모1) 1)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002169",
       "policyName": "임신축하용품(마더박스) 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002169&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부안거주, 보건소 임산부 등록자(지원시기 : 임신 24주 이후)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부안거주, 보건소 임산부 등록자(지원시기 : 임신 24주 이후)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "부안거주, 보건소 임산부 등록자(지원시기 : 임신 24주 이후)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부안거주, 보건소 임산부 등록자(지원시기 : 임신 24주 이후)"},
         {"name": "선정 기준", "excerpt": "부안거주 임산부(지원시기 : 임신 24주 이후)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -68,72 +67,70 @@
       "source": "GOV24",
       "sourcePolicyId": "479000000109",
       "policyName": "임산부 산전·기형아 검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002675&bnefType=all&svcId=479000000109",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부안군에 주민등록을 둔 임신 20주 이내 보건소 임산부 등록자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부안군에 주민등록을 둔 임신 20주 이내 보건소 임산부 등록자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "부안군에 주민등록을 둔 임신 20주 이내 보건소 임산부 등록자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "부안군에 주민등록을 둔 임신 20주 이내 보건소 임산부 등록자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "479000000110",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002676&bnefType=all&svcId=479000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 산모가 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 산모가 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 산모가 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "출생일 기준 산모가 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "479000000114",
       "policyName": "출생축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005456&bnefType=all&svcId=479000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생일 기준 부 또는 모 1인이 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생일 기준 부 또는 모 1인이 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생일 기준 부 또는 모 1인이 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 부 또는 모 1인이 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모 1인이 부안군 관내 주민등록을 둔 출산가정(단, 아이 출생신고도 부안에서 해야 함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "479000000120",
       "policyName": "여성농업인 생생카드 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803709&bnefType=all&svcId=479000000120",
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "실제 영농에 종사하고 농어촌지역에 거주하는 여성 농어업인으로 사업연도 기준 만20세이상~만75세 미만(1949.1.1.~2003.12.31.)인자"},
-        {"field": "age", "operator": "BETWEEN", "value": [20, 74], "core": true, "excerpt": "실제 영농에 종사하고 농어촌지역에 거주하는 여성 농어업인으로 사업연도 기준 만20세이상~만75세 미만(1949.1.1.~2003.12.31.)인자"}
+        {"field": "age", "operator": "BETWEEN", "value": [20, 74], "core": true, "excerpt": "실제 영농에 종사하고 농어촌지역에 거주하는 여성 농어업인으로 사업연도 기준 만20세이상~만75세 미만(1949.1.1.~2003.12.31.)인자"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "신청자격 : 실제 영농에 종사하고 농어촌지역에 거주하는 여성 농어업인으로 사업연도 기준 만20세이상~만75세 미만(1949.1.1.~2003.12.31.)인자"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "여성농어업인이란 농업‧농촌 및 식품산업 기본법 시행령 제3조, 임업 및 산촌진흥 촉진에 관한 법률 시행령 제2조, 수산업·어촌 발전 기본법 시행령 제3조에 따른 여성 농어업인을 말함"},
@@ -142,8 +139,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "사업시행 전전년도 농어업 이외 소득이 37백만원 이상 인 자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     }
   ]

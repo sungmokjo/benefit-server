@@ -5,12 +5,12 @@
       "source": "GOV24",
       "sourcePolicyId": "428000000101",
       "policyName": "평일 결식아동 급식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000018&bnefType=all&svcId=428000000101",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "저소득층 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "저소득층 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "저소득층 아동"}
         ]}
       ]},
       "unstructured": [
@@ -98,18 +98,19 @@
       "source": "GOV24",
       "sourcePolicyId": "428000000119",
       "policyName": "출산축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006602&bnefType=all&svcId=428000000119",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아 출생일 또는 입양일 기준으로 1년 전부터 계속하여 평창군에 주민등록을 두고 실제 거주하며"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생일 또는 입양일 기준으로 1년 전부터 계속하여 평창군에 주민등록을 두고 실제 거주하며"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "신생아 출생일 또는 입양일 기준으로 1년 전부터 계속하여 평창군에 주민등록을 두고 실제 거주하며"},
         {"name": "그 밖의 대상 조건", "excerpt": "신생(입양)아와 함께 주민등록이 군에 등재되어 있는 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     },
     {

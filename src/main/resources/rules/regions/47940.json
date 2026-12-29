@@ -5,14 +5,13 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000374",
       "policyName": "어르신목욕비및이미용비지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000374&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "지급기준일 현재 울릉군에 주민등록을 두고 거주하는 65세 이상의 주민"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "지급기준일 현재 울릉군에 주민등록을 두고 거주하는 65세 이상의 주민"},
-        {"name": "선정 기준", "excerpt": "만65세 이상, 울릉군거주"}
+        {"name": "그 밖의 대상 조건", "excerpt": "지급기준일 현재 울릉군에 주민등록을 두고 거주하는 65세 이상의 주민"}
       ],
       "examples": [
         {"profile": {"age": 65}, "expected": "NEEDS_INFO"},
@@ -40,16 +39,17 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000103",
       "policyName": "희귀난치성질환자 수진 교통비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000240&bnefType=all&svcId=526000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위본인부담경감자 중 희귀난치성질환자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초수급자 및 차상위본인부담경감자 중 희귀난치성질환자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초수급자 및 차상위본인부담경감자 중 희귀난치성질환자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "기초수급자 및 차상위본인부담경감자 중 희귀난치성질환자"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -57,12 +57,16 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000106",
       "policyName": "임산부·아동 건강관리 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002184&bnefType=all&svcId=526000000106",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "울릉군내 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "울릉군내 주소지를 둔 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "울릉군내 주소지를 둔 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "출생가정에 신생아용품 지원"}
         ]}
       ]},
       "unstructured": [
@@ -70,7 +74,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -91,21 +97,18 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000114",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005262&bnefType=all&svcId=526000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산 6개월전부터 울릉군내 주민등록을 두고 실거주하는 부모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산 6개월전부터 울릉군내 주민등록을 두고 실거주하는 부모"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 6개월전부터 울릉군내 주민등록을 두고 실거주하는 부모"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산 6개월전부터 울릉군내 주민등록을 두고 실거주하는 부모"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출산 6개월전부터 울릉군내 주민등록을 두고 실거주하는 부모"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -126,12 +129,12 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000117",
       "policyName": "중·고등학교 신입생 교복 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006166&bnefType=all&svcId=526000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "울릉군에 주소지를 두고 관내·외 중·고등학교 1학년으로 입학하는 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "울릉군에 주소지를 두고 관내·외 중·고등학교 1학년으로 입학하는 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "울릉군에 주소지를 두고 관내·외 중·고등학교 1학년으로 입학하는 학생"}
         ]}
       ]},
       "unstructured": [
@@ -178,32 +181,30 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000126",
       "policyName": "산모신생아건강관리지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134016&bnefType=all&svcId=526000000126",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "주민등록상 울릉군 관내 거주 산모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "주민등록상 울릉군 관내 거주 산모"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "주민등록상 울릉군 관내 거주 산모"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "주민등록상 울릉군 관내 거주 산모"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "526000000130",
       "policyName": "청소년센터프로그램운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2137922&bnefType=all&svcId=526000000130",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 청소년 9세 ~ 24세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 청소년 9세 ~ 24세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "관내 청소년 9세 ~ 24세"}
         ]}
       ]},
       "unstructured": [
@@ -218,34 +219,36 @@
       "source": "GOV24",
       "sourcePolicyId": "526000000131",
       "policyName": "울릉한마음꿈터운영사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2138216&bnefType=all&svcId=526000000131",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 0~9세 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 10, "core": true, "excerpt": "관내 0~9세 아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "관내 0~9세 아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 10}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 11}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "526000000132",
       "policyName": "어린이집 운영지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2138316&bnefType=all&svcId=526000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 0세 ~ 5세 (만나이기준)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 0세 ~ 5세 (만나이기준)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "관내 0세 ~ 5세 (만나이기준)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -272,17 +275,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214180",
       "policyName": "울릉 청년창업 컨설팅 지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://ulleung.go.kr/ko/page.do?mnu_uid=657",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 49], "core": true, "excerpt": "만 19세 ~ 49세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(주요내용)창업 컨설팅 교육 지원"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "ㅇ (주요내용)창업 컨설팅 교육 지원"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 50}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     }
   ]

@@ -5,12 +5,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000410",
       "policyName": "결식아동급식비지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000410&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "보호자의 근로 및 질병의 사유로 결식우려가 있는 저소득층 아동"}
         ]}
       ]},
       "unstructured": [
@@ -27,18 +27,20 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000413",
       "policyName": "의치보철지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000413&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 19, "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "NEAR_POOR"], "core": true, "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "양구군에 거주하는 만 19세이상 의료급여 수급권자 및 차상위 본인부담경감자"}
       ],
       "examples": [
-        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 18}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "HOUSING_OR_EDUCATION"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -101,21 +103,23 @@
       "source": "GOV24",
       "sourcePolicyId": "432000000232",
       "policyName": "난임부부 시술비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002076&bnefType=all&svcId=432000000232",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "난임시술을 요하는 의사의 '난임진단서' 제출자로"},
         {"name": "그 밖의 대상 조건", "excerpt": "법적 혼인상태에 있거나, 신청일 기준 1년 이상 사실상 혼인관계를 유지하였다고 관할 보건소로부터 확인된 난임부부(지원신청 접수일 기준)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -160,16 +164,15 @@
       "source": "GOV24",
       "sourcePolicyId": "432000000239",
       "policyName": "저소득층 전세자금 및 창업자금 융자지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003657&bnefType=all&svcId=432000000239",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자 및 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "기초생활수급자 및 차상위계층"}
       ]},
-      "unstructured": [
-        {"name": "수급 자격", "excerpt": "기초생활수급자 및 차상위계층"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "LIKELY"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -195,38 +198,37 @@
       "source": "GOV24",
       "sourcePolicyId": "432000000243",
       "policyName": "공공산후조리원 감면이용료 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004031&bnefType=all&svcId=432000000243",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "공공산후조리원 감면이용료 지원 대상자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "공공산후조리원 감면이용료 지원 대상자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "공공산후조리원 감면이용료 지원 대상자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "양구관내 1년 이상 거주 산모와 그 배우자는 100% 감면"},
         {"name": "그 밖의 대상 조건", "excerpt": "공공산후조리원 감면이용료 지원 대상자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "432000000244",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004647&bnefType=all&svcId=432000000244",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부모가 양구군에 주민등록을 두고 6개월 이상 거주한 영아가 있는 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부모가 양구군에 주민등록을 두고 6개월 이상 거주한 영아가 있는 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간", "excerpt": "부모가 양구군에 주민등록을 두고 6개월 이상 거주한 영아가 있는 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

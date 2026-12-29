@@ -43,19 +43,20 @@
       "source": "GOV24",
       "sourcePolicyId": "310000000115",
       "policyName": "한부모가족 자녀 학습 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004364&bnefType=all&svcId=310000000115",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"},
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"}
+        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [4, 12], "core": true, "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "법정 저소득한부모가족 4세 ~ 12세 자녀"}
       ],
       "examples": [
-        {"profile": {"householdType": "SINGLE_PARENT", "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdType": "SINGLE_PARENT", "childCount": 1, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdType": "SINGLE_PARENT", "childCount": 1, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -129,20 +130,22 @@
       "source": "GOV24",
       "sourcePolicyId": "310000000122",
       "policyName": "임신초기검사 및 기형아검사 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005850&bnefType=all&svcId=310000000122",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "노원구에 주민등록 주소지를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "노원구에 주민등록 주소지를 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "노원구에 주민등록 주소지를 둔 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "노원구에 주민등록 주소지를 둔 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

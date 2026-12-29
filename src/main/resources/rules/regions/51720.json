@@ -26,11 +26,15 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000586",
       "policyName": "취약계층 능력개발 학습지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000586&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "국민기초생활보장수급자 및 법정한부모가정 자녀"}
         ]}
       ]},
@@ -39,7 +43,7 @@
         {"name": "선정 기준", "excerpt": "국민기초생활보장수급자,법정한부모"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -47,12 +51,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00000587",
       "policyName": "학기중토.일.공휴일급식지원(교육청사업)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000587&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원대상 : 결식우려가 있는 수급자.차상위.한부모 등의 아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 결식우려가 있는 수급자.차상위.한부모 등의 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "지원대상 : 결식우려가 있는 수급자.차상위.한부모 등의 아동"}
         ]}
       ]},
       "unstructured": [
@@ -70,18 +74,20 @@
       "source": "GOV24",
       "sourcePolicyId": "425000000626",
       "policyName": "저소득 노인 건강진단비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000436&bnefType=all&svcId=425000000626",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"},
+        {"field": "welfareStatus", "operator": "EQ", "value": "LIVELIHOOD_OR_MEDICAL", "core": true, "excerpt": "관내거주 만65세이상 의료급여 수급권자"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "관내거주 만65세이상 의료급여 수급권자"}
       ],
       "examples": [
-        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 65, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -128,14 +134,16 @@
       "source": "GOV24",
       "sourcePolicyId": "425000000641",
       "policyName": "출생아 안전보험 가입 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003773&bnefType=all&svcId=425000000641",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"}
       ]},
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "LIKELY"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "LIKELY"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -160,33 +168,30 @@
       "source": "GOV24",
       "sourcePolicyId": "425000000648",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006010&bnefType=all&svcId=425000000648",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모, 지원대상자를 양육하는 친권자에게 출산장려금 지원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "425000000649",
       "policyName": "가정위탁 양육보조금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006209&bnefType=all&svcId=425000000649",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"}
         ]}
       ]},
       "unstructured": [
@@ -201,21 +206,27 @@
       "source": "GOV24",
       "sourcePolicyId": "425000000650",
       "policyName": "임산부 및 영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006333&bnefType=all&svcId=425000000650",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 보건소 등록 임산부, 영유아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "관내 보건소 등록 임산부, 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

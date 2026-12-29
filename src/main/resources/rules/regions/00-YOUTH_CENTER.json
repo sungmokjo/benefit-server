@@ -5,15 +5,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20240109005400100001",
       "policyName": "신생아 특례 구입·전세대출",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp",
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(소득) 대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
@@ -21,8 +17,9 @@
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(주택가격, 보증금) 구입: 대상 주택 가액 9억원 이하, 전세: 보증금 5억원(지방 4억원 이하)"}
       ],
       "examples": [
-        {"profile": {"homeless": true, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -122,19 +119,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250103005400210044",
       "policyName": "창업보육센터 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://sanhak.hanseo.ac.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "지원대상 : 창업 준비자"}
       ]},
       "unstructured": [
         {"name": "창업 여부", "excerpt": "창업 준비자"},
-        {"name": "취업 상태", "excerpt": "지원대상 : 창업 준비자"},
-        {"name": "이용 지역", "excerpt": "만 18세 ~ 39세", "note": "충청남도 서산시에 있는 시설을 이용할 때 받을 수 있어요."}
+        {"name": "취업 상태", "excerpt": "지원대상 : 창업 준비자"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -212,10 +210,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250112005400110167",
       "policyName": "산림산업 창업지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.kofpi.or.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "2. 청년 산림인 창업지원"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "세부사업별로 공고시 신청자격 알림"},
@@ -223,18 +222,20 @@
         {"name": "취업 상태", "excerpt": "2. 청년 산림인 창업지원"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250113005400110171",
       "policyName": "청년어업인 정착지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250113005400110171",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "(서면평가) 접수된 청년어업인의 자격과 요건 등에 대해 서면평가 점수가 60점 이상인 청년어업인을 면접대상자로 선정"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "첨부파일(2025년 청년어촌정착지원 사업시행지침 사업) 선정 제외대상 참고"},
@@ -242,8 +243,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 40세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -286,10 +288,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250113005400110192",
       "policyName": "청년임업인 특성화교육",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.kofpi.or.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "청년(임업인, 예비임업인) 대상"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "임업에 종사하고자 하는 예비임업인(일반인, 청년), 임업에 종사하고 있는 청년임업인 등"},
@@ -297,8 +300,9 @@
         {"name": "특화 분야", "excerpt": "만 19세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -450,17 +454,18 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250123005400110388",
       "policyName": "육아기 근로시간 단축 급여",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/999000000007?administOrgCd=ALL",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀 연령 확대: 만 8세(초등학교 2학년) 이하 → 만 12세(초등학교 6학년) 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "자녀 연령 확대: 만 8세(초등학교 2학년) 이하 → 만 12세(초등학교 6학년) 이하"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "자녀 연령 확대: 만 8세(초등학교 2학년) 이하 → 만 12세(초등학교 6학년) 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -830,15 +835,14 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250522005400210869",
       "policyName": "서울시 위원회 청년위촉 지정 및 관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250522005400210869",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
         {"field": "sigunguCode", "operator": "EQ", "value": "11", "core": false, "excerpt": "사업 대상 : 서울 거주 또는 서울에서 활동하는 청년"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "위원회의 범위 등)"},
-        {"name": "이용 지역", "excerpt": "만 19세 ~ 39세", "note": "서울특별시 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
+        {"name": "그 밖의 대상 조건", "excerpt": "위원회의 범위 등)"}
       ],
       "examples": [
         {"profile": {"age": 25, "sigunguCode": "11110"}, "expected": "NEEDS_INFO"},
@@ -1264,17 +1268,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250621005400111088",
       "policyName": "청년귀농 장기교육",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20250621005400111088",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 40, "core": true, "excerpt": "만 40세 이하"}
+        {"field": "age", "operator": "LTE", "value": 40, "core": true, "excerpt": "만 40세 이하"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "만 40세 미만의 청년 귀농희망자를 대상으로 청년특화 실전형 귀농교육과정 개발, 운영"}
       ]},
       "unstructured": [
         {"name": "농업 종사 여부", "excerpt": "만 40세 미만의 청년 귀농희망자를 대상으로 청년특화 실전형 귀농교육과정 개발, 운영"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -1373,17 +1379,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250624005400111130",
       "policyName": "청년창업기업 보증",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.kibo.or.kr/dbranch/index.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [17, 39], "core": true, "excerpt": "만 17세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [17, 39], "core": true, "excerpt": "만 17세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "청년창업기업에 대한 보증료 감면, 보증비율 상향, 산정특례 등"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "청년창업기업에 대한 보증료 감면, 보증비율 상향, 산정특례 등"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -1688,18 +1696,20 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250902005400211578",
       "policyName": "안계행복플랫폼청년창업점포운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.usc.go.kr",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"},
-        {"field": "sigunguCode", "operator": "EQ", "value": "47730", "core": true, "excerpt": "(대상) 지역 청년"}
+        {"field": "sigunguCode", "operator": "EQ", "value": "47730", "core": true, "excerpt": "(대상) 지역 청년"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "(목적) 안계행복플랫폼 내 청년창업점포 입점자 운영 지원"}
       ]},
       "unstructured": [
         {"name": "지원 상황", "excerpt": "만 19세 ~ 45세"}
       ],
       "examples": [
-        {"profile": {"sigunguCode": "47730", "age": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"sigunguCode": "11110", "age": 19}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"sigunguCode": "47730", "age": 19, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "11110", "age": 19}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"sigunguCode": "47730", "age": 19, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -1721,14 +1731,13 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250902005400211581",
       "policyName": "청년시설활성화프로젝트",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.usc.go.kr",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "관내 청년시설 7개소"},
-        {"name": "이용 지역", "excerpt": "만 19세 ~ 45세", "note": "경상북도 의성군에 있는 시설을 이용할 때 받을 수 있어요."}
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 청년시설 7개소"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -1739,14 +1748,13 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20250902005400211585",
       "policyName": "청년인큐베이팅공유공간운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.usc.go.kr",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
       ]},
       "unstructured": [
-        {"name": "창업 여부", "excerpt": "예비창업청년"},
-        {"name": "이용 지역", "excerpt": "만 19세 ~ 45세", "note": "경상북도 의성군에 있는 시설을 이용할 때 받을 수 있어요."}
+        {"name": "창업 여부", "excerpt": "예비창업청년"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -1899,18 +1907,19 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260313005400212154",
       "policyName": "부모급여(영아수당) 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 1세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "만 1세 이하"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "어린이집 등 취학시 보육료 차액분을 감하고 지급될 수 있음"},
         {"name": "제외 대상", "excerpt": "아이돌봄서비스(영아종일제) 이용시 등 제한될 수 있음"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -2051,14 +2060,13 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260330005400212320",
       "policyName": "청년시설 활성화 프로젝트",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.usc.go.kr/youth/page.do?mnu_uid",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 45], "core": true, "excerpt": "만 19세 ~ 45세"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "관내 위탁운영 청년시설 6개소"},
-        {"name": "이용 지역", "excerpt": "만 19세 ~ 45세", "note": "경상북도 의성군에 있는 시설을 이용할 때 받을 수 있어요."}
+        {"name": "그 밖의 대상 조건", "excerpt": "관내 위탁운영 청년시설 6개소"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -2153,16 +2161,14 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260527005400113224",
       "policyName": "청년 국가기술자격 응시료 지원 사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=Q&gId=",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "LTE", "value": 35, "core": true, "excerpt": "34세 이하 청년"}
       ]},
-      "unstructured": [
-        {"name": "출생연도", "excerpt": "’26년 기준 ’91.1.1. 이후 출생자"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25}, "expected": "LIKELY"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -2170,10 +2176,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260528005400113226",
       "policyName": "(문체부) 청년예술인 예술활동 적립계좌",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.artloan.kr/notice/savingsAccount.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "ART", "core": true, "excerpt": "「예술인복지법」상 예술활동증명을 완료한 예술인(신청일 기준 예술활동증명 유효자)"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "일반 예술활동증명 완료자(공개 발표된 예술활동, 예술활동 수입, 경력단절예술인, 특수한 작업방식, 무형유산 관련 특례), 신진예술인 예술활동증명 완료자"},
@@ -2183,8 +2190,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "ART"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -2494,16 +2502,14 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260921005400113469",
       "policyName": "찾아가는 청년주거 상담소",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.nysc.or.kr/nysc/",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
       ]},
-      "unstructured": [
-        {"name": "나이 기준·그 밖의 대상 조건", "excerpt": "주거정책에 관심있는 청년"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25}, "expected": "LIKELY"},
         {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -2644,34 +2650,38 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260922005400113508",
       "policyName": "K-푸드 창업사관학교",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.foodpolis.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "식품분야 청년 예비·초기 창업자 대상 전문교육, 시제품 제작, 투자유치 및 판로 등 창업·사업화 지원"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "전문교육, 시제품 제작, 투자유치 및 판로 등 창업·사업화 지원"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260922005400113513",
       "policyName": "청년귀농 장기교육",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.greendaero.go.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "만 40세 미만의 귀농 희망 청년을 대상으로 총 300~100시간 영농에 필요한 교육 실시. 청년에게는 교육비 지원(국고 90%)"}
       ]},
       "unstructured": [
         {"name": "농업 종사 여부", "excerpt": "만 40세 미만의 귀농 희망 청년을 대상으로 총 300~100시간 영농에 필요한 교육 실시. 청년에게는 교육비 지원(국고 90%)"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -2766,10 +2776,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260922005400113533",
       "policyName": "청년특화주택 공급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.myhome.go.kr/hws/portal/main/getMgtMainPage.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 39], "core": true, "excerpt": "만 18세 ~ 39세"},
+        {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "기혼 청년의 경우, 신청 불가"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "무주택자이면서, 미혼인 청년(대학생 포함)"}
       ]},
       "unstructured": [
         {"name": "재산 기준·그 밖의 대상 조건", "excerpt": "통합공공임대주택 자산/챠랑가액 기준 만족"},
@@ -2778,8 +2790,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "maritalStatus": "SINGLE", "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "maritalStatus": "SINGLE", "homeless": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -2837,15 +2850,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260922005400113542",
       "policyName": "신생아 특례 구입·전세대출",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp",
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(소득) 대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
@@ -2853,8 +2862,9 @@
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(주택가격, 보증금) 구입: 대상 주택 가액 9억원 이하, 전세: 보증금 5억원(지방 4억원 이하)"}
       ],
       "examples": [
-        {"profile": {"homeless": true, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -3045,10 +3055,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260923005400113570",
       "policyName": "유망청년창업기업 보증 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.kodit.or.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [17, 39], "core": true, "excerpt": "만 17세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [17, 39], "core": true, "excerpt": "만 17세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "업력 요건: 창업 후 7년 이내의 유망창업기업"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "대표자(실제경영자 포함) 연령: 만 17세 이상 만 39세 이하"},
@@ -3056,8 +3067,9 @@
         {"name": "특화 분야", "excerpt": "만 17세 ~ 39세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -3081,35 +3093,39 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260923005400113576",
       "policyName": "청년 전월세 대출보증",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.hf.go.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"},
+        {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "연소득 7천만원 이하인 만 19~34세 무주택 청년"}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "ㅁ대상: 연소득 7천만원 이하인 만 19~34세 무주택 청년"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "homeless": true}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "homeless": false}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260923005400113580",
       "policyName": "신산업 분야 청년창업기업 세제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1070366&cbIdx=86&utm_source=chatgpt.com",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [15, 34], "core": true, "excerpt": "만 15세 ~ 34세"}
+        {"field": "age", "operator": "BETWEEN", "value": [15, 34], "core": true, "excerpt": "만 15세 ~ 34세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "ㅁ 지원대상: AI 등 신산업 분야 청년 창업기업"}
       ]},
       "unstructured": [
         {"name": "나이 기준·창업 여부·그 밖의 대상 조건", "excerpt": "AI 등 신산업 분야 청년 창업기업"},
         {"name": "특화 분야", "excerpt": "만 15세 ~ 34세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -3150,12 +3166,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260923005400113587",
       "policyName": "직업계고 채용연계형 직무교육과정 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://hi.korchamhrd.net/cms/contents.do?rootMenuId=5225&menuId=5225&cms_id=about",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 16세 ~ 18세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 16세 ~ 18세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 16세 ~ 18세"}
         ]}
       ]},
       "unstructured": [
@@ -3170,12 +3186,12 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260923005400113588",
       "policyName": "직업계고 학생 현장실습 내실화",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://portal.kosaf.go.kr/CO/jcAction.do",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 16세 ~ 18세"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 16세 ~ 18세"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 16세 ~ 18세"}
         ]}
       ]},
       "unstructured": [
@@ -3296,10 +3312,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260929005400113652",
       "policyName": "청년어업인 어촌정착지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.sealife.go.kr/policy/policy2.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 40], "core": true, "excerpt": "만 18세 ~ 40세"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": true, "excerpt": "(서면평가) 접수된 청년어업인의 자격과 요건 등에 대해 서면평가 점수"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "첨부파일(2026년 청년어촌정착지원 사업시행지침 사업) 선정 제외대상 참고"},
@@ -3307,8 +3324,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "만 18세 ~ 40세"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -3546,35 +3564,39 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261001005400113753",
       "policyName": "청년 창업기업 정기 세무조사 유예 우대",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=41126&cntntsId=239081",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 34], "core": true, "excerpt": "만 18세 ~ 34세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 34], "core": true, "excerpt": "만 18세 ~ 34세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "청년 창업기업 정기 세무조사 유예 우대"}
       ]},
       "unstructured": [
         {"name": "제외 대상·그 밖의 대상 조건", "excerpt": "｢조세특례제한법 시행령｣ 제2조제1항에 따른 중소기업 요건 충족"},
         {"name": "취업 상태", "excerpt": "(일자리 창출기업 정기 세무조사 유예)조사착수연도 상시근로자 수(연평균)가 직전연도 대비 2%(최소 1명) 이상 증가시킬 계획이 있는 중소기업"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261001005400113754",
       "policyName": "청년 창업자 세무정보 제공 및 상담",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.nts.go.kr/taxpayer_advocate/cm/cntnts/cntntsView.do?mi=11497&cntntsId=8303",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 34], "core": true, "excerpt": "만 19세 ~ 34세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "청년 창업자 세무정보 제공 및 상담"}
       ]},
       "unstructured": [
         {"name": "취업 상태", "excerpt": "ㅇ청년 창업자들이 사업에 전념할 수 있도록 창업지원기관과의 협업을 통해 청년 맞춤형 세무정보 제공"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -3635,14 +3657,13 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261002005400213810",
       "policyName": "청년성장프로젝트",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.4242.or.kr/",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [15, 39], "core": true, "excerpt": "만 15세 ~ 39세"}
       ]},
       "unstructured": [
-        {"name": "취업 상태", "excerpt": "미취업 청년 등의 구직단념을 예방하기 위해 일상 및 구직의욕 유지를 지원하기 위한 맞춤형 프로그램으로 노동시장 참여 등 지원"},
-        {"name": "이용 지역", "excerpt": "만 15세 ~ 39세", "note": "세종특별자치시 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
+        {"name": "취업 상태", "excerpt": "미취업 청년 등의 구직단념을 예방하기 위해 일상 및 구직의욕 유지를 지원하기 위한 맞춤형 프로그램으로 노동시장 참여 등 지원"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
@@ -3758,51 +3779,55 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261014005400213947",
       "policyName": "함께 키워요! K보듬 6000",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://k6000.or.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 12세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "ㅇ (대상) 영유아~초등학생"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·혼인 상태·이용 지역", "excerpt": "만 12세 이하", "note": "경상북도 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261014005400213948",
       "policyName": "K보듬 6000 0세 특화반 운영",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://k6000.or.kr/",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 1세 이하"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "만 1세 이하"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·혼인 상태·이용 지역", "excerpt": "만 1세 이하", "note": "경상북도 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261020005400214076",
       "policyName": "공공임대주택 활용 청년창업 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://bukgu.gwangju.kr/menu.es?mid=c20704000000",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"}
+        {"field": "age", "operator": "BETWEEN", "value": [19, 39], "core": true, "excerpt": "만 19세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "예비청년창업가 및 3년 이내 청년창업기업(북구 청년창업가 우대)"}
       ]},
       "unstructured": [
         {"name": "창업 여부·그 밖의 대상 조건", "excerpt": "예비청년창업가 및 3년 이내 청년창업기업(북구 청년창업가 우대)"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -3824,10 +3849,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261021005400214241",
       "policyName": "전남형 청년창업 사관학교",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.jnstartup.co.kr/business.cs?act=view&bsinId=1861",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"}
+        {"field": "age", "operator": "BETWEEN", "value": [18, 45], "core": true, "excerpt": "만 18세 ~ 45세"},
+        {"field": "workField", "operator": "EQ", "value": "BUSINESS", "core": false, "excerpt": "창업기술사업화비 월 100만원, 창업공간, 멘토링, 교육 등"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "특화분야 : 지역특화기술(에너지, AI, 우주항공, 바이오, 이차전지, 농수산기술, 문화관광)"},
@@ -3835,22 +3861,22 @@
         {"name": "특화 분야·이용 지역", "excerpt": "만 18세 ~ 45세", "note": "전남광주통합특별시 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "BUSINESS"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 46}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261023005400214298",
       "policyName": "함평만남레시피 - 남녀만남지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.hampyeong.go.kr/youth",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [27, 40], "core": true, "excerpt": "연령: 만 27세 ~ 40세"},
         {"field": "maritalStatus", "operator": "EQ", "value": "SINGLE", "core": true, "excerpt": "만남의 기회가 부족한 청년 미혼 남녀에게 교류의 장 마련을 통한 자연스러운 커플 매칭 유도"}
       ]},
       "unstructured": [
-        {"name": "혼인 상태", "excerpt": "연령: 만 27세 ~ 40세"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "연령: 만 27세 ~ 40세"}
       ],
       "examples": [
@@ -3880,10 +3906,11 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261025005400214388",
       "policyName": "K-Art 청년 창작자 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.ncas.or.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 40, "core": true, "excerpt": "연령: 만 1세 ~ 39세"}
+        {"field": "age", "operator": "LTE", "value": 40, "core": true, "excerpt": "연령: 만 1세 ~ 39세"},
+        {"field": "workField", "operator": "EQ", "value": "ART", "core": true, "excerpt": "특화분야 : 예술, 창작"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "특화분야 : 예술, 창작"},
@@ -3892,22 +3919,22 @@
         {"name": "출생 연도", "excerpt": "만 39세이하(1986. 1. 1. 이후 출생) 순수예술 원천창작 예술가 개인에 창작지원금 900만원지급"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "ART"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 41}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261025005400214392",
       "policyName": "청년 자살시도자 치료비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://jeonnam-gwangju.go.kr",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "BETWEEN", "value": [15, 34], "core": true, "excerpt": "만 15세 ~ 34세"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "본인 거주지의 기초정신건강복지센터 사례관리 서비스에 동의 한 자에 해당"},
-        {"name": "이용 지역", "excerpt": "만 15세 ~ 34세", "note": "전남광주통합특별시 기관이 운영하는 사업이에요. 사는 곳 제한이 있는지 운영 기관에 확인해 주세요."}
+        {"name": "그 밖의 대상 조건", "excerpt": "본인 거주지의 기초정신건강복지센터 사례관리 서비스에 동의 한 자에 해당"}
       ],
       "examples": [
         {"profile": {"age": 25}, "expected": "NEEDS_INFO"},

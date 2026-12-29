@@ -22,37 +22,49 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001832",
       "policyName": "기초생활수급자 명절위문금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001832&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자(생계,의료급여수급자)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급자(생계,의료급여수급자)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장수급자(생계,의료급여수급자)"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "국민기초생활보장수급자(생계,의료급여수급자)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "567000000102",
       "policyName": "취약계층 및 셋째아 이상 산후조리비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000927&bnefType=all&svcId=567000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"},
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"},
+          {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"}
         ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·수급 자격·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 기준 창원시에 1년이상 주소를 둔 취약계층(기초생활수급 및 차상위)및 셋째아 이상 출산가정"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -76,27 +88,29 @@
       "source": "GOV24",
       "sourcePolicyId": "567000000104",
       "policyName": "임산부 진료비 플러스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001082&bnefType=all&svcId=567000000104",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 창원시에 1년이상 주소를 둔 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 창원시에 1년이상 주소를 둔 임산부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "신청일 기준 창원시에 1년이상 주소를 둔 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 기준 창원시에 1년이상 주소를 둔 임산부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "567000000105",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001213&bnefType=all&svcId=567000000105",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"},
@@ -104,15 +118,17 @@
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "건강보험료 본인부담금 합산액이 기준중위소득 150%이하 출산가구"},
         {"name": "그 밖의 대상 조건", "excerpt": "예외지원 : 150%초과 출산가구, 둘째아이상 출산가정, 결혼이민산모, 희귀난치질환산모, 장애인산모 및 장애신생아, 새터민산모, 미혼모산모, 미숙아 출산가정 등"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -136,12 +152,16 @@
       "source": "GOV24",
       "sourcePolicyId": "567000000111",
       "policyName": "임산부 영유아 관리지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001239&bnefType=all&svcId=567000000111",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 임산부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 임산부"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 임산부"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 임산부로 보건소에서 임산부 등록을 한 임산부에 한하여 유축기 최대 3주 대여(출산 60일 이내 신청 가능)"}
         ]}
       ]},
       "unstructured": [
@@ -149,7 +169,9 @@
       ],
       "examples": [
         {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -208,20 +230,21 @@
       "source": "GOV24",
       "sourcePolicyId": "567000000119",
       "policyName": "아토피 천식 예방관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004919&bnefType=all&svcId=567000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"}
         ]},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "관내 거주 18세 미만 알레르기질환자중 기초생활수급권자, 차상위계층"}
       ],
       "examples": [
-        {"profile": {"age": 16, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 16, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"age": 40, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -229,16 +252,14 @@
       "source": "GOV24",
       "sourcePolicyId": "567000000122",
       "policyName": "지역화폐(창원사랑상품권)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005493&bnefType=all&svcId=567000000122",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 14, "core": true, "excerpt": "만 14세 이상 개인"}
       ]},
-      "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "만 14세 이상 개인"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 25}, "expected": "LIKELY"},
         {"profile": {"age": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -267,22 +288,19 @@
       "source": "GOV24",
       "sourcePolicyId": "567000000132",
       "policyName": "(창원시) 출산축하금(시민1주년 축하금)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110228&bnefType=all&svcId=567000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생신고일 기준으로 부 또는 모가 3개월 전부터 신청일 현재까지 계속하여 창원시에 주민등록이 되어 있고 실제 거주하는 가정의 부 또는 모"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "지원금액 : 첫째아 50만원, 둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "지원금액 : 첫째아 50만원, 둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 지원금액 : 첫째아 50만원,  둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "영아의 출생신고일 기준으로 부 또는 모가 3개월 전부터 신청일 현재까지 계속하여 창원시에 주민등록이 되어 있고 실제 거주하는 가정의 부 또는 모"},
         {"name": "그 밖의 대상 조건", "excerpt": "(단, 거주기간이 3개월 미만인 경우에는 계속하여 3개월이상 거주하면 가능)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {

@@ -41,16 +41,17 @@
       "source": "GOV24",
       "sourcePolicyId": "485000000108",
       "policyName": "저소득층 행복나눔 주택개선 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002874&bnefType=all&svcId=485000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득층(차상위계층 이하)"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "저소득층(차상위계층 이하)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "저소득층(차상위계층 이하)"}
       ]},
       "unstructured": [
         {"name": "수급 자격", "excerpt": "저소득층(차상위계층 이하)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
@@ -110,42 +111,45 @@
       "source": "GOV24",
       "sourcePolicyId": "485000000118",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002989&bnefType=all&svcId=485000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "485000000119",
       "policyName": "출산축하용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003403&bnefType=all&svcId=485000000119",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내 주소지를 두고 보건기관에 등록된 임신부 또는 관내 출생신고한 신생아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -170,29 +174,35 @@
       "source": "GOV24",
       "sourcePolicyId": "485000000125",
       "policyName": "다자녀가정 기저귀 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004982&bnefType=all&svcId=485000000125",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 주소를 두고 있는 만 2세 미만의 영아를 둔 당해년도 다자녀(2인 이상) 출생 가구"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "관내 주소를 두고 있는 만 2세 미만의 영아를 둔 당해년도 다자녀(2인 이상) 출생 가구"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "관내 주소를 두고 있는 만 2세 미만의 영아를 둔 당해년도 다자녀(2인 이상) 출생 가구"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·자녀 순서·출산 여부와 시기", "excerpt": "관내 주소를 두고 있는 만 2세 미만의 영아를 둔 당해년도 다자녀(2인 이상) 출생 가구"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "485000000127",
       "policyName": "방문건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004990&bnefType=all&svcId=485000000127",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 65, "core": true, "excerpt": "담양군 관내 65세 이상 기초수급자/차상위/독거노인 중 건강위험군"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "담양군 관내 65세 이상 기초수급자/차상위/독거노인 중 건강위험군"},
+          {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "담양군 관내 65세 이상 기초수급자/차상위/독거노인"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "담양군 관내 65세 이상 기초수급자/차상위/독거노인 중 건강위험군"},
           {"field": "householdSize", "operator": "EQ", "value": 1, "core": true, "excerpt": "담양군 관내 65세 이상 기초수급자/차상위/독거노인"}
         ]}
       ]},
@@ -201,7 +211,7 @@
         {"name": "그 밖의 대상 조건", "excerpt": "노인건강검진비 지원 : 65세 이상 기초수급권자(예산범위내)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 65, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "recognizedIncome": 500000, "age": 20}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"householdSize": 3, "recognizedIncome": 90000000, "age": 65}, "expected": "NOT_ELIGIBLE"}
       ]
@@ -234,12 +244,16 @@
       "source": "GOV24",
       "sourcePolicyId": "485000000131",
       "policyName": "초등학교 입학 축하금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106103&bnefType=all&svcId=485000000131",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "매년 입학일 기준으로 신청일 현재까지 담양군에 주민등록을 둔 관내 초등학교 1학년 최초 입학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "매년 입학일 기준으로 신청일 현재까지 담양군에 주민등록을 둔 관내 초등학교 1학년 최초 입학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "매년 입학일 기준으로 신청일 현재까지 담양군에 주민등록을 둔 관내 초등학교 1학년 최초 입학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "매년 입학일 기준으로 신청일 현재까지 담양군에 주민등록을 둔 관내 초등학교 1학년 최초 입학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "매년 입학일 기준으로 신청일 현재까지 담양군에 주민등록을 둔 관내 초등학교 1학년 최초 입학생"}
         ]}
       ]},
       "unstructured": [
@@ -269,18 +283,19 @@
       "source": "GOV24",
       "sourcePolicyId": "485000000135",
       "policyName": "담양군 출생기본소득 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130216&bnefType=all&svcId=485000000135",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상 : 2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"},
         {"name": "그 밖의 대상 조건", "excerpt": "지급 신청시점부터는 출생아와 부모 모두가 전남(담양군)에 주소를 두고 거주할 것"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
       ]
     }
   ]

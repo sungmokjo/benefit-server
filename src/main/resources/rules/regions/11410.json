@@ -22,10 +22,11 @@
       "source": "GOV24",
       "sourcePolicyId": "312000000104",
       "policyName": "저소득 장애인 생일축하 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000502&bnefType=all&svcId=312000000104",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"}
       ]},
       "unstructured": [
@@ -33,8 +34,9 @@
         {"name": "수급 자격·장애 정도·제외 대상·그 밖의 대상 조건", "excerpt": "기초생활수급자(생계급여) 중 장애정도가 심한 장애인 (단, 65세 이상의 기초생활수급 독거노인은 제외됨- 외로운 어르신 생일축하 사업과 중복)"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -130,7 +132,7 @@
       "source": "GOV24",
       "sourcePolicyId": "312000000123",
       "policyName": "장애인 양육비용 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006234&bnefType=all&svcId=312000000123",
       "rules": {"logic": "AND", "conditions": [
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인 본인 또는 배우자가 출산한 만 7세 미만 아동 양육 장애인 중 신청일 기준 1년전부터 서대문구에 주민등록을 두고 거주하는 장애인"},
@@ -138,14 +140,16 @@
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
-        ]}
+        ]},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "장애인 본인 또는 배우자가 출산한 만 7세 미만 아동 양육 장애인 중 신청일 기준 1년전부터 서대문구에 주민등록을 두고 거주하는 장애인"}
       ],
       "examples": [
-        {"profile": {"disability": true, "childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"disability": true, "childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"disability": true, "childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -170,20 +174,22 @@
       "source": "GOV24",
       "sourcePolicyId": "312000000318",
       "policyName": "(서대문구)난임부부 지원(시술 후 원외약제비 청구)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2122103&bnefType=all&svcId=312000000318",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "난임부부 시술비 지원사업 대상자 중 해당지원회차의 정부지원금 잔액이 남은 자(서대문구민만 가능)"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

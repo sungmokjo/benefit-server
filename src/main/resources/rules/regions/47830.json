@@ -23,17 +23,19 @@
       "source": "GOV24",
       "sourcePolicyId": "520000000104",
       "policyName": "소년·소녀가정 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001314&bnefType=all&svcId=520000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "국민기초생활보장법에 의한 수급자 중 만 18세미만 아동이 실질적으로 가정을 이끌어가고 있는 세대"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -78,42 +80,45 @@
       "source": "GOV24",
       "sourcePolicyId": "520000000110",
       "policyName": "출산장려지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003540&bnefType=all&svcId=520000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 지원내용 : 3년납 7세 보장(입원급여, 암보장, 상해보장, 질병보장 등)"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "520000000112",
       "policyName": "임산부·영유아 영양제 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004543&bnefType=all&svcId=520000000112",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": true, "excerpt": "관내 등록 임산부 및 등록 영유아"}
         ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·자녀 나이", "excerpt": "관내 등록 임산부 및 등록 영유아"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -170,17 +175,19 @@
       "source": "GOV24",
       "sourcePolicyId": "520000000307",
       "policyName": "다자녀가정 양육장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2135516&bnefType=all&svcId=520000000307",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "ㆍ7~18세 셋째 이상 자녀: 매월 15만원"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·자녀 나이·그 밖의 대상 조건", "excerpt": "출산 또는 입양 등으로 자녀가 3명 이상인 가정 중 신청일 기준 부모와 셋째 이상 자녀 모두 고령군에 주소를 두고 있는 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 2}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 2}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

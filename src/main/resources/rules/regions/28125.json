@@ -5,22 +5,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001794",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001794&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "6개월 이상 동구 거주 장애인가정 중 신생아의 부가 등록장애인 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "6개월 이상 동구 거주 장애인가정 중 신생아의 부가 등록장애인 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "6개월 이상 동구 거주 장애인가정 중 신생아의 부가 등록장애인 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지급시기 : 신청 후 15일 이내(출생일로부터 1년 이내 신청 가능)- 지급금액 : 신생아 1명당 50만원 ※「인천광역시 남성장애인 출산비용 지원사업」과 중복하여 지급하지 않음."}
       ]},
       "unstructured": [
         {"name": "장애인이 있는 가구·출산 여부와 시기·거주 기간", "excerpt": "6개월 이상 동구 거주 장애인가정 중 신생아의 부가 등록장애인 가정"},
         {"name": "선정 기준", "excerpt": "지급시기 : 신청 후 15일 이내(출생일로부터 1년 이내 신청 가능)- 지급금액 : 신생아 1명당 50만원 ※「인천광역시 남성장애인 출산비용 지원사업」과 중복하여 지급하지 않음."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -41,12 +38,12 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001958",
       "policyName": "아토피·천식·비염 예방관리",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001958&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 이하 알레르기성 아토피·천식·비염 환아"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "18세 이하 알레르기성 아토피·천식·비염 환아"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세 이하 알레르기성 아토피·천식·비염 환아"}
         ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 130, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "아토피피부염질환자 보습제 지원 : 기준중위소득 130% 이하 가구"}
       ]},
@@ -82,22 +79,19 @@
       "source": "GOV24",
       "sourcePolicyId": "350000000105",
       "policyName": "출산 장려 활성화 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003013&bnefType=all&svcId=350000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생 신고일 현재 제물포구에 출생아와 함께 주민등록이 되어 있고 실제 거주하는 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출산용품 (속싸개) 지급"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산용품 (속싸개) 지급"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산용품 (속싸개) 지급"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출생 신고일 현재 제물포구에 출생아와 함께 주민등록이 되어 있고 실제 거주하는 가정"},
         {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "육아휴직자가 신청일 기준 1년 이상 계속하여 제물포구에 주민등록이 되어있고 대상 자녀가 신청일 기준 제물포구에 주민등록이 된 경우"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -122,33 +116,39 @@
       "source": "GOV24",
       "sourcePolicyId": "350000000108",
       "policyName": "장애인 유료방송 시청 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003016&bnefType=all&svcId=350000000108",
       "rules": {"logic": "AND", "conditions": [
         {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장법에 따른 수급자로서 장애의 정도가 심한 장애인"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장법에 따른 수급자로서 장애의 정도가 심한 장애인"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "국민기초생활보장법에 따른 수급자로서 장애의 정도가 심한 장애인"}
       ]},
       "unstructured": [
         {"name": "수급 자격·장애 정도", "excerpt": "국민기초생활보장법에 따른 수급자로서 장애의 정도가 심한 장애인"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "disability": true, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "350000000117",
       "policyName": "여성청소년 위생용품 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810403&bnefType=all&svcId=350000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
+          {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION", "NEAR_POOR"], "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
         ]},
         {"logic": "OR", "conditions": [
@@ -160,7 +160,7 @@
         {"name": "자녀 나이·수급 자격·그 밖의 대상 조건", "excerpt": "9~24세(1998년~2014년생) 여성청소년 中 기초생활보장급여(생계·의료·주거·교육) 수급자, 법정차상위계층, 한부모가족 지원대상자"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 500000, "age": 24}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 500000, "age": 24, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
         {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 500000, "age": 34, "childCount": 0}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"gender": "FEMALE", "householdSize": 1, "recognizedIncome": 90000000, "age": 24, "householdType": "GENERAL"}, "expected": "NOT_ELIGIBLE"},
         {"profile": {"gender": "MALE", "householdSize": 1, "recognizedIncome": 500000, "age": 24, "childCount": 0}, "expected": "NOT_ELIGIBLE"}
@@ -188,13 +188,14 @@
       "source": "GOV24",
       "sourcePolicyId": "350000000127",
       "policyName": "산모·신생아 건강관리 본인부담금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127504&bnefType=all&svcId=350000000127",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리서비스 이용자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리서비스 이용자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모신생아 건강관리서비스 이용자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리서비스 이용자"},
@@ -202,8 +203,9 @@
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준 중위소득 150%이하 출산가정"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

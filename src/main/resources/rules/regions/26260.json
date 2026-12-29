@@ -23,22 +23,19 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00002532",
       "policyName": "출산장려금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002532&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "부 또는 모가 동래구에 거주하는 자녀 출생가정에 출산장려금 지급"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "부 또는 모가 동래구에 거주하는 자녀 출생가정에 출산장려금 지급"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "부 또는 모가 동래구에 거주하는 자녀 출생가정에 출산장려금 지급"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 동래구에 거주하는 자녀 출생가정에 출산장려금 지급"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "부 또는 모가 동래구에 거주하는 자녀 출생가정에 출산장려금 지급"},
         {"name": "선정 기준", "excerpt": "부모 중 1인 이상이 자녀 출생신고일 현재 동래구 주민등록 및 거주"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -63,21 +60,18 @@
       "source": "GOV24",
       "sourcePolicyId": "330000000109",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803295&bnefType=all&svcId=330000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "자녀 출산 가정, 출산장려금 및 지원금 신청인은 출생아의 부모 또는 출생아와 주민등록이 같이 되어 있고 사실상 양육하는 보호자이어야 함."},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀 출산 가정, 출산장려금 및 지원금 신청인은 출생아의 부모 또는 출생아와 주민등록이 같이 되어 있고 사실상 양육하는 보호자이어야 함."},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀 출산 가정, 출산장려금 및 지원금 신청인은 출생아의 부모 또는 출생아와 주민등록이 같이 되어 있고 사실상 양육하는 보호자이어야 함."}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "자녀 출산 가정, 출산장려금 및 지원금 신청인은 출생아의 부모 또는 출생아와 주민등록이 같이 되어 있고 사실상 양육하는 보호자이어야 함."}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "자녀 출산 가정, 출산장려금 및 지원금 신청인은 출생아의 부모 또는 출생아와 주민등록이 같이 되어 있고 사실상 양육하는 보호자이어야 함."}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -142,12 +136,16 @@
       "source": "GOV24",
       "sourcePolicyId": "330000000114",
       "policyName": "사직3동 장학회 장학금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803491&bnefType=all&svcId=330000000114",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "사직3동에 2년 이상 거주한 자로서 학업성적이 우수하고 생활이 어려운 가정의 학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사직3동에 2년 이상 거주한 자로서 학업성적이 우수하고 생활이 어려운 가정의 학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "사직3동에 2년 이상 거주한 자로서 학업성적이 우수하고 생활이 어려운 가정의 학생"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사직3동에 2년 이상 거주한 자로서 학업성적이 우수하고 생활이 어려운 가정의 학생"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "사직3동에 2년 이상 거주한 자로서 학업성적이 우수하고 생활이 어려운 가정의 학생"}
         ]}
       ]},
       "unstructured": [
@@ -183,12 +181,12 @@
       "source": "GOV24",
       "sourcePolicyId": "330000000117",
       "policyName": "사직1동 장학회 장학금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803593&bnefType=all&svcId=330000000117",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "사직1동에 1년 이상 거주하고 있는 중·고등학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "사직1동에 1년 이상 거주하고 있는 중·고등학생"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "사직1동에 1년 이상 거주하고 있는 중·고등학생"}
         ]}
       ]},
       "unstructured": [

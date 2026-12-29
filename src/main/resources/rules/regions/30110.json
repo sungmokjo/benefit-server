@@ -5,18 +5,20 @@
       "source": "GOV24",
       "sourcePolicyId": "364000000101",
       "policyName": "홀로사는 노인 생일상 차려드리기",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000360&bnefType=all&svcId=364000000101",
       "rules": {"logic": "AND", "conditions": [
         {"field": "age", "operator": "GTE", "value": 70, "core": true, "excerpt": "부양의무자가 없는 만70세 이상 맞춤형급여 수급권자"},
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부양의무자가 없는 만70세 이상 맞춤형급여 수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "부양의무자가 없는 만70세 이상 맞춤형급여 수급권자"},
+        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "부양의무자가 없는 만70세 이상 맞춤형급여 수급권자"}
       ]},
       "unstructured": [
         {"name": "수급 자격·그 밖의 대상 조건", "excerpt": "부양의무자가 없는 만70세 이상 맞춤형급여 수급권자"}
       ],
       "examples": [
-        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 40}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 70, "householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -40,17 +42,19 @@
       "source": "GOV24",
       "sourcePolicyId": "364000000103",
       "policyName": "세 자녀 이상 가정 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002425&bnefType=all&svcId=364000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "신청일 기준으로 1년 전부터 대전 동구에 계속 주민등록을 두고 실제 거주하고 있는 18세 이하 세자녀 이상 가정의 부 또는 모"}
+        {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "신청일 기준으로 1년 전부터 대전 동구에 계속 주민등록을 두고 실제 거주하고 있는 18세 이하 세자녀 이상 가정의 부 또는 모"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "신청일 기준으로 1년 전부터 대전 동구에 계속 주민등록을 두고 실제 거주하고 있는 18세 이하 세자녀 이상 가정의 부 또는 모"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간", "excerpt": "신청일 기준으로 1년 전부터 대전 동구에 계속 주민등록을 두고 실제 거주하고 있는 18세 이하 세자녀 이상 가정의 부 또는 모"}
       ],
       "examples": [
-        {"profile": {"childCount": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 3, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 3, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -71,12 +75,16 @@
       "source": "GOV24",
       "sourcePolicyId": "O00078000001",
       "policyName": "동구차세대인재육성장학재단 장학금",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001687&bnefType=all&svcId=O00078000001",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "enrollmentStatus", "operator": "IN", "value": ["ENROLLED", "ON_LEAVE", "GRADUATING"], "core": true, "excerpt": "대전광역시 소재한 고등학교 재학생"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "선발공고일 현재 대전광역시 동구에 주소를 두고 1년 이상 계속 거주하고 있는 자(학생) 또는 1년 이상 계속 거주하는 자의 자녀"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "선발공고일 현재 대전광역시 동구에 주소를 두고 1년 이상 계속 거주하고 있는 자(학생) 또는 1년 이상 계속 거주하는 자의 자녀"}
+        ]},
+        {"logic": "OR", "conditions": [
+          {"field": "age", "operator": "LTE", "value": 19, "core": true, "excerpt": "선발공고일 현재 대전광역시 동구에 주소를 두고 1년 이상 계속 거주하고 있는 자(학생) 또는 1년 이상 계속 거주하는 자의 자녀"},
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "선발공고일 현재 대전광역시 동구에 주소를 두고 1년 이상 계속 거주하고 있는 자(학생) 또는 1년 이상 계속 거주하는 자의 자녀"}
         ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가정형편이 어려운(기초수급자, 차상위계층, 한부모가정 등) 학생 중 상반기 성적이 3학년 기준 6등급, 그외 3.5등급 이내인 자"},

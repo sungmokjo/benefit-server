@@ -36,7 +36,7 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000107",
       "policyName": "미인가 대안교육시설 급식비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001117&bnefType=all&svcId=481000000107",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
@@ -45,7 +45,7 @@
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 24, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"},
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "급식 신청일 현재 도내 소재 미인가 대안교육시설에 재학중인 초․중․고 과정 청소년"}
         ]}
       ]},
       "unstructured": [
@@ -60,56 +60,57 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000108",
       "policyName": "장애인가정 출산지원금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002681&bnefType=all&svcId=481000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 당해년도 보건복지부의 여성장애인 출산비용 지원사업의 중복 지원 불가"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "장애인가정 : 신생아의 부 또는 모가「장애인복지법」제32조에 따라 등록한 장애인으로서 주민등록을 같이하는 세대"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000109",
       "policyName": "귀농인 농가주택 수리비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002682&bnefType=all&svcId=481000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"}
+        {"field": "age", "operator": "LTE", "value": 65, "core": true, "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"}
       ]},
       "unstructured": [
         {"name": "전입 여부·제외 대상·세대주 여부·가구 구성·그 밖의 대상 조건", "excerpt": "농어촌지역 전입일로부터 만 5년이 경과하지 않은 귀농인으로 2인 이상 가족을 구성한 65세 이하 세대주"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 66}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000110",
       "policyName": "귀어 정착금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002683&bnefType=all&svcId=481000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "age", "operator": "BETWEEN", "value": [20, 64], "core": true, "excerpt": "만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"}
+        {"field": "age", "operator": "BETWEEN", "value": [20, 64], "core": true, "excerpt": "만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"},
+        {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "농어촌이외의 지역에서 1년이상 거주하다 만3년이 지나지 않은시점에 세대주가 가족과 함께(단독세대 가능) 전입하여 실제 어업에 종사하는 자로 어촌지역 전입일 기준 3개월 이상 거주한자, 만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"}
       ]},
       "unstructured": [
         {"name": "전입 여부·거주 기간·제외 대상·세대주 여부·그 밖의 대상 조건", "excerpt": "농어촌이외의 지역에서 1년이상 거주하다 만3년이 지나지 않은시점에 세대주가 가족과 함께(단독세대 가능) 전입하여 실제 어업에 종사하는 자로 어촌지역 전입일 기준 3개월 이상 거주한자, 만20세 이상 65세 미만의 자로 귀어귀촌 교육을 5일(35시간)이상 이수한자"}
       ],
       "examples": [
-        {"profile": {"age": 25}, "expected": "NEEDS_INFO"},
-        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"age": 25, "workField": "FARMING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"age": 19}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"age": 25, "workField": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -152,30 +153,32 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000113",
       "policyName": "난임 기초 검진비 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002686&bnefType=all&svcId=481000000113",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREPARING", "core": true, "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내에 주민등록을 두고, 최근 1년 이내 인공 또는 체외수정 중 1차 시술을 완료한 난임부부"}
       ],
       "examples": [
-        {"profile": {"maritalStatus": "MARRIED"}, "expected": "NEEDS_INFO"},
-        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "PREPARING"}, "expected": "NEEDS_INFO"},
+        {"profile": {"maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"maritalStatus": "MARRIED", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000120",
       "policyName": "여수형 농어촌 아동수당",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005325&bnefType=all&svcId=481000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "만 8세 미만* 농어촌(읍·면**) 지역에 주소를 둔 아동"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 8, "core": true, "excerpt": "만 8세 미만* 농어촌(읍·면**) 지역에 주소를 둔 아동"}
       ]},
       "unstructured": [
         {"name": "예외·자녀 나이", "excerpt": "만 8세 미만* 농어촌(읍·면**) 지역에 주소를 둔 아동"},
@@ -183,8 +186,9 @@
         {"name": "그 밖의 대상 조건", "excerpt": "읍·면지역(일부 제외) : 돌산읍, 소라·율촌·화양·남·화정·삼산면"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 9}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -208,21 +212,21 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000123",
       "policyName": "산모·신생아 건강관리 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006058&bnefType=all&svcId=481000000123",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "관내 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산가정"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산가정"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "관내 출산가정"}
       ]},
-      "unstructured": [
-        {"name": "출산 여부와 시기", "excerpt": "관내 출산가정"}
-      ],
+      "unstructured": [],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "pregnancyStatus": "PREGNANT"}, "expected": "LIKELY"},
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -297,78 +301,86 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000370",
       "policyName": "여수시 다자녀 상하수도 요금 감면 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152525&bnefType=all&svcId=481000000370",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"}
       ]},
       "unstructured": [
         {"name": "다자녀 기준·그 밖의 대상 조건", "excerpt": "다자녀가구(부 또는 모와 3명 이상의 18세 미만의 자녀가 함께 주민등록되어 있는 세대)"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000373",
       "policyName": "여수시 임신축하금 지급",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152530&bnefType=all&svcId=481000000373",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "EQ", "value": "PREGNANT", "core": true, "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"}
       ]},
       "unstructured": [
         {"name": "제외 대상", "excerpt": "지원제외 : 부부 외국인 임신부"},
         {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 이전 여수시 6개월 이상 주민등록을 두고 실제 거주하는 보건소 등록 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000374",
       "policyName": "여수시 임산부 공영주차장 무료이용 서비스",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152531&bnefType=all&svcId=481000000374",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "신청일 현재 여수시에 주소를 둔 임산부 (모자보건법」제2조제1호에 따른 임산부)"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "481000000375",
       "policyName": "여수시 임산부 공영주차장 무료이용 차량변경 신청",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152532&bnefType=all&svcId=481000000375",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "기존 임산부 공영주차장 무료이용 서비스 대상자 중 차량 변경을 원하시는 분"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -395,10 +407,11 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000377",
       "policyName": "여수시 다자녀가정 보금자리 지원(신규)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152534&bnefType=all&svcId=481000000377",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
@@ -406,8 +419,9 @@
         {"name": "자녀 나이", "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -514,10 +528,11 @@
       "source": "GOV24",
       "sourcePolicyId": "481000000383",
       "policyName": "여수시 다자녀가정 보금자리 지원(기 선정자)",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152540&bnefType=all&svcId=481000000383",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
+        {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"},
+        {"field": "youngestChildAge", "operator": "LTE", "value": 12, "core": true, "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "보금자리론, 디딤돌 대출 * 한국주택금융공사와 동일상품인 디딤돌 대출 및 주택도시기금 신생아 특례 디딤돌 대출만 인정"},
@@ -525,8 +540,9 @@
         {"name": "자녀 나이", "excerpt": "(다자녀가정) 미성년 자녀가 2명이상, 자녀 중 1명은 12세 이하"}
       ],
       "examples": [
-        {"profile": {"childCount": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 2, "youngestChildAge": 12}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 2, "youngestChildAge": 13}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -547,17 +563,18 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20260408005400212645",
       "policyName": "여수형 지역사회 거점형 양육지원사업",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://www.yeosuchildcare.or.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "여수시 내 영유아를 둔 가정"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "여수시 내 영유아를 둔 가정"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·혼인 상태", "excerpt": "여수시 내 영유아를 둔 가정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

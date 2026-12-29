@@ -5,35 +5,33 @@
       "source": "GOV24",
       "sourcePolicyId": "332000000102",
       "policyName": "고위험 임산부 가사도우미 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001635&bnefType=all&svcId=332000000102",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"}
-        ]}
+        ]},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "북구에 1년이상 주민등록상 거주자이면서 절대안정 및 안정가료를 요하는 고위험 임산부 의사 진단을 받은 자"},
         {"name": "그 밖의 대상 조건", "excerpt": "고혈압, 당뇨병, 갑상선질환, 심장병, 신장병, 자가면역질환 등의 질환자로 절대안정을 요하는 임신부"}
       ],
       "examples": [
-        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
-        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "PREGNANT"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "332000000104",
       "policyName": "출산장려금 지원",
-      "version": 1,
+      "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806305&bnefType=all&svcId=332000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"logic": "OR", "conditions": [
-          {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"},
-          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"},
-          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출생신고되어 주민등록번호를 부여받은 아동"}
-        ]}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "[부산시 출산지원금]"}
       ]},
       "unstructured": [
         {"name": "선정 순위·자녀 나이·거주 기간", "excerpt": "별도의 신청기간은 없으나, 바우처 유효기간(주민등록상 출생일로부터 2년 이내)을 고려하여 출생일로부터 2개월 이전에 신청하여야 사용가능"},
@@ -42,8 +40,9 @@
         {"name": "자녀 순서", "excerpt": "부모 중 1명과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 부산광역시 내 동일 주소지에 함께 주민등록을 두고 거주"}
       ],
       "examples": [
-        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
       ]
     },
     {
