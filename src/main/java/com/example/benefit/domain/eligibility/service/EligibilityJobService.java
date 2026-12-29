@@ -60,6 +60,24 @@ public class EligibilityJobService implements ReJudgmentRequester {
         start(memberId, TRACKED_POLICY_CHANGED);
     }
 
+    /**
+     * 이름만 적은 받은 지원을 지웠을 때. 회원이 직접 적은 말이라 변경 이력의 이유 문장에도 남기지 않는다.
+     * 지우기 전의 이름으로 돌고 있는 판정은 {@link #request}처럼 멈춘다.
+     */
+    @Transactional
+    public void receivedNameRemoved(Long memberId, String name) {
+        changeRepository.clearDuplicateReasons(memberId, EligibilityEngine.duplicateWith(name));
+        stopRunning(memberId);
+        start(memberId, TRACKED_POLICY_CHANGED);
+    }
+
+    /** 첫 판정은 변경 이력을 남기지 않아 멈추지 않는다. */
+    private void stopRunning(Long memberId) {
+        if (matchRepository.existsByMemberId(memberId)) {
+            jobRepository.deleteRunning(memberId);
+        }
+    }
+
     private static String newJobId(LocalDateTime now) {
         return "jdg_" + now.format(JOB_DATE) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
     }
@@ -76,9 +94,7 @@ public class EligibilityJobService implements ReJudgmentRequester {
     @Transactional
     public Optional<ReJudgment> request(Long memberId, String reason) {
         changeRepository.clearReasons(memberId);
-        if (matchRepository.existsByMemberId(memberId)) {
-            jobRepository.deleteRunning(memberId);
-        }
+        stopRunning(memberId);
         if (processingSuspension.isActive(memberId)) {
             return Optional.empty();
         }

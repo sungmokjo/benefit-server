@@ -76,6 +76,32 @@ class MemberPolicyListReaderTest {
         assertThat(reader.trackedPolicies(99L)).isEmpty();
     }
 
+    @Test
+    void names_of_received_benefits_without_a_policy() {
+        receive(14L, "정책14");
+        receive(null, "교내 장학금");
+        receive(null, " 동네 장학금 ");
+        receive(null, "교내 장학금");
+        receive(null, " ");
+        receive(null, null);
+
+        assertThat(reader.receivedNames(MEMBER)).containsExactly("교내 장학금", "동네 장학금");
+        assertThat(reader.receivedNames(99L)).isEmpty();
+    }
+
+    @Test
+    void only_the_latest_names_are_used_when_there_are_too_many() {
+        for (int i = 1; i <= 25; i++) {
+            receive(null, "지원 " + i);
+        }
+
+        assertThat(reader.receivedNames(MEMBER)).hasSize(20).startsWith("지원 25").endsWith("지원 6");
+    }
+
+    private void receive(Long policyId, String name) {
+        receivedBenefitRepository.save(ReceivedBenefitEntity.create(MEMBER, policyId, name, null, null, null));
+    }
+
     private void insertPolicy(long id) {
         jdbcTemplate.update("""
                 INSERT INTO policies (id, name, apply_always_open, amount_exact, updated_at)

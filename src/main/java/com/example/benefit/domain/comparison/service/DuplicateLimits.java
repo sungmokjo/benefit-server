@@ -1,9 +1,11 @@
 package com.example.benefit.domain.comparison.service;
 
+import com.example.benefit.common.text.AidNicknames;
 import com.example.benefit.domain.comparison.service.DuplicateLimitSentences.LimitSentence;
 import com.example.benefit.domain.policy.entity.Policy;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -74,9 +76,11 @@ public final class DuplicateLimits {
         this.allowed = Set.copyOf(allowed);
     }
 
-    public static DuplicateLimits of(Collection<Policy> tracked, Set<Long> restricted, Set<Pair> allowed) {
-        return tracked.isEmpty() && restricted.isEmpty() ? NONE
-                : new DuplicateLimits(tracked.stream().map(Notice::of).toList(), restricted, allowed);
+    /** @param names 목록에 없어 이름만 적은 받은 지원 */
+    public static DuplicateLimits of(Collection<Policy> tracked, Collection<String> names, Set<Long> restricted, Set<Pair> allowed) {
+        return tracked.isEmpty() && names.isEmpty() && restricted.isEmpty() ? NONE
+                : new DuplicateLimits(Stream.concat(tracked.stream().map(Notice::of), names.stream().map(Notice::named)).toList(),
+                        restricted, allowed);
     }
 
     /** 이 정책에서 확인할 중복 제한. 없으면 empty */
@@ -86,15 +90,12 @@ public final class DuplicateLimits {
 
     Optional<Found> of(Notice policy) {
         Target target = Target.of(policy);
-        List<String> texts = policy.texts();
         List<Tracked> others = tracked.stream()
-                .filter(other -> !Objects.equals(other.target().notice().representative(), policy.representative()))
-                .filter(other -> !allowed.contains(new Pair(other.target().notice().id(), policy.id())))
+                .filter(other -> !other.target().isSame(target))
+                .filter(other -> !isAllowed(other.target().notice(), policy))
                 .toList();
         // 문장을 찾는 일은 느려서, 이어질 수 있는 정책인지 먼저 본다(판정 작업은 정책 수천 건을 한꺼번에 본다)
-        List<LimitSentence> sentences = others.stream()
-                .anyMatch(other -> target.sharesKind(other.target()) || texts.stream().anyMatch(other.target()::namedOrMentionedIn))
-                ? policy.sentences() : List.of();
+        List<LimitSentence> sentences = mayConcern(target, others) ? policy.sentences() : List.of();
         return others.stream()
                 .map(other -> sentenceAbout(sentences, target, other.target())
                         .map(sentence -> new Found(other.target().notice().name(), false, sentence, policy.sourceUrl())))
@@ -106,6 +107,23 @@ public final class DuplicateLimits {
                         .flatMap(Optional::stream)
                         .findFirst())
                 .or(() -> restricted.contains(policy.id()) ? Optional.of(new Found(null, false, null, policy.sourceUrl())) : Optional.empty());
+    }
+
+    /** 이 정책의 공고가 others 가운데 하나라도 말할 수 있는지. 받은 지원이 많아도 느려지지 않게 종류는 모아서 한 번씩만 찾는다. */
+    private static boolean mayConcern(Target target, List<Tracked> others) {
+        Set<AidKind> kinds = EnumSet.noneOf(AidKind.class);
+        others.forEach(other -> kinds.addAll(other.target().kinds()));
+        List<String> texts = target.notice().texts();
+        if (kinds.stream().anyMatch(kind -> target.kinds().contains(kind) || texts.stream().anyMatch(kind::mentionedIn))) {
+            return true;
+        }
+        List<String> titles = others.stream().flatMap(other -> other.target().titles().stream()).toList();
+        return !titles.isEmpty() && texts.stream().map(text -> text.replace(" ", "")).anyMatch(text -> titles.stream().anyMatch(text::contains));
+    }
+
+    /** 함께 받을 수 있다고 등록된 두 정책인지. 이름만 적은 지원에는 등록된 관계가 없다. */
+    private boolean isAllowed(Notice other, Notice policy) {
+        return other.id() != null && allowed.contains(new Pair(other.id(), policy.id()));
     }
 
     /** self의 공고 문장 가운데 other를 가리키는 첫 문장 */
@@ -163,7 +181,7 @@ public final class DuplicateLimits {
     }
 
     /**
-     * 공고 하나에서 쓰는 값.
+     * 공고 하나에서 쓰는 값. 이름만 적은 지원({@link #named})은 이름 말고는 비어 있다.
      *
      * @param representative 같은 정책이 여러 번 올라와 묶였을 때(Policy.duplicateOf) 대표의 ID. 묶이지 않았으면 자기 ID.
      *                       이 값이 같으면 같은 정책이라 중복을 따지지 않는다.
@@ -175,6 +193,11 @@ public final class DuplicateLimits {
                     Stream.of(policy.getTargetText(), policy.getSelectionCriteria(), policy.getSupportContent(), policy.getApplyMethodText())
                             .filter(Objects::nonNull).toList(),
                     policy.getSourceUrl());
+        }
+
+        /** 회원이 목록에서 찾지 못해 이름만 적은 지원 */
+        static Notice named(String name) {
+            return new Notice(null, null, name, null, List.of(), null);
         }
 
         List<LimitSentence> sentences() {
@@ -192,10 +215,11 @@ public final class DuplicateLimits {
     /**
      * 문장이 가리키는지 볼 정책.
      *
-     * @param names   이 정책 하나를 가리키는 말(정책 이름, 국가장학금). 없으면 빈 목록
+     * @param titles  문장에서 찾을 만큼 고유한 이름. 없으면 빈 목록
+     * @param names   이 정책 하나를 가리키는 말(고유한 이름, 국가장학금). 없으면 빈 목록
      * @param allowed 이 정책과는 함께 받을 수 있다는 말. "국가장학금과 중복수혜 가능", "타 장학금 수혜자 제외(국가장학금 제외)"
      */
-    private record Target(Notice notice, Set<AidKind> kinds, List<Pattern> names, List<Pattern> allowed) {
+    private record Target(Notice notice, Set<AidKind> kinds, List<String> titles, List<Pattern> names, List<Pattern> allowed) {
 
         private static final String NEAR = "(?!불|않|없|제외|종료|만료|끝| 후)[^\\n.]";
         /** "수혜가 가능한 대학", "등록금이 가능한 자"는 함께 받을 수 있다는 말이 아니다. */
@@ -209,12 +233,27 @@ public final class DuplicateLimits {
 
         static Target of(Notice notice) {
             Set<AidKind> kinds = AidKind.of(notice.name(), notice.organization());
-            List<Pattern> names = new ArrayList<>();
-            title(notice.name()).map(Target::spaced).ifPresent(names::add);
+            List<String> titles = new ArrayList<>(title(notice.name()).stream().toList());
+            if (notice.id() == null) {
+                // 회원은 "국장"처럼 줄여 적기도 해서 정식 이름으로도 견준다
+                String formal = AidNicknames.formal(notice.name());
+                kinds.addAll(AidKind.of(formal, null));
+                title(formal).filter(title -> !titles.contains(title)).ifPresent(titles::add);
+            }
+            List<Pattern> names = new ArrayList<>(titles.stream().map(Target::spaced).toList());
             if (kinds.contains(AidKind.NATIONAL_SCHOLARSHIP)) {
                 names.add(AidKind.NATIONAL_SCHOLARSHIP.mention());
             }
-            return new Target(notice, kinds, names, names.stream().map(name -> Pattern.compile(name.pattern() + IS_ALLOWED)).toList());
+            return new Target(notice, kinds, titles, names, names.stream().map(name -> Pattern.compile(name.pattern() + IS_ALLOWED)).toList());
+        }
+
+        /**
+         * 다른 쪽이 이 지원 자신인지. 이름만 적은 지원은 고유한 이름이 같은 정책을 그 지원으로 본다.
+         * "성적장학금"처럼 여러 기관이 함께 쓰는 이름은 같은 지원인지 알 수 없어 다른 것으로 본다.
+         */
+        boolean isSame(Target other) {
+            return notice.id() == null ? titles.stream().anyMatch(other.titles::contains)
+                    : Objects.equals(notice.representative(), other.notice.representative());
         }
 
         /** 문장에서 찾을 만큼 고유한 이름 */
@@ -233,10 +272,6 @@ public final class DuplicateLimits {
 
         boolean namedIn(String text) {
             return names.stream().anyMatch(name -> name.matcher(text).find());
-        }
-
-        boolean namedOrMentionedIn(String text) {
-            return kinds.stream().anyMatch(kind -> kind.mentionedIn(text)) || namedIn(text);
         }
 
         boolean sharesKind(Target other) {

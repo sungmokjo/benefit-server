@@ -210,6 +210,47 @@ class DuplicateLimitsTest {
         assertThat(DuplicateLimits.NONE.of(policy)).isEmpty();
     }
 
+    @Test
+    void 목록에_없어_이름만_적은_지원도_이름과_종류로_견준다() {
+        Notice scholarship = notice(1, "희망장학금", "○ 타 장학금 중복수혜 불가");
+        Notice rent = notice(2, "청년 월세 지원", "○ 주거급여 수급자 제외\n○ 유사사업 중복지원 불가");
+
+        assertThat(foundByName("교내 성적장학금", scholarship)).get()
+                .extracting(Found::trackedName, Found::inTrackedNotice, Found::sentence)
+                .containsExactly("교내 성적장학금", false, "타 장학금 중복수혜 불가");
+        assertThat(foundByName("주거급여", rent)).isPresent();
+        assertThat(foundByName("월세", rent)).isPresent();
+        assertThat(foundByName("교내 성적장학금", rent)).isEmpty();
+        assertThat(foundByName("기타 (.*", scholarship)).isEmpty();
+    }
+
+    @Test
+    void 이름만_적은_지원과_이름이_같은_정책은_그_지원으로_보고_알리지_않는다() {
+        String text = "○ 타 장학금 중복수혜 불가";
+
+        assertThat(foundByName("국가장학금", notice(1, "국가장학금(Ⅰ, Ⅱ유형) 지원", text))).isEmpty();
+        assertThat(foundByName("국가 장학금", notice(1, "2026년 국가장학금", text))).isEmpty();
+        assertThat(foundByName("국가장학금", notice(1, "희망장학금", text))).isPresent();
+        // 여러 기관이 함께 쓰는 이름이면 같은 지원인지 알 수 없다
+        assertThat(foundByName("성적장학금", notice(1, "성적장학금", text))).isPresent();
+    }
+
+    @Test
+    void 흔히_부르는_이름만_적어도_정식_이름의_지원으로_견준다() {
+        assertThat(foundByName("국장", notice(1, "희망장학금", "○ 국가장학금 수혜자 제외"))).get()
+                .extracting(Found::trackedName).isEqualTo("국장");
+        assertThat(foundByName("국장 1유형", notice(1, "희망장학금", "○ 국가장학금 수혜자 제외"))).isPresent();
+        assertThat(foundByName("국취제", notice(1, "청년 구직 지원", "○ 국민취업지원제도와 중복 참여 불가"))).isPresent();
+        assertThat(foundByName("산후도우미", notice(1, "산후조리비 지원", "○ 산모·신생아 건강관리 지원과 중복 지원 불가"))).isPresent();
+        assertThat(foundByName("케이패스", notice(1, "청년 교통비 지원", "○ K-패스와 중복 지원 불가"))).isPresent();
+        // 정식 이름의 정책이 곧 그 지원이다
+        assertThat(foundByName("국장", notice(1, "국가장학금 Ⅰ유형", "○ 타 장학금 중복수혜 불가"))).isEmpty();
+    }
+
+    private static Optional<Found> foundByName(String name, Notice policy) {
+        return new DuplicateLimits(List.of(Notice.named(name)), Set.of(), Set.of(new DuplicateLimits.Pair(1L, 2L))).of(policy);
+    }
+
     private static Optional<Found> found(Notice tracked, Notice policy) {
         return new DuplicateLimits(List.of(tracked), Set.of(), Set.of()).of(policy);
     }

@@ -54,7 +54,7 @@ class TrackedPolicyRejudgeTest extends ApiTestSupport {
     }
 
     @Test
-    void 정책과_연결한_수령_혜택을_넣거나_지우면_다시_판정한다() throws Exception {
+    void 수령_혜택을_넣거나_지우면_다시_판정한다() throws Exception {
         long policyId = insertPolicy("희망장학금");
 
         int linked = send(post(RECEIVED), "{\"policyId\": %d, \"policyName\": \"희망장학금\", \"amount\": 1000}".formatted(policyId));
@@ -64,9 +64,15 @@ class TrackedPolicyRejudgeTest extends ApiTestSupport {
         mockMvc.perform(delete(RECEIVED + "/" + linked).with(member(1L))).andExpect(status().is2xxSuccessful());
         assertThat(takeJobs()).containsExactly("TRACKED_POLICY_CHANGED");
 
-        // 정책과 연결하지 않은 혜택은 판정에 쓰지 않는다
-        int unlinked = send(post(RECEIVED), "{\"policyName\": \"동네 장학금\", \"amount\": 1000}");
-        mockMvc.perform(delete(RECEIVED + "/" + unlinked).with(member(1L))).andExpect(status().is2xxSuccessful());
+        // 목록에 없어 이름만 적은 혜택도 판정에 쓴다
+        int named = send(post(RECEIVED), "{\"policyName\": \"동네 장학금\"}");
+        assertThat(takeJobs()).containsExactly("TRACKED_POLICY_CHANGED");
+        mockMvc.perform(delete(RECEIVED + "/" + named).with(member(1L))).andExpect(status().is2xxSuccessful());
+        assertThat(takeJobs()).containsExactly("TRACKED_POLICY_CHANGED");
+
+        // 금액만 적은 기록은 무엇을 받았는지 몰라 쓰지 않는다
+        int unknown = send(post(RECEIVED), "{\"amount\": 1000}");
+        mockMvc.perform(delete(RECEIVED + "/" + unknown).with(member(1L))).andExpect(status().is2xxSuccessful());
         assertThat(takeJobs()).isEmpty();
     }
 

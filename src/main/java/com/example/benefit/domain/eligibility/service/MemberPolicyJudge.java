@@ -69,16 +69,17 @@ public class MemberPolicyJudge {
         return new MemberContext(memberId, profile, duplicateLimits(memberId), askableFields.of(memberId));
     }
 
-    /** 수령·신청 중인 정책과의 중복 수혜 제한. 등록된 관계와 공고 문장을 본다. */
+    /** 수령·신청 중인 정책, 이름만 적은 받은 지원과의 중복 수혜 제한. 등록된 관계와 공고 문장을 본다. */
     private DuplicateLimits duplicateLimits(Long memberId) {
         List<Long> tracked = memberPolicyListReader.trackedPolicies(memberId).stream().map(TrackedPolicy::policyId).distinct().toList();
+        List<String> names = memberPolicyListReader.receivedNames(memberId);
         if (tracked.isEmpty()) {
-            return DuplicateLimits.NONE;
+            return DuplicateLimits.of(List.of(), names, Set.of(), Set.of());
         }
         List<Policy> policies = policyRepository.findByIdIn(tracked).stream()
                 .sorted(Comparator.comparingInt(policy -> tracked.indexOf(policy.getId())))
                 .toList();
-        return DuplicateLimits.of(policies, queryRepository.findRestrictedPartners(tracked), queryRepository.findAllowedPairs(tracked));
+        return DuplicateLimits.of(policies, names, queryRepository.findRestrictedPartners(tracked), queryRepository.findAllowedPairs(tracked));
     }
 
     /**

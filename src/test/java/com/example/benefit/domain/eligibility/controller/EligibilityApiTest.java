@@ -350,6 +350,20 @@ class EligibilityApiTest extends ApiTestSupport {
     }
 
     @Test
+    void 이름만_적은_지원도_공고가_제한하면_중복_확인_필요를_준다() throws Exception {
+        long policyId = scholarship("희망장학금", "○ 재학생\n○ 타 장학금 중복수혜 불가", "https://example.com/hope");
+        long unrelated = scholarship("청년 교통비 지원", "○ 타 기관 교통비 지원과 중복 불가", "https://example.com/bus");
+        student(1L);
+        given(memberPolicyListReader.receivedNames(1L)).willReturn(List.of("교내 성적장학금"));
+
+        eligibility(1L, policyId)
+                .andExpect(jsonPath("$.data.status").value("DUPLICATE_CHECK"))
+                .andExpect(jsonPath("$.data.reasons[0].myValueSummary").value("받고 있거나 신청한 정책: 교내 성적장학금"))
+                .andExpect(jsonPath("$.data.reasons[0].sourceExcerpt").value("타 장학금 중복수혜 불가"));
+        eligibility(1L, unrelated).andExpect(jsonPath("$.data.status").value("LIKELY"));
+    }
+
+    @Test
     void 관계가_등록되지_않아도_공고가_받고_있는_지원을_제한하면_중복_확인_필요와_그_문장을_준다() throws Exception {
         long policyId = scholarship("희망장학금", "○ 재학생\n○ 타 장학금 중복수혜 불가", "https://example.com/hope");
         long unrelated = scholarship("청년 교통비 지원", "○ 타 기관 교통비 지원과 중복 불가", "https://example.com/bus");

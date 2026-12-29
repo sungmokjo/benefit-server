@@ -3,6 +3,7 @@ package com.example.benefit.domain.eligibility.repository;
 import com.example.benefit.common.enums.MatchStatus;
 import com.example.benefit.domain.eligibility.entity.EligibilityChange;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,6 +38,25 @@ public interface EligibilityChangeRepository extends Repository<EligibilityChang
     @Modifying(flushAutomatically = true)
     @Query("UPDATE EligibilityChange c SET c.reasonSentence = NULL WHERE c.memberId = :memberId")
     int clearReasons(@Param("memberId") Long memberId);
+
+    @Query("SELECT c FROM EligibilityChange c WHERE c.memberId = :memberId AND c.toStatus = :toStatus")
+    List<EligibilityChange> findByToStatus(@Param("memberId") Long memberId, @Param("toStatus") MatchStatus toStatus);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE EligibilityChange c SET c.reasonSentence = NULL WHERE c.id IN :ids")
+    int clearReasonsByIds(@Param("ids") Collection<Long> ids);
+
+    /** 중복 수혜 제한 확인 필요로 바뀐 이력 가운데 이유 문장에 이 말이 든 것만 문장을 지운다. 문장은 암호화해 저장해서 읽어 봐야 안다. */
+    @Transactional
+    default void clearDuplicateReasons(Long memberId, String text) {
+        List<Long> ids = findByToStatus(memberId, MatchStatus.DUPLICATE_CHECK).stream()
+                .filter(change -> change.getReasonSentence() != null && change.getReasonSentence().contains(text))
+                .map(EligibilityChange::getId)
+                .toList();
+        if (!ids.isEmpty()) {
+            clearReasonsByIds(ids);
+        }
+    }
 
     @Transactional
     @Modifying(flushAutomatically = true)

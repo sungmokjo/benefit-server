@@ -216,14 +216,18 @@ public class EligibilityEngine {
         };
     }
 
+    /** 근거 문장에서 회원이 받고 있거나 신청한 지원을 적은 부분. 그 지원을 지울 때 이 말이 든 문장을 찾는다. */
+    static String duplicateWith(String name) {
+        return "받고 있거나 신청한 " + Josa.gwaWa(name) + " 함께";
+    }
+
     /** 중복 수혜 제한: 함께 받을 수 있는지는 기관이 정하므로 확인 필요로 두고, 공고에서 찾은 문장이 있으면 근거로 준다. */
     private static EligibilityReason duplicateReason(DuplicateLimits.Found found) {
         String name = found.trackedName();
         String notice = name == null ? "공식" : found.inTrackedNotice() ? name : "이 정책";
         return new EligibilityReason(DUPLICATE_CONDITION, ConditionType.EXTRA, RuleResult.UNKNOWN, null,
                 name == null ? "받고 있거나 신청한 정책 있음" : "받고 있거나 신청한 정책: " + name, "중복 수혜 제한",
-                "[확인 필요] " + DUPLICATE_CONDITION + ": 받고 있거나 신청한 " + Josa.gwaWa(name == null ? "정책" : name)
-                        + " 함께 받지 못할 수 있어요. " + notice + " 공고에서 중복 수혜 기준을 확인해 주세요.",
+                "[확인 필요] " + DUPLICATE_CONDITION + ": " + duplicateWith(name == null ? "정책" : name) + " 받지 못할 수 있어요. " + notice + " 공고에서 중복 수혜 기준을 확인해 주세요.",
                 found.sentence(), found.sourceUrl(), null);
     }
 
