@@ -15,7 +15,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-/** 회원별 정책 판정 결과(user_policy_match). 회원의 첫 판정은 판정 작업이 모든 정책을 한꺼번에 남긴다. */
+/** 회원별 정책 판정 결과(user_policy_match). 같은 정책이 여러 개면(Policy.duplicateOf) 판정은 모두 하고, 목록과 개수에는 대표만 넣는다. 회원의 첫 판정은 판정 작업이 모든 정책을 한꺼번에 남긴다. */
 public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMatch.Key> {
 
     /** 같은 회원·정책 행이 있으면 덮어쓰고 없으면 넣는다(키를 직접 정하는 엔티티라 merge로 저장된다). */
@@ -23,14 +23,15 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
 
     @Query("""
             SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$StatusCount(m.status, COUNT(m))
-              FROM PolicyMatch m WHERE m.memberId = :memberId GROUP BY m.status
+              FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND p.duplicateOf IS NULL GROUP BY m.status
             """)
     List<StatusCount> countByStatus(@Param("memberId") Long memberId);
 
     /** 아직 마감 전이고 마감이 to보다 앞인 정책 수. 오늘 자정으로 저장된 마감은 오늘 끝까지다({@code ApplyEnd}). */
     @Query("""
             SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.status IN :statuses
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND p.duplicateOf IS NULL
                AND (p.applyEndAt >= :now OR p.applyEndAt = :today) AND p.applyEndAt < :to
             """)
     long countEndingBefore(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
@@ -40,13 +41,13 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     /**
      * 판정 결과 목록용: 정책 이름·기관과 판정 상태·근거(JSON). 신청 가능성 높음부터 대상 아님까지, 같은 상태 안에서는 정책 이름 순.
      *
-     * @param anyPolicy true면 policyIds를 보지 않는다
+     * @param anyPolicy true면 policyIds를 보지 않고, 같은 정책은 대표만 준다. 고른 정책은 대표가 아니어도 준다
      */
     @Query(value = """
             SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$JudgedRow(
                        m.policyId, p.name, p.organization, m.status, m.reasonsJson)
               FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE OR m.policyId IN :policyIds)
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE AND p.duplicateOf IS NULL OR m.policyId IN :policyIds)
              ORDER BY CASE m.status
                           WHEN com.example.benefit.common.enums.MatchStatus.LIKELY THEN 0
                           WHEN com.example.benefit.common.enums.MatchStatus.DUPLICATE_CHECK THEN 1
@@ -58,8 +59,8 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
                           ELSE 7
                       END, p.name, m.policyId
             """, countQuery = """
-            SELECT COUNT(m) FROM PolicyMatch m
-             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE OR m.policyId IN :policyIds)
+            SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND (:anyPolicy = TRUE AND p.duplicateOf IS NULL OR m.policyId IN :policyIds)
             """)
     Page<JudgedRow> findJudgedRows(@Param("memberId") Long memberId, @Param("statuses") Collection<MatchStatus> statuses,
                                    @Param("anyPolicy") boolean anyPolicy, @Param("policyIds") Collection<Long> policyIds,
@@ -81,6 +82,7 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
                        m.policyId, m.missingFields)
               FROM PolicyMatch m
              WHERE m.memberId = :memberId AND m.missingFields IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM Policy p WHERE p.id = m.policyId AND p.duplicateOf IS NOT NULL)
                AND m.status = com.example.benefit.common.enums.MatchStatus.NEEDS_INFO
              ORDER BY m.policyId
             """)
@@ -93,7 +95,7 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
             SELECT new com.example.benefit.domain.eligibility.repository.PolicyMatchRepository$ListedRow(
                        m.policyId, m.status, p.applyEndAt, p.applyAlwaysOpen, p.createdAt)
               FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.status IN :statuses
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND p.duplicateOf IS NULL
                AND (:policyType IS NULL OR p.policyType = :policyType)
                AND (:category IS NULL OR p.category = :category)
             """)
@@ -103,7 +105,7 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
     /** {@link #findListedRows}가 주는 정책 수. */
     @Query("""
             SELECT COUNT(m) FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.status IN :statuses
+             WHERE m.memberId = :memberId AND m.status IN :statuses AND p.duplicateOf IS NULL
                AND (:policyType IS NULL OR p.policyType = :policyType)
                AND (:category IS NULL OR p.category = :category)
             """)
@@ -116,7 +118,7 @@ public interface PolicyMatchRepository extends Repository<PolicyMatch, PolicyMat
      */
     @Query("""
             SELECT m.policyId FROM PolicyMatch m JOIN Policy p ON p.id = m.policyId
-             WHERE m.memberId = :memberId AND m.ruleVersion IS NOT NULL
+             WHERE m.memberId = :memberId AND m.ruleVersion IS NOT NULL AND p.duplicateOf IS NULL
                AND m.status = com.example.benefit.common.enums.MatchStatus.NOT_ELIGIBLE
                AND (:policyType IS NULL OR p.policyType = :policyType)
                AND (:category IS NULL OR p.category = :category)

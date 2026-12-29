@@ -1,5 +1,7 @@
 package com.example.benefit.domain.policy.repository;
 
+import com.example.benefit.domain.collection.entity.CollectionSource;
+import com.example.benefit.domain.collection.service.PolicyDuplicates;
 import com.example.benefit.domain.policy.entity.Policy;
 import com.example.benefit.common.enums.Category;
 import com.example.benefit.common.enums.PolicyType;
@@ -28,15 +30,24 @@ public interface PolicyRepository extends Repository<Policy, Long> {
     @Query("""
             select new com.example.benefit.domain.policy.repository.PolicyRepository$SearchRow(
                        p.id, p.name, p.organization, p.policyType, p.category, p.regionCode, p.regionCodes,
-                       p.applyEndAt, p.applyAlwaysOpen, p.createdAt, p.supportContent, p.targetText)
+                       p.applyEndAt, p.applyAlwaysOpen, p.createdAt, p.supportContent, p.targetText, p.duplicateOf)
               from Policy p
             """)
     List<SearchRow> findSearchRows();
 
+    /** 수집한 모든 정책의 같은 정책 찾기용 값과 지금 적힌 대표. */
+    @Query("""
+            select new com.example.benefit.domain.policy.repository.PolicyRepository$DuplicateRow(
+                       p.id, p.source, p.name, p.organization, p.regionCode, p.applyStartAt, p.applyEndAt, p.applyAlwaysOpen,
+                       p.applyPeriodText, p.sourceModifiedAt, p.duplicateOf)
+              from Policy p where p.source is not null order by p.id
+            """)
+    List<DuplicateRow> findDuplicateRows();
+
     /** 신청을 받고 있고 마감이 until보다 앞인 정책. 오늘 자정으로 저장된 마감은 오늘 끝까지다({@code ApplyEnd}). 마감 빠른 순, 전국 정책 먼저. */
     @Query("""
             select p from Policy p
-            where p.applyAlwaysOpen = false and (p.applyStartAt is null or p.applyStartAt <= :now)
+            where p.duplicateOf is null and p.applyAlwaysOpen = false and (p.applyStartAt is null or p.applyStartAt <= :now)
               and (p.applyEndAt >= :now or p.applyEndAt = :today) and p.applyEndAt < :until
             order by cast(p.applyEndAt as LocalDate), case when p.regionCode is null then 0 else 1 end, p.id desc
             """)
@@ -53,8 +64,18 @@ public interface PolicyRepository extends Repository<Policy, Long> {
         }
     }
 
+    record DuplicateRow(PolicyDuplicates.Row policy, Long duplicateOf) {
+        public DuplicateRow(Long id, CollectionSource source, String name, String organization, String regionCode,
+                            LocalDateTime applyStartAt, LocalDateTime applyEndAt, boolean applyAlwaysOpen,
+                            String applyPeriodText, LocalDateTime sourceModifiedAt, Long duplicateOf) {
+            this(new PolicyDuplicates.Row(id, source, name, organization, regionCode, applyStartAt, applyEndAt, applyAlwaysOpen,
+                    applyPeriodText, sourceModifiedAt), duplicateOf);
+        }
+    }
+
+    /** @param duplicateOf 대표 정책 ID. null이면 목록에 보이는 정책 */
     record SearchRow(Long id, String name, String organization, PolicyType policyType, Category category,
                      String regionCode, String regionCodes, LocalDateTime applyEndAt, boolean applyAlwaysOpen,
-                     LocalDateTime createdAt, String supportContent, String targetText) {
+                     LocalDateTime createdAt, String supportContent, String targetText, Long duplicateOf) {
     }
 }

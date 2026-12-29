@@ -66,6 +66,23 @@ class NewMatchAlertDispatcherTest {
     }
 
     @Test
+    void hidden_duplicate_is_never_alerted_even_after_it_becomes_the_shown_one() {
+        setDigest(NewPolicyDigest.INSTANT, true);
+        match(1L, MatchStatus.LIKELY);
+        dispatcher.dispatch(TUE_11);
+
+        match(2L, MatchStatus.LIKELY);
+        match(3L, MatchStatus.LIKELY);
+        jdbcTemplate.update("UPDATE policies SET duplicate_of = 2 WHERE id = 3");
+        assertThat(dispatcher.dispatch(TUE_11)).isEqualTo(1);
+        assertThat(inbox()).singleElement().satisfies(n -> assertThat(n.body()).contains("정책2"));
+
+        jdbcTemplate.update("UPDATE policies SET duplicate_of = NULL WHERE id = 3");
+        jdbcTemplate.update("UPDATE policies SET duplicate_of = 3 WHERE id = 2");
+        assertThat(dispatcher.dispatch(TUE_11.plusHours(1))).isZero();
+    }
+
+    @Test
     void many_new_policies_at_once_become_one_alert_even_when_instant() {
         setDigest(NewPolicyDigest.INSTANT, true);
         match(1L, MatchStatus.LIKELY);

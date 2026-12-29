@@ -22,7 +22,7 @@ public interface EligibilityChangeRepository extends Repository<EligibilityChang
                        c.policyId, p.name, p.organization, c.fromStatus, c.toStatus, c.reasonSentence, c.triggerReason,
                        c.changedAt)
               FROM EligibilityChange c JOIN Policy p ON p.id = c.policyId
-             WHERE c.memberId = :memberId AND c.changedAt >= :since
+             WHERE c.memberId = :memberId AND c.changedAt >= :since AND p.duplicateOf IS NULL
              ORDER BY c.changedAt DESC, c.id DESC
             """)
     List<ChangeRow> findRecentRows(@Param("memberId") Long memberId, @Param("since") LocalDateTime since, Pageable pageable);
