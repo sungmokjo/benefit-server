@@ -44,7 +44,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000593&bnefType=all&svcId=340000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "장애인으로 등록된 부 또는 모가 출산일 기준 1년 전부터 신청일 현재까지 계속 기장군에 주민등록을 두고 거주 하고 있는 장애인 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·장애 정도·그 밖의 대상 조건", "excerpt": "장애정도에 따라 출산지원금 차등지급"},
@@ -53,8 +56,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -104,7 +107,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003706&bnefType=all&svcId=340000000115",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": false, "excerpt": "셋째이상 출생자녀 입학축하금 지원: 입학일 현재 보호자와 함께 기장군 주민등록을 두고 거주하여야 하며 셋째 이상의 자녀가 최초 어린이집(또는 유치원)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": false, "excerpt": "셋째이상 출생자녀 입학축하금 지원: 입학일 현재 보호자와 함께 기장군 주민등록을 두고 거주하여야 하며 셋째 이상의 자녀가 최초 어린이집(또는 유치원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "셋째이상 출생자녀 입학축하금 지원: 입학일 현재 보호자와 함께 기장군 주민등록을 두고 거주하여야 하며 셋째 이상의 자녀가 최초 어린이집(또는 유치원)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서", "excerpt": "둘째 출산지원금 지원 : 출생일 현재 보호자와 함께 기장군에 주민등록을 두고 거주하고 있는 둘째 출생아"},
@@ -114,8 +120,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

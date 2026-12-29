@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002022&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "출생일 기준으로 지원대상 자녀와 함께 시에 주민등록을 두고 있는 보호자로 한다이경우 2020년 1월1일이후 출산한때부터 적용한다"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "출생일 기준으로 지원대상 자녀와 함께 시에 주민등록을 두고 있는 보호자로 한다이경우 2020년 1월1일이후 출산한때부터 적용한다"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준으로 지원대상 자녀와 함께 시에 주민등록을 두고 있는 보호자로 한다이경우 2020년 1월1일이후 출산한때부터 적용한다"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "안동시에 거주하는 출생아와 함께 안동시에 주민등록이 되어 있는 부 또는 모"},
@@ -16,8 +19,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -100,7 +103,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003726&bnefType=all&svcId=507000000758",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출산축하금 : 출생아 출생등록시 50만원 지원(보호자가 안동시에 주민등록을 둔 경우)"},
@@ -108,8 +114,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -146,15 +152,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005437&bnefType=all&svcId=507000000764",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산장려금 : 출생아(입양아) 등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아, 전입아일 경우 보호자가 자녀와 함께 관할 읍면동으로 전입 신고한 날의 다음 달부터 남은 기간에 대하여 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산장려금 : 출생아(입양아) 등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아, 전입아일 경우 보호자가 자녀와 함께 관할 읍면동으로 전입 신고한 날의 다음 달부터 남은 기간에 대하여 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산장려금 : 출생아(입양아) 등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아, 전입아일 경우 보호자가 자녀와 함께 관할 읍면동으로 전입 신고한 날의 다음 달부터 남은 기간에 대하여 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "출산장려금 : 출생아(입양아) 등록 신고일 기준으로 보호자와 함께 안동시에 주민등록을 둔 24개월 미만 출생아, 전입아일 경우 보호자가 자녀와 함께 관할 읍면동으로 전입 신고한 날의 다음 달부터 남은 기간에 대하여 지원"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

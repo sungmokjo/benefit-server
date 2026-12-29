@@ -166,15 +166,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001087&bnefType=all&svcId=533000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 지원내용 : 장애인가정 출산 지원금 지급"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 지원내용 : 장애인가정 출산 지원금 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 지원내용 : 장애인가정 출산 지원금 지급"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·장애인이 있는 가구·거주 기간", "excerpt": "신생아 출생일 6개월 전부터 그 부 또는 모가 계속하여 관내에 주민등록을 두고 거주하는 등록 장애인 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -184,15 +187,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001108&bnefType=all&svcId=533000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 신생아 출생일 기준으로 6개월 전부터 신청일 현재까지 계속하여 시(市)에 주민등록이 되어 있고 실제 거주하면서 신생아의 주민등록을 시(市)에 등재한 부 또는 모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -258,7 +264,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005270&bnefType=all&svcId=533000000123",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 80, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "가구건강보험료 본인부담금 합산액이 기준 중위소득 80% 이하"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산 후 관내 산후조리원 1주일(6박7일) 이용요금 1인 100만원 이내 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산 후 관내 산후조리원 1주일(6박7일) 이용요금 1인 100만원 이내 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산 후 관내 산후조리원 1주일(6박7일) 이용요금 1인 100만원 이내 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 현재 10개월 이상 통영시 주민등록을 둔 산모"},
@@ -266,7 +275,9 @@
       ],
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -314,15 +325,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006389&bnefType=all&svcId=533000000130",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "통영시에 주민등록을 두고 출생 등록하는 출산아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

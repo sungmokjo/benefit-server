@@ -135,7 +135,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002010&bnefType=all&svcId=540000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"}
+        ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "관내 주민등록을 두고있는 출산가정(중위소득 180%이하)"}
       ]},
       "unstructured": [
@@ -143,8 +146,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -171,15 +175,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002037&bnefType=all&svcId=540000000115",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생신고일 또는 입양신고일 기준으로 부 또는 모가 군 내 6개월 이전 부터 계속하여 주민등록을 두고 실제 거주하여야 하며 군에 출생신고 또는 입양신고를 한 사람에게 출산지원금 지원"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

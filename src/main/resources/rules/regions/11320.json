@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001775&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신청일 기준 6개월 이상 도봉구에 주민등록이 되어 있는 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "관내 출산가정"},
@@ -17,8 +20,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -197,7 +200,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002528&bnefType=all&svcId=309000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산한 여성장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산한 여성장애인"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산한 여성장애인"}
+        ]},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "출산한 여성장애인"}
       ]},
       "unstructured": [
@@ -206,8 +212,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "disability": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": true, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -276,15 +283,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004363&bnefType=all&svcId=309000000138",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "도봉구 모든 출산 가정(신청일 기준 도봉구에 6개월 이상 주민등록된 산모)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -332,15 +342,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2116618&bnefType=all&svcId=309000000282",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "2026년 1월 1일 이후 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "2026년 1월 1일 이후 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "2026년 1월 1일 이후 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "2026년 1월 1일 이후 출생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     }
   ]

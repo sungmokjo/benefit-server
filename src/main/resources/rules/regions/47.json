@@ -529,7 +529,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "산모신생아 건강관리 서비스 바우처를 발급받은 경상북도에 주민등록을 둔 출산 가정"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "「주민등록법」제37조제1항제3호의2(벌칙)에 따라 처벌될 수 있음."},
@@ -1483,18 +1483,17 @@
       "source": "YOUTH_CENTER",
       "sourcePolicyId": "20261020005400214090",
       "policyName": "24시 장애아전문어린이집 연장운영",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://k6000.or.kr/contents/main.do",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "장애아전문어린이집 재원아동"}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "장애아전문어린이집 재원아동"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·장애 여부·그 밖의 대상 조건", "excerpt": "장애아전문어린이집 재원아동"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

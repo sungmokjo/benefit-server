@@ -138,12 +138,15 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003773&bnefType=all&svcId=425000000641",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "홍천군에 주민등록을 두고 거주하고 있는 둘째이상 자녀"}
+        ]}
       ]},
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "LIKELY"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -171,27 +174,30 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006010&bnefType=all&svcId=425000000648",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모, 지원대상자를 양육하는 친권자에게 출산장려금 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모, 지원대상자를 양육하는 친권자에게 출산장려금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모, 지원대상자를 양육하는 친권자에게 출산장려금 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 출생일 기준 1년전부터 우리군에 주민등록을 두고 거주하고 있는 부 또는 모와 자녀, 지원대상자를 양육하는 친권자"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
       "source": "GOV24",
       "sourcePolicyId": "425000000649",
       "policyName": "가정위탁 양육보조금 지원",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006209&bnefType=all&svcId=425000000649",
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"}
+          {"field": "childCount", "operator": "GTE", "value": 1, "core": false, "excerpt": "18세 미만의 가정위탁보호아동"}
         ]}
       ]},
       "unstructured": [

@@ -162,15 +162,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004881&bnefType=all&svcId=408000000539",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "신생아의 출생일을 기준으로 부모 모두가 안성시에주민등록을 두고, 6개월 전부터 계속 거주하고 있는 장애인가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -251,7 +254,7 @@
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "장애인복지법 제32조에 따른 등록 여성장애인(외국인 등록장애인 포함)중 2026년 1월1일 출산한 자 또는 임신기간 4개월 이상의 태아를 유산,사산한 자"}
         ]}
       ]},

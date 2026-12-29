@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003852&bnefType=all&svcId=423000000481",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 기준 6개월 이상 속초시에 거주하며 출생아와 주민등록을 같이하는 출생아의 부 또는 모에게 출생아의 출생순위별 출산장려금 및 출산축하물품 지급"},
@@ -16,8 +19,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

@@ -8,15 +8,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001299&bnefType=all&svcId=505000000103",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "※ 2021년 12월 31일 이전 출생아는 출생 해당년도 조례 적용(경주시 조례 제1548호, 2021.09.23.)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "※ 2021년 12월 31일 이전 출생아는 출생 해당년도 조례 적용(경주시 조례 제1548호, 2021.09.23.)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 2021년 12월 31일 이전 출생아는 출생 해당년도 조례 적용(경주시 조례 제1548호, 2021.09.23.)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고를 경주시로 하고 대상자녀의 출생일로부터 지원일까지 부 또는 모가 경주시에 주민등록을 두고 거주하는 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

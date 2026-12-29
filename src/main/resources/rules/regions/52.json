@@ -233,15 +233,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003725&bnefType=all&svcId=645000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 도내 출산모의 산후 건강관리를 위한 의료비 및 이용료 지원 서비스"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 도내 출산모의 산후 건강관리를 위한 의료비 및 이용료 지원 서비스"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 도내 출산모의 산후 건강관리를 위한 의료비 및 이용료 지원 서비스"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "전북특별자치도에 주민등록 된 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -659,7 +662,7 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2159794&bnefType=all&svcId=654000000033",
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산 또는 출산 예정 여성농어업인(겸업 농어업인 포함)"},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산 또는 출산 예정 여성농어업인(겸업 농어업인 포함)"},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "출산 또는 출산 예정 여성농어업인(겸업 농어업인 포함)"},
         {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "출산 또는 출산 예정 여성농어업인(겸업 농어업인 포함)"}
       ]},
       "unstructured": [

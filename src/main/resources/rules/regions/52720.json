@@ -82,15 +82,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002612&bnefType=all&svcId=473000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일, 입양일 1년전부터 관내에 주민등록을 둔 부또는 모 및 보호자 (거주기간 1년 미만 자는 1년이 지난 후 지원대상)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -282,7 +285,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110801&bnefType=all&svcId=473000000372",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "진안군에 신생아의 출생등록을 하고 1년 전부터 진안군에 주민등록을 두고 있는 출산부"},
@@ -290,8 +296,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

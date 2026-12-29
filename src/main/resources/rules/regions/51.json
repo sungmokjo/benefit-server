@@ -85,7 +85,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001990&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "'26년 산모신생아 건강관리 지원 대상자(기준중위소득 150%이하 출산 가정),신청일 기준 도내 6개월 이상 거주자"},
@@ -94,8 +97,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -215,7 +218,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "자녀를 출산하고 신청일 기준 도내 6개월이상 거주한 산모(16주 이상 유산 포함)"}

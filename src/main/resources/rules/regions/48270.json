@@ -186,7 +186,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2177617&bnefType=all&svcId=536000000613",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "밀양시에 출생신고를 한 출생아 출생일 기준 180일 이전부터 계속하여 밀양시에 주소를 둔 출산가정의 부 또는 모(다만, 경남 내 공공산후조리원 이용자는 제외)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "출산 후 90일 이내 신청하여야 한다. (2026.1.1.부터 2026. 3.25.이내 출산가정 2026. 6. 30.까지 신청할 수 있다)"},
@@ -194,8 +197,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

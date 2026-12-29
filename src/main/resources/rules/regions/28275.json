@@ -28,7 +28,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001240&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"}
+        ]},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "이후 출생아로 출생아 주민등록을 서구에 하고 출산일 현재「국민기초생활 보장법」 제2조 제2호에 의한 수급자"},
           {"field": "householdType", "operator": "EQ", "value": "SINGLE_PARENT", "core": true, "excerpt": "조사대상 가구원 포함),「한부모가족지원법」 제5조 및 제5조의2에 의한 한부모가족"}
@@ -44,8 +47,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 2, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "householdSize": 3, "recognizedIncome": 500000, "youngestChildAge": 3, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "householdSize": 3, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 3, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL", "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -73,15 +77,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000147&bnefType=all&svcId=356000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모신생아 건강관리 지원사업을 신청하여 서비스를 완료한 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

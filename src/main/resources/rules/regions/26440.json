@@ -26,15 +26,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001514&bnefType=all&svcId=336000000200",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·자녀 순서·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "(2026.07.01. 개정) 부모 중 1인 이상과 둘째 이후 출생 자녀가 그 자녀의 출생신고일 현재 강서구 같은 주민등록지에 등재 및 거주"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

@@ -63,7 +63,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002681&bnefType=all&svcId=481000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 당해년도 보건복지부의 여성장애인 출산비용 지원사업의 중복 지원 불가"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 당해년도 보건복지부의 여성장애인 출산비용 지원사업의 중복 지원 불가"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 당해년도 보건복지부의 여성장애인 출산비용 지원사업의 중복 지원 불가"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출생일을 기준으로 1년 전부터 신청일 현재까지 계속하여 여수시 관내에 주민등록을 두고 거주하는 장애인 가정"},
@@ -71,8 +74,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

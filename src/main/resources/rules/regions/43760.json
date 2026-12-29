@@ -99,7 +99,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005184&bnefType=all&svcId=446000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 산모신생아 건강관리 본인부담금 발생비용의 90% 해당금액 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 산모신생아 건강관리 본인부담금 발생비용의 90% 해당금액 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 산모신생아 건강관리 본인부담금 발생비용의 90% 해당금액 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "기준중위소득 150% 이하 : 신청일 기준 괴산군에 주민등록을 두는 경우"},
@@ -107,8 +110,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -118,7 +121,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005593&bnefType=all&svcId=446000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "-첫째아 800만원 (만0세부터 만6세까지 1년마다 분할 지급)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "-첫째아 800만원 (만0세부터 만6세까지 1년마다 분할 지급)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "-첫째아 800만원 (만0세부터 만6세까지 1년마다 분할 지급)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "2026년 1월 1일 출생아부터 적용"},
@@ -126,8 +132,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -137,7 +143,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110211&bnefType=all&svcId=446000000129",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "2023. 01. 01. 이후 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "2023. 01. 01. 이후 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "2023. 01. 01. 이후 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "2023. 01. 01. 이후 출생아"},
@@ -149,8 +158,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

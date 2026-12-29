@@ -83,15 +83,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001352&bnefType=all&svcId=511000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 출산가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "상주시에 주민등록을 둔 출산가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "상주시에 주민등록을 둔 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -144,15 +147,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001368&bnefType=all&svcId=511000000119",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·전입 여부·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 관내에 주민등록을 두고 거주하는 부부가 출산한 출생아, 타 시·군·구에서 부 또는 모와 함께 전입한 생후 48개월 미만 영유아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -184,7 +190,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003213&bnefType=all&svcId=511000000122",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
+        ]},
         {"logic": "OR", "conditions": [
           {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"},
           {"field": "multicultural", "operator": "EQ", "value": true, "core": true, "excerpt": "상주시에 주민등록을 둔 부부가 출산한 셋째아 이상의 출생아, 결혼이주여성의 첫째아 이상의 출생아"}
@@ -195,8 +204,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "multicultural": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "multicultural": true, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "multicultural": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "multicultural": true, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

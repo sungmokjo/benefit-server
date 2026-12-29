@@ -32,7 +32,7 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"}
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부(단, 배우자가 직업 등 불가피한 사유로 익산에 주소를 둘 수 없는 경우 재직증명서 등 증빙서류 첨부)"},
@@ -51,15 +51,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001121&bnefType=all&svcId=468000000107",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출생일부터 지원일까지 계속 익산시 거주자(부모 중 1인과 함께)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -202,7 +205,10 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "기저귀 대상자 중 산모가 질병·사망으로 모유 수유가 불가능한 경우(진단서 필요)"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "기저귀 대상자 중 산모가 질병·사망으로 모유 수유가 불가능한 경우(진단서 필요)"}
         ]},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "기저귀 : 2세 미만의 영아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "기저귀 : 2세 미만의 영아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "기저귀 : 2세 미만의 영아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "기저귀 : 2세 미만의 영아"},
@@ -212,7 +218,8 @@
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -643,7 +650,7 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"}
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "신청일 기준 부부 모두 익산시에 6개월 이상 주소를 두고 있는 임신 24주 이상 임산부"},

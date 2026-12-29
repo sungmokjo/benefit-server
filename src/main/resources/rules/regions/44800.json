@@ -148,15 +148,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002313&bnefType=all&svcId=460000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "※ 2023. 1. 1일 출생아부터 적용"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "※ 2023. 1. 1일 출생아부터 적용"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 2023. 1. 1일 출생아부터 적용"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고일부터 3개월이 되는 날까지 계속하여 부,모, 자녀 모두 홍성군에 주민등록이 되어있는 출산가정(지급완료시까지 주소 유지)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -271,7 +274,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004228&bnefType=all&svcId=460000000143",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "제외 대상·임신·출산 여부·거주 기간·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "산모 홍성군 거주 6개월 이상시 정부지원금(바우처) 및 본인부담금(최대 90%-2주) 지원"},
@@ -279,8 +285,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

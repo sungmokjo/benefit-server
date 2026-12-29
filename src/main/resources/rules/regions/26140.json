@@ -9,7 +9,10 @@
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001631&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·자녀 나이", "excerpt": "서구(부산)에서 출생신고(주민등록)한 셋째자녀 출생 가정"},
@@ -18,7 +21,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -29,7 +32,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000132&bnefType=all&svcId=326000000154",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 3, "core": true, "excerpt": "부산광역시 서구에 주민등록을 둔 셋째 이후 출산가정"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 사업목적 : 셋째 이후 출생아가 있는 가정에 건강보장보험료를 지원함으로써 경제적 부담을 경감하고, 출산 축하분위기를 조성하여 저출산에 따른 사회적 문제를 극복"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 사업목적 : 셋째 이후 출생아가 있는 가정에 건강보장보험료를 지원함으로써 경제적 부담을 경감하고, 출산 축하분위기를 조성하여 저출산에 따른 사회적 문제를 극복"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 사업목적 : 셋째 이후 출생아가 있는 가정에 건강보장보험료를 지원함으로써 경제적 부담을 경감하고, 출산 축하분위기를 조성하여 저출산에 따른 사회적 문제를 극복"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서", "excerpt": "부산광역시 서구에 주민등록을 둔 셋째 이후 출산가정"},
@@ -38,7 +44,7 @@
       "examples": [
         {"profile": {"childCount": 3, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 3, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -48,15 +54,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001473&bnefType=all&svcId=326000000156",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "부산광역시 서구에 주민등록을 둔 모든 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

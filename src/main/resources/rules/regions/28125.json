@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001794&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지급시기 : 신청 후 15일 이내(출생일로부터 1년 이내 신청 가능)- 지급금액 : 신생아 1명당 50만원 ※「인천광역시 남성장애인 출산비용 지원사업」과 중복하여 지급하지 않음."}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지급시기 : 신청 후 15일 이내(출생일로부터 1년 이내 신청 가능)- 지급금액 : 신생아 1명당 50만원 ※「인천광역시 남성장애인 출산비용 지원사업」과 중복하여 지급하지 않음."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지급시기 : 신청 후 15일 이내(출생일로부터 1년 이내 신청 가능)- 지급금액 : 신생아 1명당 50만원 ※「인천광역시 남성장애인 출산비용 지원사업」과 중복하여 지급하지 않음."}
+        ]}
       ]},
       "unstructured": [
         {"name": "장애인이 있는 가구·출산 여부와 시기·거주 기간", "excerpt": "6개월 이상 동구 거주 장애인가정 중 신생아의 부가 등록장애인 가정"},
@@ -16,8 +19,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -82,7 +85,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003013&bnefType=all&svcId=350000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산용품 (속싸개) 지급"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산용품 (속싸개) 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산용품 (속싸개) 지급"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출생 신고일 현재 제물포구에 출생아와 함께 주민등록이 되어 있고 실제 거주하는 가정"},
@@ -90,8 +96,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

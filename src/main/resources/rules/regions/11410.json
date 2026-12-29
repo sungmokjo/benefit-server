@@ -141,7 +141,10 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
         ]},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "(여성장애인) 2020. 1. 1. 이후 출산한 신생아를 양육하는 경우부터 적용"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "장애인 본인 또는 배우자가 출산한 만 7세 미만 아동 양육 장애인 중 신청일 기준 1년전부터 서대문구에 주민등록을 두고 거주하는 장애인"}
@@ -149,7 +152,8 @@
       "examples": [
         {"profile": {"disability": true, "childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
         {"profile": {"disability": false}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"disability": true, "childCount": 1, "youngestChildAge": 8}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 0, "gender": "FEMALE", "disability": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "disability": true, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

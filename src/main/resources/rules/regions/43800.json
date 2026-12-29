@@ -146,15 +146,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2164733&bnefType=all&svcId=448000000663",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "군에 출생신고 한 세대"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "군에 출생신고 한 세대"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "군에 출생신고 한 세대"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "군에 출생신고 한 세대"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -194,7 +197,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "(신청일 기준) 주민등록상 주소지가 충청북도이면서, 출생아도 도내 출생신고한 산모(16주 이후 유산, 사산한 산모 포함)"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "(신청일 기준) 주민등록상 주소지가 충청북도이면서, 출생아도 도내 출생신고한 산모(16주 이후 유산, 사산한 산모 포함)"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "(신청일 기준) 주민등록상 주소지가 충청북도이면서, 출생아도 도내 출생신고한 산모(16주 이후 유산, 사산한 산모 포함)"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "(신청일 기준) 주민등록상 주소지가 충청북도이면서, 출생아도 도내 출생신고한 산모(16주 이후 유산, 사산한 산모 포함)"}
         ]}
       ]},
@@ -253,15 +256,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169426&bnefType=all&svcId=448000000683",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "단양군에 주민등록이 되어 있는 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "단양군에 주민등록이 되어 있는 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "단양군에 주민등록이 되어 있는 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "단양군에 주민등록이 되어 있는 출생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

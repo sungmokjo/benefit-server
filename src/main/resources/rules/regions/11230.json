@@ -46,15 +46,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000737&bnefType=all&svcId=305000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "우리구 모든 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "우리구 모든 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "우리구 모든 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "우리구 모든 출생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -140,15 +143,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806336&bnefType=all&svcId=305000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -270,7 +276,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809723&bnefType=all&svcId=305000000136",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 120, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득120% 이하의 출산가정 중 장애인산모, 희귀난치성질환자인 산모, 북한이탈주민산모, 결혼이민산모, 미혼모 산모에게 지원"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모의 주민등록 주소지가 동대문구일 경우에 해당"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "기준중위소득120% 이하의 출산가정 중 장애인산모, 희귀난치성질환자인 산모, 북한이탈주민산모, 결혼이민산모, 미혼모 산모에게 지원"},
@@ -278,7 +287,9 @@
       ],
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

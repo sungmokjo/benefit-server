@@ -44,15 +44,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000356&bnefType=all&svcId=444000000102",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모및 신생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모및 신생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모및 신생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "산모및 신생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -138,7 +141,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003330&bnefType=all&svcId=444000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": false, "excerpt": "※ 둘째 자녀 이후 자녀 그 이전(19세 미만) 출생 자녀도 영동군에 주소 둔 경우"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": false, "excerpt": "※ 둘째 자녀 이후 자녀 그 이전(19세 미만) 출생 자녀도 영동군에 주소 둔 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 둘째 자녀 이후 자녀 그 이전(19세 미만) 출생 자녀도 영동군에 주소 둔 경우"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 기준으로 6개월 전부터 군내에 주민등록을 둔 부 또는 모"},
@@ -146,8 +152,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

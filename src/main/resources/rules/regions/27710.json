@@ -93,15 +93,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000322&bnefType=all&svcId=348000000341",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "○  내용: 달성군 거주기간(1년 미만/1년 이상)에 따라 지원(2022.01.01. 이후 출생아 기준)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "○  내용: 달성군 거주기간(1년 미만/1년 이상)에 따라 지원(2022.01.01. 이후 출생아 기준)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○  내용: 달성군 거주기간(1년 미만/1년 이상)에 따라 지원(2022.01.01. 이후 출생아 기준)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 달성군에 주민등록을 두고 거주하는 출산가정(출생아의 최초 주민등록지가 달성군)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -322,7 +325,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809902&bnefType=all&svcId=348000000395",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영아의 부 또는 모가 장애인복지법에 따른 등록장애인인 경우 그 장애 정도에 따라 출산축하금 추가 지원"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영아의 부 또는 모가 장애인복지법에 따른 등록장애인인 경우 그 장애 정도에 따라 출산축하금 추가 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "영아의 부 또는 모가 장애인복지법에 따른 등록장애인인 경우 그 장애 정도에 따라 출산축하금 추가 지원"}
+        ]},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "영아의 부 또는 모가 장애인복지법에 따른 등록장애인인 경우"}
       ]},
       "unstructured": [
@@ -332,8 +338,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "disability": true, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "disability": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "disability": true, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -548,15 +555,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810123&bnefType=all&svcId=348000000436",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "달성군 관내 출생신고 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "달성군 관내 출생신고 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "달성군 관내 출생신고 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "달성군 관내 출생신고 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

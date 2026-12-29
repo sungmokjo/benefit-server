@@ -50,7 +50,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002160&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모로 하며, 지원일 현재 구에 주소를 두고 거주하는 경"},
@@ -58,8 +61,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -213,7 +216,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005413&bnefType=all&svcId=303000000111",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "서울특별시 성동구에 영아의 출생일 포함 1년 이상 계속하여 영아와 동일 세대로 주민등록을 두고 실제 거주하는 부 또는 모가 셋째아 이상 출산 시"}
@@ -221,7 +227,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -250,7 +256,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101901&bnefType=all&svcId=303000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 성동구 거주 출산가구에 소득수준에 관계없이 산후조리비용 정액 50만원 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 성동구 거주 출산가구에 소득수준에 관계없이 산후조리비용 정액 50만원 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 성동구 거주 출산가구에 소득수준에 관계없이 산후조리비용 정액 50만원 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "신생아 출생일 기준 60일 이내 신청가능"},
@@ -258,8 +267,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

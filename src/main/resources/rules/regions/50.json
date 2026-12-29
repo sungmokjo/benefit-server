@@ -614,7 +614,7 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002589&bnefType=all&svcId=650000000271",
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "사업 신청일 현재 농업에 실제 종사하는 출산(예정) 도내 여성농업인으로서 농업경영정보를 등록한 자 또는 농업인 확인서를 발급받은 자"},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "사업 신청일 현재 농업에 실제 종사하는 출산(예정) 도내 여성농업인으로서 농업경영정보를 등록한 자 또는 농업인 확인서를 발급받은 자"},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "사업 신청일 현재 농업에 실제 종사하는 출산(예정) 도내 여성농업인으로서 농업경영정보를 등록한 자 또는 농업인 확인서를 발급받은 자"},
         {"field": "workField", "operator": "EQ", "value": "FARMING", "core": false, "excerpt": "지원대상: 사업 신청일 현재 농업에 실제 종사하는 출산(예정) 도내 여성농업인으로서 농업경영정보를 등록한 자 또는 농업인 확인서를 발급받은 자"}
       ]},
       "unstructured": [
@@ -740,15 +740,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003935&bnefType=all&svcId=650000000283",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "보건복지부「산모·신생아 건강관리 지원사업」서비스 이용자 중 신생아 출생일 기준, 제주특별자치도에 주민등록을 두고 거주하는 자"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "보건복지부「산모·신생아 건강관리 지원사업」서비스 이용자 중 신생아 출생일 기준, 제주특별자치도에 주민등록을 두고 거주하는 자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "보건복지부「산모·신생아 건강관리 지원사업」서비스 이용자 중 신생아 출생일 기준, 제주특별자치도에 주민등록을 두고 거주하는 자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "보건복지부「산모·신생아 건강관리 지원사업」서비스 이용자 중 신생아 출생일 기준, 제주특별자치도에 주민등록을 두고 거주하는 자"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -1156,7 +1159,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123413&bnefType=all&svcId=650000001096",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1. 산후조리원비 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1. 산후조리원비 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "1. 산후조리원비 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부", "excerpt": "산모신생아건강관리서비스 본인부담금 지원"},
@@ -1166,8 +1172,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -1465,19 +1471,18 @@
       "source": "GOV24",
       "sourcePolicyId": "650000001139",
       "policyName": "제주특별자치도 손주돌봄수당 지원",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2172016&bnefType=all&svcId=650000001139",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "BETWEEN", "value": [2, 4], "core": true, "excerpt": " 돌봄대상:  ① 제주거주 ② 2 ~ 4세 미만(24 ~ 47개월 이하) 유아가 있는"}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원대상: 부모를 대신해 손자녀를 돌보는 조부모"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "지원대상: 부모를 대신해 손자녀를 돌보는 조부모"},
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "중위소득 150% 이하(주민등록상 아동가구)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1497,7 +1502,7 @@
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세미만** 초·중·고 재학생 및 학교밖 청소년"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세미만** 초·중·고 재학생 및 학교밖 청소년"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "18세미만** 초·중·고 재학생 및 학교밖 청소년"}
         ]}
       ]},
       "unstructured": [

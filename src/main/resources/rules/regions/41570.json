@@ -146,7 +146,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005986&bnefType=all&svcId=409000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "둘째아 이상 출산 가정으로, 신생아의 출생일을 기준으로 180일 이전부터 신청일 현재까지 시에 주민등록을 두고 거주한 보호자로하며"},
@@ -154,8 +157,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -293,7 +296,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2127007&bnefType=all&svcId=409000000134",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "산모신생아 건강관리 지원 서비스 이용자 중"},
@@ -303,8 +309,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

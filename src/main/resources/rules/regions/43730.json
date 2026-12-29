@@ -327,7 +327,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2107405&bnefType=all&svcId=443000000139",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산·산후 회복 등에 소요되는 경제적 부담 완화 및 산모의 건강증진 도모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산·산후 회복 등에 소요되는 경제적 부담 완화 및 산모의 건강증진 도모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산·산후 회복 등에 소요되는 경제적 부담 완화 및 산모의 건강증진 도모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "출산일을 기준으로 산모 또는 산모의 배우자가 1개월 이전부터 계속하여 군에 주민등록을 두고 거주하고 신생아 또한 군에 주민등록이 등재된 경우"},
@@ -335,8 +338,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

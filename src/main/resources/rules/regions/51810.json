@@ -160,15 +160,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005131&bnefType=all&svcId=433000000137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·전입 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출생아의 부모가 출생아의 출생일 이전 전입하여 6개월 이상 거주(영아와 영아의 부모는 주민등록 상 동일 세대원이어야 하며, 출산장려 금 지원기간 중 계속 거주)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -227,7 +230,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006440&bnefType=all&svcId=433000000142",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "인제군에 주민등록주소를 둔 출산산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "인제군에 주민등록주소를 둔 출산산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "인제군에 주민등록주소를 둔 출산산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "인제군에 주민등록주소를 둔 출산산모"},
@@ -237,8 +243,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -248,7 +254,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108901&bnefType=all&svcId=433100000001",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모·신생아 건강관리 서비스를 이용한 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아의 출생일 6개월 전부터 부모 모두 인제군에 계속 거주(신생아와 부모는 동일 세대원)하며"},
@@ -256,8 +265,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -267,7 +276,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117327&bnefType=all&svcId=433100000003",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "2024. 1. 1.이후 출산 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "2024. 1. 1.이후 출산 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "2024. 1. 1.이후 출산 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부", "excerpt": "2024. 1. 1.이후 출산 산모"},
@@ -275,8 +287,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

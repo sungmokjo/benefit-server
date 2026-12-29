@@ -102,7 +102,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001992&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고, 자녀의 출생(입양)일을 기준으로 시에 1년 전부터 계속하여 주민등록을 두고 있는 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "둘째, 셋째 이상에 해당하는 경우에는 그 이전의 자녀 모두 출생(입양)일을 기준으로 1년 전부터 계속하여 시에 주민등록을 두고 있어야 하며, 1년 미만인 경우에는 1년 6개월이 경과되면 지원대상이 됨."},
@@ -111,8 +114,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -122,7 +125,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001995&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "* 신청방법 : 읍ㆍ면ㆍ동 출생신고 시 지급 * 신청자격   - 출산자(산모) 본인, 출산자의 배우자  - (대리인) 출산자(산모)의 직계가족(친부모 및 시부모)만 신청 가능"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "* 신청방법 : 읍ㆍ면ㆍ동 출생신고 시 지급 * 신청자격   - 출산자(산모) 본인, 출산자의 배우자  - (대리인) 출산자(산모)의 직계가족(친부모 및 시부모)만 신청 가능"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "* 신청방법 : 읍ㆍ면ㆍ동 출생신고 시 지급 * 신청자격   - 출산자(산모) 본인, 출산자의 배우자  - (대리인) 출산자(산모)의 직계가족(친부모 및 시부모)만 신청 가능"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "관내로 출생 신고(주민등록)를 하는 모든 세대"},
@@ -130,8 +136,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -291,15 +297,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003300&bnefType=all&svcId=450000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 산후조리 도우미 본인부담금 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 산후조리 도우미 본인부담금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 산후조리 도우미 본인부담금 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "공주시 관내거주기간 6개월 이상 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -397,7 +406,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809753&bnefType=all&svcId=450000000134",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀(신생아와 「입양특례법」에 따른 만6세 미만인 아동)를 공주시에 주민등록을 하고"}
+        ]}
       ]},
       "unstructured": [
         {"name": "혼인 기간·그 밖의 대상 조건", "excerpt": "주민등록 유지기간이 1년 미만인 경우에는 1년 6개월이 경과되면 지원대상이 됨."},
@@ -406,8 +418,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

@@ -132,15 +132,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003513&bnefType=all&svcId=471000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "출산일 기준 1년 전부터 신청일 현재까지 김제시에 주민등록을 두고 거주하는 장애인가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -237,7 +240,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006506&bnefType=all&svcId=471000000131",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "출생일 입양일 기준, 영아 및 부모 모두 1년 전부터 계속하여 김제시에 주민등록을 두고 실제로 거주하며 주민등록상 동일 세대를 이룬 가정"},
@@ -246,8 +252,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

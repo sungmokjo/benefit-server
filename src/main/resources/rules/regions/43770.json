@@ -33,15 +33,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000185&bnefType=all&svcId=447000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아의 숙면과 양육 부모의 휴식 시간 보장을 위한 초인종 자제 도어사인(현관 문패) 지급"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생아의 숙면과 양육 부모의 휴식 시간 보장을 위한 초인종 자제 도어사인(현관 문패) 지급"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생아의 숙면과 양육 부모의 휴식 시간 보장을 위한 초인종 자제 도어사인(현관 문패) 지급"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -103,15 +106,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004195&bnefType=all&svcId=447000000116",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 주민센터 : 출생신고시 읍면 행정복지센터 출산서비스 통합처리 신청(행복출산)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 주민센터 : 출생신고시 읍면 행정복지센터 출산서비스 통합처리 신청(행복출산)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 주민센터 : 출생신고시 읍면 행정복지센터 출산서비스 통합처리 신청(행복출산)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·자녀 순서·거주 기간·그 밖의 대상 조건", "excerpt": "부 또는 모가 자녀의 출생일 기준 3개월 이상 주민등록이 음성군에 등재되어 거주하고 있으면서 신생아가 군에 출생신고 되어있는 둘째 이상 자녀"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

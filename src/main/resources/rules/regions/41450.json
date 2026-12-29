@@ -26,7 +26,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001293&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 8, "core": false, "excerpt": "1) 지급금액  - 심한 장애: 100만원 이내  - 심하지 않은 장애: 70만원 이내* 2019년7월1일 이후   - 장애의 정도가 심한 장애: 100만원 이내   - 장애의 정도가 심하지 않은 장애: 70만원 이내"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 8, "core": false, "excerpt": "1) 지급금액  - 심한 장애: 100만원 이내  - 심하지 않은 장애: 70만원 이내* 2019년7월1일 이후   - 장애의 정도가 심한 장애: 100만원 이내   - 장애의 정도가 심하지 않은 장애: 70만원 이내"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "1) 지급금액  - 심한 장애: 100만원 이내  - 심하지 않은 장애: 70만원 이내* 2019년7월1일 이후   - 장애의 정도가 심한 장애: 100만원 이내   - 장애의 정도가 심하지 않은 장애: 70만원 이내"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "출산한 등록된 장애인가정"},
@@ -35,8 +38,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 9}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -159,7 +162,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001515&bnefType=all&svcId=404000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "하남시 출산가정(신생아의 출생일 기준으로 '부 또는 모'가 하남시에 6개월 이상 주민등록을 두고 관내에 출생신고한 가정)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "하남시 출산가정(신생아의 출생일 기준으로 '부 또는 모'가 하남시에 6개월 이상 주민등록을 두고 관내에 출생신고한 가정)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "하남시 출산가정(신생아의 출생일 기준으로 '부 또는 모'가 하남시에 6개월 이상 주민등록을 두고 관내에 출생신고한 가정)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "하남시 출산가정(신생아의 출생일 기준으로 '부 또는 모'가 하남시에 6개월 이상 주민등록을 두고 관내에 출생신고한 가정)"},
@@ -167,8 +173,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

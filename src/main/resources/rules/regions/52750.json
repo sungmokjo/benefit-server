@@ -105,7 +105,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002347&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만, 관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만, 관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만, 관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모(미혼모를 포함한다. 이하 같다)가 1년 전부터 계속하여 관내에 주민등록(체류지 신고 포함)을 두고 실제 거주하고 있는 가정으로 한다. 다만, 관외에서 출생신고를 한 신생아를 입양한 경우에는 관내로 주민등록을 둔 날을"},
@@ -119,8 +122,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -130,15 +133,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002674&bnefType=all&svcId=476000000109",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·그 밖의 대상 조건", "excerpt": "임실군에 주민등록을 두고 산모·신생아 건강관리 서비스를 이용하는 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -165,7 +171,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004743&bnefType=all&svcId=476000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "임실군 관내에 출생신고한 신생아가 출생신고일 기준으로 부 또는 모가 1년 전부터 계속하여 관내에 주민등록을 두고 실제 거주하는 가정"},
@@ -173,8 +182,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -334,15 +343,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804389&bnefType=all&svcId=476000000187",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산후조리비용 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산후조리비용 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산후조리비용 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기", "excerpt": "출생일 기준으로 산모가 임실군에 주민등록을 두고 실제 거주하는 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -352,7 +364,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=804390&bnefType=all&svcId=476000000188",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하용품지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하용품지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산축하용품지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "출산축하용품지원"},
@@ -360,8 +375,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

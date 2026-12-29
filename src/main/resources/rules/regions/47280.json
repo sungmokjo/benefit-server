@@ -198,7 +198,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003600&bnefType=all&svcId=512000000121",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서·전입 여부·제외 대상·그 밖의 대상 조건", "excerpt": "신생아 출생일 기준 부 또는 모가 문경시에 주소를 둔 셋째아 이상 자녀(전입자 제외)"}
@@ -206,7 +209,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -56,7 +56,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002316&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청기간 : 출생신고일로부터 90일 이내구비서류 : 출산 서비스 통합처리 신청서(읍면동 비치), 신청인통장 사본 1부.신청장소 : 해당 읍면동 주민센터"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청기간 : 출생신고일로부터 90일 이내구비서류 : 출산 서비스 통합처리 신청서(읍면동 비치), 신청인통장 사본 1부.신청장소 : 해당 읍면동 주민센터"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신청기간 : 출생신고일로부터 90일 이내구비서류 : 출산 서비스 통합처리 신청서(읍면동 비치), 신청인통장 사본 1부.신청장소 : 해당 읍면동 주민센터"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "김천시에 출생신고를 하고, 출생일부터 부 또는 모와 함께 김천시에 주민등록이 되어있고 실제 거주하는 가정"},
@@ -64,8 +67,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -113,7 +116,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002205&bnefType=all&svcId=506000000111",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·자녀 순서", "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정 중 셋째아 이상 출산 가정"}
@@ -121,7 +127,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -153,15 +159,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002210&bnefType=all&svcId=506000000115",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "주민등록상 신생아를 김천시로 출생신고한 가정으로 실제 출생일로부터 현재까지 부 또는 모가 김천시에 주민등록을 두고 실제 거주하는 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

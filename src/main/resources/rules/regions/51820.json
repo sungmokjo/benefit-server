@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001788&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "O 출산일 현재 고성군에 3개월 이상 주민등록을 두고 거주한 가정 또는 출산 후 100일이 되는 날까지 주민등록을 두고 거주하는 가정"},
@@ -16,8 +19,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

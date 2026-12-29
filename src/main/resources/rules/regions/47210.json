@@ -16,7 +16,8 @@
       ]},
       "unstructured": [
         {"name": "학교 조건", "excerpt": "지원일 현재 본인 또는 직계존속이 영주시에 주민등록주소를 둔 대(휴)학생"},
-        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "영주시 소재 고등교육기관에 다니면서 시에 주민등록(1학년의 경우 3개월 이상, 그 외의 경우 1년 이상)을 두고 있는 대(휴)학생"}
+        {"name": "거주 기간·그 밖의 대상 조건", "excerpt": "영주시 소재 고등교육기관에 다니면서 시에 주민등록(1학년의 경우 3개월 이상, 그 외의 경우 1년 이상)을 두고 있는 대(휴)학생"},
+        {"name": "소득 기준", "field": "kosafBracket", "excerpt": "예산 소진 시 소득분위별 지원"}
       ],
       "examples": [
         {"profile": {"enrollmentStatus": "ENROLLED", "sigunguCode": "47210"}, "expected": "NEEDS_INFO"},
@@ -190,15 +191,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004891&bnefType=all&svcId=509000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산산모 1인당 산후조리비 100만원 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산산모 1인당 산후조리비 100만원 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산산모 1인당 산후조리비 100만원 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출생일 기준 1년 전부터 부 또는 모가 영주시 관내 주민등록을 두고 실제 거주한 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -208,15 +212,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005332&bnefType=all&svcId=509000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 부 또는 모와 출생아가 영주시 관내 주민등록을 두고 실제 거주한 출산가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 부 또는 모와 출생아가 영주시 관내 주민등록을 두고 실제 거주한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준 부 또는 모와 출생아가 영주시 관내 주민등록을 두고 실제 거주한 출산가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 기준 부 또는 모와 출생아가 영주시 관내 주민등록을 두고 실제 거주한 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

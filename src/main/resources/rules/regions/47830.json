@@ -83,15 +83,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003540&bnefType=all&svcId=520000000110",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 지원내용 : 3년납 7세 보장(입원급여, 암보장, 상해보장, 질병보장 등)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 지원내용 : 3년납 7세 보장(입원급여, 암보장, 상해보장, 질병보장 등)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 지원내용 : 3년납 7세 보장(입원급여, 암보장, 상해보장, 질병보장 등)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "영아의 출생신고를 고령군으로 하고, 신청일 현재 3개월 이상 고령군에 주소를 둔 출생아의 부 또는 모로서, 출생일로부터 6개월 이내 신청자"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

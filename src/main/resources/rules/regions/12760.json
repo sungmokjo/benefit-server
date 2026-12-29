@@ -102,15 +102,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002746&bnefType=all&svcId=490000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -120,7 +123,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003434&bnefType=all&svcId=490000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"}
+        ]},
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산일 기준 부모 중 1명 이상 및 자녀가 관내 주민등록을 두고 실제 거주하고 있는 가정의 둘째아 이상 출산 여성"}
       ]},
       "unstructured": [
@@ -128,8 +134,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "gender": "FEMALE", "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "gender": "FEMALE", "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -206,15 +213,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006063&bnefType=all&svcId=490000000127",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 출생신고 후 출산통합처리서비스(행복출산)를 통해 함께 신청하므로, 해당 서비스를 신청하신 경우 별도 신청은 필요하지 않습니다."}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※ 출생신고 후 출산통합처리서비스(행복출산)를 통해 함께 신청하므로, 해당 서비스를 신청하신 경우 별도 신청은 필요하지 않습니다."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※ 출생신고 후 출산통합처리서비스(행복출산)를 통해 함께 신청하므로, 해당 서비스를 신청하신 경우 별도 신청은 필요하지 않습니다."}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "출생일 기준 부모1명이상과 출생아가 화순군에 주민등록을 두고 실제거주하는 가정의 출생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -265,15 +275,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2123104&bnefType=all&svcId=490000000278",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 산후조리비(현금 50만원, 상품권 50만원, 1회/인) : 100만원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 산후조리비(현금 50만원, 상품권 50만원, 1회/인) : 100만원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 산후조리비(현금 50만원, 상품권 50만원, 1회/인) : 100만원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "출산여성으로 출산일 기준 본인 또는 배우자, 출생아가 화순군에 주민등록을 둔 경우"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

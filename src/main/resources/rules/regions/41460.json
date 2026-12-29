@@ -60,7 +60,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001494&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "용인시에 주민등록을 두고 자녀를 출생(입양)신고한 부 또는 모(180일 이상 계속 거주 및 출생아와 주민등록상 동일세대)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "용인시에 주민등록을 두고 자녀를 출생(입양)신고한 부 또는 모(180일 이상 계속 거주 및 출생아와 주민등록상 동일세대)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "용인시에 주민등록을 두고 자녀를 출생(입양)신고한 부 또는 모(180일 이상 계속 거주 및 출생아와 주민등록상 동일세대)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "용인시에 주민등록을 두고 자녀를 출생신고한 부 또는 모에게 출생순위에 따라 출산지원금을 차등 지원합니다.부 또는 모가 출생일을 기준으로 180일 이상 용인시에 계속 거주 및 출생아와 주민등록상 동일세대이어야 하며,출생일로부터 1년 이내에 신청해야 합니다."},
@@ -68,8 +71,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -284,15 +287,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004059&bnefType=all&svcId=405000000645",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "용인시에 주민등록을 두고 실제 거주하는 모든 출산 가정(산모 주소지 기준)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -401,15 +407,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005864&bnefType=all&svcId=405000000655",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생(입양)일 기준 180일 이상 용인시에 주민등록을 두고 계속 거주하면서 자녀를 출생(입양)신고 하는 부 또는 모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -583,7 +592,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110202&bnefType=all&svcId=405000000672",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모에게 출산지원금 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모에게 출산지원금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모에게 출산지원금 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아 출생일을 기준으로 180일전부터 계속하여 용인시 관내에 주민등록을 두고 거주하는 신생아의 등록장애인 부 또는 모"},
@@ -591,8 +603,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

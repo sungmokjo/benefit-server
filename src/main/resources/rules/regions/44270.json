@@ -116,7 +116,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000959&bnefType=all&svcId=568000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아와 함께 당진시에 주민등록을 두고 출생아별 해당 거주기간을 만족하는 신생아의 부모"},
@@ -124,8 +127,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -266,7 +269,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006402&bnefType=all&svcId=568000000124",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "제외 대상·출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "기준중위소득 150% 초과 첫째 아 출산가정 중 산모∙신생아 건강관리 지원 서비스 이용 가정"},
@@ -275,8 +281,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

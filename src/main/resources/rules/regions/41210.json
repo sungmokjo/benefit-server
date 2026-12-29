@@ -248,7 +248,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004098&bnefType=all&svcId=390000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "출산축하금 : 출산일 기준 광명시에 1년 이상 주민등록을 두고 실제 거주하고 있는 영아(생후 12개월 미만)의 부 또는 모"},
@@ -256,8 +259,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

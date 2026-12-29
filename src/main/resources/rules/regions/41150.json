@@ -44,7 +44,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001694&bnefType=all&svcId=382000000129",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "자녀의 출생신고일 현재 시에 주민등록을 두고 거주하는 부 또는 모로, 대상자녀가 주민등록상 동일 세대원인 경우"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "첫째 자녀는 30만 원, 둘째 이상 자녀는 100만 원 현금 또는 지역화폐 지급(※ 첫째 자녀 지원은 2025년 1월 1일 이후 출생한 자녀부터 적용)"},
@@ -52,8 +55,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

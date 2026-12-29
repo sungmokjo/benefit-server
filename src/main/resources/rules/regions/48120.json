@@ -291,7 +291,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110228&bnefType=all&svcId=567000000132",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 지원금액 : 첫째아 50만원,  둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 지원금액 : 첫째아 50만원,  둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 지원금액 : 첫째아 50만원,  둘째아 이상 200만원(첫 출산축하금 100만원 , 시민1주년 축하금 100만원)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "영아의 출생신고일 기준으로 부 또는 모가 3개월 전부터 신청일 현재까지 계속하여 창원시에 주민등록이 되어 있고 실제 거주하는 가정의 부 또는 모"},
@@ -299,8 +302,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

@@ -330,15 +330,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005759&bnefType=all&svcId=477000000137",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 구비서류 : 산모신생아 건강관리사 서비스 이용 원본 영수증, 산모의 통장사본, 산모신생아 건강관리사 이용료 지원 신청서"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 구비서류 : 산모신생아 건강관리사 서비스 이용 원본 영수증, 산모의 통장사본, 산모신생아 건강관리사 이용료 지원 신청서"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 구비서류 : 산모신생아 건강관리사 서비스 이용 원본 영수증, 산모의 통장사본, 산모신생아 건강관리사 이용료 지원 신청서"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "순창군 관내에 주민등록(법인주소지)을 둔 출산부"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

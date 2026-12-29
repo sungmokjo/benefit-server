@@ -183,7 +183,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003134&bnefType=all&svcId=569000000343",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※수령자는 출산자 또는 배우자 가능"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "※수령자는 출산자 또는 배우자 가능"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "※수령자는 출산자 또는 배우자 가능"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "세종특별자치시에 출생 신고를 하고 아래 기준 중 하나에 해당하는 사람"},
@@ -192,8 +195,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -318,7 +321,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006059&bnefType=all&svcId=569000000363",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "신청일을 기준으로 3개월 전부터 세종특별자치시에 거주하며 만24개월 이하 자녀를 양육하는 여성장애인"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "신청일을 기준으로 3개월 전부터 세종특별자치시에 거주하며 만24개월 이하 자녀를 양육하는 여성장애인"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "신청일을 기준으로 3개월 전부터 세종특별자치시에 거주하며 만24개월 이하 자녀를 양육하는 여성장애인"}
+        ]},
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신청일을 기준으로 3개월 전부터 세종특별자치시에 거주하며 만24개월 이하 자녀를 양육하는 여성장애인"},
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "신청일을 기준으로 3개월 전부터 세종특별자치시에 거주하며 만24개월 이하 자녀를 양육하는 여성장애인"}
       ]},
@@ -327,8 +333,9 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "gender": "FEMALE", "disability": true, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "gender": "FEMALE", "disability": true, "youngestChildAge": 3}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "disability": true, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "disability": true, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -507,7 +514,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 18세미만의 취학 및 미취학 아동(아동복지법 제3조)"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "만 18세미만의 취학 및 미취학 아동(아동복지법 제3조)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 20, "core": true, "excerpt": "만 18세미만의 취학 및 미취학 아동(아동복지법 제3조)"}
         ]}
       ]},
       "unstructured": [
@@ -1513,15 +1520,18 @@
       "version": 2,
       "sourceUrl": "https://www.sejong.go.kr",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일을 기준으로 3개월 이전 또는 출생일을 포함하여 이후 3개월 이상 계속 市에 주민등록 주소를 두고 거주하는 부 또는 모로서 신생아의 출생신고를 우리 市에 한 경우"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출생일을 기준으로 3개월 이전 또는 출생일을 포함하여 이후 3개월 이상 계속 市에 주민등록 주소를 두고 거주하는 부 또는 모로서 신생아의 출생신고를 우리 市에 한 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생일을 기준으로 3개월 이전 또는 출생일을 포함하여 이후 3개월 이상 계속 市에 주민등록 주소를 두고 거주하는 부 또는 모로서 신생아의 출생신고를 우리 市에 한 경우"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일을 기준으로 3개월 이전 또는 출생일을 포함하여 이후 3개월 이상 계속 市에 주민등록 주소를 두고 거주하는 부 또는 모로서 신생아의 출생신고를 우리 市에 한 경우"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

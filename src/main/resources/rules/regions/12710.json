@@ -114,15 +114,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002989&bnefType=all&svcId=485000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출산일로부터 1년이상(출산일~첫돌) 보호자(부 또는 모)와 아기가 함께 관내 주소를 두고 계속 거주한 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -286,7 +289,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2130216&bnefType=all&svcId=485000000135",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지원대상 : 2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "2024.1.1.이후 출생아 중 전남에 출생신고를 하고 관내에 주소를 둔 1세가 된 아동"},
@@ -294,8 +300,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     }
   ]

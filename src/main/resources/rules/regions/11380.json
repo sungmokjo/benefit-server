@@ -109,7 +109,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005551&bnefType=all&svcId=311000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·거주 기간", "excerpt": "은평구에 주소를 둔(출생일로부터 지원 신청일까지 은평구 거주) 둘째이상 출산가정(출생일로부터 1년이내 신청)"},
@@ -117,8 +120,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -207,7 +210,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": false, "excerpt": "정서, 행동적 부적응 아동 중 서비스 지원이 필요하다고 판단되는 아동"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": false, "excerpt": "정서, 행동적 부적응 아동 중 서비스 지원이 필요하다고 판단되는 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 20, "core": false, "excerpt": "연령기준 : 만18세 이하 (만 19세 이상인 경우 재학증명서 제출 시 적용 대상으로 인정)"}
         ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 140, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 140%이하(소득별 차등 지원)"}
       ]},
@@ -279,7 +282,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100615&bnefType=all&svcId=311000000139",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"}
+        ]},
         {"logic": "OR", "conditions": [
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "셋째아 이상 출산 가정중 출산일 기준 30일전부터 은평구에 주민등록된 산모·신생아 건강관리 서비스(바우처) 이용자"}
@@ -291,7 +297,7 @@
       "examples": [
         {"profile": {"childCount": 2, "gender": "FEMALE", "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "gender": "FEMALE", "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

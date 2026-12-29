@@ -8,15 +8,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000005&bnefType=all&svcId=537000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간·그 밖의 대상 조건", "excerpt": "신생아의 부 또는 모가 장애인으로 출산한 세대(산모가 신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 거제시에 주민등록을 두어야 함)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -44,7 +47,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000839&bnefType=all&svcId=537000000104",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 2026. 1. 1.  이후 출산가정의 출생아 1인당 100만원의 산후조리비 지원(2025. 12. 31. 이전 출산자의 경우 출생아 1인당 30만원 지원)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 2026. 1. 1.  이후 출산가정의 출생아 1인당 100만원의 산후조리비 지원(2025. 12. 31. 이전 출산자의 경우 출생아 1인당 30만원 지원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 2026. 1. 1.  이후 출산가정의 출생아 1인당 100만원의 산후조리비 지원(2025. 12. 31. 이전 출산자의 경우 출생아 1인당 30만원 지원)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "(2026. 1. 1. 이후 출산 가정)"},
@@ -52,8 +58,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -508,7 +514,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2119004&bnefType=all&svcId=537000001443",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영유아와 함께 거제시에 주민등록을 두고 신청일 기준 3개월이상 실제 거주하는 보호자"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영유아와 함께 거제시에 주민등록을 두고 신청일 기준 3개월이상 실제 거주하는 보호자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "영유아와 함께 거제시에 주민등록을 두고 신청일 기준 3개월이상 실제 거주하는 보호자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "거제시에 출생등록 또는 신규등록이 된 1세 영유아를 둔 보호자"},
@@ -517,8 +526,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

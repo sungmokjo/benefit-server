@@ -50,19 +50,18 @@
       "source": "BOKJIRO_LOCAL",
       "sourcePolicyId": "WLF00001250",
       "policyName": "결연기관 운영",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001250&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "초록우산 어린이재단 자체 사업기준에 따라 위기가정 아동 지원"}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "지원단체 : 어린이재단 인천지역 본부"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "지원단체 : 어린이재단 인천지역 본부"},
         {"name": "선정 기준", "excerpt": "초록우산 어린이재단 자체 사업기준에 따라 위기가정 아동 지원"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -95,15 +94,18 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002329&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1) 지원방법 : 출생신고를 마친 지역주민에게 출생축하용품 지원 2) 지원물품 : 출산축하용품 꾸러미 (매년 구성품 변경)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1) 지원방법 : 출생신고를 마친 지역주민에게 출생축하용품 지원 2) 지원물품 : 출산축하용품 꾸러미 (매년 구성품 변경)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "1) 지원방법 : 출생신고를 마친 지역주민에게 출생축하용품 지원 2) 지원물품 : 출산축하용품 꾸러미 (매년 구성품 변경)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "동구 관내에 거주(주민등록)하면서 자녀를 출생신고한 주민"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

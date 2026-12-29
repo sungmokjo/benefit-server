@@ -702,15 +702,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=805790&bnefType=all&svcId=135200005015",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "* 2024년 1월 1일 이후 출생아는 주민등록상 생년월일로부터 2년내에 신청하여 사용 가능"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "* 2024년 1월 1일 이후 출생아는 주민등록상 생년월일로부터 2년내에 신청하여 사용 가능"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "* 2024년 1월 1일 이후 출생아는 주민등록상 생년월일로부터 2년내에 신청하여 사용 가능"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·제외 대상·그 밖의 대상 조건", "excerpt": "출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동(주민등록상 생년월일로부터 1년이 초과되지 않는 출생아)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -925,7 +928,8 @@
         {"field": "disability", "operator": "EQ", "value": true, "core": true, "excerpt": "전·현직 장애 국가대표 선수, 지도자 중 <국민기초생활보장법>에 따른 수급자 등 경제적으로 어려운 자"}
       ]},
       "unstructured": [
-        {"name": "그 밖의 대상 조건", "excerpt": "전·현직 장애 국가대표 선수, 지도자 중 <국민기초생활보장법>에 따른 수급자 등 경제적으로 어려운 자"}
+        {"name": "그 밖의 대상 조건", "excerpt": "전·현직 장애 국가대표 선수, 지도자 중 <국민기초생활보장법>에 따른 수급자 등 경제적으로 어려운 자"},
+        {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "예산 범위 내에서 규정 요건에 적합한 사람 중 소득 수준이 낮은 순으로 선정"}
       ],
       "examples": [
         {"profile": {"disability": true}, "expected": "NEEDS_INFO"},
@@ -1105,7 +1109,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세~18세 연령의 고립･은둔 청소년 및 그 가족(보호자)"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "9세~18세 연령의 고립･은둔 청소년 및 그 가족(보호자)"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": true, "excerpt": "(우선 지원 대상) 고립･은둔 고위험군인 학교 밖 청소년 우선 지원, 필요시 19세~24세 연령의 청소년도 지원 가능하나 10대 학령기 청소년 우선 지원 필요"}
         ]}
       ]},
       "unstructured": [
@@ -1654,7 +1658,7 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 출산급여를 총 150만원 지원"},
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 출산급여를 총 150만원 지원"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 출산급여를 총 150만원 지원"}
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 출산급여를 총 150만원 지원"}
       ]},
       "unstructured": [
         {"name": "제외 대상·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "소득활동을 하고 있지만 고용보험 미적용으로 '출산전후휴가급여'를 받지 못하는 출산여성(유산, 사산의 경우 포함)에게 출산급여를 총 150만원 지원"},
@@ -1717,7 +1721,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "출산(유산·사산)일 현재 고용보험 피보험자격을 유지한 경우: 출산(유산·사산)일 이전에 예술인 또는 노무제공자로서 피보험 단위기간이 3개월 이상일 것"},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "출산(유산·사산)일 현재 고용보험 피보험자격을 유지한 경우: 출산(유산·사산)일 이전에 예술인 또는 노무제공자로서 피보험 단위기간이 3개월 이상일 것"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "출산(유산·사산)일 현재 고용보험 피보험자격을 유지한 경우: 출산(유산·사산)일 이전에 예술인 또는 노무제공자로서 피보험 단위기간이 3개월 이상일 것"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "출산(유산·사산)일 현재 고용보험 피보험자격을 유지한 경우: 출산(유산·사산)일 이전에 예술인 또는 노무제공자로서 피보험 단위기간이 3개월 이상일 것"}
         ]}
       ]},
@@ -1771,10 +1775,10 @@
       "source": "GOV24",
       "sourcePolicyId": "154300000056",
       "policyName": "농번기돌봄지원",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=594680&bnefType=all&svcId=154300000056",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "-인건비, 교재․교구비, 급식·간식비, 기타 시설운영비 등으로 활용 가능"}
+        {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "(지역) 농촌지역 중 주말동안 영유아의 돌봄수요가 있는 지역"}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "(시설) 돌봄방 면적은 최소 39.6㎡이상 이어야 함(영유아 1인당 2.64㎡ 이상)"},
@@ -1783,9 +1787,8 @@
         {"name": "선정 기준", "excerpt": "매년 신청을 받아 현장점검을 통해 신청자의 운영능력 및 지원필요성 등을 심사하여 예산번위 내에서 지원대상 결정"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1948,7 +1951,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=593069&bnefType=all&svcId=174000000029",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 출산자(출산가정) * 출생신고 시 또는 출생신고 이후 신청가능(출생자 주민등록번호 부여 후, 등록 처리 가능)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 출산자(출산가정) * 출생신고 시 또는 출생신고 이후 신청가능(출생자 주민등록번호 부여 후, 등록 처리 가능)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신청일 기준 출산자(출산가정) * 출생신고 시 또는 출생신고 이후 신청가능(출생자 주민등록번호 부여 후, 등록 처리 가능)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "예외·출산 여부와 시기", "excerpt": "신청일 기준 출산자(출산가정) * 출생신고 시 또는 출생신고 이후 신청가능(출생자 주민등록번호 부여 후, 등록 처리 가능)"},
@@ -1959,8 +1965,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -2777,21 +2783,20 @@
       "source": "GOV24",
       "sourcePolicyId": "999000000043",
       "policyName": "의료급여 (의료급여)",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999152&bnefType=all&svcId=999000000043",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급권자"},
-        {"field": "welfareStatus", "operator": "IN", "value": ["LIVELIHOOD_OR_MEDICAL", "HOUSING_OR_EDUCATION"], "core": true, "excerpt": "국민기초생활보장수급권자"}
+        {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "국민기초생활보장수급권자"}
       ]},
       "unstructured": [
+        {"name": "수급 자격", "excerpt": "국민기초생활보장수급권자"},
         {"name": "그 밖의 대상 조건", "excerpt": "의료급여법에 의한 수급권자"},
         {"name": "제외 대상", "excerpt": "국민기초생활보장수급자 중 의료급여 1종 수급권자 기준에 해당되지 않는 자"},
         {"name": "선정 기준", "excerpt": "수급자 유형별 선정기준 가. 국민기초생활보장법에 의한 수급자 (1) 1종 의료급여 수급자 자격기준(영 제3조제2항) (가) 의료급여법 시행령 제3조제2항제1호 가목의 규정에 의한 근로능력이 없거나 근로가 곤란하다고 인정하여 보건복지부 장관이 정하는 자만으로 구성된 세대의 구성원"}
       ],
       "examples": [
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "LIVELIHOOD_OR_MEDICAL"}, "expected": "NEEDS_INFO"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"householdSize": 1, "recognizedIncome": 500000, "welfareStatus": "NEAR_POOR"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"householdSize": 1, "recognizedIncome": 500000}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "recognizedIncome": 9000000}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -11059,7 +11064,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"}
         ]},
-        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
+        {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
         {"logic": "OR", "conditions": [
           {"field": "recognizedIncome", "operator": "LTE", "value": 50, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 또는 배우자가 생계·의료·주거·교육급여 수급자 또는 차상위계층*에 해당하는 출산가정"},
           {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "산모 및 배우자 등 해당 가구의 건강보험료 본인 부담금 합산액이 기준중위소득 150% 이하 금액에 해당하는 출산가정"}
@@ -11084,7 +11089,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=50397&bnefType=all&svcId=PTR000050397",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산한 지 3년 이내이며, 아직 출산비 지원을 받지 않은 가정 ○ 건강보험가입자 또는 피부양자(해외출산제외, 본인이 출산하지 않은 입양 자녀는 지급 제외)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출산한 지 3년 이내이며, 아직 출산비 지원을 받지 않은 가정 ○ 건강보험가입자 또는 피부양자(해외출산제외, 본인이 출산하지 않은 입양 자녀는 지급 제외)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산한 지 3년 이내이며, 아직 출산비 지원을 받지 않은 가정 ○ 건강보험가입자 또는 피부양자(해외출산제외, 본인이 출산하지 않은 입양 자녀는 지급 제외)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·제외 대상·그 밖의 대상 조건", "excerpt": "병, 의원이나 조산원이 아닌 곳(가정, 특정 장소)에서 출산한 자"},
@@ -11092,8 +11100,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -11202,15 +11210,15 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=900007&bnefType=all&svcId=SCY000000190",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 19, "core": true, "excerpt": "* 다만, 「초‧중등교육법」 제2조에 따른 학교에 재학 중인(휴학생은 제외) 경우에는 졸업시까지 지원(재학 증명서 첨부 필요)"}
+        {"field": "youngestChildAge", "operator": "LTE", "value": 20, "core": true, "excerpt": "○ 장애입양아동이 만18세가 되는 날이 속한 달까지 지급"}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "국내입양에 관한 특별법에 따라 장애아동을 국내 입양한 가정(구 입양특례법상 허가를 받은 입양기관에 의해 장애아동을 국내입양한 가정도 포함)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 19}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 20}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 1, "youngestChildAge": 21}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -11446,7 +11454,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "의료급여 수급자 중 임신 중이거나 출산(유산 및 사산 포함)한 수급권자 및 출생일로부터 2세 미만의 자녀"}
         ]}
       ]},
@@ -12332,7 +12340,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "「근로기준법」 제74조에 따른 출산전후휴가 또는 유산ㆍ사산휴가를 받은 근로자"},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "「근로기준법」 제74조에 따른 출산전후휴가 또는 유산ㆍ사산휴가를 받은 근로자"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "「근로기준법」 제74조에 따른 출산전후휴가 또는 유산ㆍ사산휴가를 받은 근로자"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "「근로기준법」 제74조에 따른 출산전후휴가 또는 유산ㆍ사산휴가를 받은 근로자"}
         ]},
         {"field": "employmentStatus", "operator": "EQ", "value": "EMPLOYED", "core": true, "excerpt": "「근로기준법」 제74조에 따른 출산전후휴가 또는 유산ㆍ사산휴가를 받은 근로자"}

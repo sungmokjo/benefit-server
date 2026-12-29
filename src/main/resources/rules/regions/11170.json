@@ -185,7 +185,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004945&bnefType=all&svcId=302000000113",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서·출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "2022.1.1. 이후 태어난 셋째아 이상 신생아의 부모로 신생아의 출생일 기준 1년전부터 용산구에 주민등록을 두고 거주한 경우(셋째아 200만원, 넷째아 이상 400만원)"}
@@ -193,7 +196,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 6}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -237,7 +240,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152520&bnefType=all&svcId=302000000125",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 산모신생아 건강관리 본인부담금 중 총 서비스 가격의 10%를 제외한 금액 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 산모신생아 건강관리 본인부담금 중 총 서비스 가격의 10%를 제외한 금액 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 산모신생아 건강관리 본인부담금 중 총 서비스 가격의 10%를 제외한 금액 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아의 출생일 기준 12개월 전부터 주민등록상 용산구에 신청일까지 계속 거주하는 출산가정"},
@@ -246,8 +252,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

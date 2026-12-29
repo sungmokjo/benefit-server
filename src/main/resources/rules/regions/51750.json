@@ -109,7 +109,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002082&bnefType=all&svcId=427000000207",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "-- 셋째이상: 1,000만원(6회 분할 지급): 200만원(0세), 120만원(만1세~3세), 220만원(만4세~5세)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "-- 셋째이상: 1,000만원(6회 분할 지급): 200만원(0세), 120만원(만1세~3세), 220만원(만4세~5세)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "-- 셋째이상: 1,000만원(6회 분할 지급): 200만원(0세), 120만원(만1세~3세), 220만원(만4세~5세)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급"},
@@ -117,8 +120,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -257,7 +260,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005815&bnefType=all&svcId=427000000242",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "영월군에 출생신고 된 신생아 및 입양아동의 부모가 출산·입양일 기준으로 6개월 전부터 영월군에 주민등록을 두고, 지원일 현재 영월군에 계속 거주하는 사람"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "다만, 출산·입양일 기준으로 거주기간 6개월 미만인 경우, 부모 거주기간 6개월 충족 후 지급"},
@@ -265,8 +271,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -294,15 +300,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104514&bnefType=all&svcId=427000000269",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "관내 거주하는 7세 이하 미취학 아동"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "관내 거주하는 7세 이하 미취학 아동"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "관내 거주하는 7세 이하 미취학 아동"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "관내 거주하는 7세 이하 미취학 아동"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

@@ -202,7 +202,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002322&bnefType=all&svcId=449000000108",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·거주 기간", "excerpt": "영아의 출생월 기준으로 6개월전부터 신청일까지 계속하여 천안시에 주민등록을 두고 거주하고 있는 가정"},
@@ -210,8 +213,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -468,7 +471,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2104324&bnefType=all&svcId=449000000147",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "- 출생아 천안시에 출생등록되어야 함(2024.1.1.이후 출생아 부터 적용)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "- 출생아 천안시에 출생등록되어야 함(2024.1.1.이후 출생아 부터 적용)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 출생아 천안시에 출생등록되어야 함(2024.1.1.이후 출생아 부터 적용)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·출산 여부와 시기·거주 기간", "excerpt": "아기 출생일 기준 6개월 전부터 천안시에 주민등록을 둔 부 또는 모"},
@@ -476,8 +482,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -679,15 +685,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170620&bnefType=all&svcId=449000000527",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "- 천안시&뚜쥬루과자점&굿네이버스세종충남사업본부 업무협약(2024.11)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "- 천안시&뚜쥬루과자점&굿네이버스세종충남사업본부 업무협약(2024.11)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 천안시&뚜쥬루과자점&굿네이버스세종충남사업본부 업무협약(2024.11)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "2025. 1. 1. 이후 출생 아동으로 천안시에 부 또는 모가 주민등록을 두고 천안시에 출생신고를 한 아동"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

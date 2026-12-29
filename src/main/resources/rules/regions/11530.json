@@ -362,7 +362,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152017&bnefType=all&svcId=316000000131",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서", "excerpt": "구로구에 출생신고한 셋째 이상 신생아(24년 출생아부터)"},
@@ -371,7 +374,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {

@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000425&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1) 신청방법: 거주지 관할 읍면동 행정복지센터로 신청서 제출(출생일로부터 12개월 이내)2) 지급방법: 신청계좌로 입금 3) 제출서류: - 출산서비스 통합처리 신청서 1부- 부 또는 모 명의의 통장사본 1부"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "1) 신청방법: 거주지 관할 읍면동 행정복지센터로 신청서 제출(출생일로부터 12개월 이내)2) 지급방법: 신청계좌로 입금 3) 제출서류: - 출산서비스 통합처리 신청서 1부- 부 또는 모 명의의 통장사본 1부"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "1) 신청방법: 거주지 관할 읍면동 행정복지센터로 신청서 제출(출생일로부터 12개월 이내)2) 지급방법: 신청계좌로 입금 3) 제출서류: - 출산서비스 통합처리 신청서 1부- 부 또는 모 명의의 통장사본 1부"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "군산시에 출생 신고한 가정으로 신생아의 출생일을 기준으로 부 또는 모가 군산시에 1년 이상 주민등록이 되어 있어야 함"},
@@ -16,8 +19,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -87,15 +90,18 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00002354&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -240,15 +246,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002496&bnefType=all&svcId=467000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산지원금 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산지원금 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산지원금 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간", "excerpt": "신생아의 출생일 기준으로 부 또는 모가 1년 이상 군산시에 거주하고 출생일 기준 1년 이내에 신청한 신생아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -289,7 +298,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003718&bnefType=all&svcId=467000000118",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "장애인이 있는 가구·출산 여부와 시기·거주 기간", "excerpt": "부 또는 모가 등록장애인으로서 출산일을 기준으로 1년 전부터 지원신청일 현재까지 계속하여 군산시에 주민등록을 두고 거주하는 장애인 가정"},
@@ -297,8 +309,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -308,15 +320,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005082&bnefType=all&svcId=467000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모에게 산후조리비용지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모에게 산후조리비용지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모에게 산후조리비용지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간", "excerpt": "군산시에 신생아의 출생등록을 한 산모로서, 신생아의 출생일 이전에 1년 이상 군산시에 주민등록된 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

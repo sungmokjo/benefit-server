@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001606&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"}
+        ]},
         {"field": "sigunguCode", "operator": "EQ", "value": "44230", "core": true, "excerpt": "산모도우미 서비스를 이용한 산모의 도내 거주기간이 6개월 이상인 경우"}
       ]},
       "unstructured": [
@@ -17,7 +20,9 @@
       ],
       "examples": [
         {"profile": {"sigunguCode": "44230"}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"sigunguCode": "44230", "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"sigunguCode": "44230", "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -111,7 +116,7 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신청일 기준 6개월 이상 충청남도 주민등록 거주 중인 2자녀 이상 출산(유산·사산 포함) 산모"}
         ]}
       ]},
@@ -230,7 +235,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004154&bnefType=all&svcId=644000000208",
       "rules": {"logic": "AND", "conditions": [
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 150, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 가정방문 산후조리서비스 제공"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 가정방문 산후조리서비스 제공"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 가정방문 산후조리서비스 제공"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 순서·그 밖의 대상 조건", "excerpt": "기준중위소득 150%이하 출산가정 및 둘째 아 이상 출산가정"}
@@ -238,7 +246,8 @@
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 9000000}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

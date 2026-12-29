@@ -487,7 +487,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2131726&bnefType=all&svcId=643000000743",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 1, "core": true, "excerpt": "신청일 기준, 다태아 출산가정으로서 부 또는 모와 12개월(만 1세) 이하 영아가 도내에 주민등록상 거주하고 있는 경우"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신청일 기준, 다태아 출산가정으로서 부 또는 모와 12개월(만 1세) 이하 영아가 도내에 주민등록상 거주하고 있는 경우"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신청일 기준, 다태아 출산가정으로서 부 또는 모와 12개월(만 1세) 이하 영아가 도내에 주민등록상 거주하고 있는 경우"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "신청일 기준, 다태아 출산가정으로서 부 또는 모와 12개월(만 1세) 이하 영아가 도내에 주민등록상 거주하고 있는 경우"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "신청일 기준, 다태아 출산가정으로서 부 또는 모와 12개월(만 1세) 이하 영아가 도내에 주민등록상 거주하고 있는 경우"}
@@ -495,7 +498,7 @@
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 1}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -1883,7 +1886,10 @@
       "version": 2,
       "sourceUrl": "https://www.chungbuk.go.kr/young/contents.do?key=4946",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "만 1세 ~ 6세"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 6, "core": false, "excerpt": "만 1세 ~ 6세"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "만 1세 ~ 6세"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이", "excerpt": "연령: 만 1세 ~ 6세"},
@@ -1891,8 +1897,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

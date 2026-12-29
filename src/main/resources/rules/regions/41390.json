@@ -222,7 +222,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004491&bnefType=all&svcId=401000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생신고일(입양일) 기준 부 또는 모가 시흥시에 180일 이전부터 주민등록을 두고 실제 거주하고 출생등록한 출산가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "출생신고일(입양일) 기준 부 또는 모가 시흥시에 180일 이전부터 주민등록을 두고 실제 거주하고 출생등록한 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생신고일(입양일) 기준 부 또는 모가 시흥시에 180일 이전부터 주민등록을 두고 실제 거주하고 출생등록한 출산가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 나이·그 밖의 대상 조건", "excerpt": "출생신고일 기준 180일 미만 거주자는 180일 경과할 때까지 주민등록을 두고 실제 거주한 경우 지원대상이 됨"},
@@ -230,8 +233,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -333,15 +336,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2162416&bnefType=all&svcId=401000000489",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 및 신청일 기준 부 또는 모가 시흥시에 주민등록상 주소를 두고 영아의 출생일이 12개월 이하인 출산가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생일 및 신청일 기준 부 또는 모가 시흥시에 주민등록상 주소를 두고 영아의 출생일이 12개월 이하인 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생일 및 신청일 기준 부 또는 모가 시흥시에 주민등록상 주소를 두고 영아의 출생일이 12개월 이하인 출산가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "출생일 및 신청일 기준 부 또는 모가 시흥시에 주민등록상 주소를 두고 영아의 출생일이 12개월 이하인 출산가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

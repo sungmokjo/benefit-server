@@ -193,15 +193,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004594&bnefType=all&svcId=424000000164",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "삼척시에 주소를 두고 출산한 신생아의 부 또는 모(신생아의 출생 신고시 주소는 시 관내에 두어야함)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

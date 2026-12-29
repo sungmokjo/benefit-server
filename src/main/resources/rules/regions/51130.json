@@ -26,15 +26,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001898&bnefType=all&svcId=419000000120",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 강원도 내 6개월 이상 거주 산모에게  산후 건강관리비 현금지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 강원도 내 6개월 이상 거주 산모에게  산후 건강관리비 현금지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 강원도 내 6개월 이상 거주 산모에게  산후 건강관리비 현금지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·거주 기간", "excerpt": "강원도내 6개월 이상 거주 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -83,7 +86,10 @@
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005813&bnefType=all&svcId=419000000126",
       "rules": {"logic": "AND", "conditions": [
         {"field": "childCount", "operator": "GTE", "value": 2, "core": true, "excerpt": "셋째아 이후 출생아"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이후 출생아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "셋째아 이후 출생아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "셋째아 이후 출생아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "자녀 순서", "excerpt": "셋째아 이후 출생아"}
@@ -91,7 +97,7 @@
       "examples": [
         {"profile": {"childCount": 2, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"childCount": 0}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"childCount": 2, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -204,7 +210,7 @@
           {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "2025. 1. 1. 이후 출생한 신생아를 원주시에 출생 등록한 원주시 산모(사산 포함)"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH"], "core": true, "excerpt": "2025. 1. 1. 이후 출생한 신생아를 원주시에 출생 등록한 원주시 산모(사산 포함)"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["PREGNANT", "AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "2025. 1. 1. 이후 출생한 신생아를 원주시에 출생 등록한 원주시 산모(사산 포함)"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": true, "excerpt": "2025. 1. 1. 이후 출생한 신생아를 원주시에 출생 등록한 원주시 산모(사산 포함)"}
         ]}
       ]},

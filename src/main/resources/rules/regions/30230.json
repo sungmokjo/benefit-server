@@ -102,15 +102,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809782&bnefType=all&svcId=368000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "지원대상 : 신생아 또는 영아의 출생신고일 현재 대덕구에 주민등록이 되어 있는 신생아 또는 영아와 함께 거주하는 부 또는 모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -120,15 +123,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     }
   ]

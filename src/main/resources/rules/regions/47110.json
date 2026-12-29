@@ -28,15 +28,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001969&bnefType=all&svcId=502000000206",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "포항시에 거주하는 결혼이민여성으로 당해 출산자 및 출산 후 1년 이내 신청자"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "포항시에 거주하는 결혼이민여성으로 당해 출산자 및 출산 후 1년 이내 신청자"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "포항시에 거주하는 결혼이민여성으로 당해 출산자 및 출산 후 1년 이내 신청자"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·그 밖의 대상 조건", "excerpt": "포항시에 거주하는 결혼이민여성으로 당해 출산자 및 출산 후 1년 이내 신청자"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -46,7 +49,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001972&bnefType=all&svcId=502000000209",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 10, "core": false, "excerpt": "4명 이상 자녀를 둔 가정 중 10세미만 자녀에 대해 예산 범위 내 연 1회 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 10, "core": false, "excerpt": "4명 이상 자녀를 둔 가정 중 10세미만 자녀에 대해 예산 범위 내 연 1회 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "4명 이상 자녀를 둔 가정 중 10세미만 자녀에 대해 예산 범위 내 연 1회 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·전입 여부·그 밖의 대상 조건", "excerpt": "2022년 1월 1일 이후 출생아동(입양아동 및 전입아동 포함)"},
@@ -54,8 +60,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 10}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 11}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -178,15 +184,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168218&bnefType=all&svcId=502000000250",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "포항시에 출생등록을 하고 거주하는 출산 가정 (부모 중 한명 포항시 주민등록 주소지를 두고 있는 가정)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "포항시에 출생등록을 하고 거주하는 출산 가정 (부모 중 한명 포항시 주민등록 주소지를 두고 있는 가정)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "포항시에 출생등록을 하고 거주하는 출산 가정 (부모 중 한명 포항시 주민등록 주소지를 두고 있는 가정)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "포항시에 출생등록을 하고 거주하는 출산 가정 (부모 중 한명 포항시 주민등록 주소지를 두고 있는 가정)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

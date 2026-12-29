@@ -139,7 +139,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001716&bnefType=all&svcId=553000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출생 아동의 출생일을 기준으로 부 또는 모가 180일 전부터 화성시 관내에 주민등록을 두고 거주하며 화성시에 출생아의 출생신고를 한 경우 지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "그 밖의 대상 조건", "excerpt": "180일 미만 거주 시 출생일로부터 180일 이상 거주 경과 시 지원"},
@@ -147,8 +150,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

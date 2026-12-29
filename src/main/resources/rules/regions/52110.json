@@ -59,15 +59,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004480&bnefType=all&svcId=464000000117",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "전주시에 출생 신고한 출생아로 출생일 현재 출생아의 부 또는 모가 전주시 관내에 주민등록이 되어 있고 출생아가 주민등록상 동일 세대원인 출생가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -151,7 +154,7 @@
           {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"}
         ]},
         {"logic": "OR", "conditions": [
-          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "pregnancyStatus", "operator": "IN", "value": ["AFTER_BIRTH", "AFTER_LOSS"], "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"},
           {"field": "youngestChildAge", "operator": "LTE", "value": 1, "core": true, "excerpt": "신생아 등의 출생신고일 또는 유산사산일로부터 신청일 현재까지 계속하여 전주시 관내에 주민등록을 두고 거주하는 장애인 가정"}
         ]}
       ]},

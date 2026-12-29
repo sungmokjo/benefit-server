@@ -176,18 +176,20 @@
       "source": "GOV24",
       "sourcePolicyId": "493000000152",
       "policyName": "산모·신생아 건강관리사 교통비 지원",
-      "version": 2,
+      "version": 1,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110220&bnefType=all&svcId=493000000152",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"}
+        {"logic": "OR", "conditions": [
+          {"field": "gender", "operator": "EQ", "value": "FEMALE", "core": true, "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"},
+          {"field": "maritalStatus", "operator": "EQ", "value": "MARRIED", "core": true, "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·그 밖의 대상 조건", "excerpt": "관내 출산가정에 산모신생아 건강관리지원 서비스를 제공하는 제공인력(건강관리사)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"gender": "FEMALE"}, "expected": "NEEDS_INFO"},
+        {"profile": {"gender": "MALE", "maritalStatus": "SINGLE"}, "expected": "NOT_ELIGIBLE"}
       ]
     },
     {
@@ -250,15 +252,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117325&bnefType=all&svcId=493000000297",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·그 밖의 대상 조건", "excerpt": "신청일 기준 해남군에 주민등록을 두고 보조사업 산모 신생아 건강관리 지원 서비스를 지원받은 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -323,15 +328,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2117502&bnefType=all&svcId=493000000305",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구", "excerpt": "신생아 출산일 기준 해남군에 주민등록을 두고 거주하는 장애인 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -379,7 +387,8 @@
         ]},
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 18, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 18, "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": true, "excerpt": "2025. 1. 1. 이후 출생아 중 해남군에 주민등록을 둔 아동"}
         ]}
       ]},
       "unstructured": [
@@ -388,7 +397,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 18}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"}
+        {"profile": {"childCount": 0, "maritalStatus": "SINGLE", "gender": "MALE"}, "expected": "NOT_ELIGIBLE"},
+        {"profile": {"childCount": 0, "gender": "FEMALE", "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

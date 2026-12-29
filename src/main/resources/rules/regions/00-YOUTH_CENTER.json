@@ -9,7 +9,10 @@
       "sourceUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp",
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
+        ]}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
@@ -19,7 +22,8 @@
       "examples": [
         {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"homeless": true, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": true, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -2854,7 +2858,10 @@
       "sourceUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp",
       "rules": {"logic": "AND", "conditions": [
         {"field": "homeless", "operator": "EQ", "value": true, "core": true, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "대출대상자 : 대출접수일 기준 출산 2년 내 무주택 출산가구"}
+        ]}
       ]},
       "unstructured": [
         {"name": "소득 기준", "field": "householdMonthlyIncome", "excerpt": "대출 신청일 기준 부부합산 연소득 1.3억원 이하 (단, 맞벌이 가구는 2억원 이하)"},
@@ -2864,7 +2871,8 @@
       "examples": [
         {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
         {"profile": {"homeless": false}, "expected": "NOT_ELIGIBLE"},
-        {"profile": {"homeless": true, "childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"homeless": true, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"homeless": true, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

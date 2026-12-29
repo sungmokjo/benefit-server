@@ -169,15 +169,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002781&bnefType=all&svcId=373000000119",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "울주군 출산장려금 : 부 또는 모가 영아의 출생일을 기준으로 6개월 이전부터 계속하여 군에 주소를 두고 실제 거주하며, 출생일부터 12개월 이내에 신청"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "울주군 출산장려금 : 부 또는 모가 영아의 출생일을 기준으로 6개월 이전부터 계속하여 군에 주소를 두고 실제 거주하며, 출생일부터 12개월 이내에 신청"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "울주군 출산장려금 : 부 또는 모가 영아의 출생일을 기준으로 6개월 이전부터 계속하여 군에 주소를 두고 실제 거주하며, 출생일부터 12개월 이내에 신청"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "울주군 출산장려금 : 부 또는 모가 영아의 출생일을 기준으로 6개월 이전부터 계속하여 군에 주소를 두고 실제 거주하며, 출생일부터 12개월 이내에 신청"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -206,15 +209,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004979&bnefType=all&svcId=373000000125",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "울주군 출산축하용품 : 영아의 출생일 전부터 군에 주소를 두고, 출생일부터 12개월 이내에 신청"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "울주군 출산축하용품 : 영아의 출생일 전부터 군에 주소를 두고, 출생일부터 12개월 이내에 신청"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "울주군 출산축하용품 : 영아의 출생일 전부터 군에 주소를 두고, 출생일부터 12개월 이내에 신청"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "울주군 출산축하용품 : 영아의 출생일 전부터 군에 주소를 두고, 출생일부터 12개월 이내에 신청"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

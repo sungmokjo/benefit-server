@@ -100,7 +100,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002603&bnefType=all&svcId=472000000111",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "지원대상 : 신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간·자녀 나이", "excerpt": "신생아 출생일 및 입양일을 기준으로 1년 전부터 신청일 현재까지 계속하여 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"},
@@ -108,8 +111,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -119,15 +122,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002604&bnefType=all&svcId=472000000112",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 국비사업대상자(첫째아의 경우  소득기준 160% 이하, 둘째아 이상 가정) 산모 ⇒ 본인부담금의 90% 지원(표준형 기준)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "- 국비사업대상자(첫째아의 경우  소득기준 160% 이하, 둘째아 이상 가정) 산모 ⇒ 본인부담금의 90% 지원(표준형 기준)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 국비사업대상자(첫째아의 경우  소득기준 160% 이하, 둘째아 이상 가정) 산모 ⇒ 본인부담금의 90% 지원(표준형 기준)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이", "excerpt": "신생아 출생일을 기준으로 1년 전부터 신청일 현재까지 부모 모두 완주군 관내에 주민등록을 두고 거주하고 있는 가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -164,7 +170,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002924&bnefType=all&svcId=472000000114",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 24, "core": false, "excerpt": "예외지원대상 : 기준중위소득 160% 이하 출산가정/(소득상관없이)둘째아 이상 출산가정, 쌍생아 이상 출산가정, 희귀난치성질환 산모, 장애인 산모 및 장애 신생아, 새터민 산모, 결혼이민 산모, 미혼모 산모(만 24세 이하의 모)"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "기준중위소득 150% 이하 출산가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "기준중위소득 150% 이하 출산가정"}
+        ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 160, "unit": "MEDIAN_PERCENT", "core": false, "excerpt": "기준중위소득 160% 이하 출산가정/(소득상관없이)둘째아 이상 출산가정"}
       ]},
       "unstructured": [
@@ -172,9 +181,10 @@
         {"name": "자녀 순서·그 밖의 대상 조건", "excerpt": "예외지원대상 : 기준중위소득 160% 이하 출산가정/(소득상관없이)둘째아 이상 출산가정, 쌍생아 이상 출산가정, 희귀난치성질환 산모, 장애인 산모 및 장애 신생아, 새터민 산모, 결혼이민 산모, 미혼모 산모(만 24세 이하의 모)"}
       ],
       "examples": [
-        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 24}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 25}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 1, "householdSize": 3, "householdMonthlyIncome": 500000, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"childCount": 0, "householdSize": 3, "householdMonthlyIncome": 500000, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

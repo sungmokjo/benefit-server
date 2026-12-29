@@ -25,7 +25,10 @@
       "version": 2,
       "sourceUrl": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001630&wlfareInfoReldBztpCd=02",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "출산일 기준 3개월 전부터 창녕군에 주소를 두고 정부지원사업인 산모 신생아 건강관리 서비스를 이용한 산모"},
@@ -33,8 +36,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -44,15 +47,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000128&bnefType=all&svcId=541000000101",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "임신·출산 여부·출산 여부와 시기·거주 기간·그 밖의 대상 조건", "excerpt": "정부 지원 산모신생아 건강관리 서비스를 사용한 산모 중 출산일 기준 3개월 이전부터 신청일 현재까지 창녕군에 주소를 둔 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -161,7 +167,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005663&bnefType=all&svcId=541000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 3, "core": false, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·거주 기간", "excerpt": "신생아 출생신고일 또는 입양일을 기준으로 부 또는 모가 3개월 이상 계속하여 군내 주민등록을 하고 실제 거주하면서, 군내 주소로 출생신고를 한 사람."},
@@ -169,8 +178,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

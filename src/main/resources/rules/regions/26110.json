@@ -34,15 +34,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002637&bnefType=all&svcId=325000000105",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "2025.9.30. 이전 출생하여 출산일 및 출산장려금 신청일 현재 중구에 주민등록을 둔 영아의 부 또는 모"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "2025.9.30. 이전 출생하여 출산일 및 출산장려금 신청일 현재 중구에 주민등록을 둔 영아의 부 또는 모"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "2025.9.30. 이전 출생하여 출산일 및 출산장려금 신청일 현재 중구에 주민등록을 둔 영아의 부 또는 모"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "2025.9.30. 이전 출생하여 출산일 및 출산장려금 신청일 현재 중구에 주민등록을 둔 영아의 부 또는 모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -52,15 +55,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004238&bnefType=all&svcId=325000000106",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일 이전부터 신청일 현재까지 1년 이상 계속하여 부산광역시 중구에 주민등록을 두고 거주하는 장애인가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "신생아의 출생일 이전부터 신청일 현재까지 1년 이상 계속하여 부산광역시 중구에 주민등록을 두고 거주하는 장애인가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "신생아의 출생일 이전부터 신청일 현재까지 1년 이상 계속하여 부산광역시 중구에 주민등록을 두고 거주하는 장애인가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "신생아의 출생일 이전부터 신청일 현재까지 1년 이상 계속하여 부산광역시 중구에 주민등록을 두고 거주하는 장애인가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -108,15 +114,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173917&bnefType=all&svcId=325000000250",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 사업내용 : 출생아 1~6세 매년 출생월 150만원☓6회, 7세 출생월 100만원☓1회, 1인당 총 1,000만원 분할지급(0세 제외)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 7, "core": false, "excerpt": "- 사업내용 : 출생아 1~6세 매년 출생월 150만원☓6회, 7세 출생월 100만원☓1회, 1인당 총 1,000만원 분할지급(0세 제외)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "- 사업내용 : 출생아 1~6세 매년 출생월 150만원☓6회, 7세 출생월 100만원☓1회, 1인당 총 1,000만원 분할지급(0세 제외)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·그 밖의 대상 조건", "excerpt": "2025.10.1. 이후 출생한 출생아의 출생일로부터 지원기준일 현재 중구에 출생아와 주민등록상 동일 세대로 되어 있고 실제 거주·양육하는 보호자"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 7}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 8}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     }
   ]

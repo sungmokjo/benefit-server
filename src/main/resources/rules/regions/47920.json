@@ -22,15 +22,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001333&bnefType=all&svcId=524000000113",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 5, "core": false, "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"}
+        ]}
       ]},
       "unstructured": [
         {"name": "전입 여부·자녀 나이·그 밖의 대상 조건", "excerpt": "봉화군에 부 또는 모와 함께 주민등록을 두고있는 5세 이하 출생아 및 전입아"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 6}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -158,15 +161,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2134628&bnefType=all&svcId=524000000190",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산후조리비 지원(최대 100만원까지 실비 지원)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산후조리비 지원(최대 100만원까지 실비 지원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산후조리비 지원(최대 100만원까지 실비 지원)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·임신·출산 여부·거주 기간·그 밖의 대상 조건", "excerpt": "봉화군에 출생아 신고를 하고 봉화군에 6개월이상 주민등록을 둔 산모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {

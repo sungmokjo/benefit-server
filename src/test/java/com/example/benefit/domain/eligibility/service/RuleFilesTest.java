@@ -37,6 +37,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** 저장소에 있는 규칙 파일(src/main/resources/rules)을 모두 검사한다(ADM-01). 여기서 실패하면 PR의 CI가 막는다. */
 class RuleFilesTest extends ApiTestSupport {
 
+    /** 맞춤 혜택 목록에서 빠지는 상태 */
+    private static final MatchStatus[] DROPPED = {MatchStatus.NOT_ELIGIBLE, MatchStatus.PARTIAL};
+
     @Autowired
     RuleFiles ruleFiles;
 
@@ -91,6 +94,68 @@ class RuleFilesTest extends ApiTestSupport {
         softly.assertAll();
     }
 
+    /** 원문을 조건으로 옮길 때 잘못 빠졌던 회원들. 기대 판정표는 규칙과 함께 쓰므로 옮겨 쓴 사람의 오해를 잡지 못한다. */
+    @Test
+    void 받을_수_있는_회원을_빼지_않는다() throws IOException {
+        Map<String, Object> pregnant = Map.of("age", 31, "gender", "FEMALE", "maritalStatus", "MARRIED", "childCount", 0,
+                "pregnancyStatus", "PREGNANT");
+        Map<String, Object> newborn = Map.of("age", 31, "gender", "FEMALE", "maritalStatus", "MARRIED", "childCount", 0,
+                "pregnancyStatus", "AFTER_BIRTH");
+        Map<String, Object> grownUpChild = Map.of("age", 62, "gender", "FEMALE", "maritalStatus", "MARRIED", "childCount", 2,
+                "youngestChildAge", 33, "pregnancyStatus", "NONE");
+        SoftAssertions softly = new SoftAssertions();
+        // 출산 지원금: 첫아이를 임신했거나 막 낳은 회원
+        softly.assertThat(judge("GOV24 323000000117", pregnant)).isNotIn(DROPPED);
+        softly.assertThat(judge("GOV24 323000000117", newborn)).isNotIn(DROPPED);
+        // 손주를 돌보는 조부모, 산모를 돕는 건강관리사, 돌봄방을 여는 단체: 자기 자녀의 나이와 관계없다
+        softly.assertThat(judge("GOV24 650000001139", grownUpChild)).isNotIn(DROPPED);
+        softly.assertThat(judge("GOV24 493000000152", grownUpChild)).isNotIn(DROPPED);
+        softly.assertThat(judge("GOV24 154300000056", grownUpChild)).isNotIn(DROPPED);
+        // 학교에 다니면 만 22세까지인 한부모가족, 24세까지 받는 고립 청소년의 부모
+        softly.assertThat(judge("BOKJIRO_LOCAL WLF00002335", Map.of("householdType", "SINGLE_PARENT", "childCount", 1,
+                "youngestChildAge", 20, "age", 48))).isNotIn(DROPPED);
+        softly.assertThat(judge("GOV24 138300000054", Map.of("childCount", 1, "youngestChildAge", 22, "age", 50))).isNotIn(DROPPED);
+        // 의료급여와 교육급여를 처음 신청하는 사람은 아직 수급자가 아니다
+        softly.assertThat(judge("GOV24 999000000043", Map.of("welfareStatus", "NONE"))).isNotIn(DROPPED);
+        softly.assertThat(judge("GOV24 374000000109", Map.of("welfareStatus", "NONE", "childCount", 1, "youngestChildAge", 9)))
+                .isNotIn(DROPPED);
+        softly.assertAll();
+    }
+
+    /** 위 정책들도 대상이 아닌 회원에게는 나오지 않아야 한다. */
+    @Test
+    void 대상이_아닌_회원에게는_보여_주지_않는다() throws IOException {
+        SoftAssertions softly = new SoftAssertions();
+        softly.assertThat(judge("GOV24 323000000117", Map.of("childCount", 0, "pregnancyStatus", "NONE"))).isIn(DROPPED);
+        // '만 24세 이하'는 자녀가 아니라 산모의 나이다
+        softly.assertThat(judge("GOV24 472000000114", Map.of("childCount", 1, "youngestChildAge", 15, "pregnancyStatus", "NONE")))
+                .isIn(DROPPED);
+        softly.assertThat(judge("BOKJIRO_LOCAL WLF00002335", Map.of("householdType", "SINGLE_PARENT", "childCount", 1,
+                "youngestChildAge", 25, "age", 48))).isIn(DROPPED);
+        softly.assertAll();
+    }
+
+    /** 소득을 본다는 글이 있는데 소득 항목으로 적지 않으면 비교표에 '소득 기준 없음'으로 나온다. */
+    @Test
+    void 소득을_보는_정책은_소득_항목을_남긴다() throws IOException {
+        for (String policy : List.of("GOV24 137100000034", "BOKJIRO_LOCAL WLF00000536")) {
+            assertThat(file(policy).toRules(0L, excerpt -> true, NOW)).as(policy).extracting(EligibilityRule::getProfileField)
+                    .containsAnyElementsOf(ConditionEvaluator.INCOME_FIELDS);
+        }
+    }
+
+    private MatchStatus judge(String policyKey, Map<String, Object> answers) throws IOException {
+        long policyId = insertPolicy(policyKey);
+        jdbcClient.sql("UPDATE policies SET apply_always_open = TRUE WHERE id = :id").param("id", policyId).update();
+        return engine.judge(policyRepository.getById(policyId), file(policyKey).toRules(policyId, excerpt -> true, NOW),
+                new MemberContext(1L, profile(answers), DuplicateLimits.NONE, questionCatalog.fields()), NOW).status();
+    }
+
+    private RuleFile file(String policyKey) throws IOException {
+        return ruleFiles.load().files().stream().filter(file -> policyKey.equals(file.source() + " " + file.sourcePolicyId()))
+                .findFirst().orElseThrow();
+    }
+
     /** 질문이 없는 항목은 회원에게 물을 수 없다. 규칙에 쓰면 답하면 풀릴 정책이 '공고 확인 필요'로 남는다. */
     @Test
     void 규칙이_묻는_프로필_항목에는_모두_보완_질문이_있다() throws IOException {
@@ -130,7 +195,8 @@ class RuleFilesTest extends ApiTestSupport {
                 Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 3_200_000, "recognizedIncome", 1_000_000),
                 Map.of("age", 30, "householdMonthlyIncome", 3_200_000, "kosafBracket", "DA"),
                 Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 3_200_000, "welfareStatus", "NEAR_POOR"),
-                Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 9_000_000, "welfareStatus", "NONE"))) {
+                Map.of("age", 45, "householdSize", 4, "householdMonthlyIncome", 9_000_000, "welfareStatus", "NONE"),
+                Map.of("householdSize", 1, "recognizedIncome", 2_000_000, "welfareStatus", "LIVELIHOOD_OR_MEDICAL"))) {
             MemberProfile profile = profile(answers);
             given(memberProfileReader.read(1L)).willReturn(Optional.of(profile));
             for (int from = 0; from < policyIds.size(); from += 20) {

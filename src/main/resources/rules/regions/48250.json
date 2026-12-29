@@ -8,7 +8,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000007&bnefType=all&svcId=535000000147",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산가정에 건강관리사 파견하여 산모의 산후회복과 신생아의 양육지원"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 출산가정에 건강관리사 파견하여 산모의 산후회복과 신생아의 양육지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 출산가정에 건강관리사 파견하여 산모의 산후회복과 신생아의 양육지원"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기", "excerpt": "정부지원형 : 기준중위소득 150%이하 출산가정"},
@@ -17,8 +20,8 @@
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -113,15 +116,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001048&bnefType=all&svcId=535000000160",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 지원대상 : 아동 출생일 기준 관내 90일 이상 거주한 출산 가정, 출생일 기준 1년 이내 신청 가능"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "○ 지원대상 : 아동 출생일 기준 관내 90일 이상 거주한 출산 가정, 출생일 기준 1년 이내 신청 가능"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 지원대상 : 아동 출생일 기준 관내 90일 이상 거주한 출산 가정, 출생일 기준 1년 이내 신청 가능"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "출생일 기준 부 또는 모가 김해시 관내 주민 등록을 두고 90일 이상 거주한 자(단, 출생일 기준 1년 이내 신청 가능, 90일 미거주시 자녀 출생일로부터 90일 경과 후 지원가능)"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -206,7 +212,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006325&bnefType=all&svcId=535000000188",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "○ 기준중위소득 180% 이하인 2023년 출산가정의 경우 김해시 산모신생아서비스 본인부담금의 90%지원"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "○ 기준중위소득 180% 이하인 2023년 출산가정의 경우 김해시 산모신생아서비스 본인부담금의 90%지원"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 기준중위소득 180% 이하인 2023년 출산가정의 경우 김해시 산모신생아서비스 본인부담금의 90%지원"}
+        ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정"}
       ]},
       "unstructured": [
@@ -215,7 +224,9 @@
       ],
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {
@@ -244,7 +255,10 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120601&bnefType=all&svcId=535000000600",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"},
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"}
+        ]},
         {"field": "householdMonthlyIncome", "operator": "LTE", "value": 180, "unit": "MEDIAN_PERCENT", "core": true, "excerpt": "산모신생아 건강관리 서비스 이용자 중 중위소득 180% 이하인 가정(본인부담금 신청시에도 반드시 산모와 출산아의 주민등록상 주소지가 경남 도내일 경우만 지원)"}
       ]},
       "unstructured": [
@@ -252,7 +266,9 @@
       ],
       "examples": [
         {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"},
+        {"profile": {"householdSize": 1, "householdMonthlyIncome": 500000, "childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"}
       ]
     },
     {

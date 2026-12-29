@@ -196,15 +196,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004434&bnefType=all&svcId=301000000124",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준으로 6개월 전부터 중구 관내에 주민등록을 두고 거주하는 장애인가정"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 2, "core": false, "excerpt": "출산일 기준으로 6개월 전부터 중구 관내에 주민등록을 두고 거주하는 장애인가정"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "출산일 기준으로 6개월 전부터 중구 관내에 주민등록을 두고 거주하는 장애인가정"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·장애인이 있는 가구·거주 기간", "excerpt": "출산일 기준으로 6개월 전부터 중구 관내에 주민등록을 두고 거주하는 장애인가정"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 2}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 3}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -214,15 +217,18 @@
       "version": 2,
       "sourceUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004772&bnefType=all&svcId=301000000126",
       "rules": {"logic": "AND", "conditions": [
-        {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "○ 지원대상 : 12개월 이상 중구에 주민등록 되어있는 출생아의 부모 (2023.1.1.이후 출생아부터 확대지원 적용)"}
+        {"logic": "OR", "conditions": [
+          {"field": "youngestChildAge", "operator": "LTE", "value": 4, "core": false, "excerpt": "○ 지원대상 : 12개월 이상 중구에 주민등록 되어있는 출생아의 부모 (2023.1.1.이후 출생아부터 확대지원 적용)"},
+          {"field": "pregnancyStatus", "operator": "EQ", "value": "AFTER_BIRTH", "core": false, "excerpt": "○ 지원대상 : 12개월 이상 중구에 주민등록 되어있는 출생아의 부모 (2023.1.1.이후 출생아부터 확대지원 적용)"}
+        ]}
       ]},
       "unstructured": [
         {"name": "출산 여부와 시기·자녀 나이·거주 기간·그 밖의 대상 조건", "excerpt": "신생아 출생일 현재, 중구에서 1년 이상 거주한 신생아 부모"}
       ],
       "examples": [
         {"profile": {"childCount": 1, "youngestChildAge": 4}, "expected": "NEEDS_INFO"},
-        {"profile": {"childCount": 0}, "expected": "PARTIAL"},
-        {"profile": {"childCount": 1, "youngestChildAge": 5}, "expected": "PARTIAL"}
+        {"profile": {"childCount": 0, "pregnancyStatus": "NONE"}, "expected": "PARTIAL"},
+        {"profile": {"childCount": 0, "pregnancyStatus": "AFTER_BIRTH"}, "expected": "NEEDS_INFO"}
       ]
     },
     {
@@ -318,7 +324,7 @@
       "rules": {"logic": "AND", "conditions": [
         {"logic": "OR", "conditions": [
           {"field": "age", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동으로서 초등·중학교 재학 중인 아동"},
-          {"field": "youngestChildAge", "operator": "LTE", "value": 17, "core": true, "excerpt": "18세 미만의 아동으로서 초등·중학교 재학 중인 아동"}
+          {"field": "youngestChildAge", "operator": "LTE", "value": 20, "core": true, "excerpt": "- 지역아동센터 이용중 아동이 고등학교로 진학하는 경우의 고등학생"}
         ]}
       ]},
       "unstructured": [
