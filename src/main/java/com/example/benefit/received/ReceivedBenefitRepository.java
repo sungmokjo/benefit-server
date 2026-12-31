@@ -13,6 +13,9 @@ public interface ReceivedBenefitRepository extends JpaRepository<ReceivedBenefit
     /** 회원 소유 수령 혜택 목록(최근 수령 순). */
     List<ReceivedBenefitEntity> findByMemberIdOrderByReceivedAtDescIdDesc(Long memberId);
 
+    /** 회원 소유 수령 혜택 건수. */
+    long countByMemberId(Long memberId);
+
     /** 소유 검증용 단건 조회. */
     Optional<ReceivedBenefitEntity> findByIdAndMemberId(Long id, Long memberId);
 

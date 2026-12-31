@@ -35,6 +35,7 @@ apis:
     errors: [INVALID_INPUT]
   POST /api/v1/me/privacy/exports:
     success: 202
+    errors: [RATE_LIMITED]
     parameters:
       Idempotency-Key: 같은 요청을 두 번 보내도 한 번만 처리하게 하는 값(선택, 100자까지). 같은 값이면 먼저 만든 내보내기를 돌려준다
   GET /api/v1/me/privacy/exports/{exportId}:
@@ -134,14 +135,14 @@ apis:
       include: "볼 정책: `FAVORITES`(관심)·`APPLICATIONS`(신청 중), 쉼표로 구분. 비우면 둘 다"
   POST /api/v1/me/applications:
     success: 201
-    errors: [POLICY_NOT_FOUND]
+    errors: [POLICY_NOT_FOUND, RECORD_LIMIT_EXCEEDED]
   PATCH /api/v1/me/applications/{applicationId}:
     errors: [NOT_FOUND]
   DELETE /api/v1/me/applications/{applicationId}:
     success: 204
   POST /api/v1/me/received-benefits:
     success: 201
-    errors: [INVALID_INPUT, POLICY_NOT_FOUND]
+    errors: [INVALID_INPUT, POLICY_NOT_FOUND, RECORD_LIMIT_EXCEEDED]
   PATCH /api/v1/me/received-benefits/{receivedId}:
     errors: [NOT_FOUND]
   DELETE /api/v1/me/received-benefits/{receivedId}:
@@ -155,6 +156,7 @@ apis:
   # 문의·공지·약관
   POST /api/v1/me/inquiries:
     success: 201
+    errors: [INQUIRY_LIMIT_EXCEEDED]
   GET /api/v1/faqs:
     errors: [INVALID_INPUT]
     parameters:

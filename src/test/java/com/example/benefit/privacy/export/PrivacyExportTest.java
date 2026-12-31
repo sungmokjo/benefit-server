@@ -71,6 +71,33 @@ class PrivacyExportTest {
     }
 
     @Test
+    void up_to_five_files_a_day() {
+        for (int i = 0; i < 5; i++) {
+            generator.generate(exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), "key-" + i).exportId());
+        }
+
+        assertThatThrownBy(() -> exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), null))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.RATE_LIMITED));
+        // 이미 만든 것을 다시 묻거나 다른 회원이 만드는 것은 된다
+        assertThat(exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), "key-0").status())
+                .isEqualTo(ExportStatus.READY);
+        assertThat(exportService.request(otherId, new ExportCreateRequest(ExportFormat.JSON), null).status())
+                .isEqualTo(ExportStatus.PROCESSING);
+
+        // 만들지 못한 것은 세지 않고, 하루가 지나면 다시 만들 수 있다
+        entityManager.flush();
+        jdbcTemplate.update("UPDATE privacy_exports SET status = 'FAILED' WHERE idempotency_key = 'key-1'");
+        entityManager.clear();
+        generator.generate(exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), null).exportId());
+        entityManager.flush();
+        jdbcTemplate.update("UPDATE privacy_exports SET created_at = ? WHERE idempotency_key = 'key-2'",
+                LocalDateTime.now().minusHours(25));
+        entityManager.clear();
+        assertThat(exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), null).status())
+                .isEqualTo(ExportStatus.PROCESSING);
+    }
+
+    @Test
     void json_export_ready_then_one_time_download() {
         Long id = exportService.request(memberId, new ExportCreateRequest(ExportFormat.JSON), null).exportId();
         generator.generate(id);

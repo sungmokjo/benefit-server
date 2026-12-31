@@ -2,6 +2,7 @@ package com.example.benefit.application.dto;
 
 import com.example.benefit.common.enums.ApplicationStatus;
 
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
@@ -10,6 +11,6 @@ import java.time.LocalDate;
 public record ApplicationUpdateRequest(
         ApplicationStatus status,
         LocalDate appliedAt,
-        String memo
+        @Size(max = 1000) String memo
 ) {
 }

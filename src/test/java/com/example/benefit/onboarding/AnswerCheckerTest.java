@@ -113,6 +113,8 @@ class AnswerCheckerTest {
                 arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("amount", 1), "RANGE"),
                 arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "AMOUNT"), "RANGE"),
                 arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "RANGE", "min", 2, "max", 1), "RANGE"),
+                // 정해진 항목이 아닌 것까지 받으면 얼마든지 큰 값을 넣어 둘 수 있다
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "UNKNOWN", "memo", "가나다"), "RANGE"),
                 arguments(OnboardingStep.HOUSEHOLD, "size", 3, "FORMAT"), // 없는 질문
                 arguments(OnboardingStep.OTHER, "birthYearMonth", "2003-05", "FORMAT")); // 다른 단계의 질문
     }

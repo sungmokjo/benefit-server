@@ -36,6 +36,8 @@ public class AnswerChecker {
     private static final long MAX_NUMBER = 99;
     /** 금액의 상한. 화면(자바스크립트)이 정확히 나타낼 수 있는 가장 큰 정수다. */
     private static final long MAX_AMOUNT = 9_007_199_254_740_991L;
+    /** 금액 답에 있을 수 있는 항목. 모르는 항목까지 받으면 아무 글이나 얼마든지 저장된다. */
+    private static final Set<String> AMOUNT_FIELDS = Set.of("mode", "amount", "min", "max");
     /** 0이 될 수 없는 숫자 질문 */
     private static final Set<String> AT_LEAST_ONE = Set.of("householdSize", "grade");
     private static final YearMonth EARLIEST = YearMonth.of(1900, 1);
@@ -130,6 +132,9 @@ public class AnswerChecker {
     }
 
     private static boolean isAmountAnswer(Map<?, ?> answer) {
+        if (!AMOUNT_FIELDS.containsAll(answer.keySet())) {
+            return false;
+        }
         return switch (String.valueOf(answer.get("mode"))) {
             case "AMOUNT" -> isWon(answer.get("amount"));
             case "RANGE" -> isWon(answer.get("min")) && (answer.get("max") == null // 상한 없는 구간

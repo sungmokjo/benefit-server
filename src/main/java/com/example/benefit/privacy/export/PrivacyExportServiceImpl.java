@@ -29,6 +29,8 @@ import java.util.Optional;
 public class PrivacyExportServiceImpl implements PrivacyExportService {
 
     private static final int MAX_IDEMPOTENCY_KEY = 100;
+    /** 하루 동안 만들 수 있는 파일 수. 파일마다 내 정보를 모두 담아 하루 동안 보관한다. */
+    static final int MAX_PER_DAY = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final PrivacyExportRepository repository;
@@ -58,6 +60,10 @@ public class PrivacyExportServiceImpl implements PrivacyExportService {
                 repository.findFirstByMemberIdAndStatusOrderByIdDesc(memberId, ExportStatus.PROCESSING);
         if (processing.isPresent()) {
             return snapshot(processing.get(), null);
+        }
+        if (repository.countByMemberIdAndStatusNotAndCreatedAtAfter(memberId, ExportStatus.FAILED, KstTime.now().minusDays(1))
+                >= MAX_PER_DAY) {
+            throw new ApiException(ErrorCode.RATE_LIMITED, "내보내기는 하루에 5번까지 할 수 있어요. 내일 다시 요청해 주세요");
         }
         PrivacyExportEntity export = repository.save(PrivacyExportEntity.request(memberId, request.format(), key));
         eventPublisher.publishEvent(new PrivacyExportRequestedEvent(export.getId()));

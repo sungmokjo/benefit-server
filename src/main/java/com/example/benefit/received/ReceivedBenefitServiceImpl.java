@@ -22,6 +22,9 @@ import java.util.Objects;
 @Transactional
 public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
 
+    /** 회원이 남길 수 있는 받은 지원 수. 목록을 한 번에 다 주므로 끝없이 늘지 않게 한다. */
+    static final int MAX_RECEIVED_BENEFITS = 500;
+
     private final ReceivedBenefitRepository repository;
     private final PolicyRepository policyRepository;
     private final EligibilityJobService eligibilityJobService;
@@ -48,6 +51,9 @@ public class ReceivedBenefitServiceImpl implements ReceivedBenefitService {
         String name = nameOf(request);
         if (name == null && request.amount() == null) {
             throw ApiException.invalidField("policyName", FieldErrorReason.REQUIRED, "받은 지원을 고르거나 이름을 입력해 주세요");
+        }
+        if (repository.countByMemberId(memberId) >= MAX_RECEIVED_BENEFITS) {
+            throw new ApiException(ErrorCode.RECORD_LIMIT_EXCEEDED);
         }
         ReceivedBenefitEntity saved = repository.save(ReceivedBenefitEntity.create(
                 memberId, request.policyId(), name, request.amount(), request.receivedAt(), request.memo()));
