@@ -83,6 +83,23 @@ class AnswerCheckerTest {
         accepts(step, key, value);
     }
 
+    /** 빈 답과 앞뒤 빈칸은 받아 주지만, 받은 글을 그대로 저장하므로 얼마든지 길어서는 안 된다. */
+    @Test
+    void 글로_된_답은_어느_질문이든_100자까지만_받는다() {
+        for (OnboardingStep step : OnboardingStep.values()) {
+            for (Question question : questions.of(step)) {
+                accepts(step, question.key(), " ".repeat(100));
+                assertThat(catchThrowableOfType(ApiException.class,
+                        () -> checker.checkStep(step, Map.of(question.key(), " ".repeat(101)))))
+                        .as(question.key()).isNotNull()
+                        .satisfies(error -> assertThat(error.fieldErrors().getFirst().reason()).isEqualTo("RANGE"));
+            }
+        }
+        accepts(OnboardingStep.BASIC, "regionCode", "11" + " ".repeat(98));
+        assertThat(catchThrowableOfType(ApiException.class,
+                () -> checker.checkStep(OnboardingStep.BASIC, Map.of("regionCode", "11" + " ".repeat(99))))).isNotNull();
+    }
+
     static Stream<Arguments> 맞지_않는_값() {
         return Stream.of(
                 arguments(OnboardingStep.BASIC, "regionCode", "99999", "FORMAT"),
@@ -115,6 +132,12 @@ class AnswerCheckerTest {
                 arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "RANGE", "min", 2, "max", 1), "RANGE"),
                 // 정해진 항목이 아닌 것까지 받으면 얼마든지 큰 값을 넣어 둘 수 있다
                 arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "UNKNOWN", "memo", "가나다"), "RANGE"),
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "UNKNOWN", "amount", "가나다"), "RANGE"),
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "DECLINED", "max", List.of("가나다")), "RANGE"),
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "AMOUNT", "amount", 1, "min", "가나다"), "RANGE"),
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome", Map.of("mode", "RANGE", "min", 1, "amount", "가나다"), "RANGE"),
+                arguments(OnboardingStep.ECONOMY, "householdMonthlyIncome",
+                        Map.of("mode", "AMOUNT", "amount", "1" + " ".repeat(100)), "RANGE"),
                 arguments(OnboardingStep.HOUSEHOLD, "size", 3, "FORMAT"), // 없는 질문
                 arguments(OnboardingStep.OTHER, "birthYearMonth", "2003-05", "FORMAT")); // 다른 단계의 질문
     }
