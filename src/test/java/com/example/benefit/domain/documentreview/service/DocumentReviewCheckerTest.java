@@ -1,10 +1,19 @@
 package com.example.benefit.domain.documentreview.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.mockito.Mockito.mock;
 
+import com.example.benefit.domain.document.repository.DocumentMasterRepository;
+import com.example.benefit.domain.document.repository.PolicyDocumentRepository;
+import com.example.benefit.domain.documentreview.repository.DocumentReviewRepository;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** 글에서 발급일과 성명을 찾는 규칙. 결과를 남기는 부분은 DocumentReviewApiTest가 확인한다. */
@@ -45,5 +54,26 @@ class DocumentReviewCheckerTest {
         assertThat(DocumentReviewChecker.samePerson("성명: 홍길동", "예금주가 적히지 않은 통장")).isEmpty();
         assertThat(DocumentReviewChecker.samePerson("이름을 못 읽은 서류", "성명: 홍길동")).isEmpty();
         assertThat(DocumentReviewChecker.samePerson("성명: 홍길동", null)).isEmpty();
+    }
+
+    static Stream<String> 빈칸이_많은_글() {
+        return Stream.of("발급일" + " ".repeat(2_000) + "끝", "성명" + " ".repeat(60_000) + "끝", "\n".repeat(60_000) + "끝",
+                "2026년" + " ".repeat(60_000) + "끝", "900101" + " ".repeat(60_000) + "끝", "1 ".repeat(60_000));
+    }
+
+    /** 회원이 올린 파일의 글이라, 어떤 글이든 검토하는 스레드를 오래 붙잡지 못해야 한다. */
+    @ParameterizedTest
+    @MethodSource("빈칸이_많은_글")
+    void 빈칸이_아무리_많아도_금방_끝난다(String text) {
+        DocumentReviewChecker checker = new DocumentReviewChecker(mock(PolicyDocumentRepository.class),
+                mock(DocumentMasterRepository.class), mock(DocumentReviewRepository.class));
+        LocalDateTime now = LocalDateTime.of(2026, 12, 17, 10, 0);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
+            String masked = IdentifierMasker.mask(text).text();
+            checker.check(new DocumentReviewChecker.Subject(1L, 1L, 1L, 1L, "졸업증명서", null, masked, 0, null, now));
+            DocumentReviewChecker.issueDateOf(masked);
+            DocumentReviewChecker.namesIn(masked);
+        });
     }
 }

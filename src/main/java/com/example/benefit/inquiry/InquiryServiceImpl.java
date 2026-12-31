@@ -21,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class InquiryServiceImpl implements InquiryService {
 
     private static final int MAX_SIZE = 50;
+    /** 회원 한 명이 답변을 기다릴 수 있는 문의 수. */
+    static final int MAX_WAITING = 20;
     private static final Sort ORDER = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
     private final InquiryRepository repository;
@@ -33,6 +35,9 @@ public class InquiryServiceImpl implements InquiryService {
 
     @Override
     public Inquiry create(Long memberId, InquiryCreateRequest request) {
+        if (repository.countByMemberIdAndStatus(memberId, InquiryStatus.RECEIVED) >= MAX_WAITING) {
+            throw new ApiException(ErrorCode.INQUIRY_LIMIT_EXCEEDED);
+        }
         String replyEmail = request.replyEmail() == null || request.replyEmail().isBlank()
                 ? null : request.replyEmail().strip();
         InquiryEntity saved = repository.save(InquiryEntity.create(

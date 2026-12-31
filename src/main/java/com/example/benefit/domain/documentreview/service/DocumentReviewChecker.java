@@ -41,19 +41,20 @@ class DocumentReviewChecker {
     static final String NOT_IN_CHECKLIST = "이 정책의 서류 목록에 없는 서류예요";
     static final String UNKNOWN_TYPE = "어떤 서류인지 알아보지 못했어요. 이 정책에 내는 서류가 맞는지 공고에서 확인해 주세요.";
 
+    // 회원이 올린 글에서 찾으므로 수량자는 되돌아가지 않게(*+, ?+) 쓴다. 되돌아가면 빈칸이 많은 글 하나를 몇 분씩 읽는다.
     private static final Pattern LABELED_ISSUE_DATE = Pattern.compile(
-            "발\\s*[급행]\\s*일\\s*[자시]?\\s*[:：]?\\s*(\\d{4})\\s*[.,\\-/년]\\s*(\\d{1,2})\\s*[.,\\-/월]\\s*(\\d{1,2})");
-    private static final Pattern KOREAN_DATE = Pattern.compile("(\\d{4})\\s*년\\s*(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일");
+            "발\\s*+[급행]\\s*+일\\s*+[자시]?+\\s*+[:：]?+\\s*+(\\d{4})\\s*+[.,\\-/년]\\s*+(\\d{1,2})\\s*+[.,\\-/월]\\s*+(\\d{1,2})");
+    private static final Pattern KOREAN_DATE = Pattern.compile("(\\d{4})\\s*+년\\s*+(\\d{1,2})\\s*+월\\s*+(\\d{1,2})\\s*+일");
     /** 날짜로 시작하고 그 뒤에 다른 숫자가 없는 줄. "2026년 12월 10일", "2026년 12월 10일 마포구청장" */
     private static final Pattern DATE_LINE = Pattern.compile(
-            "(?m)^\\s*\\d{4}\\s*년\\s*\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일(?!\\s*(?:생|출생|부터|까지|입학|졸업))[^\\d\\n]*$");
+            "(?m)^[ \\t]*+\\d{4}\\s*+년\\s*+\\d{1,2}\\s*+월\\s*+\\d{1,2}\\s*+일(?!\\s*+(?:생|출생|부터|까지|입학|졸업))[^\\d\\n]*$");
     /** 공고에 유효기간이 없을 때 오래됐다고 알리는 기간. 기관에서 흔히 요구하는 기간이고, 못 쓴다고 판단하지는 않는다. */
     private static final int OLD_MONTHS = 3;
     private static final String DIAGNOSIS = "진단서";
     private static final Pattern ISSUED_NAME = Pattern.compile(".*(?:증명서|증명원|증명|확인서|확인원)$");
     private static final int TRAILER_LENGTH = 300;
     /** '성명' 뒤에 적힌 이름. "성 명 : 홍길동", "성명(한자) 홍 길 동(洪吉童)" */
-    private static final Pattern LABELED_NAME = Pattern.compile("성\\s*명\\s*(?:\\([^()]{1,10}\\)\\s*)?[:：]?\\s*"
+    private static final Pattern LABELED_NAME = Pattern.compile("성\\s*+명\\s*+(?:\\([^()]{1,10}\\)\\s*+)?+[:：]?+\\s*+"
             + "([가-힣]{2,5}|(?:[가-힣] ){1,3}[가-힣])(?![가-힣])");
     /** 표의 제목 줄("성명 주민등록번호")이나 안내 문장에서 '성명' 다음에 오는 말. 이름으로 보지 않는다. */
     private static final Pattern NOT_NAME = Pattern.compile(

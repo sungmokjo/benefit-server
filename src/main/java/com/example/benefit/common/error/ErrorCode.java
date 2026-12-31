@@ -16,6 +16,7 @@ public enum ErrorCode {
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 많아요. 잠시 후 다시 시도해 주세요"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청이에요"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 요청 형식이에요"),
+    REQUEST_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "보낸 내용이 너무 길어요. 줄여서 다시 보내 주세요"),
 
     // 정책·신청/서류
     POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없어요"),
@@ -42,6 +43,9 @@ public enum ErrorCode {
     REAUTH_FAILED(HttpStatus.UNAUTHORIZED, "로그인한 계정과 다른 소셜 계정이에요"),
     // 약관·정책 문서 (API-126·127)
     LEGAL_DOCUMENT_VERSION_EXISTS(HttpStatus.CONFLICT, "이미 등록된 문서 버전이에요"),
+    // 신청 이력·받은 지원(MY-01·02), 1:1 문의
+    RECORD_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "기록은 500개까지 남길 수 있어요. 지난 기록을 지우고 추가해 주세요"),
+    INQUIRY_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "답변을 기다리는 문의가 20개예요. 답변을 받은 뒤 다시 남겨 주세요"),
     // 알림 (API-053)
     NOTIFICATION_CONSENT_REQUIRED(HttpStatus.FORBIDDEN, "알림 수신에 동의해야 알림을 켤 수 있어요"),
     // 개인정보 처리 정지 요청 (PRF-02)

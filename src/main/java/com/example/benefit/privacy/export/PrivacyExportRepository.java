@@ -17,6 +17,8 @@ public interface PrivacyExportRepository extends JpaRepository<PrivacyExportEnti
 
     Optional<PrivacyExportEntity> findFirstByMemberIdAndStatusOrderByIdDesc(Long memberId, ExportStatus status);
 
+    long countByMemberIdAndStatusNotAndCreatedAtAfter(Long memberId, ExportStatus status, OffsetDateTime createdAt);
+
     /** 기한이 지난 파일·토큰을 지운다(요청 기록은 남김). 지운 개수. */
     @Transactional
     @Modifying

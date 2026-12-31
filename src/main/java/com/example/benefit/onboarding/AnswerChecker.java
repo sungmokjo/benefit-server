@@ -36,6 +36,10 @@ public class AnswerChecker {
     private static final long MAX_NUMBER = 99;
     /** 금액의 상한. 화면(자바스크립트)이 정확히 나타낼 수 있는 가장 큰 정수다. */
     private static final long MAX_AMOUNT = 9_007_199_254_740_991L;
+    /** 글로 된 답의 길이. 받은 글을 그대로 저장하므로, 앞뒤 빈칸을 떼면 맞는 답이나 빈 답도 이보다 길면 받지 않는다. */
+    private static final int MAX_TEXT = 100;
+    /** 금액 답에 있을 수 있는 항목. 모르는 항목까지 받으면 아무 글이나 얼마든지 저장된다. */
+    private static final Set<String> AMOUNT_FIELDS = Set.of("mode", "amount", "min", "max");
     /** 0이 될 수 없는 숫자 질문 */
     private static final Set<String> AT_LEAST_ONE = Set.of("householdSize", "grade");
     private static final YearMonth EARLIEST = YearMonth.of(1900, 1);
@@ -89,10 +93,13 @@ public class AnswerChecker {
         if (question == null) {
             return format("이 단계에 없는 질문이에요");
         }
+        String label = "'" + question.label() + "'";
+        if (value instanceof String text && text.length() > MAX_TEXT) {
+            return range(label + "의 답이 너무 길어요. " + MAX_TEXT + "자 안으로 입력해 주세요");
+        }
         if (ProfileAttributes.isUnanswered(value)) {
             return Optional.empty();
         }
-        String label = "'" + question.label() + "'";
         return switch (question.inputType()) {
             case SINGLE_SELECT -> question.options() == null ? region(value) : select(question, label, value);
             case NUMBER -> number(question, label, value);
@@ -129,12 +136,19 @@ public class AnswerChecker {
         return valid ? Optional.empty() : range(label + "에 0원 이상의 금액을 숫자로 입력해 주세요");
     }
 
+    /** mode에서 쓰지 않는 항목은 비어 있어야 한다. 그 값은 아무도 읽지 않아, 받으면 무엇이든 저장된다. */
     private static boolean isAmountAnswer(Map<?, ?> answer) {
+        if (!AMOUNT_FIELDS.containsAll(answer.keySet())) {
+            return false;
+        }
+        Object amount = answer.get("amount");
+        Object min = answer.get("min");
+        Object max = answer.get("max");
         return switch (String.valueOf(answer.get("mode"))) {
-            case "AMOUNT" -> isWon(answer.get("amount"));
-            case "RANGE" -> isWon(answer.get("min")) && (answer.get("max") == null // 상한 없는 구간
-                    || isWon(answer.get("max")) && whole(answer.get("min")).compareTo(whole(answer.get("max"))) <= 0);
-            case "UNKNOWN", "DECLINED" -> true;
+            case "AMOUNT" -> isWon(amount) && min == null && max == null;
+            case "RANGE" -> amount == null && isWon(min) && (max == null // 상한 없는 구간
+                    || isWon(max) && whole(min).compareTo(whole(max)) <= 0);
+            case "UNKNOWN", "DECLINED" -> amount == null && min == null && max == null;
             default -> false;
         };
     }
@@ -162,6 +176,9 @@ public class AnswerChecker {
     /** 소수점 아래가 없는 숫자나 숫자로만 된 글자. 아니면 null */
     private static BigDecimal whole(Object value) {
         if (value instanceof String text) {
+            if (text.length() > MAX_TEXT) { // 금액 답 안에 든 글은 여기서 처음 본다
+                return null;
+            }
             return DIGITS.matcher(text.strip()).matches() ? new BigDecimal(text.strip()) : null;
         }
         if (!(value instanceof Number number) || !Double.isFinite(number.doubleValue())) { // 1e999는 무한대로 읽힌다

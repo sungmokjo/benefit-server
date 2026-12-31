@@ -60,7 +60,7 @@ public class NotificationController {
 
     /** API-055: 알림 읽음 처리. */
     @PatchMapping("/notifications/read")
-    public ApiResponse<NotificationReadResponse> markRead(@RequestBody NotificationReadRequest request) {
+    public ApiResponse<NotificationReadResponse> markRead(@Valid @RequestBody NotificationReadRequest request) {
         return ApiResponse.of(notificationService.markRead(CurrentMember.id(), request));
     }
 

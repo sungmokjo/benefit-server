@@ -15,6 +15,6 @@ public record ReceivedBenefitCreateRequest(
         @Size(max = 300) String policyName,
         @PositiveOrZero Long amount,
         LocalDate receivedAt,
-        String memo
+        @Size(max = 1000) String memo
 ) {
 }

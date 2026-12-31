@@ -27,6 +27,9 @@ import java.util.stream.Collectors;
 @Transactional
 public class ApplicationServiceImpl implements ApplicationService {
 
+    /** 회원이 남길 수 있는 신청 이력 수. 잠그지 않고 세므로 똑같은 때에 여러 개를 넣으면 조금 넘을 수 있다. */
+    static final int MAX_APPLICATIONS = 500;
+
     private final ApplicationRepository repository;
     private final PolicyRepository policyRepository;
     private final EligibilityJobService eligibilityJobService;
@@ -57,6 +60,9 @@ public class ApplicationServiceImpl implements ApplicationService {
     public ApplicationResponse create(Long memberId, ApplicationCreateRequest request) {
         if (!policyRepository.existsById(request.policyId())) {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
+        }
+        if (repository.countByMemberId(memberId) >= MAX_APPLICATIONS) {
+            throw new ApiException(ErrorCode.RECORD_LIMIT_EXCEEDED);
         }
         ApplicationStatus status = request.status() != null ? request.status() : ApplicationStatus.PREPARING;
         ApplicationEntity saved = repository.save(ApplicationEntity.create(

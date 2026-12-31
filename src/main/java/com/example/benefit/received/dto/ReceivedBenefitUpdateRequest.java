@@ -2,6 +2,7 @@ package com.example.benefit.received.dto;
 
 import jakarta.validation.constraints.PositiveOrZero;
 
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
@@ -10,6 +11,6 @@ import java.time.LocalDate;
 public record ReceivedBenefitUpdateRequest(
         @PositiveOrZero Long amount,
         LocalDate receivedAt,
-        String memo
+        @Size(max = 1000) String memo
 ) {
 }
